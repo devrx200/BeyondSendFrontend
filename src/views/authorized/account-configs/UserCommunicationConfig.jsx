@@ -864,8 +864,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   const handleSetPrimaryAccount = async (channel, account) => {
     if (!account) return;
     const ch = String(channel).toLowerCase();
-    if (account.isActive !== true || account.status !== "ACTIVE") {
-      toast.error("Only an active, verified account can be selected as primary.");
+    if (account.status === "DISABLED") {
+      toast.error("A disabled account cannot be selected as primary.");
       return;
     }
     try {
@@ -1290,8 +1290,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                       size="sm"
                       className="border fw-semibold py-1 px-2.5 d-flex align-items-center gap-1 text-dark"
                       onClick={() => handleSetPrimaryAccount(ch, acc)}
-                      disabled={acc.isActive === false || acc.status !== "ACTIVE"}
-                      title={`Set ${acc.accountLabel} as primary gateway for ${ch.toUpperCase()}`}
+                      disabled={acc.status === "DISABLED"}
+                      title={`Set ${acc.accountLabel || acc.providerCode} as primary gateway for ${ch.toUpperCase()}`}
                     >
                       <FaStar className="text-warning" size={11} /> Set as Primary
                     </Button>

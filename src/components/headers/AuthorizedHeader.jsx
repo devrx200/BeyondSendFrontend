@@ -323,7 +323,7 @@ const AuthorizedHeader = ({ toggleSidebar }) => {
             <span className="text-muted d-none d-md-inline">• Administrator session is securely preserved</span>
           </div>
           <button
-            className="btn btn-sm btn-dark text-white fw-bold py-1 px-3 shadow-sm d-flex align-items-center gap-1"
+            className="btn btn-sm btn-danger text-white fw-bold py-1 px-3 shadow-sm d-flex align-items-center gap-1"
             onClick={exitImpersonation}
           >
             <span>Exit Impersonation &amp; Return to Admin</span>
@@ -439,18 +439,18 @@ const AuthorizedHeader = ({ toggleSidebar }) => {
                   src={
                     profile?.profileImage
                       ? `${BASE_HOST}${profile.profileImage}`
-                      : `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.name || "Admin")}&background=0d9488&color=fff&bold=true`
+                      : `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.fullName || profile?.name || "Admin")}&background=0d9488&color=fff&bold=true`
                   }
                   onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.name || "Admin")}&background=0d9488&color=fff&bold=true`;
+                    e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.fullName || profile?.name || "Admin")}&background=0d9488&color=fff&bold=true`;
                   }}
-                  alt={profile?.name || "Profile"}
+                  alt={profile?.fullName || profile?.name || "Profile"}
                   className="adm-profile-pill-avatar"
                 />
                 <div className="adm-profile-pill-info">
                   <div className="adm-profile-pill-name">
-                    {profile?.name || "Administrator"}
+                    {profile?.fullName || profile?.name || "Administrator"}
                   </div>
                   <div className="adm-profile-pill-subtitle">
                     {profile?.userDeginations || profile?.role || "Administrator"}
@@ -468,7 +468,7 @@ const AuthorizedHeader = ({ toggleSidebar }) => {
             >
               <div className="adm-profile-menu-header">
                 <div className="adm-profile-menu-user-name">
-                  {profile?.name || "Administrator"}
+                  {profile?.fullName || profile?.name || "Administrator"}
                 </div>
                 <div className="adm-profile-menu-user-role">
                   {profile?.userDeginations || profile?.role || "Admin"}

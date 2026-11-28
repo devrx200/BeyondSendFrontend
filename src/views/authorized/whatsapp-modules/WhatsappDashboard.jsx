@@ -119,19 +119,19 @@ const WhatsappDashboard = () => {
               <div className="small text-white opacity-75">Performance for the last 30 days</div>
             </div>
           </div>
-          <div className="d-flex align-items-center gap-2">
-            {health && (
-              <Badge color={health.status === "CONNECTED" ? "light" : "warning"} className="text-dark">
-                {health.status === "CONNECTED" ? (
-                  <FaCheckCircle className="me-1" />
-                ) : (
-                  <FaExclamationTriangle className="me-1" />
-                )}
-                {health.provider ? `${health.provider} · ` : ""}
-                {health.status === "CONNECTED" ? "Connected" : "Not configured"}
+          <div className="d-flex align-items-center gap-2 flex-wrap">
+            {health && health.status === "CONNECTED" ? (
+              <Badge color="light" className="text-dark fw-bold px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
+                <FaCheckCircle className="text-success" size={13} />
+                <span>{health.provider || "WhatsApp Gateway"}{health.senderNumber ? ` · +${health.senderNumber}` : ""} · Connected</span>
               </Badge>
+            ) : (
+              <Link to="/authorized/account-configs/communication" className="badge bg-warning text-dark text-decoration-none px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
+                <FaExclamationTriangle size={12} />
+                <span>Configure WhatsApp Gateway</span>
+              </Link>
             )}
-            <Button color="light" outline onClick={fetchDashboard} disabled={loading}>
+            <Button color="light" outline onClick={fetchDashboard} disabled={loading} className="fw-semibold">
               {loading ? <Spinner size="sm" /> : <FaSyncAlt className="me-1" />}
               Refresh
             </Button>

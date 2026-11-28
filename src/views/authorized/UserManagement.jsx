@@ -60,6 +60,7 @@ const ALL_TELECOM_CHANNELS = [
 
 /* ================= INITIAL FORM ================= */
 const initialForm = {
+  fullName: "",
   name: "",
   email: "",
   mobile: "",
@@ -100,12 +101,13 @@ const validateField = (name, value, isEditing = false) => {
     ? value.join(",").trim()
     : (value ?? "").toString().trim();
 
-  if (!trimmed && ["name", "email", "mobile", "userDesignations"].includes(name)) {
+  if (!trimmed && ["fullName", "name", "email", "mobile", "userDesignations"].includes(name)) {
     return "This field is required.";
   }
   if (!trimmed) return "";
 
   switch (name) {
+    case "fullName":
     case "name":
       if (!ENGLISH_TEXT_ONLY.test(trimmed))
         return "Name must contain English letters only.";
@@ -694,7 +696,7 @@ const UserManagement = () => {
 
   /* ================= FORM VALIDATION ================= */
   const validateForm = () => {
-    const fieldsToValidate = ["name", "email", "mobile", "userDesignations"];
+    const fieldsToValidate = ["fullName", "email", "mobile", "userDesignations"];
     if (!editing) fieldsToValidate.push("password");
     else if (formData.password) fieldsToValidate.push("password");
 
@@ -702,7 +704,7 @@ const UserManagement = () => {
     fieldsToValidate.forEach((key) => {
       const value = Array.isArray(formData[key])
         ? formData[key].join(",")
-        : formData[key];
+        : (formData[key] || (key === "fullName" ? formData.name : ""));
       const error = validateField(key, value, !!editing);
       if (error) newErrors[key] = error;
     });
@@ -735,6 +737,14 @@ const UserManagement = () => {
           payload.append(key, value);
         }
       });
+
+      if (formData.fullName) {
+        payload.set("fullName", formData.fullName);
+        payload.set("name", formData.fullName);
+      } else if (formData.name) {
+        payload.set("fullName", formData.name);
+        payload.set("name", formData.name);
+      }
 
       if (editing) {
         const res = await apiClient.put(`/users/update/${editing._id}`, payload);
@@ -798,7 +808,8 @@ const UserManagement = () => {
 
     setEditing(user);
     setFormData({
-      name: user.name || user.fullName || "",
+      fullName: user.fullName || user.name || "",
+      name: user.fullName || user.name || "",
       email: user.email || "",
       mobile: user.mobile || "",
       password: "",
@@ -842,7 +853,7 @@ const UserManagement = () => {
     }
 
     const result = await Swal.fire({
-      title: isHindi ? "क्या आप निश्चित हैं?" : `Delete "${user.name}"?`,
+      title: isHindi ? "क्या आप निश्चित हैं?" : `Delete "${user.fullName || user.name}"?`,
       text: isHindi
         ? "यह उपयोगकर्ता हमेशा के लिए हटाया जाएगा।"
         : "This user account will be permanently removed.",
@@ -1001,7 +1012,7 @@ const UserManagement = () => {
             {user.profileImage ? (
               <img
                 src={`${BASE_HOST}${user.profileImage}`}
-                alt={user.name}
+                alt={user.fullName || user.name}
                 className="rounded-circle shadow-sm border"
                 style={{
                   width: "36px",
@@ -1027,7 +1038,7 @@ const UserManagement = () => {
                   fontSize: "14px"
                 }}
               >
-                {(user.name || user.fullName || "U").charAt(0).toUpperCase()}
+                {(user.fullName || user.name || "U").charAt(0).toUpperCase()}
               </div>
             )}
           </td>
@@ -1069,7 +1080,7 @@ const UserManagement = () => {
 
               <div>
                 <div className="fw-bold text-dark d-flex align-items-center gap-2 flex-wrap">
-                  <span>{user.name || user.fullName}</span>
+                  <span>{user.fullName || user.name}</span>
                   {user.uRegistrationNo && (
                     <span
                       className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 font-monospace fw-semibold py-1 px-2"
@@ -1222,7 +1233,7 @@ const UserManagement = () => {
                   size="sm"
                   color="warning"
                   className="p-1 px-2 shadow-sm text-dark fw-bold border"
-                  title={`Login as ${user.name || user.fullName} (${user.role})`}
+                  title={`Login as ${user.fullName || user.name} (${user.role})`}
                   onClick={() => handleImpersonateLogin(user)}
                 >
                   <FaKey size={11} />
@@ -1704,15 +1715,15 @@ const UserManagement = () => {
                           Full Name <span className="text-danger">*</span>
                         </Label>
                         <Input
-                          name="name"
+                          name="fullName"
                           placeholder="e.g. Anand Sharma"
-                          value={formData.name}
+                          value={formData.fullName || formData.name || ""}
                           onChange={handleChange}
-                          invalid={!!errors.name}
+                          invalid={!!errors.fullName || !!errors.name}
                           className="shadow-sm"
                           required
                         />
-                        {errors.name && <div className="invalid-feedback">{errors.name}</div>}
+                        {(errors.fullName || errors.name) && <div className="invalid-feedback">{errors.fullName || errors.name}</div>}
                       </FormGroup>
                     </Col>
 
@@ -2098,11 +2109,11 @@ const UserManagement = () => {
                         fontSize: "18px",
                       }}
                     >
-                      {(hubUser.name || hubUser.fullName || "U").charAt(0).toUpperCase()}
+                      {(hubUser.fullName || hubUser.name || "U").charAt(0).toUpperCase()}
                     </div>
                     <div>
                       <div className="d-flex align-items-center gap-2">
-                        <h6 className="fw-bold mb-0 text-dark">{hubUser.name || hubUser.fullName}</h6>
+                        <h6 className="fw-bold mb-0 text-dark">{hubUser.fullName || hubUser.name}</h6>
                         <Badge color={hubUser.role === "RESELLER" ? "info" : "primary"} pill>
                           {hubUser.role}
                         </Badge>
@@ -2129,7 +2140,7 @@ const UserManagement = () => {
                           color="warning"
                           size="sm"
                           className="fw-bold d-flex align-items-center gap-1.5 shadow-sm text-dark px-3 border"
-                          title={`Login as ${hubUser.name || hubUser.fullName}`}
+                          title={`Login as ${hubUser.fullName || hubUser.name}`}
                           onClick={() => {
                             setHubModal(false);
                             handleImpersonateLogin(hubUser);

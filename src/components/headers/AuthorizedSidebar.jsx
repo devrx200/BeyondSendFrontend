@@ -265,7 +265,8 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
   };
 
   const userProfile = {
-    name: storedUser?.name || decoded?.name || "Administrator",
+    name: storedUser?.fullName || storedUser?.name || decoded?.fullName || decoded?.name || "Administrator",
+    fullName: storedUser?.fullName || storedUser?.name || decoded?.fullName || decoded?.name || "Administrator",
     role: userRole || "ADMIN",
     userDesignations:
       storedUser?.userDesignations ||
