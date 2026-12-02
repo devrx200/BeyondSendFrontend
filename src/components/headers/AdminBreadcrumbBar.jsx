@@ -81,13 +81,16 @@ const BreadcrumbBar = () => {
 
     const fetchWeather = async () => {
       try {
+        if (typeof navigator !== "undefined" && !navigator.onLine) return;
         const res = await fetch(
-          "https://api.open-meteo.com/v1/forecast?latitude=21.2514&longitude=81.6296&current=temperature_2m,weather_code&timezone=auto"
-        );
+          "https://api.open-meteo.com/v1/forecast?latitude=21.2514&longitude=81.6296&current=temperature_2m,weather_code&timezone=auto",
+          { cache: "no-store" }
+        ).catch(() => null);
 
-        const data = await res.json();
+        if (!res || !res.ok) return;
+        const data = await res.json().catch(() => null);
 
-        if (isActive && data.current) setWeather(data.current);
+        if (isActive && data?.current) setWeather(data.current);
       } catch {
         // Offline / blocked network — widget simply stays hidden.
       }

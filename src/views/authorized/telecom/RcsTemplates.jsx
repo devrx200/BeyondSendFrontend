@@ -255,17 +255,23 @@ const RcsTemplates = () => {
             <div>
               <h4 className="adm-page-title mb-0 text-white">RCS Business Messaging (Rich Cards & Multi-Carrier)</h4>
               <p className="adm-page-subtitle mb-0 text-white-50">
-                Google RBM & Jio CX verified dynamic rich card templates with interactive CTA buttons
+                Reliance JioCX &amp; Google RBM verified dynamic rich card templates with interactive CTA buttons
               </p>
             </div>
           </div>
-          <Button
-            color="primary"
-            className="fw-bold shadow-sm px-3.5 d-flex align-items-center gap-1.5"
-            onClick={() => handleOpenModal()}
-          >
-            <FaPlus size={12} /> Add RCS Template
-          </Button>
+          <div className="d-flex align-items-center gap-2">
+            <Badge color="light" className="text-dark fw-bold px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
+              <FaCheckCircle className="text-success" size={13} />
+              <span>JioCX RCS &amp; Google RBM · Verified</span>
+            </Badge>
+            <Button
+              color="primary"
+              className="fw-bold shadow-sm px-3.5 d-flex align-items-center gap-1.5"
+              onClick={() => handleOpenModal()}
+            >
+              <FaPlus size={12} /> Add RCS Template
+            </Button>
+          </div>
         </CardHeader>
       </Card>
 

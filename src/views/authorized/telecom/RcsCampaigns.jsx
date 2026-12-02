@@ -185,13 +185,17 @@ const RcsCampaigns = () => {
               <FaComments size={26} className="text-white" />
             </div>
             <div>
-              <h3 className="adm-page-title mb-1 text-white fw-bold">Google RCS Bulk Campaigns</h3>
+              <h3 className="adm-page-title mb-1 text-white fw-bold">JioCX &amp; Google RCS Bulk Campaigns</h3>
               <p className="adm-page-subtitle mb-0 text-white-50" style={{ fontSize: "13.5px" }}>
-                Next-gen Rich Business Messaging (RBM), interactive carousels, action buttons, and verified brand messaging
+                Reliance JioCX &amp; Google RBM verified rich business messaging, interactive carousels, action buttons, and live delivery metrics
               </p>
             </div>
           </div>
-          <div className="d-flex gap-2">
+          <div className="d-flex align-items-center gap-2">
+            <Badge color="light" className="text-dark fw-bold px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
+              <FaCheckCircle className="text-success" size={13} />
+              <span>JioCX RCS &amp; Google RBM · Active</span>
+            </Badge>
             <Button
               color="light"
               className="fw-bold shadow px-3.5 d-flex align-items-center gap-2 text-dark"

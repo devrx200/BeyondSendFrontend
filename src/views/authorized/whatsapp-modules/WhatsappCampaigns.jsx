@@ -512,7 +512,7 @@ const WhatsappCampaigns = () => {
               <Col xs={6} sm={3} md={3}>
                 <Input
                   type="select"
-                  size="sm"
+                  bsSize="sm"
                   className="bg-white"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
@@ -692,7 +692,7 @@ const WhatsappCampaigns = () => {
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     required
-                    size="sm"
+                    bsSize="sm"
                   />
                 </FormGroup>
 
@@ -722,7 +722,7 @@ const WhatsappCampaigns = () => {
                         type="select"
                         value={form.category}
                         onChange={(e) => setForm({ ...form, category: e.target.value })}
-                        size="sm"
+                        bsSize="sm"
                       >
                         <option value="MARKETING">Marketing / Promotional</option>
                         <option value="UTILITY">Utility / Order Updates</option>
@@ -785,7 +785,7 @@ const WhatsappCampaigns = () => {
                     <FormGroup className="mb-0">
                       <Input
                         type="select"
-                        size="sm"
+                        bsSize="sm"
                         value={form.listId}
                         onChange={(e) => handleListChange(e.target.value)}
                         required
@@ -922,7 +922,7 @@ const WhatsappCampaigns = () => {
                   </InputGroup>
                   <Input
                     type="select"
-                    size="sm"
+                    bsSize="sm"
                     value={form.wabaTemplateId}
                     onChange={(e) => handleTemplateChange(e.target.value)}
                     required
@@ -960,7 +960,7 @@ const WhatsappCampaigns = () => {
                       Template variable {`{{${index + 1}}}`} *
                     </Label>
                     <Input
-                      size="sm"
+                      bsSize="sm"
                       value={value}
                       onChange={(event) => {
                         const templateParameters = [...form.templateParameters];
@@ -999,7 +999,7 @@ const WhatsappCampaigns = () => {
                   {form.scheduleType === "SCHEDULED" && (
                     <Input
                       type="datetime-local"
-                      size="sm"
+                      bsSize="sm"
                       value={form.scheduledFor}
                       onChange={(e) => setForm({ ...form, scheduledFor: e.target.value })}
                       required

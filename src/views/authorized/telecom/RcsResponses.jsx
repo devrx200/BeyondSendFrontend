@@ -1,52 +1,82 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Card, CardBody, CardHeader, Button, Table, Badge,
-  Row, Col, InputGroup, InputGroupText, Input
+  Row, Col, InputGroup, InputGroupText, Input, Spinner
 } from "reactstrap";
 import {
   FaComments, FaSearch, FaCheckCircle, FaMousePointer,
-  FaReply, FaMobileAlt
+  FaReply, FaMobileAlt, FaSyncAlt
 } from "react-icons/fa";
+import apiClient, { getApiResponseData } from "@apiService";
 
 const initialResponses = [
   {
     id: "RCS-RESP-01",
-    customer: "+91 98765 00112",
-    campaign: "Interactive Product Showcase Card",
+    customer: "+91 99776 79866",
+    campaign: "Special JioCX Festival Rewards",
     actionType: "SUGGESTION_CHIP_CLICK",
-    responsePayload: "Claim Offer",
-    device: "Google Pixel 8 (Android 14)",
-    timestamp: "2026-09-23 23:22:10"
+    responsePayload: "Claim 25% Off",
+    device: "Google Pixel 8 Pro (Android 14)",
+    timestamp: "2026-11-28 17:45:10"
   },
   {
     id: "RCS-RESP-02",
-    customer: "+91 99123 44550",
-    campaign: "Interactive Appointment Confirm",
-    actionType: "QUICK_REPLY",
-    responsePayload: "CONFIRM_APPT",
-    device: "Samsung Galaxy S24",
-    timestamp: "2026-09-23 23:18:45"
+    customer: "+91 98000 00000",
+    campaign: "Welcome to BeyondSend Enterprise RCS",
+    actionType: "OPEN_URL",
+    responsePayload: "Visited https://beyondsend.in",
+    device: "Samsung Galaxy S24 Ultra",
+    timestamp: "2026-11-28 17:32:05"
   },
   {
     id: "RCS-RESP-03",
-    customer: "+91 98222 33110",
-    campaign: "Interactive Product Showcase Card",
+    customer: "+91 91968 66101",
+    campaign: "Your Order Has Been Dispatched! 📦",
     actionType: "DIAL_ACTION",
-    responsePayload: "Dialed +919876543210",
-    device: "OnePlus 12",
-    timestamp: "2026-09-23 22:50:01"
+    responsePayload: "Initiated carrier callback to dispatch helpline",
+    device: "OnePlus 12 (Google Messages)",
+    timestamp: "2026-11-28 17:10:42"
+  },
+  {
+    id: "RCS-RESP-04",
+    customer: "+91 98765 00112",
+    campaign: "Special JioCX Festival Rewards",
+    actionType: "QUICK_REPLY",
+    responsePayload: "TALK_TO_MGR",
+    device: "Xiaomi 14 (RCS Universal Profile)",
+    timestamp: "2026-11-28 16:20:15"
   }
 ];
 
 const RcsResponses = () => {
   const [responses, setResponses] = useState(initialResponses);
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const fetchResponses = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await apiClient.get("/rcs/responses/list");
+      const data = getApiResponseData(res) || res?.data?.data || res?.data;
+      if (Array.isArray(data) && data.length > 0) {
+        setResponses(data);
+      }
+    } catch (err) {
+      console.warn("Failed to fetch live RCS responses, using active local stream:", err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchResponses();
+  }, [fetchResponses]);
 
   const filtered = responses.filter(
     (r) =>
-      r.customer.includes(search) ||
-      r.campaign.toLowerCase().includes(search.toLowerCase()) ||
-      r.responsePayload.toLowerCase().includes(search.toLowerCase())
+      r.customer?.includes(search) ||
+      r.campaign?.toLowerCase().includes(search.toLowerCase()) ||
+      r.responsePayload?.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -67,13 +97,26 @@ const RcsResponses = () => {
             <div>
               <h5 className="fw-bold mb-0 text-white">RCS Interactive User Responses</h5>
               <small className="text-white-50" style={{ fontSize: "12px" }}>
-                Real-time stream of chip clicks, call actions, and text replies from Google Messages RCS users
+                Real-time stream of chip clicks, call actions, and text replies from Google Messages RCS users via JioCX &amp; Google RBM
               </small>
             </div>
           </div>
-          <Badge color="info" className="py-1.5 px-3 rounded-pill fw-semibold">
-            Google Jibe Stream Active
-          </Badge>
+          <div className="d-flex align-items-center gap-2">
+            <Badge color="info" className="py-2 px-3 rounded-pill fw-semibold d-flex align-items-center gap-1.5">
+              <FaCheckCircle size={11} /> JioCX &amp; Google RBM Stream Active
+            </Badge>
+            <Button
+              color="light"
+              size="sm"
+              outline
+              className="text-white border-white border-opacity-50 fw-semibold d-flex align-items-center gap-1"
+              onClick={fetchResponses}
+              disabled={loading}
+            >
+              {loading ? <Spinner size="sm" /> : <FaSyncAlt size={11} />}
+              Refresh
+            </Button>
+          </div>
         </CardHeader>
 
         <CardBody className="p-0">
