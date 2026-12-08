@@ -121,12 +121,8 @@ const AppRoutes = () => {
 
           {/* Config */}
           <Route path="config/from-ids" element={<FromIdsConfig />} />
-          <Route path="config/communication" element={<UserCommunicationConfig />} />
-          <Route path="config/communication/:userId" element={<UserCommunicationConfig />} />
-          <Route path="user-config" element={<UserCommunicationConfig />} />
-          <Route path="user-config/:userId" element={<UserCommunicationConfig />} />
           {/* Account — per-user configuration */}
-          <Route path="account/channels" element={<Navigate to="/authorized/config/communication" replace />} />
+          <Route path="account/channels" element={<Navigate to="/authorized/account/profile-settings" replace />} />
           <Route path="account/profile-settings" element={<UserSettings />} />
           <Route path="account/profile-settings/:userId" element={<UserSettings />} />
           <Route path="account/settings" element={<Navigate to="/authorized/account/profile-settings" replace />} />
@@ -205,7 +201,11 @@ const AppRoutes = () => {
             <Route path="activity-logs" element={<ActivityLogManagement />} />
             <Route path="database-backup" element={<DbBackupManagement />} />
 
-            {/* Dynamic channel & provider registry */}
+            {/* Communication Config & Dynamic channel/provider registry (DEVOPS & ADMIN ONLY) */}
+            <Route path="config/communication" element={<UserCommunicationConfig />} />
+            <Route path="config/communication/:userId" element={<UserCommunicationConfig />} />
+            <Route path="user-config" element={<UserCommunicationConfig />} />
+            <Route path="user-config/:userId" element={<UserCommunicationConfig />} />
             <Route path="settings/channels" element={<ChannelRegistry />} />
             <Route path="settings/providers" element={<ProviderRegistry />} />
             <Route path="settings/channel-matrix" element={<ChannelMatrix />} />

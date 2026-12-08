@@ -1062,13 +1062,20 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     setConnectingProvider(true);
     try {
       const uid = targetUser?._id || effectiveUserId;
+      const rawUser = formData.routemobileUsername || formData.wbsUserId || "";
+      const rawPwd = formData.routemobilePassword || formData.wbsPassword || "";
+      const isMaskedPwd = typeof rawPwd === "string" && /^[•*]+$/.test(rawPwd.trim());
       const res = await apiClient.post("/user-config/connect-provider", {
         userId: uid,
         channel,
         provider,
+        configId:
+          channel === "whatsapp" && ["routemobile", "routemobile_wa", "wbs"].includes(String(provider).toLowerCase())
+            ? "cfg_wa_routemobile"
+            : undefined,
         credentials: {
-          username: formData.routemobileUsername || formData.wbsUserId || "",
-          password: formData.routemobilePassword || formData.wbsPassword || "",
+          ...(rawUser ? { username: rawUser.trim() } : {}),
+          ...(rawPwd && !isMaskedPwd ? { password: rawPwd } : {}),
           ...customCreds,
         },
         settings: {
@@ -1425,13 +1432,47 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     if (e) e.preventDefault();
     setSaving(true);
     try {
+      const syncedChannelAccounts = { ...channelAccounts };
+      if (Array.isArray(syncedChannelAccounts.whatsapp) && syncedChannelAccounts.whatsapp.length > 0) {
+        const nextRmlUser = String(formData.wbsUserId || formData.routemobileUsername || "").trim();
+        const nextRmlPwd = formData.wbsPassword || formData.routemobilePassword || "";
+        const nextRmlJwt = formData.wbsJwtAuth || formData.routemobileJwtAuth || "";
+        const nextBrandMsisdn = String(formData.whatsappBrandMsisdn || "").trim();
+
+        syncedChannelAccounts.whatsapp = syncedChannelAccounts.whatsapp.map((acc) => {
+          const pCode = String(acc?.providerCode || "").toLowerCase();
+          if (pCode === "routemobile" && (!acc.configId || acc.configId === "cfg_wa_routemobile")) {
+            return {
+              ...acc,
+              credentials: {
+                ...(acc.credentials || {}),
+                ...(nextRmlUser ? { username: nextRmlUser, userId: nextRmlUser } : {}),
+                ...(nextRmlPwd ? { password: nextRmlPwd } : {}),
+                ...(nextRmlJwt ? { jwtAuth: nextRmlJwt, token: nextRmlJwt } : {}),
+              },
+              settings: {
+                ...(acc.settings || {}),
+                ...(nextBrandMsisdn
+                  ? {
+                      brandMsisdn: nextBrandMsisdn,
+                      source: nextBrandMsisdn,
+                      clientMsisdn: nextBrandMsisdn,
+                    }
+                  : {}),
+              },
+            };
+          }
+          return acc;
+        });
+      }
+
       const payload = {
         userId: effectiveUserId || undefined,
         enabledChannels,
         ...formData,
         whatsappNumbers,
         customWhatsappProviders,
-        channelAccounts,
+        channelAccounts: syncedChannelAccounts,
       };
 
       const endpoint = effectiveUserId ? `/user-config/${effectiveUserId}` : "/user-config";
@@ -1459,7 +1500,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       if (Array.isArray(updatedChannels)) {
         setEnabledChannels(updatedChannels);
       }
-      // Refresh directory in background
+      await loadConfig();
       loadDirectory();
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || "Failed to save configuration");
@@ -3032,37 +3073,34 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                             </Button>
                           )}
 
-                          {/* Connect Button */}
-                          {isRmlConnected ? (
-                            <Button
-                              color="success"
-                              size="sm"
-                              className="d-flex align-items-center gap-1.5 fw-semibold"
-                              disabled
-                              title="Carrier gateway connected and authenticated in database"
-                            >
-                              <FaCheckCircle size={12} /> Connected
-                            </Button>
-                          ) : (
-                            <Button
-                              color="primary"
-                              size="sm"
-                              className="d-flex align-items-center gap-1.5 fw-semibold shadow-xs"
-                              onClick={() => handleConnectProvider("whatsapp", "routemobile")}
-                              disabled={connectingProvider}
-                              title="Authenticate credentials and connect Route Mobile WBS"
-                            >
-                              {connectingProvider ? (
-                                <>
-                                  <Spinner size="sm" className="me-1" /> Connecting...
-                                </>
-                              ) : (
-                                <>
-                                  <FaPlug size={12} /> Connect
-                                </>
-                              )}
-                            </Button>
+                          {/* Connect / Update & Reconnect Button */}
+                          {isRmlConnected && (
+                            <Badge color="success" pill className="px-2.5 py-1.5 fw-semibold d-flex align-items-center gap-1">
+                              <FaCheckCircle size={11} /> Connected
+                            </Badge>
                           )}
+                          <Button
+                            color={isRmlConnected ? "outline-primary" : "primary"}
+                            size="sm"
+                            className="d-flex align-items-center gap-1.5 fw-semibold shadow-xs"
+                            onClick={() => handleConnectProvider("whatsapp", "routemobile")}
+                            disabled={connectingProvider}
+                            title={
+                              isRmlConnected
+                                ? "Update credentials, re-authenticate token, and save changes"
+                                : "Authenticate credentials and connect Route Mobile WBS"
+                            }
+                          >
+                            {connectingProvider ? (
+                              <>
+                                <Spinner size="sm" className="me-1" /> {isRmlConnected ? "Updating..." : "Connecting..."}
+                              </>
+                            ) : (
+                              <>
+                                <FaPlug size={12} /> {isRmlConnected ? "Update & Reconnect" : "Connect"}
+                              </>
+                            )}
+                          </Button>
 
                           {/* View Details Modal Button */}
                           <Button

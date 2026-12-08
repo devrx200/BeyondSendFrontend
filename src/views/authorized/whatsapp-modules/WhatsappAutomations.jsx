@@ -54,6 +54,7 @@ import {
   FaWhatsapp,
 } from "react-icons/fa";
 import apiClient, { getApiResponseData } from "@apiService";
+import { isAdminOrDevOps } from "../../../utilities/authRole";
 
 const CATEGORY_COLORS = {
   LEAD_GENERATION: "primary",
@@ -66,6 +67,7 @@ const CATEGORY_COLORS = {
 
 export default function WhatsappAutomations() {
   const [flows, setFlows] = useState([]);
+  const [channelHealth, setChannelHealth] = useState(null);
   const [selectedFlow, setSelectedFlow] = useState(null);
   const [activeTab, setActiveTab] = useState("builder"); // 'builder' | 'json' | 'settings' | 'submissions'
   const [loading, setLoading] = useState(true);
@@ -133,6 +135,13 @@ export default function WhatsappAutomations() {
 
   useEffect(() => {
     loadFlows();
+    apiClient
+      .get("/whatsapp/analytics/dashboard")
+      .then((res) => {
+        const d = getApiResponseData(res) || res?.data;
+        if (d?.channelHealth) setChannelHealth(d.channelHealth);
+      })
+      .catch(() => null);
   }, []);
 
   const initSelectedFlow = (flowDoc) => {
@@ -167,7 +176,7 @@ export default function WhatsappAutomations() {
       Swal.fire({
         icon: "success",
         title: "Flows Synced",
-        text: "WhatsApp Flows are synchronized with RouteMobile WBS & Meta Graph API.",
+        text: "WhatsApp Flows are synchronized with your active WhatsApp Business Account.",
         timer: 1500,
         showConfirmButton: false,
       });
@@ -260,7 +269,7 @@ export default function WhatsappAutomations() {
       Swal.fire({
         icon: "success",
         title: "Flow Message Dispatched!",
-        html: `<strong>${sendFlowTarget.name}</strong> has been sent to <strong>+91 ${phoneClean.slice(-10)}</strong> via RouteMobile gateway.<br/><span class="small text-muted">Check your WhatsApp to interact with the live Flow!</span>`,
+        html: `<strong>${sendFlowTarget.name}</strong> has been sent to <strong>+91 ${phoneClean.slice(-10)}</strong> via WhatsApp Business Gateway.<br/><span class="small text-muted">Check your WhatsApp to interact with the live Flow!</span>`,
       });
     } catch (error) {
       const msg = error?.response?.data?.message || error?.message || "Failed to dispatch WhatsApp flow message.";
@@ -285,7 +294,7 @@ export default function WhatsappAutomations() {
       Swal.fire({
         icon: "success",
         title: "Flow Published!",
-        text: `WhatsApp Flow "${target.name}" is now PUBLISHED and live on RouteMobile gateway!`,
+        text: `WhatsApp Flow "${target.name}" is now PUBLISHED and live on WhatsApp Business Gateway!`,
       });
       loadFlows();
       if (selectedFlow && String(selectedFlow._id) === String(target._id)) {
@@ -419,7 +428,7 @@ export default function WhatsappAutomations() {
                 </Badge>
               </div>
               <div className="small text-white opacity-85 mt-1">
-                Interactive multi-screen native forms, quote calculators & surveys on RouteMobile WBS.
+                Interactive multi-screen native forms, quote calculators &amp; customer surveys on WhatsApp Business.
               </div>
             </div>
           </div>
@@ -427,7 +436,13 @@ export default function WhatsappAutomations() {
           <div className="d-flex align-items-center gap-2 flex-wrap">
             <Badge color="light" className="text-dark fw-bold px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
               <FaCheckCircle className="text-success" size={13} />
-              <span>RouteMobile WBS · +919686610158 · Connected</span>
+              <span>
+                {isAdminOrDevOps() && channelHealth?.provider
+                  ? channelHealth.provider
+                  : channelHealth?.verifiedName || "WhatsApp Business"}
+                {channelHealth?.senderNumber ? ` · +${channelHealth.senderNumber}` : ""}
+                {channelHealth?.status === "CONNECTED" ? " · Connected" : " · Active"}
+              </span>
             </Badge>
 
             <Button
@@ -911,7 +926,7 @@ export default function WhatsappAutomations() {
                           bsSize="sm"
                           value={selectedFlow.footerText || ""}
                           onChange={(e) => setSelectedFlow({ ...selectedFlow, footerText: e.target.value })}
-                          placeholder="e.g. Secured by RouteMobile"
+                          placeholder="e.g. Secured by BeyondSend"
                         />
                       </FormGroup>
                     </Col>
@@ -1291,7 +1306,7 @@ export default function WhatsappAutomations() {
                               )}
                             </Button>
                             <div className="text-center mt-2 text-muted" style={{ fontSize: "9px" }}>
-                              🔒 Managed by CS Mutual · Powered by RouteMobile
+                              🔒 Managed by {selectedFlow?.headerText || "Business"} · Verified WhatsApp Flow
                             </div>
                           </div>
                         );
@@ -1323,7 +1338,7 @@ export default function WhatsappAutomations() {
         </Col>
       </Row>
 
-      {/* ── MODAL 1: SEND FLOW MESSAGE VIA ROUTEMOBILE ──────────────── */}
+      {/* ── MODAL 1: SEND FLOW MESSAGE ──────────────── */}
       <Modal isOpen={sendModal} toggle={() => setSendModal(false)} centered size="md">
         <ModalHeader toggle={() => setSendModal(false)} className="bg-success text-white py-2.5 px-3">
           <div className="d-flex align-items-center gap-2">
@@ -1335,7 +1350,7 @@ export default function WhatsappAutomations() {
           <div className="alert alert-light border small py-2 px-3 mb-3 d-flex align-items-center gap-2">
             <FaCheckCircle className="text-success flex-shrink-0" />
             <span>
-              Dispatches the interactive Flow message via <strong>RouteMobile WBS Gateway</strong>.
+              Dispatches the interactive Flow message via <strong>WhatsApp Business Gateway</strong>.
             </span>
           </div>
 

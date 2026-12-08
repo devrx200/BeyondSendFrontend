@@ -372,9 +372,18 @@ const CHANNEL_GROUPS = [
         path: "/authorized/whatsapp/templates",
         requiredPerm: "whatsapp",
         allowedRoles: CHANNEL_ROLES,
+       label: t("Manage Templates", "टेम्पलेट प्रबंधित करें"),
+      },
+
+      {
+        id: "wa-campaigns",
+        icon: FaPaperPlane,
+        path: "/authorized/whatsapp/campaigns",
+        requiredPerm: "whatsapp",
+        allowedRoles: CHANNEL_ROLES,
         label: t(
-          "Templates",
-          "टेम्पलेट्स"
+          "WhatsApp Campaigns",
+          "व्हाट्सएप कैंपेन"
         ),
       },
 
@@ -417,17 +426,7 @@ const CHANNEL_GROUPS = [
         label: t("Website Chat", "वेबसाइट चैट"),
       },
 
-      {
-        id: "wa-campaigns",
-        icon: FaPaperPlane,
-        path: "/authorized/whatsapp/campaigns",
-        requiredPerm: "whatsapp",
-        allowedRoles: CHANNEL_ROLES,
-        label: t(
-          "WhatsApp Campaigns",
-          "व्हाट्सएप कैंपेन"
-        ),
-      },
+
     ],
   },
 
@@ -1186,7 +1185,6 @@ const SHARED_GROUPS = [
     allowedRoles: [
       ROLES.DEVOPS,
       ROLES.ADMIN,
-      ROLES.RESELLER,
     ],
     label: t(
       "System Configurations",
@@ -1201,7 +1199,6 @@ const SHARED_GROUPS = [
         allowedRoles: [
           ROLES.DEVOPS,
           ROLES.ADMIN,
-          ROLES.RESELLER,
         ],
         label: t(
           "Communication Config",

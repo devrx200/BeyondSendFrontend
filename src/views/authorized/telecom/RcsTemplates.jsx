@@ -10,6 +10,7 @@ import {
 } from "react-icons/fa";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
+import { isAdminOrDevOps } from "../../../utilities/authRole";
 import { PageLoader } from "@/components";
 // Pure Bootstrap 5 Status & Provider badge helpers
 const renderStatusBadge = (status) => {
@@ -253,16 +254,18 @@ const RcsTemplates = () => {
               <FaComments size={22} className="text-white" />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white">RCS Business Messaging (Rich Cards & Multi-Carrier)</h4>
+              <h4 className="adm-page-title mb-0 text-white">RCS Business Messaging (Rich Cards)</h4>
               <p className="adm-page-subtitle mb-0 text-white-50">
-                Reliance JioCX &amp; Google RBM verified dynamic rich card templates with interactive CTA buttons
+                {isAdminOrDevOps()
+                  ? "Reliance JioCX & Google RBM verified dynamic rich card templates with interactive CTA buttons"
+                  : "Verified dynamic rich card templates with interactive CTA buttons"}
               </p>
             </div>
           </div>
           <div className="d-flex align-items-center gap-2">
             <Badge color="light" className="text-dark fw-bold px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
               <FaCheckCircle className="text-success" size={13} />
-              <span>JioCX RCS &amp; Google RBM · Verified</span>
+              <span>{isAdminOrDevOps() ? "JioCX RCS & Google RBM · Verified" : "RCS Business · Verified"}</span>
             </Badge>
             <Button
               color="primary"
@@ -294,21 +297,23 @@ const RcsTemplates = () => {
                   />
                 </InputGroup>
               </Col>
-              <Col lg={3} md={6}>
-                <Input
-                  type="select"
-                  size="sm"
-                  value={filterProvider}
-                  onChange={(e) => setFilterProvider(e.target.value)}
-                >
-                  <option value="ALL">All Providers ({providers.length})</option>
-                  {providers.map((p) => (
-                    <option key={p.code} value={p.code}>
-                      {p.name || p.code}
-                    </option>
-                  ))}
-                </Input>
-              </Col>
+              {isAdminOrDevOps() && (
+                <Col lg={3} md={6}>
+                  <Input
+                    type="select"
+                    bsSize="sm"
+                    value={filterProvider}
+                    onChange={(e) => setFilterProvider(e.target.value)}
+                  >
+                    <option value="ALL">All Providers ({providers.length})</option>
+                    {providers.map((p) => (
+                      <option key={p.code} value={p.code}>
+                        {p.name || p.code}
+                      </option>
+                    ))}
+                  </Input>
+                </Col>
+              )}
               <Col lg={5} md={12} className="text-end d-flex justify-content-end gap-2 align-items-center">
                 <span className="badge bg-white border text-dark fw-bold px-2 py-1.5">
                   Total: {templates.length}
@@ -331,7 +336,7 @@ const RcsTemplates = () => {
                   <tr>
                     <th style={{ width: "40px" }}>#</th>
                     <th>Template Name & Title</th>
-                    <th>Provider</th>
+                    {isAdminOrDevOps() && <th>Provider</th>}
                     <th>Action Buttons</th>
                     <th>Status</th>
                     <th>Last Modified</th>
@@ -353,19 +358,21 @@ const RcsTemplates = () => {
                           <div className="fw-bold text-dark">{t.name}</div>
                           <small className="text-muted">{t.standaloneCard?.title || t.rcsCardTitle || t.description}</small>
                         </td>
-                        <td>
-                          {t.providerTemplates && t.providerTemplates.length > 0 ? (
-                            <div className="d-flex flex-wrap gap-1">
-                              {t.providerTemplates.map((p, pIdx) => (
-                                <span key={pIdx}>
-                                  {renderProviderBadge(p.providerCode, p.status)}
-                                </span>
-                              ))}
-                            </div>
-                          ) : (
-                            renderProviderBadge(t.provider || "JIO_RCS", t.status)
-                          )}
-                        </td>
+                        {isAdminOrDevOps() && (
+                          <td>
+                            {t.providerTemplates && t.providerTemplates.length > 0 ? (
+                              <div className="d-flex flex-wrap gap-1">
+                                {t.providerTemplates.map((p, pIdx) => (
+                                  <span key={pIdx}>
+                                    {renderProviderBadge(p.providerCode, p.status)}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              renderProviderBadge(t.provider || "JIO_RCS", t.status)
+                            )}
+                          </td>
+                        )}
                         <td>
                           <div className="d-flex flex-wrap gap-1">
                             {(t.standaloneCard?.suggestions || t.buttons || []).map((b, i) => (

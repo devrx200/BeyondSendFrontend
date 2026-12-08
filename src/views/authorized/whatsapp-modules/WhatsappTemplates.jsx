@@ -15,6 +15,7 @@ import {
 } from "react-icons/fa";
 import apiClient, { getApiResponseData } from "@apiService";
 import { useToast, ToastContainer, wpSwal, Swal } from "../../../utilities/WPToast";
+import { isAdminOrDevOps } from "../../../utilities/authRole";
 import { PageLoader } from "@/components";
 
 /* ─────────────────────────────────────────────────────────────
@@ -438,7 +439,7 @@ const WhatsappTemplates = () => {
         category: t.category || "MARKETING",
         channelCategoryCode: t.channelCategoryCode || `WA_${t.category || "MARKETING"}`,
         language: t.language || "en_US",
-        provider: t.provider || primaryProvider || "routemobile",
+        provider: isAdminOrDevOps() ? (t.provider || primaryProvider || "") : "",
         wabaTemplateId: t.wabaTemplateId || t.providerTemplateId || "",
         headerType: t.headerType || t.header?.type || "NONE",
         headerContent: t.headerText || t.header?.text || t.headerContent || "",
@@ -462,7 +463,7 @@ const WhatsappTemplates = () => {
       setEditingId(null);
       setForm({
         ...initialForm,
-        provider: primaryProvider || "routemobile"
+        provider: isAdminOrDevOps() ? (primaryProvider || "") : ""
       });
     }
     setLangSearch("");
@@ -538,8 +539,8 @@ const WhatsappTemplates = () => {
       const payload = {
         ...form,
         name: form.name.trim(),
-        provider: primaryProvider || form.provider || "routemobile",
-        configId: primaryConfigId || "",
+        provider: isAdminOrDevOps() ? (primaryProvider || form.provider || undefined) : undefined,
+        configId: isAdminOrDevOps() ? (primaryConfigId || "") : "",
         providerTemplateId: (form.wabaTemplateId || "").trim(),
         wabaTemplateId: (form.wabaTemplateId || "").trim(),
         headerType: form.headerType,
@@ -656,17 +657,20 @@ const WhatsappTemplates = () => {
     try {
       setSyncingProvider(true);
       const res = await apiClient.post("/whatsapp/templates/sync-provider", {
-        provider: primaryProvider,
-        configId: primaryConfigId,
+        provider: isAdminOrDevOps() ? primaryProvider : undefined,
+        configId: isAdminOrDevOps() ? primaryConfigId : undefined,
       });
-      toast.success(res?.data?.message || `WhatsApp templates synchronized from ${primaryProvider ? primaryProvider.toUpperCase() : "primary gateway"} successfully!`);
+      toast.success(
+        res?.data?.message ||
+          `WhatsApp templates synchronized${isAdminOrDevOps() && primaryProvider ? ` from ${primaryProvider.toUpperCase()}` : ""} successfully!`
+      );
       fetchTemplates();
     } catch (err) {
       const message = err?.response?.data?.message || err?.message;
       toast.error(
         message
           ? `Template sync failed: ${message}`
-          : `Template sync failed. Check the ${primaryProvider ? primaryProvider.toUpperCase() : "primary provider"} API settings and backend logs.`
+          : `Template sync failed. Check ${isAdminOrDevOps() && primaryProvider ? `the ${primaryProvider.toUpperCase()} API settings` : "your WhatsApp gateway configuration"} and try again.`
       );
     } finally {
       setSyncingProvider(false);

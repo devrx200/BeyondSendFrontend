@@ -26,6 +26,8 @@ import {
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import apiClient, { getApiResponseData } from "@apiService";
+import { isAdminOrDevOps } from "../../../utilities/authRole";
+import ChannelAccountsSwitcher from "../../../components/common/ChannelAccountsSwitcher";
 
 const numberFormatter = new Intl.NumberFormat("en-IN");
 
@@ -49,16 +51,18 @@ const WhatsappDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const requestDashboard = useCallback(async () => {
-    const response = await apiClient.get("/whatsapp/analytics/dashboard");
+  const requestDashboard = useCallback(async (syncProfile = false) => {
+    const response = await apiClient.get("/whatsapp/analytics/dashboard", {
+      params: syncProfile ? { sync: "1" } : undefined,
+    });
     return getApiResponseData(response) || null;
   }, []);
 
-  const fetchDashboard = useCallback(async () => {
+  const fetchDashboard = useCallback(async (syncProfile = false) => {
     setLoading(true);
     setError("");
     try {
-      setDashboard(await requestDashboard());
+      setDashboard(await requestDashboard(syncProfile));
     } catch (requestError) {
       setError(
         requestError?.response?.data?.message ||
@@ -123,15 +127,25 @@ const WhatsappDashboard = () => {
             {health && health.status === "CONNECTED" ? (
               <Badge color="light" className="text-dark fw-bold px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
                 <FaCheckCircle className="text-success" size={13} />
-                <span>{health.provider || "WhatsApp Gateway"}{health.senderNumber ? ` · +${health.senderNumber}` : ""} · Connected</span>
+                <span>
+                  {isAdminOrDevOps() && health.provider
+                    ? health.provider
+                    : health.verifiedName || "WhatsApp Business"}
+                  {health.senderNumber ? ` · +${health.senderNumber}` : ""} · Connected
+                </span>
               </Badge>
-            ) : (
-              <Link to="/authorized/account-configs/communication" className="badge bg-warning text-dark text-decoration-none px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
+            ) : isAdminOrDevOps() ? (
+              <Link to="/authorized/config/communication" className="badge bg-warning text-dark text-decoration-none px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
                 <FaExclamationTriangle size={12} />
                 <span>Configure WhatsApp Gateway</span>
               </Link>
+            ) : (
+              <Badge color="warning" className="text-dark fw-semibold px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
+                <FaExclamationTriangle size={12} />
+                <span>WhatsApp Gateway Pending Activation</span>
+              </Badge>
             )}
-            <Button color="light" outline onClick={fetchDashboard} disabled={loading} className="fw-semibold">
+            <Button color="light" outline onClick={() => fetchDashboard(true)} disabled={loading} className="fw-semibold">
               {loading ? <Spinner size="sm" /> : <FaSyncAlt className="me-1" />}
               Refresh
             </Button>
@@ -214,6 +228,13 @@ const WhatsappDashboard = () => {
               </div>
             </CardBody>
           </Card>
+        </Col>
+        <Col xs="12">
+          <ChannelAccountsSwitcher
+            channel="whatsapp"
+            title="WhatsApp Accounts · Reconnect & Primary Selection"
+            onPrimaryChanged={() => fetchDashboard(false)}
+          />
         </Col>
         <Col xs="12">
           <Card className="border-0 shadow-sm rounded-3">

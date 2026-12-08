@@ -7,13 +7,14 @@ import {
   FaSlidersH, FaSave, FaUndo, FaSyncAlt, FaBell, FaPalette, FaBuilding,
   FaShieldAlt, FaGlobe, FaUser, FaIdBadge, FaLock, FaUnlock, FaCheckCircle,
   FaBriefcase, FaEnvelope, FaPhoneAlt, FaKey, FaCogs, FaSearch, FaUserTie,
-  FaTimes, FaExternalLinkAlt, FaCheck, FaExclamationTriangle
+  FaTimes, FaExternalLinkAlt, FaCheck, FaExclamationTriangle, FaPlug
 } from "react-icons/fa";
 import { useParams, useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import apiClient, { BASE_HOST } from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "@/utilities/WPToast";
 import { PageLoader } from "@/components";
 import { useLanguage } from "@/contexts/LanguageContext";
+import ChannelAccountsSwitcher from "@/components/common/ChannelAccountsSwitcher";
 
 const LOCALES = [
   { value: "en", label: "English" },
@@ -418,6 +419,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
   const tabs = [
     { id: "profile", label: isHindi ? "प्रोफ़ाइल विवरण" : "Profile Details", icon: FaUser },
+    { id: "accounts", label: isHindi ? "चैनल अकाउंट्स" : "Channel Accounts", icon: FaPlug },
     { id: "general", label: isHindi ? "सामान्य" : "General", icon: FaGlobe },
     { id: "notifications", label: isHindi ? "सूचनाएं" : "Notifications", icon: FaBell },
     { id: "branding", label: isHindi ? "ब्रांडिंग" : "Branding", icon: FaPalette },
@@ -1403,6 +1405,14 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                 </Alert>
               </Col>
             </Row>
+          )}
+
+          {/* ════════ TAB: CONNECTED CHANNEL ACCOUNTS & PRIMARY SELECTION ════════ */}
+          {tab === "accounts" && (
+            <ChannelAccountsSwitcher
+              userId={effectiveUserId}
+              title={isHindi ? "चैनल अकाउंट्स और प्राइमरी चयन" : "Connected Channel Accounts & Primary Selection"}
+            />
           )}
         </CardBody>
       </Card>

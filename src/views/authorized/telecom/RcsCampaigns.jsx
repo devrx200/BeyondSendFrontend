@@ -11,6 +11,7 @@ import {
 } from "react-icons/fa";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
+import { isAdminOrDevOps } from "../../../utilities/authRole";
 import { PageLoader } from "@/components";
 
 const RcsCampaigns = () => {
@@ -185,16 +186,20 @@ const RcsCampaigns = () => {
               <FaComments size={26} className="text-white" />
             </div>
             <div>
-              <h3 className="adm-page-title mb-1 text-white fw-bold">JioCX &amp; Google RCS Bulk Campaigns</h3>
+              <h3 className="adm-page-title mb-1 text-white fw-bold">
+                {isAdminOrDevOps() ? "JioCX & Google RCS Bulk Campaigns" : "RCS Bulk Campaigns"}
+              </h3>
               <p className="adm-page-subtitle mb-0 text-white-50" style={{ fontSize: "13.5px" }}>
-                Reliance JioCX &amp; Google RBM verified rich business messaging, interactive carousels, action buttons, and live delivery metrics
+                {isAdminOrDevOps()
+                  ? "Reliance JioCX & Google RBM verified rich business messaging, interactive carousels, action buttons, and live delivery metrics"
+                  : "Verified rich business messaging, interactive carousels, action buttons, and live delivery metrics"}
               </p>
             </div>
           </div>
           <div className="d-flex align-items-center gap-2">
             <Badge color="light" className="text-dark fw-bold px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
               <FaCheckCircle className="text-success" size={13} />
-              <span>JioCX RCS &amp; Google RBM · Active</span>
+              <span>{isAdminOrDevOps() ? "JioCX RCS & Google RBM · Active" : "RCS Business · Active"}</span>
             </Badge>
             <Button
               color="light"

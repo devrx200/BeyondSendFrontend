@@ -8,6 +8,7 @@ import {
   FaReply, FaMobileAlt, FaSyncAlt
 } from "react-icons/fa";
 import apiClient, { getApiResponseData } from "@apiService";
+import { isAdminOrDevOps } from "../../../utilities/authRole";
 
 const initialResponses = [
   {
@@ -97,13 +98,15 @@ const RcsResponses = () => {
             <div>
               <h5 className="fw-bold mb-0 text-white">RCS Interactive User Responses</h5>
               <small className="text-white-50" style={{ fontSize: "12px" }}>
-                Real-time stream of chip clicks, call actions, and text replies from Google Messages RCS users via JioCX &amp; Google RBM
+                {isAdminOrDevOps()
+                  ? "Real-time stream of chip clicks, call actions, and text replies from Google Messages RCS users via JioCX & Google RBM"
+                  : "Real-time stream of chip clicks, call actions, and text replies from RCS Business Messaging users"}
               </small>
             </div>
           </div>
           <div className="d-flex align-items-center gap-2">
             <Badge color="info" className="py-2 px-3 rounded-pill fw-semibold d-flex align-items-center gap-1.5">
-              <FaCheckCircle size={11} /> JioCX &amp; Google RBM Stream Active
+              <FaCheckCircle size={11} /> {isAdminOrDevOps() ? "JioCX & Google RBM Stream Active" : "RCS Stream Active"}
             </Badge>
             <Button
               color="light"

@@ -14,6 +14,7 @@ import {
 import * as XLSX from "xlsx";
 import apiClient, { getApiResponseData } from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
+import { isAdminOrDevOps } from "../../../utilities/authRole";
 import { PageLoader } from "@/components";
 
 const WhatsappCampaigns = () => {
@@ -271,21 +272,25 @@ const WhatsappCampaigns = () => {
               ? `Direct Numbers (${effectiveRecipientCount})`
               : `Selected Contacts (${selectedIndividualIds.length})`;
 
-      const res = await apiClient.post("/whatsapp/campaigns/create", {
-        name: form.name.trim(),
-        category: form.category,
-        templateId: form.wabaTemplateId,
-        templateParameters: form.templateParameters,
-        configId: primaryAccount?.configId || undefined,
-        audienceName: calculatedAudienceName || "WhatsApp Audience",
-        listId: targetMode === "GROUP" ? form.listId : undefined,
-        contactIds: targetMode === "INDIVIDUAL" ? selectedIndividualIds : undefined,
-        contacts,
-        scheduleType: form.scheduleType,
-        scheduledFor: form.scheduleType === "SCHEDULED"
-          ? new Date(form.scheduledFor).toISOString()
-          : undefined
-      });
+      const res = await apiClient.post(
+        "/whatsapp/campaigns/create",
+        {
+          name: form.name.trim(),
+          category: form.category,
+          templateId: form.wabaTemplateId,
+          templateParameters: form.templateParameters,
+          configId: primaryAccount?.configId || undefined,
+          audienceName: calculatedAudienceName || "WhatsApp Audience",
+          listId: targetMode === "GROUP" ? form.listId : undefined,
+          contactIds: targetMode === "INDIVIDUAL" ? selectedIndividualIds : undefined,
+          contacts,
+          scheduleType: form.scheduleType,
+          scheduledFor: form.scheduleType === "SCHEDULED"
+            ? new Date(form.scheduledFor).toISOString()
+            : undefined
+        },
+        { timeout: 120000 }
+      );
 
       toast.success(res?.data?.message || "WhatsApp campaign created successfully!");
       setModal(false);
@@ -703,7 +708,7 @@ const WhatsappCampaigns = () => {
                       <div className="form-control form-control-sm bg-light d-flex align-items-center justify-content-between gap-2">
                         <span className={primaryAccount?.senderNumber ? "text-dark" : "text-danger"}>
                           {primaryAccount?.senderNumber || "Sender number not configured"}
-                          {primaryAccount?.configName ? ` · ${primaryAccount.configName}` : ""}
+                          {isAdminOrDevOps() && primaryAccount?.configName ? ` · ${primaryAccount.configName}` : ""}
                         </span>
                         <Badge
                           color={primaryAccount?.credentialsConfigured ? "success" : "warning"}

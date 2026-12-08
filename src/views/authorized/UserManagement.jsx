@@ -2290,32 +2290,34 @@ const UserManagement = () => {
             {/* Direct Configuration Hub Jump Cards */}
             <h6 className="fw-bold text-dark small text-uppercase mb-2">Connected Management Modules</h6>
             <Row className="g-2">
-              <Col md={4}>
-                <Card className="border shadow-sm h-100 hover-shadow transition-all bg-white">
-                  <CardBody className="p-3 d-flex flex-column justify-content-between">
-                    <div>
-                      <div className="d-flex align-items-center gap-2 text-primary mb-1">
-                        <FaCogs size={16} />
-                        <strong className="text-dark small">Communication Gateways</strong>
+              {(isAdmin || isDevOps) && (
+                <Col md={4}>
+                  <Card className="border shadow-sm h-100 hover-shadow transition-all bg-white">
+                    <CardBody className="p-3 d-flex flex-column justify-content-between">
+                      <div>
+                        <div className="d-flex align-items-center gap-2 text-primary mb-1">
+                          <FaCogs size={16} />
+                          <strong className="text-dark small">Communication Gateways</strong>
+                        </div>
+                        <p className="text-muted small mb-3" style={{ fontSize: "11.5px" }}>
+                          Configure Jio RCS, Meta WhatsApp, Mobiglitz DLT route keys, and SMTP server.
+                        </p>
                       </div>
-                      <p className="text-muted small mb-3" style={{ fontSize: "11.5px" }}>
-                        Configure Jio RCS, Meta WhatsApp, Mobiglitz DLT route keys, and SMTP server.
-                      </p>
-                    </div>
-                    <Button
-                      color="primary"
-                      size="sm"
-                      className="w-100 fw-semibold d-flex align-items-center justify-content-center gap-1"
-                      onClick={() => {
-                        setHubModal(false);
-                        navigate(`/authorized/config/communication/${encryptUserId(hubUser._id)}`);
-                      }}
-                    >
-                      Configure Gateways <FaExternalLinkAlt size={10} />
-                    </Button>
-                  </CardBody>
-                </Card>
-              </Col>
+                      <Button
+                        color="primary"
+                        size="sm"
+                        className="w-100 fw-semibold d-flex align-items-center justify-content-center gap-1"
+                        onClick={() => {
+                          setHubModal(false);
+                          navigate(`/authorized/config/communication/${encryptUserId(hubUser._id)}`);
+                        }}
+                      >
+                        Configure Gateways <FaExternalLinkAlt size={10} />
+                      </Button>
+                    </CardBody>
+                  </Card>
+                </Col>
+              )}
 
               <Col md={4}>
                 <Card className="border shadow-sm h-100 hover-shadow transition-all bg-white">

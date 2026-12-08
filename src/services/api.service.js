@@ -13,7 +13,7 @@ let isRedirecting = false;
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 20000,
+  timeout: 90000,
   headers: {
     'Content-Type': 'application/json',
   },
