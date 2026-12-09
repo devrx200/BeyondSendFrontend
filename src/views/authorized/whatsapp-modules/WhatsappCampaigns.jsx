@@ -42,6 +42,19 @@ const WhatsappCampaigns = () => {
   const [directNumbersText, setDirectNumbersText] = useState("");
   const [contactSearchTerm, setContactSearchTerm] = useState("");
   const [templateSearch, setTemplateSearch] = useState("");
+  const [jsonPasteText, setJsonPasteText] = useState("");
+  const [showJsonPaste, setShowJsonPaste] = useState(false);
+
+  // Real-Time Delivery Report Modal State
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportCampaignId, setReportCampaignId] = useState("");
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportSyncing, setReportSyncing] = useState(false);
+  const [reportAutoSync, setReportAutoSync] = useState(true);
+  const [reportData, setReportData] = useState(null);
+  const [reportStatusFilter, setReportStatusFilter] = useState("ALL");
+  const [reportSearch, setReportSearch] = useState("");
+  const [reportPage, setReportPage] = useState(1);
 
   const [form, setForm] = useState({
     name: "",
@@ -53,6 +66,7 @@ const WhatsappCampaigns = () => {
     audienceName: "",
     totalRecipients: 0,
     templateParameters: [],
+    headerMediaUrl: "",
     scheduleType: "IMMEDIATE",
     scheduledFor: new Date().toISOString().slice(0, 16),
     messageBody: ""
@@ -145,12 +159,15 @@ const WhatsappCampaigns = () => {
   const handleTemplateChange = (tplId) => {
     const found = templates.find(t => String(t._id) === String(tplId) || String(t.id) === String(tplId));
     const variableCount = new Set(found?.body?.match(/\{\{\d+\}\}/g) || []).size;
+    const candidateMedia = String(found?.mediaUrl || found?.header?.mediaUrl || "").trim();
+    const defaultHttpMedia = /^https?:\/\//i.test(candidateMedia) ? candidateMedia : "";
     setForm(prev => ({
       ...prev,
       wabaTemplateId: found?._id || found?.id || "",
       selectedTemplateObj: found || null,
       messageBody: found ? (found.body || "") : "",
-      templateParameters: Array.from({ length: variableCount }, () => "")
+      templateParameters: Array.from({ length: variableCount }, () => ""),
+      headerMediaUrl: defaultHttpMedia,
     }));
   };
 
@@ -163,16 +180,84 @@ const WhatsappCampaigns = () => {
     );
   }, [templateSearch, templates]);
 
+  const normalizeParsedContactsList = useCallback((rows) => {
+    const map = new Map();
+    for (const r of rows || []) {
+      if (!r) continue;
+      if (typeof r === "string" || typeof r === "number") {
+        const phone = String(r).trim();
+        if (phone && !map.has(phone)) {
+          map.set(phone, { fullName: "", name: "", phone, mobileNumber: phone, whatsappNumber: phone });
+        }
+        continue;
+      }
+      if (typeof r === "object") {
+        const name = String(r.Name || r["Full Name"] || r.fullName || r.name || r.customerName || "").trim();
+        const phone = String(
+          r["WhatsApp Number"] ||
+            r.whatsappNumber ||
+            r.WhatsApp ||
+            r.Mobile ||
+            r.mobile ||
+            r.mobileNumber ||
+            r.Phone ||
+            r.phone ||
+            r.number ||
+            r.to ||
+            ""
+        ).trim();
+        if (phone && !map.has(phone)) {
+          map.set(phone, { fullName: name, name, phone, mobileNumber: phone, whatsappNumber: phone });
+        }
+      }
+    }
+    return Array.from(map.values());
+  }, []);
+
+  const parseJsonOrTextInput = useCallback((rawText, label = "Pasted JSON / Bulk") => {
+    const trimmed = String(rawText || "").trim();
+    if (!trimmed) {
+      setParsedCsvContacts([]);
+      return [];
+    }
+    let rows = [];
+    if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) rows = parsed;
+        else if (Array.isArray(parsed?.contacts)) rows = parsed.contacts;
+        else if (Array.isArray(parsed?.recipients)) rows = parsed.recipients;
+        else if (Array.isArray(parsed?.numbers)) rows = parsed.numbers;
+      } catch {
+        toast.error("Invalid JSON syntax. Expecting an array of phone strings or objects.");
+        return [];
+      }
+    } else {
+      rows = trimmed.split(/[\n,;\s]+/).filter(Boolean);
+    }
+    const normalized = normalizeParsedContactsList(rows);
+    setParsedCsvContacts(normalized);
+    setForm(prev => ({ ...prev, totalRecipients: normalized.length, audienceName: `${label} (${normalized.length})` }));
+    return normalized;
+  }, [normalizeParsedContactsList, toast]);
+
   const handleCsvUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     const reader = new FileReader();
-    const isExcel = file.name.endsWith(".xlsx") || file.name.endsWith(".xls");
+    const lowerName = file.name.toLowerCase();
+    const isExcel = lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls");
+    const isJson = lowerName.endsWith(".json");
 
     reader.onload = (evt) => {
       try {
         const data = evt.target.result;
+        if (isJson) {
+          const normalized = parseJsonOrTextInput(data, `JSON Import (${file.name})`);
+          toast.info(`Parsed ${normalized.length} unique numbers from ${file.name}`);
+          return;
+        }
         let rows = [];
         if (isExcel) {
           const workbook = XLSX.read(data, { type: "binary" });
@@ -182,18 +267,13 @@ const WhatsappCampaigns = () => {
           rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
         }
 
-        const normalized = rows.map(r => {
-          const name = r.Name || r["Full Name"] || r.fullName || r.name || "";
-          const phone = String(r["WhatsApp Number"] || r.WhatsApp || r.Mobile || r.Phone || r.phone || "").trim();
-          return { fullName: name, name, phone, mobileNumber: phone, whatsappNumber: phone };
-        }).filter(c => c.phone);
-
+        const normalized = normalizeParsedContactsList(rows);
         setParsedCsvContacts(normalized);
-        setForm(prev => ({ ...prev, totalRecipients: normalized.length, audienceName: `CSV Import (${file.name})` }));
+        setForm(prev => ({ ...prev, totalRecipients: normalized.length, audienceName: `File Import (${file.name})` }));
         toast.info(`Parsed ${normalized.length} contacts from ${file.name}`);
       } catch (err) {
-        console.error("Parse CSV error:", err);
-        toast.error("Failed to parse CSV file. Please check columns.");
+        console.error("Parse file error:", err);
+        toast.error("Failed to parse file. Supported formats: CSV, Excel (.xlsx/.xls), and JSON.");
       }
     };
 
@@ -201,16 +281,19 @@ const WhatsappCampaigns = () => {
     else reader.readAsText(file);
   };
 
+  const directParsedNumbers = useMemo(() => {
+    const parts = directNumbersText.split(/[\n,;\s]+/).map(p => p.trim()).filter(Boolean);
+    const unique = Array.from(new Set(parts.map(p => p.replace(/[^\d+]/g, "")).filter(p => p.replace(/\D/g, "").length >= 8)));
+    return unique;
+  }, [directNumbersText]);
+
   const effectiveRecipientCount = useMemo(() => {
     if (targetMode === "GROUP") return form.totalRecipients || 0;
     if (targetMode === "INDIVIDUAL") return selectedIndividualIds.length;
     if (targetMode === "CSV") return parsedCsvContacts.length;
-    if (targetMode === "DIRECT") {
-      const parts = directNumbersText.split(/[\n,]+/).map(p => p.trim()).filter(Boolean);
-      return parts.length;
-    }
+    if (targetMode === "DIRECT") return directParsedNumbers.length;
     return 0;
-  }, [targetMode, form.totalRecipients, selectedIndividualIds, parsedCsvContacts, directNumbersText]);
+  }, [targetMode, form.totalRecipients, selectedIndividualIds, parsedCsvContacts, directParsedNumbers]);
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -255,19 +338,16 @@ const WhatsappCampaigns = () => {
         targetMode === "CSV"
           ? parsedCsvContacts
           : targetMode === "DIRECT"
-            ? directNumbersText
-                .split(/[\n,]+/)
-                .map((phone, index) => ({
-                  fullName: `Subscriber ${index + 1}`,
-                  whatsappNumber: phone.trim()
-                }))
-                .filter((contact) => contact.whatsappNumber)
+            ? directParsedNumbers.map((phone, index) => ({
+                fullName: `Subscriber ${index + 1}`,
+                whatsappNumber: phone,
+              }))
             : undefined;
       const calculatedAudienceName =
         targetMode === "GROUP"
           ? lists.find((list) => String(list._id) === String(form.listId))?.name
           : targetMode === "CSV"
-            ? `CSV Import (${parsedCsvContacts.length})`
+            ? `Bulk Import (${parsedCsvContacts.length})`
             : targetMode === "DIRECT"
               ? `Direct Numbers (${effectiveRecipientCount})`
               : `Selected Contacts (${selectedIndividualIds.length})`;
@@ -279,6 +359,7 @@ const WhatsappCampaigns = () => {
           category: form.category,
           templateId: form.wabaTemplateId,
           templateParameters: form.templateParameters,
+          headerMediaUrl: form.headerMediaUrl?.trim() || undefined,
           configId: primaryAccount?.configId || undefined,
           audienceName: calculatedAudienceName || "WhatsApp Audience",
           listId: targetMode === "GROUP" ? form.listId : undefined,
@@ -306,6 +387,7 @@ const WhatsappCampaigns = () => {
         audienceName: "",
         totalRecipients: 0,
         templateParameters: [],
+        headerMediaUrl: "",
         scheduleType: "IMMEDIATE",
         scheduledFor: new Date().toISOString().slice(0, 16),
         messageBody: ""
@@ -348,6 +430,96 @@ const WhatsappCampaigns = () => {
       toast.error(err?.response?.data?.message || "Deletion failed");
     }
   };
+
+  const fetchCampaignReport = useCallback(async (cid, opts = {}) => {
+    const idToLoad = cid || reportCampaignId;
+    if (!idToLoad) return;
+    if (!opts.silent) setReportLoading(true);
+    try {
+      const res = await apiClient.get(`/whatsapp/campaigns/${idToLoad}/report`, {
+        params: {
+          page: opts.page ?? reportPage,
+          limit: 25,
+          status: opts.status ?? reportStatusFilter,
+          search: opts.search ?? reportSearch,
+        },
+      });
+      setReportData(getApiResponseData(res));
+    } catch (err) {
+      if (!opts.silent) {
+        toast.error(err?.response?.data?.message || "Failed to load campaign delivery report");
+      }
+    } finally {
+      if (!opts.silent) setReportLoading(false);
+    }
+  }, [reportCampaignId, reportPage, reportStatusFilter, reportSearch, toast]);
+
+  const openCampaignReport = (cid) => {
+    setReportCampaignId(cid);
+    setReportPage(1);
+    setReportStatusFilter("ALL");
+    setReportSearch("");
+    setReportModalOpen(true);
+    fetchCampaignReport(cid, { page: 1, status: "ALL", search: "" });
+  };
+
+  const handleSyncCampaignReport = async () => {
+    if (!reportCampaignId) return;
+    setReportSyncing(true);
+    try {
+      const res = await apiClient.post(`/whatsapp/campaigns/${reportCampaignId}/sync-report`, {}, {
+        params: { page: reportPage, limit: 25, status: reportStatusFilter, search: reportSearch },
+      });
+      setReportData(getApiResponseData(res));
+      toast.success(res?.data?.message || "Report synced with latest status!");
+      await fetchData();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to sync campaign report");
+    } finally {
+      setReportSyncing(false);
+    }
+  };
+
+  const handleExportReportCsv = () => {
+    const logs = reportData?.logs || [];
+    if (!logs.length) {
+      toast.warning("No log rows available to export on this page.");
+      return;
+    }
+    const header = "Phone,Name,Status,ProviderStatus,RequestOrMessageId,Time,Error\n";
+    const rows = logs.map((l) => [
+      `"${String(l.recipient || "").replace(/"/g, '""')}"`,
+      `"${String(l.recipientName || "").replace(/"/g, '""')}"`,
+      `"${String(l.status || "")}"`,
+      `"${String(l.providerStatus || "")}"`,
+      `"${String(l.providerMessageId || "")}"`,
+      `"${l.date ? new Date(l.date).toISOString() : ""}"`,
+      `"${String(l.errorMessage || "").replace(/"/g, '""')}"`,
+    ].join(",")).join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `whatsapp_report_${reportData?.campaign?.name || reportCampaignId}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  useEffect(() => {
+    if (!reportModalOpen || !reportCampaignId) return;
+    fetchCampaignReport(reportCampaignId, { silent: true });
+  }, [reportModalOpen, reportCampaignId, reportPage, reportStatusFilter, fetchCampaignReport]);
+
+  useEffect(() => {
+    const st = reportData?.campaign?.status;
+    if (!reportModalOpen || !reportAutoSync || !["QUEUED", "PROCESSING"].includes(st)) {
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      fetchCampaignReport(reportCampaignId, { silent: true });
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [reportModalOpen, reportAutoSync, reportCampaignId, reportData?.campaign?.status, fetchCampaignReport]);
 
   const filtered = campaigns.filter(c => {
     const matchesSearch = (c.name || "").toLowerCase().includes(search.toLowerCase()) ||
@@ -627,10 +799,11 @@ const WhatsappCampaigns = () => {
                             <Badge
                               color={
                                 c.status === "PROCESSING" ? "success" :
+                                (c.status === "QUEUED" ? "warning" :
                                 (c.status === "SCHEDULED" ? "info" :
                                 (c.status === "COMPLETED" ? "primary" :
                                 (c.status === "PAUSED" ? "warning" :
-                                (c.status === "FAILED" ? "danger" : "secondary"))))
+                                (c.status === "FAILED" ? "danger" : "secondary")))))
                               }
                               className="py-0.5 px-2 rounded-pill font-monospace"
                               style={{ fontSize: "10px" }}
@@ -640,7 +813,18 @@ const WhatsappCampaigns = () => {
                           </td>
                           <td className="text-center" style={{ padding: "8px 10px" }}>
                             <div className="d-inline-flex gap-1 align-items-center">
-                              {["PROCESSING", "SCHEDULED", "PAUSED"].includes(c.status) && (
+                              <Button
+                                size="sm"
+                                color="info"
+                                outline
+                                className="px-2 py-0.5 fw-semibold d-flex align-items-center gap-1"
+                                style={{ fontSize: "11px" }}
+                                title="View real-time per-number delivery report & sync status"
+                                onClick={() => openCampaignReport(c._id)}
+                              >
+                                <FaChartBar size={10} /> Report
+                              </Button>
+                              {["PROCESSING", "SCHEDULED", "PAUSED"].includes(c.status) && c.queueMode === "BULK_GATEWAY" && (
                                 <Button
                                   size="sm"
                                   color="light"
@@ -771,7 +955,7 @@ const WhatsappCampaigns = () => {
                       style={{ fontSize: "11px" }}
                       onClick={() => setTargetMode("CSV")}
                     >
-                      <FaFileImport size={11} /> Import CSV ({parsedCsvContacts.length})
+                      <FaFileImport size={11} /> CSV / Excel / JSON ({parsedCsvContacts.length})
                     </Button>
                     <Button
                       type="button"
@@ -781,7 +965,7 @@ const WhatsappCampaigns = () => {
                       style={{ fontSize: "11px" }}
                       onClick={() => setTargetMode("DIRECT")}
                     >
-                      <FaMobileAlt size={11} /> Direct Numbers
+                      <FaMobileAlt size={11} /> Direct Numbers ({directParsedNumbers.length})
                     </Button>
                   </div>
 
@@ -858,13 +1042,39 @@ const WhatsappCampaigns = () => {
                           </tbody>
                         </Table>
                       </div>
-                      <small className="text-success fw-semibold d-block mt-1" style={{ fontSize: "11px" }}>
-                        {selectedIndividualIds.length} contact(s) selected
-                      </small>
+                      <div className="d-flex justify-content-between align-items-center mt-1">
+                        <small className="text-success fw-semibold" style={{ fontSize: "11px" }}>
+                          {selectedIndividualIds.length} contact(s) selected
+                        </small>
+                        <div className="d-flex gap-2">
+                          <Button
+                            type="button"
+                            color="link"
+                            size="sm"
+                            className="p-0 text-primary fw-semibold"
+                            style={{ fontSize: "11px" }}
+                            onClick={() => setSelectedIndividualIds(filteredIndividualContacts.map(c => c._id))}
+                          >
+                            Select All
+                          </Button>
+                          {selectedIndividualIds.length > 0 && (
+                            <Button
+                              type="button"
+                              color="link"
+                              size="sm"
+                              className="p-0 text-danger fw-semibold"
+                              style={{ fontSize: "11px" }}
+                              onClick={() => setSelectedIndividualIds([])}
+                            >
+                              Clear
+                            </Button>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   )}
 
-                  {/* MODE 3: CSV IMPORT */}
+                  {/* MODE 3: CSV / EXCEL / JSON IMPORT */}
                   {targetMode === "CSV" && (
                     <div>
                       <div
@@ -872,22 +1082,52 @@ const WhatsappCampaigns = () => {
                         style={{ borderStyle: "dashed", borderColor: "#cbd5e1" }}
                       >
                         <FaFileImport size={18} className="text-success mb-1" />
-                        <p className="fw-bold text-dark small mb-1" style={{ fontSize: "11.5px" }}>Upload CSV / Excel with WhatsApp Numbers</p>
+                        <p className="fw-bold text-dark small mb-1" style={{ fontSize: "11.5px" }}>
+                          Upload CSV, Excel (.xlsx/.xls), or JSON (.json)
+                        </p>
                         <input
                           type="file"
-                          accept=".csv, .xlsx, .xls"
+                          accept=".csv, .xlsx, .xls, .json, application/json"
                           onChange={handleCsvUpload}
                           className="d-none"
                           id="modalCsvUpload"
                         />
-                        <Label for="modalCsvUpload" className="btn btn-outline-success btn-sm py-0.5 px-3 fw-bold mb-0" style={{ fontSize: "11px" }}>
-                          Browse File
-                        </Label>
+                        <div className="d-flex justify-content-center gap-2 flex-wrap">
+                          <Label for="modalCsvUpload" className="btn btn-outline-success btn-sm py-0.5 px-3 fw-bold mb-0" style={{ fontSize: "11px" }}>
+                            Browse CSV / Excel / JSON
+                          </Label>
+                          <Button
+                            type="button"
+                            color="light"
+                            size="sm"
+                            className="border py-0.5 px-2.5 fw-semibold"
+                            style={{ fontSize: "11px" }}
+                            onClick={() => setShowJsonPaste((prev) => !prev)}
+                          >
+                            {showJsonPaste ? "Hide Paste Box" : "Paste JSON / Bulk"}
+                          </Button>
+                        </div>
                       </div>
+                      {showJsonPaste && (
+                        <div className="mt-2">
+                          <Input
+                            type="textarea"
+                            rows={3}
+                            placeholder='Paste JSON e.g. ["919977679866","919826109650"] or [{"phone":"919977679866","name":"User"}]'
+                            value={jsonPasteText}
+                            onChange={(e) => {
+                              setJsonPasteText(e.target.value);
+                              parseJsonOrTextInput(e.target.value, "JSON Paste");
+                            }}
+                            className="font-monospace"
+                            style={{ fontSize: "11.5px" }}
+                          />
+                        </div>
+                      )}
                       {parsedCsvContacts.length > 0 && (
                         <div className="mt-1.5 text-success small fw-semibold" style={{ fontSize: "11px" }}>
                           <FaCheck size={10} className="me-1" />
-                          {parsedCsvContacts.length} numbers ready for broadcast!
+                          {parsedCsvContacts.length} unique numbers ready for queued dispatch!
                         </div>
                       )}
                     </div>
@@ -899,14 +1139,14 @@ const WhatsappCampaigns = () => {
                       <Input
                         type="textarea"
                         rows={2}
-                        placeholder="Type or paste WhatsApp numbers separated by commas or lines"
+                        placeholder="Enter mobile numbers separated by spaces, commas, or new lines (e.g. 919977679866 919826109650 916268071125)"
                         value={directNumbersText}
                         onChange={(e) => setDirectNumbersText(e.target.value)}
                         className="font-monospace"
-                        style={{ fontSize: "11px" }}
+                        style={{ fontSize: "11.5px" }}
                       />
-                      <small className="text-muted d-block mt-0.5" style={{ fontSize: "10.5px" }}>
-                        {effectiveRecipientCount} valid number(s) entered
+                      <small className="text-success fw-semibold d-block mt-0.5" style={{ fontSize: "10.5px" }}>
+                        {effectiveRecipientCount} valid unique number(s) entered
                       </small>
                     </div>
                   )}
@@ -958,6 +1198,36 @@ const WhatsappCampaigns = () => {
                     placeholder="Select an approved template to view its content"
                   />
                 </FormGroup>
+
+                {["IMAGE", "VIDEO", "DOCUMENT"].includes(
+                  String(
+                    form.selectedTemplateObj?.headerType ||
+                      form.selectedTemplateObj?.header?.type ||
+                      ""
+                  ).toUpperCase()
+                ) && (
+                  <FormGroup className="mb-2">
+                    <Label className="fw-bold small text-dark mb-1">
+                      Header Media URL (
+                      {String(
+                        form.selectedTemplateObj?.headerType ||
+                          form.selectedTemplateObj?.header?.type
+                      ).toUpperCase()}
+                      ) *
+                    </Label>
+                    <Input
+                      type="url"
+                      bsSize="sm"
+                      placeholder="https://example.com/banner.jpg"
+                      value={form.headerMediaUrl}
+                      onChange={(e) => setForm({ ...form, headerMediaUrl: e.target.value })}
+                      required
+                    />
+                    <small className="text-muted" style={{ fontSize: "10.5px" }}>
+                      Required for media-header templates (must be a public HTTPS file link).
+                    </small>
+                  </FormGroup>
+                )}
 
                 {form.templateParameters.map((value, index) => (
                   <FormGroup className="mb-2" key={`${form.wabaTemplateId}-${index}`}>
@@ -1069,6 +1339,255 @@ const WhatsappCampaigns = () => {
             </Button>
           </ModalFooter>
         </Form>
+      </Modal>
+
+      {/* ══════════════════════════════════════════════════════════
+          MODAL: REAL-TIME PER-NUMBER CAMPAIGN DELIVERY REPORT
+      ══════════════════════════════════════════════════════════ */}
+      <Modal isOpen={reportModalOpen} toggle={() => setReportModalOpen(false)} centered size="xl">
+        <ModalHeader toggle={() => setReportModalOpen(false)} className="bg-dark text-white py-2.5 px-3">
+          <div className="d-flex align-items-center gap-2">
+            <FaChartBar className="text-info" />
+            <span>Live Delivery Report — {reportData?.campaign?.name || "Campaign"}</span>
+          </div>
+        </ModalHeader>
+        <ModalBody className="p-3 bg-light">
+          {reportLoading && !reportData ? (
+            <div className="text-center py-5">
+              <Spinner color="success" />
+              <p className="text-muted small mt-2 mb-0">Loading per-number delivery logs...</p>
+            </div>
+          ) : (
+            <>
+              {/* SUMMARY BAR */}
+              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div className="d-flex align-items-center gap-2 flex-wrap">
+                  <Badge color="dark" className="font-monospace px-2.5 py-1">
+                    Sender: {reportData?.campaign?.senderId || "—"}
+                  </Badge>
+                  <Badge color="secondary" className="font-monospace px-2.5 py-1">
+                    Queue: {reportData?.summary?.queueMode || reportData?.campaign?.queueMode || "DIRECT"}
+                  </Badge>
+                  <Badge
+                    color={
+                      reportData?.campaign?.status === "COMPLETED"
+                        ? "primary"
+                        : reportData?.campaign?.status === "FAILED"
+                          ? "danger"
+                          : "success"
+                    }
+                    className="px-2.5 py-1"
+                  >
+                    Status: {reportData?.campaign?.status || "PROCESSING"}
+                  </Badge>
+                </div>
+
+                <div className="d-flex align-items-center gap-2">
+                  <label className="small text-muted d-flex align-items-center gap-1 mb-0" style={{ cursor: "pointer" }}>
+                    <Input
+                      type="checkbox"
+                      checked={reportAutoSync}
+                      onChange={(e) => setReportAutoSync(e.target.checked)}
+                    />
+                    Auto-refresh (6s)
+                  </label>
+                  <Button
+                    color="light"
+                    size="sm"
+                    className="border fw-semibold d-flex align-items-center gap-1"
+                    onClick={handleExportReportCsv}
+                  >
+                    Export CSV
+                  </Button>
+                  <Button
+                    color="primary"
+                    size="sm"
+                    className="fw-semibold d-flex align-items-center gap-1"
+                    onClick={handleSyncCampaignReport}
+                    disabled={reportSyncing}
+                  >
+                    {reportSyncing ? <Spinner size="sm" /> : <FaSyncAlt size={11} />}
+                    <span>Sync Report</span>
+                  </Button>
+                </div>
+              </div>
+
+              {/* 6 LIVE METRIC TILES */}
+              <Row className="g-2 mb-3">
+                {[
+                  { label: "Total Numbers", val: reportData?.summary?.totalRecipients || 0, color: "dark" },
+                  { label: "Sent / Submitted", val: reportData?.summary?.sent || 0, color: "primary" },
+                  { label: "Pending / Queue", val: reportData?.summary?.remaining || 0, color: "warning" },
+                  { label: "Delivered", val: reportData?.summary?.delivered || 0, color: "success" },
+                  { label: "Read", val: reportData?.summary?.read || 0, color: "info" },
+                  { label: "Failed", val: reportData?.summary?.failed || 0, color: "danger" },
+                ].map((m) => (
+                  <Col xs={6} sm={4} md={2} key={m.label}>
+                    <Card className="border-0 shadow-xs text-center h-100">
+                      <CardBody className="p-2">
+                        <div className={`fw-bold fs-5 text-${m.color}`}>{Number(m.val).toLocaleString()}</div>
+                        <small className="text-muted" style={{ fontSize: "11px" }}>{m.label}</small>
+                      </CardBody>
+                    </Card>
+                  </Col>
+                ))}
+              </Row>
+
+              {/* FILTERS & SEARCH */}
+              <Row className="g-2 mb-2 align-items-center">
+                <Col sm={6}>
+                  <InputGroup size="sm">
+                    <InputGroupText className="bg-white">
+                      <FaSearch size={11} />
+                    </InputGroupText>
+                    <Input
+                      placeholder="Search by phone number or request ID..."
+                      value={reportSearch}
+                      onChange={(e) => setReportSearch(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          setReportPage(1);
+                          fetchCampaignReport(reportCampaignId, { page: 1, search: e.target.value });
+                        }
+                      }}
+                    />
+                    <Button
+                      color="light"
+                      className="border"
+                      onClick={() => {
+                        setReportPage(1);
+                        fetchCampaignReport(reportCampaignId, { page: 1, search: reportSearch });
+                      }}
+                    >
+                      Search
+                    </Button>
+                  </InputGroup>
+                </Col>
+                <Col sm={4}>
+                  <Input
+                    type="select"
+                    bsSize="sm"
+                    value={reportStatusFilter}
+                    onChange={(e) => {
+                      setReportStatusFilter(e.target.value);
+                      setReportPage(1);
+                    }}
+                  >
+                    <option value="ALL">All Statuses</option>
+                    <option value="QUEUED">Queued</option>
+                    <option value="SENT">Sent / Processing</option>
+                    <option value="DELIVERED">Delivered</option>
+                    <option value="READ">Read</option>
+                    <option value="FAILED">Failed</option>
+                  </Input>
+                </Col>
+                <Col sm={2} className="text-end small text-muted">
+                  {(reportData?.pagination?.total || 0).toLocaleString()} logs
+                </Col>
+              </Row>
+
+              {/* PER-NUMBER REPORT TABLE */}
+              <div className="table-responsive bg-white rounded border" style={{ maxHeight: "340px", overflowY: "auto" }}>
+                <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "12px" }}>
+                  <thead className="table-light sticky-top">
+                    <tr>
+                      <th>#</th>
+                      <th>Recipient Number</th>
+                      <th>Name</th>
+                      <th>Status</th>
+                      <th>Request / Message ID</th>
+                      <th>Time</th>
+                      <th>Gateway Status / Error</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(reportData?.logs || []).length === 0 ? (
+                      <tr>
+                        <td colSpan="7" className="text-center text-muted py-4">
+                          No recipient log entries match the selected filter.
+                        </td>
+                      </tr>
+                    ) : (
+                      (reportData?.logs || []).map((row, idx) => (
+                        <tr key={row._id || idx}>
+                          <td className="text-muted">{((reportPage - 1) * 25) + idx + 1}</td>
+                          <td className="font-monospace fw-semibold text-dark">{row.recipient}</td>
+                          <td className="text-muted">{row.recipientName || "—"}</td>
+                          <td>
+                            <Badge
+                              color={
+                                row.status === "DELIVERED"
+                                  ? "success"
+                                  : row.status === "READ"
+                                    ? "info"
+                                    : row.status === "SENT"
+                                      ? "primary"
+                                      : row.status === "QUEUED"
+                                        ? "warning"
+                                        : "danger"
+                              }
+                              pill
+                              style={{ fontSize: "10px" }}
+                            >
+                              {row.status}
+                            </Badge>
+                          </td>
+                          <td className="font-monospace text-muted" style={{ fontSize: "11px" }}>
+                            {row.providerMessageId || "—"}
+                          </td>
+                          <td className="text-muted" style={{ fontSize: "11px" }}>
+                            {row.date ? new Date(row.date).toLocaleString() : "—"}
+                          </td>
+                          <td className="small">
+                            {row.errorMessage ? (
+                              <span className="text-danger">{row.errorMessage}</span>
+                            ) : (
+                              <span className="text-muted">{row.providerStatus || "submitted"}</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </Table>
+              </div>
+
+              {/* PAGINATION */}
+              {(reportData?.pagination?.totalPages || 1) > 1 && (
+                <div className="d-flex justify-content-between align-items-center mt-2">
+                  <small className="text-muted">
+                    Page {reportPage} of {reportData.pagination.totalPages}
+                  </small>
+                  <div className="d-flex gap-2">
+                    <Button
+                      size="sm"
+                      color="light"
+                      className="border"
+                      disabled={reportPage <= 1}
+                      onClick={() => setReportPage((p) => Math.max(1, p - 1))}
+                    >
+                      Prev
+                    </Button>
+                    <Button
+                      size="sm"
+                      color="light"
+                      className="border"
+                      disabled={reportPage >= reportData.pagination.totalPages}
+                      onClick={() => setReportPage((p) => p + 1)}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </ModalBody>
+        <ModalFooter className="bg-white py-2 px-3">
+          <Button color="secondary" outline size="sm" onClick={() => setReportModalOpen(false)}>
+            Close
+          </Button>
+        </ModalFooter>
       </Modal>
     </div>
   );
