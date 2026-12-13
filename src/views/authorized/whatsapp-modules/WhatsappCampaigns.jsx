@@ -9,20 +9,22 @@ import {
   FaWhatsapp, FaPlus, FaSearch, FaPlay, FaPause,
   FaCheckCircle, FaClock, FaChartBar, FaTrash, FaCheck,
   FaSyncAlt, FaUsers, FaUser, FaFileImport,
-  FaMobileAlt, FaLayerGroup, FaPaperPlane
+  FaMobileAlt, FaLayerGroup, FaPaperPlane, FaImage, FaUpload
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
-import apiClient, { getApiResponseData } from "@apiService";
+import apiClient, { BASE_HOST, getApiResponseData } from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { isAdminOrDevOps } from "../../../utilities/authRole";
 import { PageLoader } from "@/components";
 
 const WhatsappCampaigns = () => {
+  const MAX_CAMPAIGN_RECIPIENTS = 250000;
   const { toasts, toast } = useToast();
 
   const [campaigns, setCampaigns] = useState([]);
   const [lists, setLists] = useState([]);
   const [allContacts, setAllContacts] = useState([]);
+  const [allEligibleContactsCount, setAllEligibleContactsCount] = useState(0);
   const [templates, setTemplates] = useState([]);
   const [primaryAccount, setPrimaryAccount] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -38,6 +40,8 @@ const WhatsappCampaigns = () => {
 
   // Selection states
   const [selectedIndividualIds, setSelectedIndividualIds] = useState([]);
+  const [allEligibleContactsSelected, setAllEligibleContactsSelected] = useState(false);
+  const [excludedContactIds, setExcludedContactIds] = useState([]);
   const [parsedCsvContacts, setParsedCsvContacts] = useState([]);
   const [directNumbersText, setDirectNumbersText] = useState("");
   const [contactSearchTerm, setContactSearchTerm] = useState("");
@@ -55,6 +59,8 @@ const WhatsappCampaigns = () => {
   const [reportStatusFilter, setReportStatusFilter] = useState("ALL");
   const [reportSearch, setReportSearch] = useState("");
   const [reportPage, setReportPage] = useState(1);
+  const [mediaLibraryOpen, setMediaLibraryOpen] = useState(false);
+  const [mediaLibraryFiles, setMediaLibraryFiles] = useState([]);
 
   const [form, setForm] = useState({
     name: "",
@@ -72,20 +78,51 @@ const WhatsappCampaigns = () => {
     messageBody: ""
   });
 
+  const refreshCampaignList = useCallback(async () => {
+    try {
+      const response = await apiClient.get("/whatsapp/campaigns/list");
+      const data = getApiResponseData(response);
+      setCampaigns(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Refresh WhatsApp campaigns error:", error);
+    }
+  }, []);
+
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const [cmpRes, listRes, tplRes, conRes] = await Promise.all([
-        apiClient.get("/whatsapp/campaigns/list", { params: { syncProvider: true } }),
-        apiClient.get("/contact-lists/list", { params: { channel: "WHATSAPP" } }),
+        apiClient.get("/whatsapp/campaigns/list"),
+        apiClient.get("/contact-lists/list", {
+          params: { channel: "WHATSAPP", accountScope: true, limit: 100 },
+        }),
         apiClient.get("/whatsapp/templates/list", {
           params: { status: "APPROVED", limit: "ALL" }
         }),
-        apiClient.get("/contacts/list", { params: { channel: "WHATSAPP", limit: 200 } })
+        apiClient.get("/contacts/list", {
+          params: {
+            channel: "WHATSAPP",
+            eligibleOnly: true,
+            accountScope: true,
+            limit: 100,
+          },
+        })
       ]);
 
       const cmpData = getApiResponseData(cmpRes);
-      const listData = getApiResponseData(listRes);
+      let listData = getApiResponseData(listRes);
+      let nextCursor = listRes?.pageInfo?.nextCursor;
+      while (listRes?.pageInfo?.hasMore && nextCursor) {
+        const nextPage = await apiClient.get("/contact-lists/list", {
+          params: { channel: "WHATSAPP", accountScope: true, limit: 100, cursor: nextCursor },
+        });
+        const nextLists = getApiResponseData(nextPage);
+        if (Array.isArray(nextLists)) {
+          listData = [...(Array.isArray(listData) ? listData : []), ...nextLists];
+        }
+        nextCursor = nextPage?.pageInfo?.nextCursor;
+        if (!nextPage?.pageInfo?.hasMore) break;
+      }
       const tplData = getApiResponseData(tplRes);
       const conData = getApiResponseData(conRes);
       const templateResponse =
@@ -98,11 +135,8 @@ const WhatsappCampaigns = () => {
       const provider = String(templateResponse?.primaryProvider || "").toLowerCase();
 
       setCampaigns(Array.isArray(cmpData) ? cmpData : []);
-      const metricWarnings = cmpRes?.warnings?.providerMetrics || [];
-      if (metricWarnings.length) {
-        toast.error(`Campaign metrics could not be refreshed: ${metricWarnings.join("; ")}`);
-      }
       setLists(Array.isArray(listData) ? listData : []);
+      setAllEligibleContactsCount(Number(conRes?.pagination?.total) || 0);
       setPrimaryAccount({
         configId,
         configName: templateResponse?.primaryConfigName || "",
@@ -146,6 +180,15 @@ const WhatsappCampaigns = () => {
     return () => window.clearTimeout(timer);
   }, [fetchData]);
 
+  useEffect(() => {
+    const hasActiveCampaign = campaigns.some((campaign) =>
+      ["QUEUED", "PROCESSING", "SCHEDULED"].includes(campaign.status)
+    );
+    if (!hasActiveCampaign) return undefined;
+    const timer = window.setInterval(refreshCampaignList, 15000);
+    return () => window.clearInterval(timer);
+  }, [campaigns, refreshCampaignList]);
+
   const handleListChange = (listId) => {
     const found = lists.find(l => String(l._id) === String(listId));
     setForm(prev => ({
@@ -160,7 +203,11 @@ const WhatsappCampaigns = () => {
     const found = templates.find(t => String(t._id) === String(tplId) || String(t.id) === String(tplId));
     const variableCount = new Set(found?.body?.match(/\{\{\d+\}\}/g) || []).size;
     const candidateMedia = String(found?.mediaUrl || found?.header?.mediaUrl || "").trim();
-    const defaultHttpMedia = /^https?:\/\//i.test(candidateMedia) ? candidateMedia : "";
+    const defaultHttpMedia = /^https?:\/\//i.test(candidateMedia)
+      ? candidateMedia
+      : candidateMedia
+        ? `${String(BASE_HOST || "").replace(/\/$/, "")}${candidateMedia.startsWith("/") ? "" : "/"}${candidateMedia}`
+        : "";
     setForm(prev => ({
       ...prev,
       wabaTemplateId: found?._id || found?.id || "",
@@ -169,6 +216,62 @@ const WhatsappCampaigns = () => {
       templateParameters: Array.from({ length: variableCount }, () => ""),
       headerMediaUrl: defaultHttpMedia,
     }));
+  };
+
+  const openHeaderMediaLibrary = async () => {
+    setMediaLibraryOpen(true);
+    try {
+      const res = await apiClient.get("/files/list");
+      setMediaLibraryFiles(Array.isArray(res?.data?.data) ? res.data.data : []);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to load media library");
+      setMediaLibraryFiles([]);
+    }
+  };
+
+  const toAbsoluteMediaUrl = (filePath) => {
+    const path = String(filePath || "").trim();
+    if (/^https?:\/\//i.test(path)) return path;
+    if (!path) return "";
+    return `${String(BASE_HOST || "").replace(/\/$/, "")}${path.startsWith("/") ? "" : "/"}${path}`;
+  };
+
+  const uploadCampaignHeaderMedia = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const headerType = String(
+      form.selectedTemplateObj?.headerType ||
+      form.selectedTemplateObj?.header?.type ||
+      ""
+    ).toUpperCase();
+    const ext = file.name.split(".").pop()?.toLowerCase();
+    const valid =
+      (headerType === "IMAGE" && ["jpg", "jpeg", "png", "gif", "webp"].includes(ext)) ||
+      (headerType === "VIDEO" && ["mp4", "mov", "webm", "3gp"].includes(ext)) ||
+      (headerType === "DOCUMENT" && ext === "pdf");
+    if (!valid) {
+      toast.error(`Select a valid ${headerType.toLowerCase()} header file.`);
+      return;
+    }
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("fileName", file.name.replace(/\.[^/.]+$/, ""));
+    try {
+      setBtnLoading(true);
+      const res = await apiClient.post("/files/upload", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      const uploaded = getApiResponseData(res);
+      const url = toAbsoluteMediaUrl(uploaded?.filePath);
+      if (!url) throw new Error("Uploaded media did not return a URL.");
+      setForm((previous) => ({ ...previous, headerMediaUrl: url }));
+      toast.success("Header media uploaded successfully.");
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || "Header media upload failed.");
+    } finally {
+      setBtnLoading(false);
+    }
   };
 
   const filteredTemplates = useMemo(() => {
@@ -192,19 +295,37 @@ const WhatsappCampaigns = () => {
         continue;
       }
       if (typeof r === "object") {
-        const name = String(r.Name || r["Full Name"] || r.fullName || r.name || r.customerName || "").trim();
+        const normalizedFields = Object.fromEntries(
+          Object.entries(r).map(([key, value]) => [
+            String(key).toLowerCase().replace(/[^a-z0-9]/g, ""),
+            value,
+          ])
+        );
+        const pick = (keys) => {
+          for (const key of keys) {
+            if (normalizedFields[key] !== undefined && normalizedFields[key] !== "") {
+              return normalizedFields[key];
+            }
+          }
+          return "";
+        };
+        const name = String(
+          pick(["fullname", "name", "customername", "contactname", "firstname"])
+        ).trim();
         const phone = String(
-          r["WhatsApp Number"] ||
-            r.whatsappNumber ||
-            r.WhatsApp ||
-            r.Mobile ||
-            r.mobile ||
-            r.mobileNumber ||
-            r.Phone ||
-            r.phone ||
-            r.number ||
-            r.to ||
-            ""
+          pick([
+            "whatsappnumber",
+            "whatsapp",
+            "mobilenumber",
+            "mobilephone",
+            "mobile",
+            "phonenumber",
+            "phone",
+            "number",
+            "recipient",
+            "to",
+            "contact",
+          ])
         ).trim();
         if (phone && !map.has(phone)) {
           map.set(phone, { fullName: name, name, phone, mobileNumber: phone, whatsappNumber: phone });
@@ -258,15 +379,26 @@ const WhatsappCampaigns = () => {
           toast.info(`Parsed ${normalized.length} unique numbers from ${file.name}`);
           return;
         }
-        let rows = [];
-        if (isExcel) {
-          const workbook = XLSX.read(data, { type: "binary" });
-          rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
-        } else {
-          const workbook = XLSX.read(data, { type: "string" });
-          rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
-        }
-
+        const workbook = XLSX.read(data, { type: isExcel ? "binary" : "string" });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+        const normalizedHeaders = (matrix[0] || []).map((value) =>
+          String(value).toLowerCase().replace(/[^a-z0-9]/g, "")
+        );
+        const phoneHeaders = new Set([
+          "whatsappnumber", "whatsapp", "mobilenumber", "mobilephone",
+          "mobile", "phonenumber", "phone", "number", "recipient", "to", "contact",
+        ]);
+        const hasHeader = normalizedHeaders.some((value) => phoneHeaders.has(value));
+        const rows = hasHeader
+          ? matrix.slice(1).map((cells) =>
+              Object.fromEntries(
+                (matrix[0] || []).map((header, index) => [String(header || ""), cells[index] ?? ""])
+              )
+            )
+          : matrix
+              .filter((cells) => cells.some((value) => String(value).trim()))
+              .map((cells) => cells[0]);
         const normalized = normalizeParsedContactsList(rows);
         setParsedCsvContacts(normalized);
         setForm(prev => ({ ...prev, totalRecipients: normalized.length, audienceName: `File Import (${file.name})` }));
@@ -283,17 +415,37 @@ const WhatsappCampaigns = () => {
 
   const directParsedNumbers = useMemo(() => {
     const parts = directNumbersText.split(/[\n,;\s]+/).map(p => p.trim()).filter(Boolean);
-    const unique = Array.from(new Set(parts.map(p => p.replace(/[^\d+]/g, "")).filter(p => p.replace(/\D/g, "").length >= 8)));
+    const unique = Array.from(new Set(
+      parts
+        .map((part) => part.replace(/[^\d+]/g, ""))
+        .filter((phone) => {
+          const digits = phone.replace(/\D/g, "").length;
+          return digits >= 8 && digits <= 15;
+        })
+    ));
     return unique;
   }, [directNumbersText]);
 
   const effectiveRecipientCount = useMemo(() => {
     if (targetMode === "GROUP") return form.totalRecipients || 0;
-    if (targetMode === "INDIVIDUAL") return selectedIndividualIds.length;
+    if (targetMode === "INDIVIDUAL") {
+      return allEligibleContactsSelected
+        ? Math.max(0, allEligibleContactsCount - excludedContactIds.length)
+        : selectedIndividualIds.length;
+    }
     if (targetMode === "CSV") return parsedCsvContacts.length;
     if (targetMode === "DIRECT") return directParsedNumbers.length;
     return 0;
-  }, [targetMode, form.totalRecipients, selectedIndividualIds, parsedCsvContacts, directParsedNumbers]);
+  }, [
+    targetMode,
+    form.totalRecipients,
+    selectedIndividualIds,
+    allEligibleContactsSelected,
+    allEligibleContactsCount,
+    excludedContactIds,
+    parsedCsvContacts,
+    directParsedNumbers,
+  ]);
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -307,7 +459,11 @@ const WhatsappCampaigns = () => {
       toast.warning("Please select a target Audience Group");
       return;
     }
-    if (targetMode === "INDIVIDUAL" && selectedIndividualIds.length === 0) {
+    if (
+      targetMode === "INDIVIDUAL" &&
+      !allEligibleContactsSelected &&
+      selectedIndividualIds.length === 0
+    ) {
       toast.warning("Please select at least one contact");
       return;
     }
@@ -317,6 +473,12 @@ const WhatsappCampaigns = () => {
     }
     if (targetMode === "DIRECT" && effectiveRecipientCount === 0) {
       toast.warning("Please enter at least one WhatsApp number");
+      return;
+    }
+    if (effectiveRecipientCount > MAX_CAMPAIGN_RECIPIENTS) {
+      toast.error(
+        `A campaign can include up to ${MAX_CAMPAIGN_RECIPIENTS.toLocaleString()} recipients. Split larger audiences into multiple campaigns.`
+      );
       return;
     }
     if (!form.wabaTemplateId) {
@@ -338,10 +500,7 @@ const WhatsappCampaigns = () => {
         targetMode === "CSV"
           ? parsedCsvContacts
           : targetMode === "DIRECT"
-            ? directParsedNumbers.map((phone, index) => ({
-                fullName: `Subscriber ${index + 1}`,
-                whatsappNumber: phone,
-              }))
+            ? directNumbersText
             : undefined;
       const calculatedAudienceName =
         targetMode === "GROUP"
@@ -350,7 +509,7 @@ const WhatsappCampaigns = () => {
             ? `Bulk Import (${parsedCsvContacts.length})`
             : targetMode === "DIRECT"
               ? `Direct Numbers (${effectiveRecipientCount})`
-              : `Selected Contacts (${selectedIndividualIds.length})`;
+                : `Selected Contacts (${effectiveRecipientCount})`;
 
       const res = await apiClient.post(
         "/whatsapp/campaigns/create",
@@ -364,6 +523,11 @@ const WhatsappCampaigns = () => {
           audienceName: calculatedAudienceName || "WhatsApp Audience",
           listId: targetMode === "GROUP" ? form.listId : undefined,
           contactIds: targetMode === "INDIVIDUAL" ? selectedIndividualIds : undefined,
+          allContacts: targetMode === "INDIVIDUAL" && allEligibleContactsSelected,
+          excludedContactIds:
+            targetMode === "INDIVIDUAL" && allEligibleContactsSelected
+              ? excludedContactIds
+              : undefined,
           contacts,
           scheduleType: form.scheduleType,
           scheduledFor: form.scheduleType === "SCHEDULED"
@@ -373,10 +537,18 @@ const WhatsappCampaigns = () => {
         { timeout: 120000 }
       );
 
-      toast.success(res?.data?.message || "WhatsApp campaign created successfully!");
+      const diagnostics = res?.recipientDiagnostics;
+      const skipped = Number(diagnostics?.invalidCount || 0) + Number(diagnostics?.duplicateCount || 0);
+      toast.success(
+        skipped > 0
+          ? `${res?.message || "WhatsApp campaign created successfully!"} ${diagnostics.invalidCount} invalid and ${diagnostics.duplicateCount} duplicate numbers were skipped.`
+          : res?.message || "WhatsApp campaign created successfully!"
+      );
       setModal(false);
       setParsedCsvContacts([]);
       setSelectedIndividualIds([]);
+      setAllEligibleContactsSelected(false);
+      setExcludedContactIds([]);
       setDirectNumbersText("");
       setForm({
         name: "",
@@ -507,19 +679,57 @@ const WhatsappCampaigns = () => {
 
   useEffect(() => {
     if (!reportModalOpen || !reportCampaignId) return;
-    fetchCampaignReport(reportCampaignId, { silent: true });
+    const timer = window.setTimeout(() => {
+      fetchCampaignReport(reportCampaignId, { silent: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [reportModalOpen, reportCampaignId, reportPage, reportStatusFilter, fetchCampaignReport]);
 
   useEffect(() => {
     const st = reportData?.campaign?.status;
-    if (!reportModalOpen || !reportAutoSync || !["QUEUED", "PROCESSING"].includes(st)) {
+    const hasPendingDispatch = Number(reportData?.summary?.queued || 0) > 0;
+    const hasAwaitingDelivery = Number(reportData?.summary?.awaitingDelivery || 0) > 0;
+    if (
+      !reportModalOpen ||
+      !reportAutoSync ||
+      (!["QUEUED", "PROCESSING"].includes(st) && !hasPendingDispatch && !hasAwaitingDelivery)
+    ) {
       return undefined;
     }
     const timer = window.setInterval(() => {
-      fetchCampaignReport(reportCampaignId, { silent: true });
-    }, 6000);
+      apiClient.post(`/whatsapp/campaigns/${reportCampaignId}/sync-report`, {}, {
+        params: {
+          page: reportPage,
+          limit: 25,
+          status: reportStatusFilter,
+          search: reportSearch,
+        },
+      }).then((res) => {
+        const syncedReport = getApiResponseData(res);
+        setReportData(syncedReport);
+        if (syncedReport?.campaign) {
+          setCampaigns((previous) =>
+            previous.map((campaign) =>
+              String(campaign._id) === String(syncedReport.campaign._id)
+                ? { ...campaign, ...syncedReport.campaign }
+                : campaign
+            )
+          );
+        }
+      }).catch(() => {});
+    }, 15000);
     return () => window.clearInterval(timer);
-  }, [reportModalOpen, reportAutoSync, reportCampaignId, reportData?.campaign?.status, fetchCampaignReport]);
+  }, [
+    reportModalOpen,
+    reportAutoSync,
+    reportCampaignId,
+    reportData?.campaign?.status,
+    reportData?.summary?.queued,
+    reportData?.summary?.awaitingDelivery,
+    reportPage,
+    reportStatusFilter,
+    reportSearch,
+  ]);
 
   const filtered = campaigns.filter(c => {
     const matchesSearch = (c.name || "").toLowerCase().includes(search.toLowerCase()) ||
@@ -857,6 +1067,58 @@ const WhatsappCampaigns = () => {
         </CardBody>
       </Card>
 
+      <Modal isOpen={mediaLibraryOpen} toggle={() => setMediaLibraryOpen(false)} centered size="lg">
+        <ModalHeader toggle={() => setMediaLibraryOpen(false)}>Select Header Media</ModalHeader>
+        <ModalBody>
+          {mediaLibraryFiles.length === 0 ? (
+            <Alert color="light" className="text-center mb-0">
+              No matching media found. Use Upload to add a header file.
+            </Alert>
+          ) : (
+            <Row className="g-2">
+              {mediaLibraryFiles
+                .filter((file) => {
+                  const type = String(
+                    form.selectedTemplateObj?.headerType ||
+                    form.selectedTemplateObj?.header?.type ||
+                    ""
+                  ).toUpperCase();
+                  const ext = String(file.originalName || file.fileName || "").split(".").pop()?.toLowerCase();
+                  if (type === "IMAGE") return ["jpg", "jpeg", "png", "gif", "webp"].includes(ext);
+                  if (type === "VIDEO") return ["mp4", "mov", "webm", "3gp"].includes(ext);
+                  if (type === "DOCUMENT") return ext === "pdf";
+                  return false;
+                })
+                .map((file) => {
+                  const url = toAbsoluteMediaUrl(file.filePath);
+                  const ext = String(file.originalName || "").split(".").pop()?.toLowerCase();
+                  return (
+                    <Col xs={6} md={3} key={file._id}>
+                      <button
+                        type="button"
+                        className="btn border w-100 p-2 h-100"
+                        onClick={() => {
+                          setForm((previous) => ({ ...previous, headerMediaUrl: url }));
+                          setMediaLibraryOpen(false);
+                        }}
+                      >
+                        {["jpg", "jpeg", "png", "gif", "webp"].includes(ext) ? (
+                          <img src={url} alt={file.originalName} className="rounded mb-1" style={{ width: "100%", height: "90px", objectFit: "cover" }} />
+                        ) : (
+                          <div className="d-flex align-items-center justify-content-center bg-light rounded mb-1" style={{ height: "90px" }}>
+                            <FaFileImport size={28} className="text-secondary" />
+                          </div>
+                        )}
+                        <div className="text-truncate small fw-semibold">{file.originalName || file.fileName}</div>
+                      </button>
+                    </Col>
+                  );
+                })}
+            </Row>
+          )}
+        </ModalBody>
+      </Modal>
+
       {/* ══════════════════════════════════════════════════════════
           MODAL: LAUNCH WHATSAPP CAMPAIGN (WITH 4 TARGETING MODES)
       ══════════════════════════════════════════════════════════ */}
@@ -1013,10 +1275,18 @@ const WhatsappCampaigns = () => {
                               </tr>
                             ) : (
                               filteredIndividualContacts.map(c => {
-                                const isChecked = selectedIndividualIds.includes(c._id);
+                                const isChecked = allEligibleContactsSelected
+                                  ? !excludedContactIds.includes(c._id)
+                                  : selectedIndividualIds.includes(c._id);
                                 return (
                                   <tr key={c._id} style={{ cursor: "pointer" }} onClick={() => {
-                                    if (isChecked) {
+                                    if (allEligibleContactsSelected) {
+                                      setExcludedContactIds((previous) =>
+                                        isChecked
+                                          ? [...previous, c._id]
+                                          : previous.filter((id) => id !== c._id)
+                                      );
+                                    } else if (isChecked) {
                                       setSelectedIndividualIds(prev => prev.filter(id => id !== c._id));
                                     } else {
                                       setSelectedIndividualIds(prev => [...prev, c._id]);
@@ -1044,18 +1314,37 @@ const WhatsappCampaigns = () => {
                       </div>
                       <div className="d-flex justify-content-between align-items-center mt-1">
                         <small className="text-success fw-semibold" style={{ fontSize: "11px" }}>
-                          {selectedIndividualIds.length} contact(s) selected
+                          {effectiveRecipientCount} contact(s) selected
                         </small>
                         <div className="d-flex gap-2">
                           <Button
                             type="button"
                             color="link"
                             size="sm"
+                            className="p-0 text-success fw-semibold"
+                            style={{ fontSize: "11px" }}
+                            disabled={allEligibleContactsCount === 0}
+                            onClick={() => {
+                              setSelectedIndividualIds([]);
+                              setExcludedContactIds([]);
+                              setAllEligibleContactsSelected(true);
+                            }}
+                          >
+                            Select all {allEligibleContactsCount.toLocaleString()} eligible
+                          </Button>
+                          <Button
+                            type="button"
+                            color="link"
+                            size="sm"
                             className="p-0 text-primary fw-semibold"
                             style={{ fontSize: "11px" }}
-                            onClick={() => setSelectedIndividualIds(filteredIndividualContacts.map(c => c._id))}
+                            onClick={() => {
+                              setAllEligibleContactsSelected(false);
+                              setExcludedContactIds([]);
+                              setSelectedIndividualIds(filteredIndividualContacts.map(c => c._id));
+                            }}
                           >
-                            Select All
+                            Select visible
                           </Button>
                           {selectedIndividualIds.length > 0 && (
                             <Button
@@ -1064,7 +1353,11 @@ const WhatsappCampaigns = () => {
                               size="sm"
                               className="p-0 text-danger fw-semibold"
                               style={{ fontSize: "11px" }}
-                              onClick={() => setSelectedIndividualIds([])}
+                              onClick={() => {
+                                setAllEligibleContactsSelected(false);
+                                setExcludedContactIds([]);
+                                setSelectedIndividualIds([]);
+                              }}
                             >
                               Clear
                             </Button>
@@ -1207,7 +1500,8 @@ const WhatsappCampaigns = () => {
                   ).toUpperCase()
                 ) && (
                   <FormGroup className="mb-2">
-                    <Label className="fw-bold small text-dark mb-1">
+                  <div className="d-flex justify-content-between align-items-center mb-1">
+                    <Label className="fw-bold small text-dark mb-0">
                       Header Media URL (
                       {String(
                         form.selectedTemplateObj?.headerType ||
@@ -1215,6 +1509,27 @@ const WhatsappCampaigns = () => {
                       ).toUpperCase()}
                       ) *
                     </Label>
+                    <div className="d-flex gap-1">
+                      <Button size="sm" color="light" className="border py-0 px-2" onClick={openHeaderMediaLibrary}>
+                        <FaImage className="me-1" /> Library
+                      </Button>
+                      <Label className="btn btn-sm btn-light border py-0 px-2 mb-0" style={{ cursor: "pointer" }}>
+                        <FaUpload className="me-1" /> Upload
+                        <Input
+                          type="file"
+                          accept={
+                            String(form.selectedTemplateObj?.headerType || form.selectedTemplateObj?.header?.type).toUpperCase() === "IMAGE"
+                              ? "image/jpeg,image/png,image/gif,image/webp"
+                              : String(form.selectedTemplateObj?.headerType || form.selectedTemplateObj?.header?.type).toUpperCase() === "VIDEO"
+                                ? "video/mp4,video/quicktime,video/webm"
+                                : "application/pdf"
+                          }
+                          onChange={uploadCampaignHeaderMedia}
+                          style={{ display: "none" }}
+                        />
+                      </Label>
+                    </div>
+                  </div>
                     <Input
                       type="url"
                       bsSize="sm"

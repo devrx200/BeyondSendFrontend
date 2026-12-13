@@ -11,9 +11,9 @@ import {
   FaExternalLinkAlt, FaPhone, FaCopy, FaReply, FaImage,
   FaVideo, FaFileAlt, FaInfoCircle, FaSave, FaPaperPlane,
   FaLanguage, FaShieldAlt, FaBolt, FaTimes, FaCheckCircle,
-  FaExclamationTriangle, FaClock, FaCheck, FaUndo, FaCalendarAlt
+  FaExclamationTriangle, FaClock, FaCheck, FaUndo, FaCalendarAlt, FaUpload
 } from "react-icons/fa";
-import apiClient, { getApiResponseData } from "@apiService";
+import apiClient, { BASE_HOST, getApiResponseData } from "@apiService";
 import { useToast, ToastContainer, wpSwal, Swal } from "../../../utilities/WPToast";
 import { isAdminOrDevOps } from "../../../utilities/authRole";
 import { PageLoader } from "@/components";
@@ -196,6 +196,10 @@ const WhatsappTemplates = () => {
 
   // Language quick search in modal
   const [langSearch, setLangSearch] = useState("");
+  const [mediaLibraryOpen, setMediaLibraryOpen] = useState(false);
+  const [mediaLibraryFiles, setMediaLibraryFiles] = useState([]);
+  const [mediaLibraryLoading, setMediaLibraryLoading] = useState(false);
+  const [headerFileUploading, setHeaderFileUploading] = useState(false);
 
   // Form State
   const initialForm = {
@@ -291,6 +295,77 @@ const WhatsappTemplates = () => {
       // ignore
     }
   }, []);
+
+  const fetchMediaLibrary = async () => {
+    setMediaLibraryLoading(true);
+    try {
+      const res = await apiClient.get("/files/list");
+      setMediaLibraryFiles(Array.isArray(res?.data?.data) ? res.data.data : []);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to load media library");
+      setMediaLibraryFiles([]);
+    } finally {
+      setMediaLibraryLoading(false);
+    }
+  };
+
+  const openMediaLibrary = () => {
+    setMediaLibraryOpen(true);
+    fetchMediaLibrary();
+  };
+
+  const toAbsoluteMediaUrl = (filePath) => {
+    const path = String(filePath || "").trim();
+    if (/^https?:\/\//i.test(path)) return path;
+    if (!path) return "";
+    return `${String(BASE_HOST || "").replace(/\/$/, "")}${path.startsWith("/") ? "" : "/"}${path}`;
+  };
+
+  const selectLibraryMedia = (file) => {
+    const url = toAbsoluteMediaUrl(file?.filePath);
+    if (!url) return;
+    setForm((previous) => ({ ...previous, mediaUrl: url }));
+    setMediaLibraryOpen(false);
+  };
+
+  const uploadHeaderMedia = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const expectedType = String(form.headerType).toUpperCase();
+    const extension = file.name.split(".").pop()?.toLowerCase();
+    const allowed =
+      (expectedType === "IMAGE" && ["jpg", "jpeg", "png", "gif", "webp"].includes(extension)) ||
+      (expectedType === "VIDEO" && ["mp4", "mov", "webm", "3gp"].includes(extension)) ||
+      (expectedType === "DOCUMENT" && ["pdf"].includes(extension));
+    if (!allowed) {
+      toast.error(`Select a valid ${expectedType.toLowerCase()} file.`);
+      return;
+    }
+    if (file.size > 100 * 1024 * 1024) {
+      toast.error("Media file must be 100 MB or smaller.");
+      return;
+    }
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("fileName", file.name.replace(/\.[^/.]+$/, ""));
+    setHeaderFileUploading(true);
+    try {
+      const res = await apiClient.post("/files/upload", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      const uploaded = getApiResponseData(res);
+      const url = toAbsoluteMediaUrl(uploaded?.filePath);
+      if (!url) throw new Error("Uploaded media did not return a usable URL.");
+      setForm((previous) => ({ ...previous, mediaUrl: url }));
+      toast.success("Header media uploaded successfully.");
+      await fetchMediaLibrary();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || "Header media upload failed.");
+    } finally {
+      setHeaderFileUploading(false);
+    }
+  };
 
   // Debounced fetch on filter/search change
   useEffect(() => {
@@ -443,7 +518,13 @@ const WhatsappTemplates = () => {
         wabaTemplateId: t.wabaTemplateId || t.providerTemplateId || "",
         headerType: t.headerType || t.header?.type || "NONE",
         headerContent: t.headerText || t.header?.text || t.headerContent || "",
-        mediaUrl: t.mediaUrl || "",
+        mediaUrl: (() => {
+          const candidate = String(t.mediaUrl || t.header?.mediaUrl || "").trim();
+          if (/^https?:\/\//i.test(candidate)) return candidate;
+          return candidate
+            ? `${String(BASE_HOST || "").replace(/\/$/, "")}${candidate.startsWith("/") ? "" : "/"}${candidate}`
+            : "";
+        })(),
         body: t.body || "",
         footer: typeof t.footer === "object" ? t.footer?.text || "" : t.footer || "",
         buttons: Array.isArray(t.buttons) && t.buttons.length
@@ -1260,25 +1341,39 @@ const WhatsappTemplates = () => {
                       <FormGroup className="mb-0">
                         <div className="d-flex justify-content-between align-items-center mb-1">
                           <Label className="fw-semibold small text-dark mb-0">Sample Media URL</Label>
-                          <Button
-                            size="sm"
-                            color="link"
-                            className="p-0 text-primary fw-semibold"
-                            style={{ fontSize: "10.5px" }}
-                            onClick={() =>
-                              setForm({
-                                ...form,
-                                mediaUrl:
+                          <div className="d-flex gap-1">
+                            <Button
+                              size="sm"
+                              color="light"
+                              className="border py-0 px-2"
+                              style={{ fontSize: "10.5px" }}
+                              onClick={openMediaLibrary}
+                              disabled={mediaLibraryLoading}
+                            >
+                              <FaImage className="me-1" /> Media Library
+                            </Button>
+                            <Label
+                              size="sm"
+                              className="btn btn-sm btn-light border py-0 px-2 mb-0"
+                              style={{ fontSize: "10.5px", cursor: "pointer" }}
+                            >
+                              {headerFileUploading ? <Spinner size="sm" /> : <FaUpload className="me-1" />}
+                              Upload
+                              <Input
+                                type="file"
+                                accept={
                                   form.headerType === "IMAGE"
-                                    ? "https://images.unsplash.com/photo-1556742049-0a67c5574f73?w=600"
+                                    ? "image/jpeg,image/png,image/gif,image/webp"
                                     : form.headerType === "VIDEO"
-                                    ? "https://www.w3schools.com/html/mov_bbb.mp4"
-                                    : "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
-                              })
-                            }
-                          >
-                            + Demo Asset
-                          </Button>
+                                      ? "video/mp4,video/quicktime,video/webm"
+                                      : "application/pdf"
+                                }
+                                onChange={uploadHeaderMedia}
+                                disabled={headerFileUploading}
+                                style={{ display: "none" }}
+                              />
+                            </Label>
+                          </div>
                         </div>
                         <Input
                           bsSize="sm"
@@ -1874,6 +1969,65 @@ const WhatsappTemplates = () => {
             </Button>
           </div>
         </ModalFooter>
+      </Modal>
+
+      <Modal
+        isOpen={mediaLibraryOpen}
+        toggle={() => setMediaLibraryOpen(false)}
+        centered
+        size="lg"
+      >
+        <ModalHeader toggle={() => setMediaLibraryOpen(false)}>
+          Select Header Media
+        </ModalHeader>
+        <ModalBody>
+          {mediaLibraryLoading ? (
+            <div className="text-center py-4"><Spinner size="sm" /></div>
+          ) : mediaLibraryFiles.length === 0 ? (
+            <Alert color="light" className="text-center mb-0">
+              No uploaded media found. Use the Upload button to add a header file.
+            </Alert>
+          ) : (
+            <Row className="g-2">
+              {mediaLibraryFiles
+                .filter((file) => {
+                  const type = String(form.headerType).toUpperCase();
+                  const ext = String(file.originalName || file.fileName || "").split(".").pop()?.toLowerCase();
+                  if (type === "IMAGE") return ["jpg", "jpeg", "png", "gif", "webp"].includes(ext);
+                  if (type === "VIDEO") return ["mp4", "mov", "webm", "3gp"].includes(ext);
+                  if (type === "DOCUMENT") return ext === "pdf";
+                  return false;
+                })
+                .map((file) => {
+                  const url = toAbsoluteMediaUrl(file.filePath);
+                  const ext = String(file.originalName || "").split(".").pop()?.toLowerCase();
+                  return (
+                    <Col xs={6} md={3} key={file._id}>
+                      <button
+                        type="button"
+                        className="btn border w-100 p-2 h-100"
+                        onClick={() => selectLibraryMedia(file)}
+                      >
+                        {["jpg", "jpeg", "png", "gif", "webp"].includes(ext) ? (
+                          <img
+                            src={url}
+                            alt={file.originalName}
+                            className="rounded mb-1"
+                            style={{ width: "100%", height: "90px", objectFit: "cover" }}
+                          />
+                        ) : (
+                          <div className="d-flex align-items-center justify-content-center bg-light rounded mb-1" style={{ height: "90px" }}>
+                            <FaFileAlt size={28} className="text-secondary" />
+                          </div>
+                        )}
+                        <div className="text-truncate small fw-semibold">{file.originalName || file.fileName}</div>
+                      </button>
+                    </Col>
+                  );
+                })}
+            </Row>
+          )}
+        </ModalBody>
       </Modal>
 
       {/* ── STANDALONE MOBILE PREVIEW MODAL (FROM TABLE ACTION) ── */}

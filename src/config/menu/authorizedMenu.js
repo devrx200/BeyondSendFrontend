@@ -314,7 +314,7 @@ const CHANNEL_PERMISSIONS = [
 ];
 
 /*
- * CLIENT MUST ALWAYS SEE THESE CHANNELS.
+ * CLIENTS AND RESELLERS MUST ALWAYS SEE THESE CHANNELS.
  *
  * This is independent of the permissions API.
  */
@@ -770,7 +770,7 @@ const PLATFORM_GROUPS = [
   {
     id: "cms-modules",
     icon: FaNewspaper,
-    allowedRoles: ADMIN_ROLES,
+    allowedRoles: ALL_ROLES,
     label: t(
       "CMS - Modules",
       "cms - मॉड्यूल"
@@ -836,7 +836,7 @@ const PLATFORM_GROUPS = [
         id: "cms-media",
         icon: FaFolderOpen,
         path: "/authorized/media-library",
-        allowedRoles: ADMIN_ROLES,
+        allowedRoles: ALL_ROLES,
         label: t(
           "Media Library",
           "मीडिया लाइब्रेरी"
@@ -1485,14 +1485,14 @@ export const isAllowed = (
 
   /*
    * =======================================================
-   * CLIENT CHANNEL OVERRIDE
+   * CLIENT / RESELLER CHANNEL OVERRIDE
    *
-   * CLIENT ALWAYS GETS THE FIVE MAIN CHANNELS.
+   * CLIENTS AND RESELLERS ALWAYS GET THE MAIN CHANNELS.
    * =======================================================
    */
 
   if (
-    role === ROLES.CLIENT &&
+    [ROLES.CLIENT, ROLES.RESELLER].includes(role) &&
     CLIENT_ALWAYS_VISIBLE_CHANNELS.includes(
       String(item.id)
     )
@@ -1501,22 +1501,12 @@ export const isAllowed = (
   }
 
   /*
-   * CLIENT CHANNEL CHILDREN
+   * CLIENT / RESELLER CHANNEL CHILDREN
    *
    * If the child belongs to one of the five channels,
-   * allow it too.
+   * allow it too, while the role check below still protects
+   * admin-only channel settings such as sender ID management.
    */
-
-  if (
-    role === ROLES.CLIENT &&
-    CHANNEL_PERMISSIONS.includes(
-      normalizePermission(
-        item.requiredPerm
-      )
-    )
-  ) {
-    return true;
-  }
 
   /*
    * =======================================================
@@ -1534,6 +1524,15 @@ export const isAllowed = (
     !allowedRoles.includes(role)
   ) {
     return false;
+  }
+
+  if (
+    [ROLES.CLIENT, ROLES.RESELLER].includes(role) &&
+    CHANNEL_PERMISSIONS.includes(
+      normalizePermission(item.requiredPerm)
+    )
+  ) {
+    return true;
   }
 
   /*
