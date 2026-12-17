@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import {
   Card, CardBody, CardHeader, Button, Table, Modal,
   ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
@@ -56,9 +56,14 @@ const WhatsappCampaigns = () => {
   const [reportSyncing, setReportSyncing] = useState(false);
   const [reportAutoSync, setReportAutoSync] = useState(true);
   const [reportData, setReportData] = useState(null);
+  const [reportError, setReportError] = useState("");
+  const [reportLastUpdated, setReportLastUpdated] = useState(null);
   const [reportStatusFilter, setReportStatusFilter] = useState("ALL");
   const [reportSearch, setReportSearch] = useState("");
   const [reportPage, setReportPage] = useState(1);
+  const reportFetchInFlight = useRef(null);
+  const reportRequestSequence = useRef(0);
+  const reportSyncInFlight = useRef(false);
   const [mediaLibraryOpen, setMediaLibraryOpen] = useState(false);
   const [mediaLibraryFiles, setMediaLibraryFiles] = useState([]);
 
@@ -606,23 +611,37 @@ const WhatsappCampaigns = () => {
   const fetchCampaignReport = useCallback(async (cid, opts = {}) => {
     const idToLoad = cid || reportCampaignId;
     if (!idToLoad) return;
+    const params = {
+      page: opts.page ?? reportPage,
+      limit: 25,
+      status: opts.status ?? reportStatusFilter,
+      search: opts.search ?? reportSearch,
+    };
+    const requestKey = JSON.stringify([idToLoad, params]);
+    if (reportFetchInFlight.current?.key === requestKey) return;
+    const requestId = ++reportRequestSequence.current;
+    reportFetchInFlight.current = { key: requestKey, requestId };
     if (!opts.silent) setReportLoading(true);
     try {
       const res = await apiClient.get(`/whatsapp/campaigns/${idToLoad}/report`, {
-        params: {
-          page: opts.page ?? reportPage,
-          limit: 25,
-          status: opts.status ?? reportStatusFilter,
-          search: opts.search ?? reportSearch,
-        },
+        params,
       });
-      setReportData(getApiResponseData(res));
+      if (requestId === reportRequestSequence.current) {
+        setReportData(getApiResponseData(res));
+        setReportError("");
+        setReportLastUpdated(new Date());
+      }
     } catch (err) {
-      if (!opts.silent) {
-        toast.error(err?.response?.data?.message || "Failed to load campaign delivery report");
+      const message = err?.response?.data?.message || err?.message || "Failed to refresh delivery report.";
+      if (requestId === reportRequestSequence.current) setReportError(message);
+      if (!opts.silent && requestId === reportRequestSequence.current) {
+        toast.error(message);
       }
     } finally {
-      if (!opts.silent) setReportLoading(false);
+      if (reportFetchInFlight.current?.requestId === requestId) {
+        reportFetchInFlight.current = null;
+      }
+      if (!opts.silent && requestId === reportRequestSequence.current) setReportLoading(false);
     }
   }, [reportCampaignId, reportPage, reportStatusFilter, reportSearch, toast]);
 
@@ -631,23 +650,40 @@ const WhatsappCampaigns = () => {
     setReportPage(1);
     setReportStatusFilter("ALL");
     setReportSearch("");
+    setReportData(null);
+    setReportError("");
+    setReportLastUpdated(null);
+    reportRequestSequence.current += 1;
+    reportFetchInFlight.current = null;
     setReportModalOpen(true);
-    fetchCampaignReport(cid, { page: 1, status: "ALL", search: "" });
   };
 
   const handleSyncCampaignReport = async () => {
-    if (!reportCampaignId) return;
+    if (!reportCampaignId || reportSyncInFlight.current) return;
+    reportSyncInFlight.current = true;
     setReportSyncing(true);
     try {
       const res = await apiClient.post(`/whatsapp/campaigns/${reportCampaignId}/sync-report`, {}, {
         params: { page: reportPage, limit: 25, status: reportStatusFilter, search: reportSearch },
       });
       setReportData(getApiResponseData(res));
-      toast.success(res?.data?.message || "Report synced with latest status!");
+      setReportError("");
+      setReportLastUpdated(new Date());
+      const providerWarnings = res?.warnings?.providerMetrics || [];
+      if (providerWarnings.length) {
+        const warning = `Local report refreshed, but provider status could not be synchronized: ${providerWarnings.join("; ")}`;
+        setReportError(warning);
+        toast.warning(warning);
+      } else {
+        toast.success(res?.message || "Report synced with latest status!");
+      }
       await fetchData();
     } catch (err) {
-      toast.error(err?.response?.data?.message || "Failed to sync campaign report");
+      const message = err?.response?.data?.message || err?.message || "Failed to sync campaign report";
+      setReportError(message);
+      toast.error(message);
     } finally {
+      reportSyncInFlight.current = false;
       setReportSyncing(false);
     }
   };
@@ -678,12 +714,20 @@ const WhatsappCampaigns = () => {
   };
 
   useEffect(() => {
-    if (!reportModalOpen || !reportCampaignId) return;
+    if (!reportModalOpen || !reportCampaignId) return undefined;
     const timer = window.setTimeout(() => {
-      fetchCampaignReport(reportCampaignId, { silent: true });
+      fetchCampaignReport(reportCampaignId);
     }, 0);
     return () => window.clearTimeout(timer);
   }, [reportModalOpen, reportCampaignId, reportPage, reportStatusFilter, fetchCampaignReport]);
+
+  useEffect(() => {
+    if (!reportModalOpen || !reportCampaignId || !reportAutoSync) return undefined;
+    const timer = window.setInterval(() => {
+      fetchCampaignReport(reportCampaignId, { silent: true });
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [reportModalOpen, reportCampaignId, reportAutoSync, fetchCampaignReport]);
 
   useEffect(() => {
     const st = reportData?.campaign?.status;
@@ -697,6 +741,9 @@ const WhatsappCampaigns = () => {
       return undefined;
     }
     const timer = window.setInterval(() => {
+      if (reportSyncInFlight.current) return;
+      reportSyncInFlight.current = true;
+      setReportSyncing(true);
       apiClient.post(`/whatsapp/campaigns/${reportCampaignId}/sync-report`, {}, {
         params: {
           page: reportPage,
@@ -707,6 +754,13 @@ const WhatsappCampaigns = () => {
       }).then((res) => {
         const syncedReport = getApiResponseData(res);
         setReportData(syncedReport);
+        setReportLastUpdated(new Date());
+        const providerWarnings = res?.warnings?.providerMetrics || [];
+        setReportError(
+          providerWarnings.length
+            ? `Provider status sync is delayed: ${providerWarnings.join("; ")}`
+            : ""
+        );
         if (syncedReport?.campaign) {
           setCampaigns((previous) =>
             previous.map((campaign) =>
@@ -716,7 +770,16 @@ const WhatsappCampaigns = () => {
             )
           );
         }
-      }).catch(() => {});
+      }).catch((error) => {
+        setReportError(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Automatic provider status sync failed. Use Sync Report to retry."
+        );
+      }).finally(() => {
+        reportSyncInFlight.current = false;
+        setReportSyncing(false);
+      });
     }, 15000);
     return () => window.clearInterval(timer);
   }, [
@@ -1670,10 +1733,15 @@ const WhatsappCampaigns = () => {
           {reportLoading && !reportData ? (
             <div className="text-center py-5">
               <Spinner color="success" />
-              <p className="text-muted small mt-2 mb-0">Loading per-number delivery logs...</p>
+              <p className="text-muted small mt-2 mb-0">Loading delivery report…</p>
             </div>
           ) : (
             <>
+              {reportError && (
+                <Alert color="warning" className="py-2 small" role="status">
+                  {reportError}
+                </Alert>
+              )}
               {/* SUMMARY BAR */}
               <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div className="d-flex align-items-center gap-2 flex-wrap">
@@ -1725,6 +1793,18 @@ const WhatsappCampaigns = () => {
                     <span>Sync Report</span>
                   </Button>
                 </div>
+              </div>
+              <div className="d-flex flex-wrap justify-content-between align-items-center small text-muted mb-2">
+                <span>
+                  {reportAutoSync
+                    ? "Report checks every 6 seconds; provider status sync runs every 15 seconds while pending."
+                    : "Automatic updates are paused. Use Sync Report to request the latest provider status."}
+                </span>
+                <span aria-live="polite">
+                  {reportLastUpdated
+                    ? `Last updated ${reportLastUpdated.toLocaleTimeString()}`
+                    : "Waiting for report data"}
+                </span>
               </div>
 
               {/* 6 LIVE METRIC TILES */}
@@ -1794,6 +1874,7 @@ const WhatsappCampaigns = () => {
                     <option value="DELIVERED">Delivered</option>
                     <option value="READ">Read</option>
                     <option value="FAILED">Failed</option>
+                    <option value="UNDELIVERED">Undelivered</option>
                   </Input>
                 </Col>
                 <Col sm={2} className="text-end small text-muted">
@@ -1839,7 +1920,9 @@ const WhatsappCampaigns = () => {
                                       ? "primary"
                                       : row.status === "QUEUED"
                                         ? "warning"
-                                        : "danger"
+                                        : ["FAILED", "UNDELIVERED"].includes(row.status)
+                                          ? "danger"
+                                          : "secondary"
                               }
                               pill
                               style={{ fontSize: "10px" }}

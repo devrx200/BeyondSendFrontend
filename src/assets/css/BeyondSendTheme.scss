@@ -4158,36 +4158,6 @@ hr {
   border-radius: 3px;
   background: #2a2a3e;
 }
-.wa-phone-statusbar {
-  height: 20px;
-  background: #075E54;
-  font-size: 9.5px;
-  color: rgba(255,255,255,0.85);
-  font-weight: 600;
-}
-.wa-phone-battery {
-  width: 18px;
-  height: 9px;
-  border: 1px solid rgba(255,255,255,0.7);
-  border-radius: 2px;
-  padding: 1px;
-  position: relative;
-}
-.wa-phone-battery-fill {
-  width: 70%;
-  height: 100%;
-  background: rgba(255,255,255,0.85);
-  border-radius: 1px;
-}
-.wa-phone-battery-tip {
-  position: absolute;
-  right: -3px;
-  top: 2px;
-  width: 2px;
-  height: 5px;
-  background: rgba(255,255,255,0.5);
-  border-radius: 0 1px 1px 0;
-}
 .wa-phone-chat-header {
   height: 46px;
   background: #075E54;
@@ -4209,8 +4179,8 @@ hr {
 .wa-phone-close-btn {
   width: 26px;
   height: 26px;
-  background-color: #dc3545 !important;
-  border: 1px solid rgba(255,255,255,0.25) !important;
+  background-color: rgba(255,255,255,0.12) !important;
+  border: 1px solid rgba(255,255,255,0.35) !important;
   border-radius: 50% !important;
   color: #ffffff !important;
   display: flex;
@@ -4219,7 +4189,7 @@ hr {
   transition: background-color 0.15s ease, transform 0.1s ease;
 }
 .wa-phone-close-btn:hover {
-  background-color: #bb2d3b !important;
+  background-color: rgba(255,255,255,0.24) !important;
   color: #ffffff !important;
   transform: scale(1.08);
 }
@@ -4228,12 +4198,6 @@ hr {
   background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9c2b7' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   overflow-y: auto;
   max-height: 420px;
-}
-.wa-phone-date-chip {
-  font-size: 10px;
-  background: #d9f2ff;
-  color: #5e7685;
-  font-weight: 600;
 }
 .wa-phone-bubble {
   max-width: 85%;
@@ -4277,13 +4241,6 @@ hr {
   font-size: 11px;
   color: #8696a0;
 }
-.wa-phone-timestamp {
-  font-size: 10px;
-  color: #8696a0;
-}
-.wa-phone-read-receipt {
-  color: #53bdeb;
-}
 .wa-phone-action-btn {
   background: #ffffff;
   border-radius: 8px;
@@ -4297,22 +4254,6 @@ hr {
 }
 .wa-phone-action-btn:hover {
   background: #f5f5f5;
-}
-.wa-phone-input-bar {
-  height: 42px;
-  background: #f0f0f0;
-  border-top: 1px solid #e0e0e0;
-}
-.wa-phone-input-field {
-  height: 30px;
-  background: #ffffff;
-  font-size: 11px;
-  color: #8696a0;
-}
-.wa-phone-send-btn {
-  width: 30px;
-  height: 30px;
-  background: #25D366;
 }
 .wa-phone-home-indicator {
   height: 18px;
@@ -4361,4 +4302,141 @@ div.modal-body.wa-phone-modal-body {
   box-shadow: none !important;
   padding: 0 !important;
   overflow: visible !important;
+}
+
+.wa-template-modal.modal-dialog {
+  max-width: min(1440px, calc(100vw - 2rem));
+}
+.wa-template-modal .modal-content {
+  max-height: calc(100vh - 2rem);
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 1.5rem 4rem rgba(15, 23, 42, 0.24);
+}
+.wa-template-modal .modal-header {
+  background: linear-gradient(120deg, #075e54, #087f70);
+}
+.wa-template-modal .modal-body {
+  min-height: 0;
+  overflow: hidden;
+}
+.wa-template-modal .wa-template-builder-pane,
+.wa-template-modal .wa-template-preview-pane {
+  max-height: min(78vh, 900px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wa-template-modal .wa-template-builder-pane {
+  scrollbar-gutter: stable;
+}
+.wa-template-modal .wa-template-preview-pane {
+  background: #f3f6f7 !important;
+}
+.wa-template-modal .wa-template-section {
+  padding: 1rem;
+  margin-bottom: 0.875rem;
+  border: 1px solid #e3e9ee;
+  border-radius: 0.875rem;
+  background: #fff;
+}
+.wa-template-modal .form-control,
+.wa-template-modal .form-select {
+  min-height: 2.5rem;
+  border-color: #d5dee5;
+  border-radius: 0.625rem;
+  box-shadow: none;
+}
+.wa-template-modal textarea.form-control {
+  min-height: 7rem;
+  resize: vertical;
+}
+.wa-template-modal .form-control:focus,
+.wa-template-modal .form-select:focus {
+  border-color: #168a78;
+  box-shadow: 0 0 0 0.2rem rgba(22, 138, 120, 0.14);
+}
+.wa-template-preview-shell {
+  max-width: 380px;
+  border: 1px solid #d1d7db;
+}
+.wa-template-preview-empty {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #d1dbe0;
+}
+.wa-template-audit {
+  max-width: 380px;
+}
+.wa-template-empty-icon {
+  width: 3rem;
+  height: 3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  background: rgba(37, 211, 102, 0.12);
+  color: #128c7e;
+}
+
+@media (max-width: 991.98px) {
+  .wa-template-modal .modal-body {
+    max-height: calc(100vh - 11rem);
+    overflow-y: auto;
+  }
+  .wa-template-modal .wa-template-builder-pane,
+  .wa-template-modal .wa-template-preview-pane {
+    max-height: none;
+    overflow: visible;
+  }
+  .wa-template-modal .wa-template-builder-pane {
+    border-right: 0 !important;
+  }
+  .wa-template-modal .wa-template-preview-pane {
+    border-top: 1px solid #e3e9ee;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .wa-template-modal.modal-dialog {
+    max-width: calc(100vw - 1rem);
+    margin: 0.5rem auto;
+  }
+  .wa-template-modal .modal-header,
+  .wa-template-modal .modal-footer {
+    padding: 0.875rem !important;
+  }
+  .wa-template-modal .modal-footer {
+    align-items: stretch !important;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .wa-template-modal .modal-footer > div,
+  .wa-template-modal .modal-footer > div:last-child {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .wa-template-modal .modal-footer > div:last-child .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .wa-template-modal .wa-template-builder-pane,
+  .wa-template-modal .wa-template-preview-pane {
+    padding: 0.75rem !important;
+  }
+  .wa-template-modal .wa-template-section {
+    padding: 0.875rem;
+  }
+  .wa-phone-frame {
+    width: calc(100vw - 2rem);
+    min-height: calc(100vh - 2rem);
+    max-height: calc(100vh - 2rem);
+    border-radius: 2rem;
+  }
+  .wa-phone-chat-area {
+    max-height: none;
+  }
 }
