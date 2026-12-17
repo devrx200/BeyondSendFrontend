@@ -10,47 +10,8 @@ import {
 import apiClient, { getApiResponseData } from "@apiService";
 import { isAdminOrDevOps } from "../../../utilities/authRole";
 
-const initialResponses = [
-  {
-    id: "RCS-RESP-01",
-    customer: "+91 99776 79866",
-    campaign: "Special JioCX Festival Rewards",
-    actionType: "SUGGESTION_CHIP_CLICK",
-    responsePayload: "Claim 25% Off",
-    device: "Google Pixel 8 Pro (Android 14)",
-    timestamp: "2026-11-28 17:45:10"
-  },
-  {
-    id: "RCS-RESP-02",
-    customer: "+91 98000 00000",
-    campaign: "Welcome to BeyondSend Enterprise RCS",
-    actionType: "OPEN_URL",
-    responsePayload: "Visited https://beyondsend.in",
-    device: "Samsung Galaxy S24 Ultra",
-    timestamp: "2026-11-28 17:32:05"
-  },
-  {
-    id: "RCS-RESP-03",
-    customer: "+91 91968 66101",
-    campaign: "Your Order Has Been Dispatched! 📦",
-    actionType: "DIAL_ACTION",
-    responsePayload: "Initiated carrier callback to dispatch helpline",
-    device: "OnePlus 12 (Google Messages)",
-    timestamp: "2026-11-28 17:10:42"
-  },
-  {
-    id: "RCS-RESP-04",
-    customer: "+91 98765 00112",
-    campaign: "Special JioCX Festival Rewards",
-    actionType: "QUICK_REPLY",
-    responsePayload: "TALK_TO_MGR",
-    device: "Xiaomi 14 (RCS Universal Profile)",
-    timestamp: "2026-11-28 16:20:15"
-  }
-];
-
 const RcsResponses = () => {
-  const [responses, setResponses] = useState(initialResponses);
+  const [responses, setResponses] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
 

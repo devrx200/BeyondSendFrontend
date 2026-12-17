@@ -82,45 +82,58 @@ const AppRoutes = () => {
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
 
-          {/* ── BeyondSend Core Telecom & Marketing Modules ────────────────── */}
-          {/* Templates */}
-          <Route path="email/templates" element={<EmailTemplates />} />
-          <Route path="templates/email" element={<EmailTemplates />} />
-          <Route path="sms/templates" element={<SmsTemplates />} />
-          <Route path="templates/sms" element={<SmsTemplates />} />
-          <Route path="rcs/templates" element={<RcsTemplates />} />
-          <Route path="templates/rcs" element={<RcsTemplates />} />
-          <Route path="whatsapp/templates" element={<WhatsappTemplates />} />
-          <Route path="templates/whatsapp" element={<WhatsappTemplates />} />
-          <Route path="whatsapp/dashboard" element={<WhatsappDashboard />} />
-          <Route path="whatsapp/assistant" element={<WhatsappAssistant />} />
-          <Route path="whatsapp/automations" element={<WhatsappAutomations />} />
-          <Route path="whatsapp/widgets" element={<WhatsappWidgets />} />
-          <Route path="voice/templates" element={<VoiceTemplates />} />
-          <Route path="templates/voice" element={<VoiceTemplates />} />
-          <Route path="telegram/templates" element={<TelegramTemplates />} />
-          <Route path="templates/telegram" element={<TelegramTemplates />} />
-          <Route path="telegram/broadcasts" element={<TelegramBroadcasts />} />
-          <Route path="telegram/gateway-otp" element={<TelegramGatewayOtp />} />
-          <Route path="telegram/bot-config" element={<TelegramBotConfig />} />
-          <Route path="telegram/docs" element={<TelegramDocs />} />
+          {/* ── BeyondSend Core Telecom & Marketing Modules (CLIENT & MANAGER) ── */}
+          <Route
+            element={
+              <AuthMiddleware
+                allowedRoles={["CLIENT", "MANAGER"]}
+              />
+            }
+          >
+            {/* Templates */}
+            <Route path="email/templates" element={<EmailTemplates />} />
+            <Route path="templates/email" element={<EmailTemplates />} />
+            <Route path="sms/templates" element={<SmsTemplates />} />
+            <Route path="templates/sms" element={<SmsTemplates />} />
+            <Route path="rcs/templates" element={<RcsTemplates />} />
+            <Route path="templates/rcs" element={<RcsTemplates />} />
+            <Route path="whatsapp/templates" element={<WhatsappTemplates />} />
+            <Route path="templates/whatsapp" element={<WhatsappTemplates />} />
+            <Route path="whatsapp/dashboard" element={<WhatsappDashboard />} />
+            <Route path="whatsapp/assistant" element={<WhatsappAssistant />} />
+            <Route path="whatsapp/automations" element={<WhatsappAutomations />} />
+            <Route path="whatsapp/widgets" element={<WhatsappWidgets />} />
+            <Route path="voice/templates" element={<VoiceTemplates />} />
+            <Route path="templates/voice" element={<VoiceTemplates />} />
+            <Route path="telegram/templates" element={<TelegramTemplates />} />
+            <Route path="templates/telegram" element={<TelegramTemplates />} />
+            <Route path="telegram/broadcasts" element={<TelegramBroadcasts />} />
+            <Route path="telegram/gateway-otp" element={<TelegramGatewayOtp />} />
+            <Route path="telegram/bot-config" element={<TelegramBotConfig />} />
+            <Route path="telegram/docs" element={<TelegramDocs />} />
 
-          {/* Channel Dedicated Campaigns */}
-          <Route path="whatsapp/campaigns" element={<WhatsappCampaigns />} />
-          <Route path="sms/campaigns" element={<SmsCampaigns />} />
-          <Route path="email/campaigns" element={<EmailCampaigns />} />
-          <Route path="rcs/campaigns" element={<RcsCampaigns />} />
-          <Route path="voice/campaigns" element={<VoiceCampaigns />} />
+            {/* Channel Dedicated Campaigns */}
+            <Route path="whatsapp/campaigns" element={<WhatsappCampaigns />} />
+            <Route path="sms/campaigns" element={<SmsCampaigns />} />
+            <Route path="email/campaigns" element={<EmailCampaigns />} />
+            <Route path="rcs/campaigns" element={<RcsCampaigns />} />
+            <Route path="voice/campaigns" element={<VoiceCampaigns />} />
 
-          {/* Bulk campaigns & Audience */}
-          <Route path="campaigns/lists" element={<CampaignLists />} />
-          <Route path="campaigns/segments" element={<CampaignSegments />} />
-          <Route path="campaigns/all" element={<CampaignsManagement />} />
-          <Route path="campaigns/unsubscribers" element={<UnsubscribersManagement />} />
-          <Route path="campaigns/bounces-spam" element={<BouncesSpamManagement />} />
+            {/* Bulk campaigns & Audience */}
+            <Route path="campaigns/lists" element={<CampaignLists />} />
+            <Route path="campaigns/segments" element={<CampaignSegments />} />
+            <Route path="campaigns/all" element={<CampaignsManagement />} />
+            <Route path="campaigns/unsubscribers" element={<UnsubscribersManagement />} />
+            <Route path="campaigns/bounces-spam" element={<BouncesSpamManagement />} />
 
-          {/* Config */}
-          <Route path="config/from-ids" element={<FromIdsConfig />} />
+            {/* Config */}
+            <Route path="config/from-ids" element={<FromIdsConfig />} />
+
+            {/* User Responses */}
+            <Route path="responses/whatsapp" element={<WhatsappResponses />} />
+            <Route path="responses/rcs" element={<RcsResponses />} />
+          </Route>
+
           {/* Account — per-user configuration */}
           <Route path="account/channels" element={<Navigate to="/authorized/account/profile-settings" replace />} />
           <Route path="account/profile-settings" element={<UserSettings />} />
@@ -131,21 +144,26 @@ const AppRoutes = () => {
           <Route path="account/profile/:userId" element={<UserSettings />} />
           <Route path="account/my-wallet" element={<MyCreditWallet />} />
           <Route path="account/subscriptions" element={<SubscriptionsManagement />} />
+          <Route path="media-library" element={<MediaLibraryManagement />} />
 
           {/* Onboarding */}
           <Route path="onboarding" element={<Onboarding />} />
 
-          {/* Transactional API */}
-          <Route path="transactional/dashboard" element={<TransactionalDashboard />} />
-          <Route path="transactional/api-key" element={<ApiKeyManagement />} />
-          <Route path="transactional/message-log" element={<MessageLogManagement />} />
-          <Route path="transactional/webhook-setup" element={<WebhookSetup />} />
-          <Route path="transactional/webhook-logs" element={<WebhookLogs />} />
-          <Route path="transactional/api-doc" element={<ApiDocViewer />} />
-
-          {/* User Responses */}
-          <Route path="responses/whatsapp" element={<WhatsappResponses />} />
-          <Route path="responses/rcs" element={<RcsResponses />} />
+          {/* Transactional API (CLIENT only) */}
+          <Route
+            element={
+              <AuthMiddleware
+                allowedRoles={["CLIENT"]}
+              />
+            }
+          >
+            <Route path="transactional/dashboard" element={<TransactionalDashboard />} />
+            <Route path="transactional/api-key" element={<ApiKeyManagement />} />
+            <Route path="transactional/message-log" element={<MessageLogManagement />} />
+            <Route path="transactional/webhook-setup" element={<WebhookSetup />} />
+            <Route path="transactional/webhook-logs" element={<WebhookLogs />} />
+            <Route path="transactional/api-doc" element={<ApiDocViewer />} />
+          </Route>
 
           <Route path="new-updates" element={<NewUpdatesManagement />} />
           <Route path="categories" element={<ManageCategories />} />
@@ -171,7 +189,6 @@ const AppRoutes = () => {
             <Route path="important-page-management" element={<ImportantPageManagement />} />
             <Route path="header-management" element={<HeaderManagement />} />
             <Route path="rich-content-pages" element={<RichContentPageManagement />} />
-            <Route path="media-library" element={<MediaLibraryManagement />} />
             <Route path="download-management" element={<DownloadManagement />} />
             <Route path="sidebar-menu-management" element={<SidebarMenuManagement />} />
           </Route>

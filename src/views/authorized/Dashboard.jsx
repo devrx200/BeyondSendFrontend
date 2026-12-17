@@ -54,9 +54,23 @@ const Dashboard = () => {
   )
     .trim()
     .toUpperCase();
+  const accountRole = String(
+    storedUser?.accountRole || sessionStorage.getItem("userAccountRole") || userRole
+  )
+    .trim()
+    .toUpperCase();
+  const effectiveRole = userRole === "MANAGER" ? accountRole : userRole;
+  const userPerms = Array.isArray(storedUser?.permissions)
+    ? storedUser.permissions.map((p) => String(p || "").toLowerCase())
+    : [];
 
-  const isDevOps = userRole === "DEVOPS";
-  const isAdmin = userRole === "ADMIN" || isDevOps;
+  const isDevOps = effectiveRole === "DEVOPS" && (userRole !== "MANAGER" || userPerms.includes("system_security"));
+  const isAdmin =
+    (effectiveRole === "ADMIN" || effectiveRole === "DEVOPS") &&
+    (userRole !== "MANAGER" || userPerms.includes("cms_modules"));
+  const canSeeUsersMgmt =
+    ["DEVOPS", "ADMIN", "RESELLER", "CLIENT"].includes(effectiveRole) &&
+    (userRole !== "MANAGER" || userPerms.includes("users_management"));
 
   // Real-time state
   const [timeframe, setTimeframe] = useState("7d");
@@ -64,36 +78,20 @@ const Dashboard = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [hoveredPoint, setHoveredPoint] = useState(null);
 
-  const [statsData, setStatsData] = useState({
-    totalCustomers: 1240,
-    totalResellers: 86,
-    totalClients: 342,
-    totalAdClients: 580
-  });
+  const [statsData, setStatsData] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  /* ---------- FETCH TELECOM & CUSTOMER METRICS ---------- */
+  /* ---------- FETCH ROLE-SCOPED REAL TELECOM METRICS ---------- */
   const fetchStats = async () => {
     try {
       setRefreshing(true);
-      const userRes = await apiClient.get('/users/list');
-      const users = userRes?.data?.data || (Array.isArray(userRes?.data) ? userRes.data : []);
-
-      if (Array.isArray(users) && users.length > 0) {
-        const customers = users.length;
-        const resellers = users.filter((u) => u.role === "RESELLER").length;
-        const clients = users.filter((u) => u.role === "CLIENT").length;
-        const managers = users.filter((u) => u.role === "MANAGER" || u.isActive).length;
-
-        setStatsData({
-          totalCustomers: customers,
-          totalResellers: resellers > 0 ? resellers : 86,
-          totalClients: clients > 0 ? clients : 342,
-          totalAdClients: managers > 0 ? managers : 580
-        });
-      }
+      const response = await apiClient.get("/dashboard/report", {
+        params: { timeframe, channel: activeChannel }
+      });
+      setStatsData(response?.data?.data || response?.data || null);
     } catch (error) {
-      console.error("Failed to fetch telecom metrics", error);
+      console.error("Failed to fetch dashboard report", error);
+      setStatsData(null);
     } finally {
       setLoading(false);
       setTimeout(() => setRefreshing(false), 500);
@@ -102,16 +100,24 @@ const Dashboard = () => {
 
   useEffect(() => {
     fetchStats();
-  }, []);
+  }, [timeframe, activeChannel]);
 
   /* ---------- TELECOM METRICS CARDS WITH SPARKLINE DATA ---------- */
+  const usersData = statsData?.users || {};
+  const dispatchData = statsData?.dispatch || {};
+  const formatDispatch = (value) => {
+    const number = Number(value) || 0;
+    if (number >= 1000000) return `${(number / 1000000).toFixed(2)}M`;
+    if (number >= 1000) return `${(number / 1000).toFixed(1)}K`;
+    return number.toLocaleString();
+  };
   const stats = [
     {
-      title: "Total Customers",
+      title: "Visible Accounts",
       icon: FaUsers,
-      value: (statsData?.totalCustomers ?? 1240).toLocaleString(),
-      change: "+14.2%",
-      subtitle: "Enterprise & Direct",
+      value: (usersData.total || 0).toLocaleString(),
+      change: `${usersData.active || 0} active`,
+      subtitle: "Within your login scope",
       bgGradient: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
       shadowColor: "rgba(59, 130, 246, 0.28)",
       sparkline: "M0,25 Q15,8 30,18 T60,10 T90,22 T120,4"
@@ -119,9 +125,9 @@ const Dashboard = () => {
     {
       title: "Total Resellers",
       icon: FaHandshake,
-      value: (statsData?.totalResellers ?? 86).toLocaleString(),
-      change: "+8.4%",
-      subtitle: "Tier-1 White-label",
+      value: (usersData.resellers || 0).toLocaleString(),
+      change: "Current scope",
+      subtitle: "Reseller hierarchy",
       bgGradient: "linear-gradient(135deg, #10b981 0%, #047857 100%)",
       shadowColor: "rgba(16, 185, 129, 0.28)",
       sparkline: "M0,22 Q20,15 40,24 T80,12 T100,16 T120,6"
@@ -129,9 +135,9 @@ const Dashboard = () => {
     {
       title: "Total Clients",
       icon: FaBuilding,
-      value: (statsData?.totalClients ?? 342).toLocaleString(),
-      change: "+18.9%",
-      subtitle: "Active Organizations",
+      value: (usersData.clients || 0).toLocaleString(),
+      change: "Current scope",
+      subtitle: "Client organizations",
       bgGradient: "linear-gradient(135deg, #f43f5e 0%, #be123c 100%)",
       shadowColor: "rgba(244, 63, 94, 0.28)",
       sparkline: "M0,28 Q25,20 50,12 T85,16 T105,8 T120,2"
@@ -139,9 +145,9 @@ const Dashboard = () => {
     {
       title: "Dispatched Volume",
       icon: FaBullhorn,
-      value: "4.82M",
-      change: "+24.5%",
-      subtitle: "99.4% Delivery SLA",
+      value: formatDispatch(dispatchData.totalSent),
+      change: `${dispatchData.deliveryRate || 0}% delivery`,
+      subtitle: `${dispatchData.campaignCount || 0} campaigns`,
       bgGradient: "linear-gradient(135deg, #f97316 0%, #c2410c 100%)",
       shadowColor: "rgba(249, 115, 22, 0.28)",
       sparkline: "M0,24 Q20,28 40,16 T80,18 T100,8 T120,3"
@@ -150,24 +156,20 @@ const Dashboard = () => {
 
   /* ---------- OMNICHANNEL TRAFFIC CHART DATA (SVG AREA GRAPH) ---------- */
   const chartPoints = useMemo(() => {
-    const raw = [
-      { time: "00:00", val: 120, label: "120k", success: "99.8%" },
-      { time: "03:00", val: 85, label: "85k", success: "99.9%" },
-      { time: "06:00", val: 260, label: "260k", success: "99.6%" },
-      { time: "09:00", val: 780, label: "780k", success: "99.2%" },
-      { time: "12:00", val: 940, label: "940k", success: "99.4%" },
-      { time: "15:00", val: 890, label: "890k", success: "99.1%" },
-      { time: "18:00", val: 1120, label: "1.12M", success: "99.5%" },
-      { time: "21:00", val: 620, label: "620k", success: "99.7%" }
-    ];
-    // Scale to SVG 0-600 width and 0-160 height
-    const maxVal = 1300;
-    return raw.map((p, idx) => {
-      const x = (idx / (raw.length - 1)) * 560 + 20;
-      const y = 150 - (p.val / maxVal) * 130;
-      return { ...p, x, y };
+    const raw = Array.isArray(statsData?.chart) ? statsData.chart : [];
+    const maxVal = Math.max(...raw.map((point) => Number(point.sent) || 0), 1);
+    return raw.map((point, idx) => {
+      const x = raw.length > 1 ? (idx / (raw.length - 1)) * 560 + 20 : 300;
+      const val = Number(point.sent) || 0;
+      const y = 150 - (val / maxVal) * 130;
+      return {
+        time: point.time,
+        val,
+        label: point.label,
+        success: `${point.success}%`
+      , x, y };
     });
-  }, [timeframe]);
+  }, [statsData]);
 
   const svgPathArea = useMemo(() => {
     if (!chartPoints.length) return "";
@@ -196,114 +198,41 @@ const Dashboard = () => {
   }, [chartPoints]);
 
   /* ---------- TELECOM CARRIER ROUTES & LATENCY MONITOR ---------- */
-  const carrierRoutes = [
-    {
-      name: "Airtel Primary DLT Gateway",
-      provider: "Airtel Enterprise",
-      latency: "32ms",
-      latencyScore: 92,
-      deliveryRate: "99.8%",
-      tps: "1,240 TPS",
-      status: "Operational",
-      badgeColor: "success"
-    },
-    {
-      name: "Jio Commercial Messaging Core",
-      provider: "Reliance Jio Infocomm",
-      latency: "38ms",
-      latencyScore: 86,
-      deliveryRate: "99.6%",
-      tps: "980 TPS",
-      status: "Operational",
-      badgeColor: "success"
-    },
-    {
-      name: "Meta Cloud WhatsApp Hub",
-      provider: "Meta Graph API v21.0",
-      latency: "76ms",
-      latencyScore: 95,
-      deliveryRate: "99.9%",
-      tps: "1,850 TPS",
-      status: "Operational",
-      badgeColor: "success"
-    },
-    {
-      name: "Vi Enterprise DLT Pipeline",
-      provider: "Vodafone-Idea",
-      latency: "46ms",
-      latencyScore: 78,
-      deliveryRate: "98.9%",
-      tps: "620 TPS",
-      status: "Standby Sync",
-      badgeColor: "info"
-    },
-    {
-      name: "AWS SES & Dedicated SMTP Array",
-      provider: "Amazon Web Services (ap-south-1)",
-      latency: "108ms",
-      latencyScore: 88,
-      deliveryRate: "99.3%",
-      tps: "440 TPS",
-      status: "Operational",
-      badgeColor: "success"
-    }
-  ];
+  const carrierRoutes = (statsData?.routes || []).map((route) => ({
+    name: route.name,
+    provider: route.channel,
+    latency: "No live latency",
+    deliveryRate: route.status,
+    tps: route.provider,
+    status: route.status === "ACTIVE" ? "Configured" : route.status,
+    badgeColor: route.status === "ACTIVE" ? "success" : "secondary"
+  }));
 
   /* ---------- RECENT CAMPAIGNS & LIVE BROADCAST STREAM ---------- */
-  const recentCampaigns = [
-    {
-      id: "CMP-9041",
-      name: "Navratri Festival VIP Blast",
-      channel: "WhatsApp",
-      channelIcon: FaWhatsapp,
-      channelColor: "#25d366",
-      recipients: "485,000",
-      delivered: "482,800",
-      rate: "99.5%",
-      status: "Completed",
-      badgeColor: "success",
-      time: "12 mins ago"
-    },
-    {
-      id: "CMP-9042",
-      name: "Banking High-Priority OTP Stream",
-      channel: "SMS DLT",
-      channelIcon: FaCommentDots,
-      channelColor: "#3b82f6",
-      recipients: "192,400",
-      delivered: "192,150",
-      rate: "99.8%",
-      status: "Streaming",
-      badgeColor: "primary",
-      time: "Real-time"
-    },
-    {
-      id: "CMP-9043",
-      name: "Quarterly Reseller Commission Payout",
-      channel: "Email",
-      channelIcon: FaEnvelope,
-      channelColor: "#8b5cf6",
-      recipients: "86",
-      delivered: "86",
-      rate: "100%",
-      status: "Completed",
-      badgeColor: "success",
-      time: "1 hour ago"
-    },
-    {
-      id: "CMP-9044",
-      name: "Emergency Power Maintenance Advisory",
-      channel: "Voice OBD",
-      channelIcon: FaPhoneAlt,
-      channelColor: "#f97316",
-      recipients: "18,200",
-      delivered: "17,140",
-      rate: "94.2%",
-      status: "Completed",
-      badgeColor: "warning",
-      time: "2 hours ago"
-    }
-  ];
+  const recentCampaigns = (statsData?.recentCampaigns || []).map((campaign) => {
+    const channel = String(campaign.channel || "UNKNOWN").toUpperCase();
+    const channelMeta = {
+      WHATSAPP: { icon: FaWhatsapp, color: "#25d366", label: "WhatsApp" },
+      SMS: { icon: FaCommentDots, color: "#3b82f6", label: "SMS DLT" },
+      RCS: { icon: FaCommentDots, color: "#7950f2", label: "RCS" },
+      VOICE: { icon: FaPhoneAlt, color: "#f97316", label: "Voice OBD" },
+      EMAIL: { icon: FaEnvelope, color: "#8b5cf6", label: "Email" },
+      TELEGRAM: { icon: FaPaperPlane, color: "#0ea5e9", label: "Telegram" }
+    }[channel] || { icon: FaBullhorn, color: "#64748b", label: channel };
+    return {
+      id: campaign.id,
+      name: campaign.name,
+      channel: channelMeta.label,
+      channelIcon: channelMeta.icon,
+      channelColor: channelMeta.color,
+      recipients: Number(campaign.recipients || 0).toLocaleString(),
+      delivered: Number(campaign.delivered || 0).toLocaleString(),
+      rate: `${campaign.rate || 0}%`,
+      status: campaign.status,
+      badgeColor: ["COMPLETED", "ACTIVE"].includes(campaign.status) ? "success" : ["FAILED", "CANCELLED"].includes(campaign.status) ? "danger" : "primary",
+      time: campaign.activityTime ? new Date(campaign.activityTime).toLocaleString("en-IN") : "No activity time"
+    };
+  });
 
   /* ---------- QUICK ACTIONS CONFIG ---------- */
   const quickActions = [
@@ -319,7 +248,7 @@ const Dashboard = () => {
           { label: "Media Library", icon: FaFolderOpen, path: "/authorized/media-library", color: "#6366f1", tag: "Assets" },
         ]
       : []),
-    ...(["DEVOPS", "ADMIN", "RESELLER", "CLIENT"].includes(userRole)
+    ...(canSeeUsersMgmt
       ? [
           { label: "Users Mgmt", icon: FaAddressBook, path: "/authorized/users-management", color: "#1e293b", tag: "Accounts" }
         ]
@@ -357,7 +286,7 @@ const Dashboard = () => {
           <div className="pro-pulse-container bg-white border rounded-pill px-3 py-1 shadow-xs">
             <span className="pro-pulse-dot" />
             <span className="fw-semibold text-dark" style={{ fontSize: "11.5px" }}>
-              Gateways Operational · 99.98% SLA
+              {(statsData?.routes?.length || 0)} Configured Gateway Accounts
             </span>
           </div>
 
@@ -371,7 +300,7 @@ const Dashboard = () => {
                 className={`pro-filter-btn border-0 ${timeframe === tf ? "active" : ""}`}
                 style={{ textTransform: "capitalize" }}
               >
-                {tf === "today" ? "Today" : tf === "7d" ? "Last 7D" : tf === "30d" ? "Last 30D" : "Q3 2026"}
+                {tf === "today" ? "Today" : tf === "7d" ? "Last 7D" : tf === "30d" ? "Last 30D" : "Quarter"}
               </button>
             ))}
           </div>
@@ -453,7 +382,7 @@ const Dashboard = () => {
                         <FaArrowUp size={8} /> {item.change}
                       </span>
                       <span className="text-white text-opacity-75" style={{ fontSize: "11px" }}>
-                        vs previous 7 days
+                        current login scope
                       </span>
                     </div>
                   </div>
@@ -509,25 +438,25 @@ const Dashboard = () => {
               <Col xs={6} md={3}>
                 <div className="p-2 rounded-2 bg-light border">
                   <span className="text-muted d-block small" style={{ fontSize: "11px" }}>Peak Throughput</span>
-                  <span className="fw-bold text-dark fs-6">2,840 msg/sec</span>
+                  <span className="fw-bold text-dark fs-6">{formatDispatch(dispatchData.totalSent)} dispatched</span>
                 </div>
               </Col>
               <Col xs={6} md={3}>
                 <div className="p-2 rounded-2 bg-light border">
                   <span className="text-muted d-block small" style={{ fontSize: "11px" }}>Average Gateway Latency</span>
-                  <span className="fw-bold text-success fs-6">38.4 ms</span>
+                  <span className="fw-bold text-success fs-6">Not measured</span>
                 </div>
               </Col>
               <Col xs={6} md={3}>
                 <div className="p-2 rounded-2 bg-light border">
                   <span className="text-muted d-block small" style={{ fontSize: "11px" }}>Success Delivery Ratio</span>
-                  <span className="fw-bold text-primary fs-6">99.48%</span>
+                  <span className="fw-bold text-primary fs-6">{dispatchData.deliveryRate || 0}%</span>
                 </div>
               </Col>
               <Col xs={6} md={3}>
                 <div className="p-2 rounded-2 bg-light border">
                   <span className="text-muted d-block small" style={{ fontSize: "11px" }}>DND / Filtered Rate</span>
-                  <span className="fw-bold text-secondary fs-6">0.42%</span>
+                  <span className="fw-bold text-secondary fs-6">{dispatchData.failureRate || 0}%</span>
                 </div>
               </Col>
             </Row>
@@ -650,7 +579,7 @@ const Dashboard = () => {
                     </small>
                   </div>
                   <span className="badge rounded-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 small">
-                    5/5 Active Nodes
+                    {(statsData?.routes?.length || 0)} Active Configurations
                   </span>
                 </div>
 
@@ -707,18 +636,23 @@ const Dashboard = () => {
                       Distribution by communication protocol
                     </small>
                   </div>
-                  <span className="text-muted small">4.82M Total</span>
+                  <span className="text-muted small">{formatDispatch(dispatchData.totalSent)} Total</span>
                 </div>
 
                 {/* Progress Distribution Bars */}
                 <div className="d-flex flex-column gap-3 mb-3">
-                  {[
-                    { name: "WhatsApp Business API", share: "42%", count: "2,025,214", color: "#25d366", icon: FaWhatsapp },
-                    { name: "Promotional & Bulk SMS", share: "31%", count: "1,494,801", color: "#3b82f6", icon: FaCommentDots },
-                    { name: "Transactional & OTPs", share: "16%", count: "771,510", color: "#6366f1", icon: FaShieldAlt },
-                    { name: "Voice OBD & Calls", share: "7%", count: "337,535", color: "#f97316", icon: FaPhoneAlt },
-                    { name: "Automated Email", share: "4%", count: "192,877", color: "#8b5cf6", icon: FaEnvelope }
-                  ].map((ch, idx) => {
+                  {Object.entries(statsData?.channels || {}).map(([channel, metrics], idx) => {
+                    const meta = {
+                      WHATSAPP: { name: "WhatsApp", color: "#25d366", icon: FaWhatsapp },
+                      SMS: { name: "SMS DLT", color: "#3b82f6", icon: FaCommentDots },
+                      RCS: { name: "RCS", color: "#7950f2", icon: FaCommentDots },
+                      VOICE: { name: "Voice OBD", color: "#f97316", icon: FaPhoneAlt },
+                      EMAIL: { name: "Email", color: "#8b5cf6", icon: FaEnvelope },
+                      TELEGRAM: { name: "Telegram", color: "#0ea5e9", icon: FaPaperPlane }
+                    }[channel] || { name: channel, color: "#64748b", icon: FaBullhorn };
+                    const sent = Number(metrics.sent) || 0;
+                    const share = dispatchData.totalSent > 0 ? ((sent / dispatchData.totalSent) * 100).toFixed(1) : "0.0";
+                    const ch = { ...meta, share: `${share}%`, count: sent.toLocaleString() };
                     const Icon = ch.icon;
                     return (
                       <div key={idx}>
@@ -748,18 +682,18 @@ const Dashboard = () => {
                 {/* Delivery Quality Mini Box */}
                 <div className="p-2.5 rounded-3 bg-light border d-flex justify-content-around text-center mt-2">
                   <div>
-                    <span className="d-block text-success fw-bold" style={{ fontSize: "14px" }}>98.6%</span>
+                    <span className="d-block text-success fw-bold" style={{ fontSize: "14px" }}>{dispatchData.deliveryRate || 0}%</span>
                     <span className="text-muted small" style={{ fontSize: "10.5px" }}>Delivered</span>
                   </div>
                   <div style={{ width: 1, background: "#cbd5e1" }} />
                   <div>
-                    <span className="d-block text-warning fw-bold" style={{ fontSize: "14px" }}>0.9%</span>
-                    <span className="text-muted small" style={{ fontSize: "10.5px" }}>Queued</span>
+                    <span className="d-block text-warning fw-bold" style={{ fontSize: "14px" }}>{dispatchData.campaignCount || 0}</span>
+                    <span className="text-muted small" style={{ fontSize: "10.5px" }}>Campaigns</span>
                   </div>
                   <div style={{ width: 1, background: "#cbd5e1" }} />
                   <div>
-                    <span className="d-block text-danger fw-bold" style={{ fontSize: "14px" }}>0.5%</span>
-                    <span className="text-muted small" style={{ fontSize: "10.5px" }}>Failed / DND</span>
+                    <span className="d-block text-danger fw-bold" style={{ fontSize: "14px" }}>{dispatchData.failureRate || 0}%</span>
+                    <span className="text-muted small" style={{ fontSize: "10.5px" }}>Failed</span>
                   </div>
                 </div>
               </CardBody>

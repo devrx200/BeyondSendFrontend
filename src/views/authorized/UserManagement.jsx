@@ -58,6 +58,43 @@ const ALL_TELECOM_CHANNELS = [
   { key: "push", label: "Push", icon: <FaBell />, color: "#e64980", name: "Push Notifications" },
 ];
 
+const MANAGER_PERMS_BY_TIER = {
+  DEVOPS: [
+    { key: "users_management", label: "Users Management", desc: "Create & manage Admins, Resellers, Clients & Managers" },
+    { key: "system_config", label: "System Configurations", desc: "Communication setup, channels, providers & API catalog" },
+    { key: "credit_wallet", label: "Credit Wallet Configuration", desc: "Wallets, topup requests, deductions & pricing plans" },
+    { key: "subscriptions", label: "Subscriptions", desc: "Manage account subscriptions & renewals" },
+    { key: "cms_modules", label: "CMS & Media Modules", desc: "Manage website content, pages, menus & media" },
+    { key: "support", label: "Support & Help Guidance", desc: "Feedback inbox, guidance & video tutorials" },
+    { key: "sidebar_menus", label: "Sidebar Menus", desc: "Manage dynamic sidebar menu configuration" },
+    { key: "system_security", label: "System & Security", desc: "Activity logs, user sessions & database backup" },
+  ],
+  ADMIN: [
+    { key: "users_management", label: "Users Management", desc: "Create & manage Resellers, Clients & own Managers" },
+    { key: "system_config", label: "System Configurations", desc: "Communication setup, channels, providers & API catalog" },
+    { key: "credit_wallet", label: "Credit Wallet Configuration", desc: "Wallets, topup requests, deductions & pricing plans" },
+    { key: "subscriptions", label: "Subscriptions", desc: "Manage account subscriptions & renewals" },
+    { key: "cms_modules", label: "CMS & Media Modules", desc: "Manage website content, pages, menus & media" },
+    { key: "support", label: "Support & Help Guidance", desc: "Feedback inbox, guidance & video tutorials" },
+    { key: "sidebar_menus", label: "Sidebar Menus", desc: "Manage dynamic sidebar menu configuration" },
+    { key: "system_security", label: "System & Security", desc: "Activity logs, user sessions & database backup" },
+  ],
+  RESELLER: [
+    { key: "users_management", label: "Users Management", desc: "Create & manage Clients & own Managers" },
+    { key: "wallet", label: "Credit Wallet", desc: "View & manage Reseller credit wallet" },
+    { key: "subscriptions", label: "Subscriptions", desc: "Manage Client subscriptions" },
+    { key: "media_library", label: "Media Library", desc: "Upload & manage media assets" },
+    { key: "tutorials", label: "Video Tutorials", desc: "Access help & video tutorials" },
+  ],
+  CLIENT: [
+    { key: "campaigns", label: "Campaigns & Audience", desc: "Contacts, segments, bulk campaigns & DND/bounces" },
+    { key: "apis", label: "APIs & Docs & Webhooks", desc: "API dashboard, keys, logs & webhooks" },
+    { key: "wallet", label: "My Credit Wallet", desc: "View balance, topup requests & usage history" },
+    { key: "media_library", label: "Media Library", desc: "Upload & manage campaign media" },
+    { key: "tutorials", label: "Video Tutorials", desc: "Access help & video tutorials" },
+  ],
+};
+
 /* ================= INITIAL FORM ================= */
 const initialForm = {
   fullName: "",
@@ -76,7 +113,6 @@ const initialForm = {
   pincode: "",
   gstin: "",
   pan: "",
-  enabledChannels: ["sms", "whatsapp"],
   permissions: [],
   controls: [],
   profileImage: null,
@@ -91,11 +127,14 @@ const PHONE_REGEX = /^(\+91[- ]?)?[6-9][0-9]{9}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_REGEX =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+const PINCODE_REGEX = /^[1-9][0-9]{5}$/;
 
 /* ================= FIELD VALIDATOR ================= */
 const validateField = (name, value, isEditing = false) => {
   if (name === "password" && isEditing && !value) return "";
-  if (["profileImage", "isActive", "role", "status", "companyName", "designation", "address", "city", "state", "country", "pincode", "gstin", "pan", "enabledChannels"].includes(name)) return "";
+  if (["profileImage", "isActive", "role", "status", "address", "city", "state", "country"].includes(name)) return "";
 
   const trimmed = Array.isArray(value)
     ? value.join(",").trim()
@@ -115,8 +154,13 @@ const validateField = (name, value, isEditing = false) => {
         return "Name must be at least 2 characters.";
       break;
     case "userDesignations":
+    case "designation":
       if (!ENGLISH_TEXT_ONLY.test(trimmed))
-        return "Designation must be in English letters only.";
+        return "Must contain English letters only.";
+      break;
+    case "companyName":
+      if (trimmed.length < 2)
+        return "Company name must be at least 2 characters.";
       break;
     case "mobile":
       if (!PHONE_REGEX.test(trimmed))
@@ -129,6 +173,18 @@ const validateField = (name, value, isEditing = false) => {
     case "password":
       if (!PASSWORD_REGEX.test(trimmed))
         return "Min 8 chars with uppercase, lowercase, number & special char (@$!%*?&).";
+      break;
+    case "gstin":
+      if (!GSTIN_REGEX.test(trimmed.toUpperCase()))
+        return "Enter a valid 15-character GSTIN (e.g. 27AAAAA0000A1Z5).";
+      break;
+    case "pan":
+      if (!PAN_REGEX.test(trimmed.toUpperCase()))
+        return "Enter a valid 10-character PAN (e.g. AAAAA0000A).";
+      break;
+    case "pincode":
+      if (!PINCODE_REGEX.test(trimmed))
+        return "Enter a valid 6-digit Indian PIN code.";
       break;
     case "permissions":
     case "controls":
@@ -205,65 +261,58 @@ export const filterUserTree = (nodes = [], searchQuery = "", filterRole = "ALL",
   return nodes.map(processNode).filter(Boolean);
 };
 
-export const buildOrNormalizeUserTree = (rawUsers = [], loggedRole = "", currentUserId = "", currentUserEmail = "") => {
+export const buildOrNormalizeUserTree = (rawUsers = [], _loggedRole = "", currentUserId = "", currentUserEmail = "") => {
   if (!Array.isArray(rawUsers) || rawUsers.length === 0) return [];
+
+  const isSelfNode = (node) => {
+    if (!node) return false;
+    const matchId = currentUserId && String(node._id) === String(currentUserId);
+    const matchEmail =
+      currentUserEmail &&
+      node.email &&
+      node.email.toLowerCase() === currentUserEmail.toLowerCase();
+    return Boolean(matchId || matchEmail);
+  };
+
+  const stripSelfFromTree = (nodes) =>
+    nodes.reduce((acc, node) => {
+      const children = Array.isArray(node.children) ? stripSelfFromTree(node.children) : [];
+      if (isSelfNode(node)) {
+        return acc.concat(children);
+      }
+      acc.push({ ...node, children });
+      return acc;
+    }, []);
 
   const isAlreadyNested = rawUsers.some((u) => Array.isArray(u.children) && u.children.length > 0);
 
-  let fullTree = [];
-
   if (isAlreadyNested) {
-    fullTree = rawUsers;
-  } else {
-    const idMap = new Map();
-    rawUsers.forEach((u) => {
-      idMap.set(String(u._id), { ...u, children: [] });
-    });
-
-    const roots = [];
-    rawUsers.forEach((u) => {
-      const node = idMap.get(String(u._id));
-      const parentId =
-        (u.manager && typeof u.manager === "object" ? u.manager._id : u.manager) ||
-        (u.owner && typeof u.owner === "object" ? u.owner._id : u.owner) ||
-        (u.createdBy && typeof u.createdBy === "object" ? u.createdBy._id : u.createdBy);
-
-      if (parentId && idMap.has(String(parentId)) && String(parentId) !== String(u._id)) {
-        idMap.get(String(parentId)).children.push(node);
-      } else {
-        roots.push(node);
-      }
-    });
-
-    fullTree = roots.length > 0 ? roots : rawUsers;
+    return stripSelfFromTree(rawUsers);
   }
 
-  const normalizedRole = (loggedRole || "").toUpperCase();
-  if (normalizedRole === "DEVOPS" || normalizedRole === "ADMIN") {
-    return fullTree.length > 0 ? fullTree : rawUsers;
-  }
+  const scopedFlat = rawUsers.filter((u) => !isSelfNode(u));
+  const idMap = new Map();
+  scopedFlat.forEach((u) => {
+    idMap.set(String(u._id), { ...u, children: [] });
+  });
 
-  const findSubtree = (nodes) => {
-    for (const node of nodes) {
-      const matchId = currentUserId && String(node._id) === String(currentUserId);
-      const matchEmail = currentUserEmail && node.email && node.email.toLowerCase() === currentUserEmail.toLowerCase();
-      if (matchId || matchEmail) {
-        return node;
-      }
-      if (Array.isArray(node.children) && node.children.length > 0) {
-        const found = findSubtree(node.children);
-        if (found) return found;
-      }
+  const roots = [];
+  scopedFlat.forEach((u) => {
+    const node = idMap.get(String(u._id));
+    const parentId =
+      (u.manager && typeof u.manager === "object" ? u.manager._id : u.manager) ||
+      (u.reseller && typeof u.reseller === "object" ? u.reseller._id : u.reseller) ||
+      (u.owner && typeof u.owner === "object" ? u.owner._id : u.owner) ||
+      (u.createdBy && typeof u.createdBy === "object" ? u.createdBy._id : u.createdBy);
+
+    if (parentId && idMap.has(String(parentId)) && String(parentId) !== String(u._id)) {
+      idMap.get(String(parentId)).children.push(node);
+    } else {
+      roots.push(node);
     }
-    return null;
-  };
+  });
 
-  const userSubtree = findSubtree(fullTree);
-  if (userSubtree) {
-    return [userSubtree];
-  }
-
-  return fullTree.length > 0 ? fullTree : rawUsers;
+  return roots;
 };
 
 /* ================= MAIN USER MANAGEMENT ================= */
@@ -343,27 +392,32 @@ const UserManagement = () => {
     storedRole ||
     currentUser?.role ||
     storedUser?.role ||
-    "ADMIN"
+    ""
   ).toUpperCase();
-  const loggedWeight = ROLE_WEIGHTS[loggedRole] ?? 0;
+  const effectiveAccountRole = (
+    loggedRole === "MANAGER"
+      ? (sessionStorage.getItem("userAccountRole") || storedUser?.accountRole || currentUser?.accountRole || "CLIENT")
+      : loggedRole
+  ).toUpperCase();
+  const loggedWeight = ROLE_WEIGHTS[effectiveAccountRole] ?? 0;
 
-  const isDevOps = loggedRole === "DEVOPS";
-  const isAdmin = loggedRole === "ADMIN";
-  const isReseller = loggedRole === "RESELLER";
+  const isDevOps = effectiveAccountRole === "DEVOPS";
+  const isAdmin = effectiveAccountRole === "ADMIN";
+  const isReseller = effectiveAccountRole === "RESELLER";
 
-  // Assignable Roles
   // Assignable Roles according to platform hierarchy:
-  // DEVOPS/ADMIN -> ADMIN, RESELLER, CLIENT, MANAGER
+  // DEVOPS -> ADMIN, RESELLER, CLIENT, MANAGER (and DEVOPS)
+  // ADMIN -> RESELLER, CLIENT, MANAGER
   // RESELLER -> CLIENT, MANAGER
   // CLIENT -> MANAGER
-  // MANAGER -> none
+  // MANAGER -> subordinate roles of parent account only if granted users_management
   const assignableRoles = useMemo(() => {
-    if (isDevOps) return ["ADMIN", "RESELLER", "CLIENT", "MANAGER"];
-    if (isAdmin) return ["ADMIN", "RESELLER", "CLIENT", "MANAGER"];
+    if (isDevOps) return ["ADMIN", "RESELLER", "CLIENT", "MANAGER", "DEVOPS"];
+    if (isAdmin) return ["RESELLER", "CLIENT", "MANAGER"];
     if (isReseller) return ["CLIENT", "MANAGER"];
-    if (loggedRole === "CLIENT") return ["MANAGER"];
+    if (effectiveAccountRole === "CLIENT") return ["MANAGER"];
     return [];
-  }, [isDevOps, isAdmin, isReseller, loggedRole]);
+  }, [isDevOps, isAdmin, isReseller, effectiveAccountRole]);
 
   const canCreateUser = assignableRoles.length > 0;
 
@@ -500,7 +554,10 @@ const UserManagement = () => {
   /* ================= MODAL HANDLERS ================= */
   const openModal = () => {
     setEditing(null);
-    setFormData(initialForm);
+    setFormData({
+      ...initialForm,
+      role: assignableRoles[0] || "CLIENT",
+    });
     setErrors({});
     setImagePreview(null);
     setModalActiveTab("basic");
@@ -563,10 +620,9 @@ const UserManagement = () => {
   const canImpersonate = (target) => {
     if (!target || !target._id) return false;
     if (String(target._id) === String(currentUserId)) return false;
+    const targetWeight = ROLE_WEIGHTS[(target.role || "").toUpperCase()] ?? 0;
     if (isDevOps) return true;
-    if (isAdmin) return (target.role || "").toUpperCase() !== "DEVOPS";
-    if (isReseller) return ["CLIENT", "MANAGER", "USER"].includes((target.role || "").toUpperCase());
-    return false;
+    return targetWeight < loggedWeight;
   };
 
   const handleImpersonateLogin = async (targetUser) => {
@@ -676,6 +732,10 @@ const UserManagement = () => {
       parsedValue = value === "true" || value === true;
     } else if (name === "permissions" || name === "controls") {
       parsedValue = value.split(",").map((s) => s.trim()).filter(Boolean);
+    } else if (name === "gstin" || name === "pan") {
+      parsedValue = value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    } else if (name === "pincode") {
+      parsedValue = value.replace(/\D/g, "").slice(0, 6);
     }
 
     setFormData((prev) => ({ ...prev, [name]: parsedValue }));
@@ -684,24 +744,24 @@ const UserManagement = () => {
     setErrors((prev) => ({ ...prev, [name]: error }));
   };
 
-  const toggleChannel = (channelKey) => {
+  const toggleManagerPermission = (permKey) => {
     setFormData((prev) => {
-      const current = prev.enabledChannels || [];
-      const next = current.includes(channelKey)
-        ? current.filter((c) => c !== channelKey)
-        : [...current, channelKey];
-      return { ...prev, enabledChannels: next };
+      const current = Array.isArray(prev.permissions) ? prev.permissions : [];
+      const next = current.includes(permKey)
+        ? current.filter((p) => p !== permKey)
+        : [...current, permKey];
+      return { ...prev, permissions: next };
     });
   };
 
   /* ================= FORM VALIDATION ================= */
   const validateForm = () => {
-    const fieldsToValidate = ["fullName", "email", "mobile", "userDesignations"];
-    if (!editing) fieldsToValidate.push("password");
-    else if (formData.password) fieldsToValidate.push("password");
+    const basicFields = ["fullName", "email", "mobile", "userDesignations"];
+    if (!editing || formData.password) basicFields.push("password");
+    const companyFields = ["companyName", "designation", "gstin", "pan", "pincode"];
 
     const newErrors = {};
-    fieldsToValidate.forEach((key) => {
+    [...basicFields, ...companyFields].forEach((key) => {
       const value = Array.isArray(formData[key])
         ? formData[key].join(",")
         : (formData[key] || (key === "fullName" ? formData.name : ""));
@@ -710,6 +770,10 @@ const UserManagement = () => {
     });
 
     setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) {
+      const hasBasicErr = basicFields.some((f) => newErrors[f]);
+      setModalActiveTab(hasBasicErr ? "basic" : "company");
+    }
     return Object.keys(newErrors).length === 0;
   };
 
@@ -824,7 +888,6 @@ const UserManagement = () => {
       pincode: user.pincode || "",
       gstin: user.gstin || "",
       pan: user.pan || "",
-      enabledChannels: Array.isArray(user.enabledChannels) ? user.enabledChannels : ["sms", "whatsapp"],
       permissions: user.permissions || [],
       controls: user.controls || [],
       profileImage: null,
@@ -961,32 +1024,6 @@ const UserManagement = () => {
         title: isHindi ? "त्रुटि" : "Error",
         text: errMsg
       });
-    }
-  };
-
-  // Quick Channel Toggle inside Hub Modal
-  const handleHubToggleChannel = async (channelKey) => {
-    if (!hubUser) return;
-    const current = hubUser.enabledChannels || [];
-    const next = current.includes(channelKey)
-      ? current.filter((c) => c !== channelKey)
-      : [...current, channelKey];
-
-    setHubUpdating(true);
-    try {
-      const payload = new FormData();
-      payload.append("enabledChannels", JSON.stringify(next));
-      await apiClient.put(`/users/update/${hubUser._id}`, payload);
-      setHubUser((prev) => ({ ...prev, enabledChannels: next }));
-      loadUsers();
-    } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Failed to update channel access",
-        text: err?.response?.data?.message || err.message,
-      });
-    } finally {
-      setHubUpdating(false);
     }
   };
 
@@ -1477,11 +1514,10 @@ const UserManagement = () => {
               >
                 <option value="ALL">All Roles</option>
                 {isDevOps && <option value="DEVOPS">DevOps</option>}
-                {(isDevOps || isAdmin) && <option value="ADMIN">Admin</option>}
-                {(isDevOps || isAdmin || isReseller) && <option value="RESELLER">Reseller</option>}
-                <option value="CLIENT">Client</option>
+                {isDevOps && <option value="ADMIN">Admin</option>}
+                {(isDevOps || isAdmin) && <option value="RESELLER">Reseller</option>}
+                {(isDevOps || isAdmin || isReseller) && <option value="CLIENT">Client</option>}
                 <option value="MANAGER">Manager</option>
-                <option value="USER">User</option>
               </Input>
             </Col>
 
@@ -1610,7 +1646,8 @@ const UserManagement = () => {
       <Modal isOpen={modal} toggle={closeModal} size="lg" backdrop="static" centered>
         <ModalHeader
           toggle={closeModal}
-          className="bg-dark text-white border-0 shadow-sm"
+          className="border-0 text-white py-3 px-4"
+          style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)" }}
           close={
             <button
               className="btn-close btn-close-white"
@@ -1619,99 +1656,132 @@ const UserManagement = () => {
             />
           }
         >
-          {editing
-            ? (isHindi ? "✏️ उपयोगकर्ता विवरण संपादित करें" : "✏️ Edit Account Configuration")
-            : (isHindi ? "➕ नया उपयोगकर्ता जोड़ें" : "➕ Onboard New Client / Reseller")}
+          <div className="d-flex align-items-center gap-2">
+            <span className="rounded-3 bg-primary bg-opacity-25 p-2 d-inline-flex align-items-center justify-content-center">
+              {editing ? <FaEdit size={15} className="text-info" /> : <FaPlus size={15} className="text-info" />}
+            </span>
+            <div>
+              <div className="fw-bold fs-6 lh-sm">
+                {editing
+                  ? (isHindi ? "उपयोगकर्ता विवरण संपादित करें" : "Edit Account Profile")
+                  : (isHindi ? "नया उपयोगकर्ता जोड़ें" : "Onboard New Account")}
+              </div>
+              <div className="text-white-50 fw-normal" style={{ fontSize: "11.5px" }}>
+                {editing
+                  ? "Update login credentials, role access, and corporate billing profile"
+                  : "Create account credentials & billing profile — channels are configured in Communication Setup"}
+              </div>
+            </div>
+          </div>
         </ModalHeader>
 
         <Form onSubmit={handleSubmit} noValidate>
-          {/* TAB NAV IN MODAL */}
-          <Nav tabs className="bg-light px-3 pt-2 border-bottom">
+          {/* TAB NAV IN MODAL (2 CLEAN TABS) */}
+          <Nav tabs className="bg-white px-4 pt-2 border-bottom gap-2">
             <NavItem>
               <NavLink
-                className={`py-2 px-3 fw-semibold cursor-pointer border-0 rounded-top ${
-                  modalActiveTab === "basic" ? "active bg-white text-primary border-top border-primary border-2" : "text-secondary"
+                className={`py-2.5 px-3 fw-semibold cursor-pointer border-0 rounded-top d-flex align-items-center gap-2 ${
+                  modalActiveTab === "basic"
+                    ? "active bg-light text-primary border-bottom border-primary border-3"
+                    : "text-secondary"
                 }`}
                 style={{ cursor: "pointer" }}
                 onClick={() => setModalActiveTab("basic")}
               >
-                👤 1. Account &amp; Login
+                <FaUserCheck size={13} />
+                <span>1. Account &amp; Login</span>
               </NavLink>
             </NavItem>
             <NavItem>
               <NavLink
-                className={`py-2 px-3 fw-semibold cursor-pointer border-0 rounded-top ${
-                  modalActiveTab === "company" ? "active bg-white text-primary border-top border-primary border-2" : "text-secondary"
+                className={`py-2.5 px-3 fw-semibold cursor-pointer border-0 rounded-top d-flex align-items-center gap-2 ${
+                  modalActiveTab === "company"
+                    ? "active bg-light text-primary border-bottom border-primary border-3"
+                    : "text-secondary"
                 }`}
                 style={{ cursor: "pointer" }}
                 onClick={() => setModalActiveTab("company")}
               >
-                🏢 2. Company &amp; Billing
-              </NavLink>
-            </NavItem>
-            <NavItem>
-              <NavLink
-                className={`py-2 px-3 fw-semibold cursor-pointer border-0 rounded-top ${
-                  modalActiveTab === "channels" ? "active bg-white text-primary border-top border-primary border-2" : "text-secondary"
-                }`}
-                style={{ cursor: "pointer" }}
-                onClick={() => setModalActiveTab("channels")}
-              >
-                ⚡ 3. Channels &amp; Access
+                <FaBuilding size={13} />
+                <span>2. Company &amp; Billing</span>
               </NavLink>
             </NavItem>
           </Nav>
 
           <ModalBody className="p-4 bg-light">
             <TabContent activeTab={modalActiveTab}>
-              {/* TAB 1: BASIC PROFILE */}
+              {/* TAB 1: ACCOUNT & LOGIN */}
               <TabPane tabId="basic">
-                {/* AVATAR UPLOAD */}
-                <div className="d-flex flex-column align-items-center mb-3 pb-3 border-bottom">
-                  <div className="position-relative mb-2">
-                    <img
-                      src={imagePreview || "https://ui-avatars.com/api/?name=User&background=e2e8f0&color=1e40af&size=120"}
-                      alt="Avatar Preview"
-                      className="rounded-circle shadow-sm bg-white border border-3 border-white"
-                      style={{
-                        width: "84px",
-                        height: "84px",
-                        objectFit: "cover"
-                      }}
-                    />
-                    {imagePreview && (
-                      <Button
-                        color="danger"
-                        size="sm"
-                        className="position-absolute top-0 start-100 translate-middle rounded-circle p-0 d-flex justify-content-center align-items-center shadow"
-                        style={{ width: "22px", height: "22px" }}
-                        onClick={() => {
-                          setImagePreview(null);
-                          setFormData((prev) => ({ ...prev, profileImage: null }));
+                {/* PROFILE AVATAR HEADER CARD */}
+                <div className="bg-white p-3 rounded-3 shadow-sm border mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                  <div className="d-flex align-items-center gap-3">
+                    <div className="position-relative">
+                      <img
+                        src={
+                          imagePreview ||
+                          `https://ui-avatars.com/api/?name=${encodeURIComponent(formData.fullName || "User")}&background=eff6ff&color=1d4ed8&bold=true&size=120`
+                        }
+                        alt="Avatar Preview"
+                        className="rounded-circle shadow-sm bg-white border border-2 border-primary border-opacity-25"
+                        style={{
+                          width: "68px",
+                          height: "68px",
+                          objectFit: "cover"
                         }}
-                        title="Remove Image"
-                      >
-                        ✕
-                      </Button>
-                    )}
+                      />
+                      {imagePreview && (
+                        <Button
+                          color="danger"
+                          size="sm"
+                          type="button"
+                          className="position-absolute top-0 start-100 translate-middle rounded-circle p-0 d-flex justify-content-center align-items-center shadow"
+                          style={{ width: "20px", height: "20px" }}
+                          onClick={() => {
+                            setImagePreview(null);
+                            setFormData((prev) => ({ ...prev, profileImage: null }));
+                          }}
+                          title="Remove Image"
+                        >
+                          ✕
+                        </Button>
+                      )}
+                    </div>
+                    <div>
+                      <div className="fw-bold text-dark small mb-0.5">
+                        {formData.fullName || "New Account Profile"}
+                      </div>
+                      <div className="text-muted" style={{ fontSize: "11.5px" }}>
+                        Upload JPG, PNG or WEBP avatar (Max 2MB)
+                      </div>
+                    </div>
                   </div>
-
-                  <Input
-                    id="profileImage"
-                    type="file"
-                    name="profileImage"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleChange}
-                    className="form-control form-control-sm shadow-sm w-auto"
-                  />
-                  <small className="text-muted mt-1 small">JPG, PNG or WEBP (Max 2MB)</small>
+                  <div>
+                    <Input
+                      id="profileImage"
+                      type="file"
+                      name="profileImage"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleChange}
+                      className="form-control form-control-sm shadow-sm w-auto"
+                    />
+                  </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-3 shadow-sm border">
+                {/* CREDENTIALS & ACCESS CARD */}
+                <div className="bg-white p-3.5 rounded-3 shadow-sm border mb-3">
+                  <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <span className="fw-bold text-dark small text-uppercase d-flex align-items-center gap-1.5">
+                      <FaShieldAlt className="text-primary" /> Login Credentials &amp; Role Access
+                    </span>
+                    <Badge color="light" className="text-muted border fw-normal">
+                      Fields with * are required
+                    </Badge>
+                  </div>
+
                   <Row className="g-3">
                     <Col md={6}>
                       <FormGroup className="mb-0">
-                        <Label className="fw-bold text-dark small mb-1">
+                        <Label className="fw-semibold text-dark small mb-1">
                           Full Name <span className="text-danger">*</span>
                         </Label>
                         <Input
@@ -1723,13 +1793,15 @@ const UserManagement = () => {
                           className="shadow-sm"
                           required
                         />
-                        {(errors.fullName || errors.name) && <div className="invalid-feedback">{errors.fullName || errors.name}</div>}
+                        {(errors.fullName || errors.name) && (
+                          <div className="invalid-feedback">{errors.fullName || errors.name}</div>
+                        )}
                       </FormGroup>
                     </Col>
 
                     <Col md={6}>
                       <FormGroup className="mb-0">
-                        <Label className="fw-bold text-dark small mb-1">
+                        <Label className="fw-semibold text-dark small mb-1">
                           Email Address <span className="text-danger">*</span>
                         </Label>
                         <Input
@@ -1743,14 +1815,18 @@ const UserManagement = () => {
                           className="shadow-sm"
                           required
                         />
-                        {editing && <small className="text-muted small">Email cannot be altered once registered.</small>}
+                        {editing && (
+                          <small className="text-muted d-block mt-1" style={{ fontSize: "11px" }}>
+                            Email cannot be altered once registered.
+                          </small>
+                        )}
                         {errors.email && <div className="invalid-feedback">{errors.email}</div>}
                       </FormGroup>
                     </Col>
 
                     <Col md={6}>
                       <FormGroup className="mb-0">
-                        <Label className="fw-bold text-dark small mb-1">
+                        <Label className="fw-semibold text-dark small mb-1">
                           Mobile Number <span className="text-danger">*</span>
                         </Label>
                         <Input
@@ -1769,7 +1845,7 @@ const UserManagement = () => {
 
                     <Col md={6}>
                       <FormGroup className="mb-0">
-                        <Label className="fw-bold text-dark small mb-1">
+                        <Label className="fw-semibold text-dark small mb-1">
                           Designation <span className="text-danger">*</span>
                         </Label>
                         <Input
@@ -1781,13 +1857,15 @@ const UserManagement = () => {
                           className="shadow-sm"
                           required
                         />
-                        {errors.userDesignations && <div className="invalid-feedback">{errors.userDesignations}</div>}
+                        {errors.userDesignations && (
+                          <div className="invalid-feedback">{errors.userDesignations}</div>
+                        )}
                       </FormGroup>
                     </Col>
 
                     <Col md={6}>
                       <FormGroup className="mb-0">
-                        <Label className="fw-bold text-dark small mb-1">
+                        <Label className="fw-semibold text-dark small mb-1">
                           Role Allocation <span className="text-danger">*</span>
                         </Label>
                         <Input
@@ -1808,14 +1886,19 @@ const UserManagement = () => {
 
                     <Col md={6}>
                       <FormGroup className="mb-0">
-                        <Label className="fw-bold text-dark small mb-1">
-                          {editing ? "Password (Leave blank to keep current)" : "Password"} {!editing && <span className="text-danger">*</span>}
+                        <Label className="fw-semibold text-dark small mb-1">
+                          {editing ? "Password (Leave blank to keep current)" : "Password"}{" "}
+                          {!editing && <span className="text-danger">*</span>}
                         </Label>
                         <InputGroup className="shadow-sm">
                           <Input
                             type={showPassword ? "text" : "password"}
                             name="password"
-                            placeholder={editing ? "Enter new password if changing" : "Min 8 chars (A-Z, a-z, 0-9, @$!%*?&)"}
+                            placeholder={
+                              editing
+                                ? "Enter new password if changing"
+                                : "Min 8 chars (A-Z, a-z, 0-9, @$!%*?&)"
+                            }
                             value={formData.password}
                             onChange={handleChange}
                             invalid={!!errors.password}
@@ -1828,13 +1911,19 @@ const UserManagement = () => {
                             {showPassword ? <FaEyeSlash /> : <FaEye />}
                           </InputGroupText>
                         </InputGroup>
-                        {errors.password && <div className="invalid-feedback d-block">{errors.password}</div>}
+                        {errors.password ? (
+                          <div className="invalid-feedback d-block">{errors.password}</div>
+                        ) : (
+                          <small className="text-muted d-block mt-1" style={{ fontSize: "11px" }}>
+                            Requires uppercase, lowercase, digit &amp; special character (@$!%*?&)
+                          </small>
+                        )}
                       </FormGroup>
                     </Col>
 
                     <Col md={6}>
                       <FormGroup className="mb-0">
-                        <Label className="fw-bold text-dark small mb-1">System Access</Label>
+                        <Label className="fw-semibold text-dark small mb-1">System Access</Label>
                         <Input
                           type="select"
                           name="isActive"
@@ -1850,7 +1939,7 @@ const UserManagement = () => {
 
                     <Col md={6}>
                       <FormGroup className="mb-0">
-                        <Label className="fw-bold text-dark small mb-1">Approval Status</Label>
+                        <Label className="fw-semibold text-dark small mb-1">Approval Status</Label>
                         <Input
                           type="select"
                           name="status"
@@ -1866,71 +1955,144 @@ const UserManagement = () => {
                     </Col>
                   </Row>
                 </div>
+
+                {/* MANAGER SERVICE PERMISSIONS (ONLY WHEN ROLE === MANAGER) */}
+                {formData.role === "MANAGER" && (
+                  <div className="bg-white p-3.5 rounded-3 shadow-sm border">
+                    <div className="d-flex align-items-center justify-content-between mb-2">
+                      <div>
+                        <h6 className="fw-bold text-dark mb-0 small text-uppercase">
+                          Account &amp; Service Management Permissions ({effectiveAccountRole} Manager)
+                        </h6>
+                        <p className="text-muted mb-0" style={{ fontSize: "11.5px" }}>
+                          Select the specific sections and services this Manager can operate inside your account.
+                        </p>
+                      </div>
+                      <Badge color="success" pill>
+                        {(formData.permissions || []).length} selected
+                      </Badge>
+                    </div>
+                    <Row className="g-2 mt-1">
+                      {(MANAGER_PERMS_BY_TIER[effectiveAccountRole] || MANAGER_PERMS_BY_TIER.CLIENT).map((perm) => {
+                        const isChecked = (formData.permissions || []).includes(perm.key);
+                        return (
+                          <Col xs={12} md={6} key={perm.key}>
+                            <div
+                              className={`p-2.5 border rounded-3 transition-all d-flex align-items-start justify-content-between gap-2 ${
+                                isChecked ? "bg-success bg-opacity-10 border-success" : "bg-light"
+                              }`}
+                              style={{ cursor: "pointer" }}
+                              onClick={() => toggleManagerPermission(perm.key)}
+                            >
+                              <div>
+                                <div className="small fw-bold text-dark">{perm.label}</div>
+                                <div className="text-muted" style={{ fontSize: "11px" }}>
+                                  {perm.desc}
+                                </div>
+                              </div>
+                              <input
+                                type="checkbox"
+                                className="form-check-input mt-1 flex-shrink-0"
+                                checked={isChecked}
+                                onChange={() => toggleManagerPermission(perm.key)}
+                                style={{ width: 17, height: 17, cursor: "pointer" }}
+                              />
+                            </div>
+                          </Col>
+                        );
+                      })}
+                    </Row>
+                  </div>
+                )}
               </TabPane>
 
               {/* TAB 2: COMPANY & BILLING */}
               <TabPane tabId="company">
-                <div className="bg-white p-3 rounded-3 shadow-sm border">
-                  <h6 className="fw-bold text-dark mb-2">Corporate &amp; Billing Profile</h6>
-                  <p className="text-muted small mb-3">
-                    Enter business organization tax details and billing address for invoices and recharge receipts.
-                  </p>
+                <div className="bg-white p-3.5 rounded-3 shadow-sm border">
+                  <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <div>
+                      <h6 className="fw-bold text-dark mb-0 small text-uppercase d-flex align-items-center gap-1.5">
+                        <FaFileInvoice className="text-primary" /> Corporate &amp; Billing Profile
+                      </h6>
+                      <p className="text-muted mb-0 mt-0.5" style={{ fontSize: "11.5px" }}>
+                        Business organization, tax registration (GSTIN/PAN), and billing address details.
+                      </p>
+                    </div>
+                    <Badge color="light" className="text-muted border fw-normal">
+                      Optional
+                    </Badge>
+                  </div>
+
                   <Row className="g-3">
                     <Col md={6}>
                       <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-secondary">Company / Organization Name</Label>
+                        <Label className="small fw-semibold text-dark mb-1">Company / Organization Name</Label>
                         <Input
                           type="text"
                           name="companyName"
                           placeholder="e.g. Acme Telecom Solutions Pvt Ltd"
                           value={formData.companyName}
                           onChange={handleChange}
+                          invalid={!!errors.companyName}
                           className="shadow-sm"
                         />
+                        {errors.companyName && <div className="invalid-feedback">{errors.companyName}</div>}
                       </FormGroup>
                     </Col>
+
                     <Col md={6}>
                       <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-secondary">Corporate Designation</Label>
+                        <Label className="small fw-semibold text-dark mb-1">Corporate Designation</Label>
                         <Input
                           type="text"
                           name="designation"
                           placeholder="e.g. Managing Director / CTO"
                           value={formData.designation}
                           onChange={handleChange}
+                          invalid={!!errors.designation}
                           className="shadow-sm"
                         />
+                        {errors.designation && <div className="invalid-feedback">{errors.designation}</div>}
                       </FormGroup>
                     </Col>
+
                     <Col md={6}>
                       <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-secondary">GSTIN Number</Label>
+                        <Label className="small fw-semibold text-dark mb-1">GSTIN Number</Label>
                         <Input
                           type="text"
                           name="gstin"
                           placeholder="e.g. 27AAAAA0000A1Z5"
                           value={formData.gstin}
                           onChange={handleChange}
-                          className="shadow-sm"
+                          maxLength={15}
+                          invalid={!!errors.gstin}
+                          className="shadow-sm font-monospace text-uppercase"
                         />
+                        {errors.gstin && <div className="invalid-feedback">{errors.gstin}</div>}
                       </FormGroup>
                     </Col>
+
                     <Col md={6}>
                       <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-secondary">PAN Number</Label>
+                        <Label className="small fw-semibold text-dark mb-1">PAN Number</Label>
                         <Input
                           type="text"
                           name="pan"
                           placeholder="e.g. AAAAA0000A"
                           value={formData.pan}
                           onChange={handleChange}
-                          className="shadow-sm"
+                          maxLength={10}
+                          invalid={!!errors.pan}
+                          className="shadow-sm font-monospace text-uppercase"
                         />
+                        {errors.pan && <div className="invalid-feedback">{errors.pan}</div>}
                       </FormGroup>
                     </Col>
+
                     <Col md={12}>
                       <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-secondary">Registered Billing Address</Label>
+                        <Label className="small fw-semibold text-dark mb-1">Registered Billing Address</Label>
                         <Input
                           type="text"
                           name="address"
@@ -1941,9 +2103,10 @@ const UserManagement = () => {
                         />
                       </FormGroup>
                     </Col>
+
                     <Col md={3}>
                       <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-secondary">City</Label>
+                        <Label className="small fw-semibold text-dark mb-1">City</Label>
                         <Input
                           type="text"
                           name="city"
@@ -1954,9 +2117,10 @@ const UserManagement = () => {
                         />
                       </FormGroup>
                     </Col>
+
                     <Col md={3}>
                       <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-secondary">State</Label>
+                        <Label className="small fw-semibold text-dark mb-1">State</Label>
                         <Input
                           type="text"
                           name="state"
@@ -1967,9 +2131,10 @@ const UserManagement = () => {
                         />
                       </FormGroup>
                     </Col>
+
                     <Col md={3}>
                       <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-secondary">Country</Label>
+                        <Label className="small fw-semibold text-dark mb-1">Country</Label>
                         <Input
                           type="text"
                           name="country"
@@ -1979,109 +2144,79 @@ const UserManagement = () => {
                         />
                       </FormGroup>
                     </Col>
+
                     <Col md={3}>
                       <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-secondary">PIN Code</Label>
+                        <Label className="small fw-semibold text-dark mb-1">PIN Code</Label>
                         <Input
                           type="text"
                           name="pincode"
                           placeholder="e.g. 400001"
                           value={formData.pincode}
                           onChange={handleChange}
-                          className="shadow-sm"
+                          maxLength={6}
+                          invalid={!!errors.pincode}
+                          className="shadow-sm font-monospace"
                         />
+                        {errors.pincode && <div className="invalid-feedback">{errors.pincode}</div>}
                       </FormGroup>
                     </Col>
                   </Row>
-                </div>
-              </TabPane>
-
-              {/* TAB 3: CHANNELS & PERMISSIONS */}
-              <TabPane tabId="channels">
-                <div className="bg-white p-3 rounded-3 shadow-sm border mb-3">
-                  <h6 className="fw-bold text-dark mb-1">Authorized Telecom Channels</h6>
-                  <p className="text-muted small mb-3">
-                    Select which communication channels are authorized for this account to dispatch campaigns.
-                  </p>
-                  <Row className="g-2">
-                    {ALL_TELECOM_CHANNELS.map((ch) => {
-                      const isChecked = (formData.enabledChannels || []).includes(ch.key);
-                      return (
-                        <Col xs={6} md={4} key={ch.key}>
-                          <div
-                            className={`p-2.5 border rounded-3 transition-all d-flex align-items-center justify-content-between ${
-                              isChecked ? "bg-primary bg-opacity-10 border-primary" : "bg-light"
-                            }`}
-                            style={{ cursor: "pointer" }}
-                            onClick={() => toggleChannel(ch.key)}
-                          >
-                            <span className="small fw-semibold d-flex align-items-center gap-1.5" style={{ color: ch.color }}>
-                              <span>{ch.icon}</span> {ch.name}
-                            </span>
-                            <input
-                              type="checkbox"
-                              className="form-check-input mt-0"
-                              checked={isChecked}
-                              onChange={() => toggleChannel(ch.key)}
-                              style={{ width: 17, height: 17, cursor: "pointer" }}
-                            />
-                          </div>
-                        </Col>
-                      );
-                    })}
-                  </Row>
-                </div>
-
-                <div className="bg-white p-3 rounded-3 shadow-sm border">
-                  <FormGroup className="mb-0">
-                    <Label className="fw-bold text-dark small mb-1">
-                      Custom Feature Permissions <small className="text-muted">(Comma separated)</small>
-                    </Label>
-                    <Input
-                      name="permissions"
-                      placeholder="e.g. send_sms, send_whatsapp, view_analytics, export_reports, manage_dlt"
-                      value={formData.permissions.join(", ")}
-                      onChange={handleChange}
-                      invalid={!!errors.permissions}
-                      className="shadow-sm"
-                    />
-                    {errors.permissions && <div className="invalid-feedback">{errors.permissions}</div>}
-                    <small className="text-muted mt-1 d-block small">
-                      Leave blank to grant default permissions for role <strong>{formData.role}</strong>.
-                    </small>
-                  </FormGroup>
                 </div>
               </TabPane>
             </TabContent>
           </ModalBody>
 
           {/* MODAL FOOTER */}
-          <ModalFooter className="bg-white border-top shadow-sm">
-            <Button
-              color="secondary"
-              outline
-              type="button"
-              onClick={closeModal}
-              disabled={submitting}
-              className="px-4"
-            >
-              Cancel
-            </Button>
-            <Button
-              color="primary"
-              type="submit"
-              disabled={submitting}
-              className="px-4 shadow-sm text-white fw-bold"
-            >
-              {submitting ? (
-                <>
-                  <Spinner size="sm" className="me-2" />
-                  {editing ? "Saving Changes..." : "Creating Account..."}
-                </>
+          <ModalFooter className="bg-white border-top shadow-sm d-flex justify-content-between align-items-center px-4">
+            <div>
+              {modalActiveTab === "basic" ? (
+                <Button
+                  color="light"
+                  type="button"
+                  className="border fw-semibold text-primary px-3"
+                  onClick={() => setModalActiveTab("company")}
+                >
+                  Next: Company &amp; Billing →
+                </Button>
               ) : (
-                editing ? "💾 Save Changes" : "✅ Create Account"
+                <Button
+                  color="light"
+                  type="button"
+                  className="border fw-semibold text-secondary px-3"
+                  onClick={() => setModalActiveTab("basic")}
+                >
+                  ← Back to Account
+                </Button>
               )}
-            </Button>
+            </div>
+            <div className="d-flex gap-2">
+              <Button
+                color="secondary"
+                outline
+                type="button"
+                onClick={closeModal}
+                disabled={submitting}
+                className="px-4"
+              >
+                Cancel
+              </Button>
+              <Button
+                color="primary"
+                type="submit"
+                disabled={submitting}
+                className="px-4 shadow-sm text-white fw-bold"
+              >
+                {submitting ? (
+                  <>
+                    <Spinner size="sm" className="me-2" />
+                    {editing ? "Saving Changes..." : "Creating Account..."}
+                  </>
+                ) : (
+                  editing ? "💾 Save Changes" : "✅ Create Account"
+                )}
+              </Button>
+            </div>
           </ModalFooter>
         </Form>
       </Modal>
@@ -2255,32 +2390,30 @@ const UserManagement = () => {
               </CardBody>
             </Card>
 
-            {/* Telecom Channel Access Toggles */}
+            {/* Telecom Channels Configured in Communication Config */}
             <Card className="border-0 shadow-sm mb-3 bg-white">
               <CardHeader className="bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between">
                 <span className="fw-bold small text-uppercase text-dark">
-                  ⚡ Authorized Telecom Channels ({hubUser.enabledChannels?.length || 0}/{ALL_TELECOM_CHANNELS.length})
+                  ⚡ Active Communication Channels ({hubUser.enabledChannels?.length || 0}/{ALL_TELECOM_CHANNELS.length})
                 </span>
-                <span className="text-muted small">Click any channel to toggle access</span>
+                <span className="text-muted small">Managed via Communication Config</span>
               </CardHeader>
               <CardBody className="py-2.5 px-3">
                 <div className="d-flex flex-wrap gap-2">
                   {ALL_TELECOM_CHANNELS.map((ch) => {
                     const isEnabled = (hubUser.enabledChannels || []).includes(ch.key);
                     return (
-                      <Button
+                      <span
                         key={ch.key}
-                        size="sm"
-                        color={isEnabled ? "light" : "light"}
-                        disabled={hubUpdating}
-                        className={`d-flex align-items-center gap-1.5 px-3 py-1.5 fw-semibold border ${
-                          isEnabled ? "border-success bg-success bg-opacity-10 text-success" : "text-muted"
+                        className={`badge d-inline-flex align-items-center gap-1.5 px-3 py-2 fw-semibold border ${
+                          isEnabled
+                            ? "border-success bg-success bg-opacity-10 text-success"
+                            : "bg-light text-muted"
                         }`}
-                        onClick={() => handleHubToggleChannel(ch.key)}
                       >
                         <span>{ch.icon}</span> {ch.name}
-                        {isEnabled ? <FaCheck size={10} className="ms-1" /> : <FaTimes size={10} className="ms-1 text-danger" />}
-                      </Button>
+                        {isEnabled ? <FaCheck size={10} className="ms-1" /> : <FaTimes size={10} className="ms-1 text-secondary" />}
+                      </span>
                     );
                   })}
                 </div>

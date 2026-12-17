@@ -86,7 +86,7 @@ export default function WhatsappAutomations() {
   // Send Test Flow Modal State
   const [sendModal, setSendModal] = useState(false);
   const [sendFlowTarget, setSendFlowTarget] = useState(null);
-  const [sendRecipient, setSendRecipient] = useState("9977679866");
+  const [sendRecipient, setSendRecipient] = useState("");
   const [sendLoading, setSendLoading] = useState(false);
 
   // Submissions Modal State
@@ -217,7 +217,7 @@ export default function WhatsappAutomations() {
     setSimulatorSubmitting(true);
     try {
       await apiClient.post(`/whatsapp/flows/${selectedFlow._id || selectedFlow.flowId}/submit`, {
-        senderNumber: "9977679866",
+        senderNumber: sendRecipient,
         answers: simulatorAnswers,
         source: "test_simulator",
       });
@@ -1431,7 +1431,7 @@ export default function WhatsappAutomations() {
                   {flowSubmissions.map((sub, sIdx) => (
                     <tr key={sub.responseId || sIdx}>
                       <td className="text-nowrap">{new Date(sub.submittedAt || Date.now()).toLocaleString()}</td>
-                      <td className="fw-semibold text-dark">{sub.senderNumber || "9977679866"}</td>
+                      <td className="fw-semibold text-dark">{sub.senderNumber || "Not provided"}</td>
                       <td>
                         <Badge color={sub.source === "whatsapp_client" ? "success" : "info"} style={{ fontSize: "10px" }}>
                           {sub.source}

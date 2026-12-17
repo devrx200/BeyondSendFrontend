@@ -233,22 +233,6 @@ const ChannelCategoryMaster = () => {
     }
   };
 
-  // Restore defaults
-  const handleRestoreDefaults = async () => {
-    const isConfirmed = await wpSwal.confirm(
-      "Restore Channel Categories?",
-      "Restore and synchronize standard 20 telecom channel categories?"
-    );
-    if (!isConfirmed) return;
-    try {
-      const res = await apiClient.post("/channel-categories/seed");
-      toast.success(res?.message || res?.data?.message || "Default categories synchronized");
-      loadCategories();
-    } catch (err) {
-      toast.error(err?.message || "Failed to restore defaults");
-    }
-  };
-
   const channelColorMap = {
     SMS: "#0ca678",
     WHATSAPP: "#25D366",
@@ -289,15 +273,6 @@ const ChannelCategoryMaster = () => {
             </div>
           </div>
           <div className="d-flex align-items-center gap-2">
-            <Button
-              color="light"
-              size="sm"
-              className="fw-semibold bg-white bg-opacity-10 text-white border-0"
-              onClick={handleRestoreDefaults}
-              title="Reseed standard 20 carrier routes"
-            >
-              <FaShieldAlt className="me-1" size={12} /> Sync Defaults
-            </Button>
             <Button
               color="light"
               size="sm"
@@ -380,10 +355,6 @@ const ChannelCategoryMaster = () => {
             <div className="py-5 text-center text-muted">
               <FaInfoCircle size={32} className="text-muted mb-2 opacity-50" />
               <h6>No channel categories found</h6>
-              <p className="small mb-3">Click below to restore the 20 standard telecom categories</p>
-              <Button color="primary" size="sm" onClick={handleRestoreDefaults}>
-                <FaShieldAlt className="me-1" /> Restore Standard Categories
-              </Button>
             </div>
           ) : (
             <div className="table-responsive">

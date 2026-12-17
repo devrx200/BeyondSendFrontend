@@ -96,10 +96,20 @@ const TENANT_ROLES = [
   ROLES.CLIENT,
 ];
 
+// Messaging channels (WhatsApp, SMS, Email, RCS, Voice/OBD, Push, Telegram)
+// and Campaigns & Audience are for CLIENT and MANAGER only (hidden from ADMIN, DEVOPS, RESELLER).
 const CHANNEL_ROLES = [
-  ROLES.DEVOPS,
-  ROLES.ADMIN,
-  ROLES.RESELLER,
+  ROLES.CLIENT,
+  ROLES.MANAGER,
+];
+
+const CAMPAIGN_ROLES = [
+  ROLES.CLIENT,
+  ROLES.MANAGER,
+];
+
+// APIs & Docs & Webhooks are for CLIENT only.
+const API_ROLES = [
   ROLES.CLIENT,
 ];
 
@@ -300,36 +310,10 @@ export const resolveLabel = (
 };
 
 /* =========================================================
-   CHANNEL PERMISSIONS
-========================================================= */
-
-const CHANNEL_PERMISSIONS = [
-  "whatsapp",
-  "sms",
-  "email",
-  "rcs",
-  "voice",
-  "push",
-  "telegram",
-];
-
-/*
- * CLIENTS AND RESELLERS MUST ALWAYS SEE THESE CHANNELS.
- *
- * This is independent of the permissions API.
- */
-const CLIENT_ALWAYS_VISIBLE_CHANNELS = [
-  "whatsapp-modules",
-  "sms-modules",
-  "email-modules",
-  "rcs-modules",
-  "voice-modules",
-  "push-modules",
-  "telegram-modules",
-];
-
-/* =========================================================
    CHANNEL GROUPS
+ *
+ * Only visible to CLIENT and MANAGER when the channel is
+ * enabled/permitted on the user's account.
  *
  * REQUIRED ORDER:
  *
@@ -339,6 +323,7 @@ const CLIENT_ALWAYS_VISIBLE_CHANNELS = [
  * RCS
  * Voice / OBD
  * Push
+ * Telegram
 ========================================================= */
 
 const CHANNEL_GROUPS = [
@@ -462,7 +447,7 @@ const CHANNEL_GROUPS = [
         icon: FaIdCard,
         path: "/authorized/config/from-ids?channel=SMS",
         requiredPerm: "sms",
-        allowedRoles: ADMIN_ROLES,
+        allowedRoles: CHANNEL_ROLES,
         label: t(
           "Sender / From IDs",
           "सेंडर / From IDs"
@@ -527,7 +512,7 @@ const CHANNEL_GROUPS = [
         icon: FaIdCard,
         path: "/authorized/config/from-ids?channel=EMAIL",
         requiredPerm: "email",
-        allowedRoles: ADMIN_ROLES,
+        allowedRoles: CHANNEL_ROLES,
         label: t(
           "Sender / From IDs",
           "सेंडर / From IDs"
@@ -771,6 +756,7 @@ const PLATFORM_GROUPS = [
     id: "cms-modules",
     icon: FaNewspaper,
     allowedRoles: ALL_ROLES,
+    managerPerm: ["cms_modules", "media_library"],
     label: t(
       "CMS - Modules",
       "cms - मॉड्यूल"
@@ -782,6 +768,7 @@ const PLATFORM_GROUPS = [
         icon: FaBolt,
         path: "/authorized/new-updates",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "Latest Updates",
           "लेटेस्ट अपडेट्स"
@@ -793,6 +780,7 @@ const PLATFORM_GROUPS = [
         icon: FaBolt,
         path: "/authorized/quick-access",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "Quick Access",
           "क्विक एक्सेस"
@@ -804,6 +792,7 @@ const PLATFORM_GROUPS = [
         icon: FaListAlt,
         path: "/authorized/categories",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "Categories",
           "कैटेगरी"
@@ -815,6 +804,7 @@ const PLATFORM_GROUPS = [
         icon: FaPager,
         path: "/authorized/rich-content-pages",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "Rich Content Pages",
           "रिच कंटेंट पेज"
@@ -826,6 +816,7 @@ const PLATFORM_GROUPS = [
         icon: FaExclamationCircle,
         path: "/authorized/important-page-management",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "Important Pages",
           "इंपोर्टेंट पेज"
@@ -837,6 +828,7 @@ const PLATFORM_GROUPS = [
         icon: FaFolderOpen,
         path: "/authorized/media-library",
         allowedRoles: ALL_ROLES,
+        managerPerm: ["cms_modules", "media_library"],
         label: t(
           "Media Library",
           "मीडिया लाइब्रेरी"
@@ -848,6 +840,7 @@ const PLATFORM_GROUPS = [
         icon: FaDownload,
         path: "/authorized/download-management",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "Downloads",
           "डाउनलोड्स"
@@ -859,6 +852,7 @@ const PLATFORM_GROUPS = [
         icon: FaBars,
         path: "/authorized/menu",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "Menu Management",
           "मेनू मैनेजमेंट"
@@ -870,6 +864,7 @@ const PLATFORM_GROUPS = [
         icon: FaWindowMaximize,
         path: "/authorized/header-management",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "Header Management",
           "हेडर मैनेजमेंट"
@@ -881,6 +876,7 @@ const PLATFORM_GROUPS = [
         icon: FaWindowMinimize,
         path: "/authorized/footer-section-manager",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "Footer Management",
           "फूटर मैनेजमेंट"
@@ -892,6 +888,7 @@ const PLATFORM_GROUPS = [
         icon: FaTags,
         path: "/authorized/brands",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "Brands & Partners",
           "ब्रांड्स और पार्टनर्स"
@@ -903,6 +900,7 @@ const PLATFORM_GROUPS = [
         icon: FaFileAlt,
         path: "/authorized/about-section",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "About Section",
           "अबाउट सेक्शन"
@@ -914,6 +912,7 @@ const PLATFORM_GROUPS = [
         icon: FaAddressBook,
         path: "/authorized/contact-management",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "Contact Info CMS",
           "कॉन्टैक्ट Info CMS"
@@ -925,6 +924,7 @@ const PLATFORM_GROUPS = [
         icon: FaIdCard,
         path: "/authorized/contact-card-management",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "cms_modules",
         label: t(
           "Contact Cards",
           "कॉन्टैक्ट कार्ड्स"
@@ -937,6 +937,7 @@ const PLATFORM_GROUPS = [
     id: "system-security",
     icon: FaUserShield,
     allowedRoles: ADMIN_ROLES,
+    managerPerm: "system_security",
     label: t(
       "System & Security",
       "सिस्टम और सिक्योरिटी"
@@ -987,7 +988,8 @@ const SHARED_GROUPS = [
   {
     id: "campaigns-module",
     icon: FaLayerGroup,
-    allowedRoles: TENANT_ROLES,
+    allowedRoles: CAMPAIGN_ROLES,
+    managerPerm: "campaigns",
     label: t(
       "Campaigns & Audience",
       "कैंपेन और ऑडियंस"
@@ -998,7 +1000,7 @@ const SHARED_GROUPS = [
         id: "camp-lists",
         icon: FaList,
         path: "/authorized/campaigns/lists",
-        allowedRoles: TENANT_ROLES,
+        allowedRoles: CAMPAIGN_ROLES,
         label: t(
           "Audience & Contacts",
           "ऑडियंस और कॉन्टैक्ट"
@@ -1009,7 +1011,7 @@ const SHARED_GROUPS = [
         id: "camp-segments",
         icon: FaLayerGroup,
         path: "/authorized/campaigns/segments",
-        allowedRoles: TENANT_ROLES,
+        allowedRoles: CAMPAIGN_ROLES,
         label: t(
           "Audience Segments",
           "ऑडियंस सेगमेंट"
@@ -1020,7 +1022,7 @@ const SHARED_GROUPS = [
         id: "camp-all",
         icon: FaPaperPlane,
         path: "/authorized/campaigns/all",
-        allowedRoles: TENANT_ROLES,
+        allowedRoles: CAMPAIGN_ROLES,
         label: t(
           "All Campaigns",
           "सभी कैंपेन"
@@ -1031,7 +1033,7 @@ const SHARED_GROUPS = [
         id: "camp-bounces",
         icon: FaExclamationCircle,
         path: "/authorized/campaigns/bounces-spam",
-        allowedRoles: TENANT_ROLES,
+        allowedRoles: CAMPAIGN_ROLES,
         label: t(
           "Bounces & SPAM",
           "बाउंस और SPAM"
@@ -1043,7 +1045,8 @@ const SHARED_GROUPS = [
   {
     id: "apis-modules",
     icon: FaExchangeAlt,
-    allowedRoles: TENANT_ROLES,
+    allowedRoles: API_ROLES,
+    managerPerm: "apis",
     label: t(
       "APIs & Docs & Webhooks",
       "API और Docs और Webhooks"
@@ -1054,7 +1057,7 @@ const SHARED_GROUPS = [
         id: "api-dashboard",
         icon: FaChartPie,
         path: "/authorized/transactional/dashboard",
-        allowedRoles: TENANT_ROLES,
+        allowedRoles: API_ROLES,
         label: t(
           "API Dashboard",
           "API डैशबोर्ड"
@@ -1065,7 +1068,7 @@ const SHARED_GROUPS = [
         id: "api-keys",
         icon: FaKey,
         path: "/authorized/transactional/api-key",
-        allowedRoles: TENANT_ROLES,
+        allowedRoles: API_ROLES,
         label: t(
           "API Keys",
           "API Keys"
@@ -1076,7 +1079,7 @@ const SHARED_GROUPS = [
         id: "api-message-logs",
         icon: FaListUl,
         path: "/authorized/transactional/message-log",
-        allowedRoles: TENANT_ROLES,
+        allowedRoles: API_ROLES,
         label: t(
           "Message Logs",
           "मैसेज लॉग्स"
@@ -1087,7 +1090,7 @@ const SHARED_GROUPS = [
         id: "api-webhook-setup",
         icon: FaNetworkWired,
         path: "/authorized/transactional/webhook-setup",
-        allowedRoles: ADMIN_ROLES,
+        allowedRoles: API_ROLES,
         label: t(
           "Webhook Setup",
           "Webhook Setup"
@@ -1098,7 +1101,7 @@ const SHARED_GROUPS = [
         id: "api-webhook-logs",
         icon: FaHistory,
         path: "/authorized/transactional/webhook-logs",
-        allowedRoles: ADMIN_ROLES,
+        allowedRoles: API_ROLES,
         label: t(
           "Webhook Logs",
           "Webhook Logs"
@@ -1109,7 +1112,7 @@ const SHARED_GROUPS = [
         id: "api-doc",
         icon: FaBookOpen,
         path: "/authorized/transactional/api-doc",
-        allowedRoles: TENANT_ROLES,
+        allowedRoles: API_ROLES,
         label: t(
           "API Documentation",
           "API Documentation"
@@ -1147,6 +1150,7 @@ const SHARED_GROUPS = [
           ROLES.CLIENT,
           ROLES.MANAGER,
         ],
+        managerPerm: "wallet",
         label: t(
           "My Credit Wallet",
           "मेरा क्रेडिट वॉलेट"
@@ -1161,6 +1165,7 @@ const SHARED_GROUPS = [
           ROLES.ADMIN,
           ROLES.RESELLER,
         ],
+        managerPerm: "subscriptions",
         label: t(
           "Subscriptions",
           "सब्सक्रिप्शन"
@@ -1171,6 +1176,7 @@ const SHARED_GROUPS = [
         icon: FaBars,
         path: "/authorized/sidebar-menu-management",
         allowedRoles: ADMIN_ROLES,
+        managerPerm: "sidebar_menus",
         label: t(
           "Sidebar Menus",
           "साइडबार मेनू"
@@ -1186,6 +1192,7 @@ const SHARED_GROUPS = [
       ROLES.DEVOPS,
       ROLES.ADMIN,
     ],
+    managerPerm: "system_config",
     label: t(
       "System Configurations",
       "सिस्टम विन्यास"
@@ -1267,6 +1274,7 @@ const SHARED_GROUPS = [
       ROLES.DEVOPS,
       ROLES.ADMIN,
     ],
+    managerPerm: "credit_wallet",
     label: t(
       "Credit Wallet Configuration",
       "क्रेडिट वॉलेट विन्यास"
@@ -1364,6 +1372,7 @@ const SHARED_GROUPS = [
       ROLES.CLIENT,
       ROLES.MANAGER,
     ],
+    managerPerm: ["support", "tutorials"],
     label: t(
       "Support",
       "सहायता"
@@ -1375,6 +1384,7 @@ const SHARED_GROUPS = [
         icon: FaCommentDots,
         path: "/authorized/feedbacks",
         allowedRoles: [ROLES.DEVOPS,ROLES.ADMIN,],
+        managerPerm: "support",
         label: t(
           "Feedback Inbox",
           "फीडबैक इनबॉक्स"
@@ -1386,6 +1396,7 @@ const SHARED_GROUPS = [
         icon: FaHandsHelping,
         path: "/authorized/help-guidance",
         allowedRoles: [ROLES.DEVOPS,ROLES.ADMIN,],
+        managerPerm: "support",
         label: t(
           "Help Guidance",
           "हेल्प गाइडेंस"
@@ -1396,7 +1407,8 @@ const SHARED_GROUPS = [
         id: "sup-tutorials",
         icon: FaBookOpen,
         path: "/authorized/tutorials",
-        allowedRoles: [ROLES.ADMIN, ROLES.RESELLER, ROLES.CLIENT, ROLES.MANAGER],
+        allowedRoles: ALL_ROLES,
+        managerPerm: ["support", "tutorials"],
         label: t(
           "Video Tutorials",
           "वीडियो ट्यूटोरियल"
@@ -1417,7 +1429,7 @@ export const defaultSidebarMenus = [
     id: "dashboard",
     icon: FaChartPie,
     path: "/authorized/dashboard",
-    allowedRoles: TENANT_ROLES,
+    allowedRoles: ALL_ROLES,
     label: t(
       "Dashboard",
       "डैशबोर्ड"
@@ -1450,6 +1462,7 @@ export const defaultSidebarMenus = [
       ROLES.RESELLER,
       ROLES.CLIENT,
     ],
+    managerPerm: ["users_management", "manage_users"],
     label: t(
       "Users Management",
       "यूज़र्स"
@@ -1466,11 +1479,16 @@ export const defaultSidebarMenus = [
 export const isAllowed = (
   item,
   userRole,
-  userPerms = []
+  userPerms = [],
+  accountRole = ""
 ) => {
   const role = normalizeRole(
     userRole
   );
+  const effectiveRole =
+    role === ROLES.MANAGER
+      ? normalizeRole(accountRole) || ROLES.CLIENT
+      : role;
 
   if (!role || !item) {
     return false;
@@ -1485,31 +1503,6 @@ export const isAllowed = (
 
   /*
    * =======================================================
-   * CLIENT / RESELLER CHANNEL OVERRIDE
-   *
-   * CLIENTS AND RESELLERS ALWAYS GET THE MAIN CHANNELS.
-   * =======================================================
-   */
-
-  if (
-    [ROLES.CLIENT, ROLES.RESELLER].includes(role) &&
-    CLIENT_ALWAYS_VISIBLE_CHANNELS.includes(
-      String(item.id)
-    )
-  ) {
-    return true;
-  }
-
-  /*
-   * CLIENT / RESELLER CHANNEL CHILDREN
-   *
-   * If the child belongs to one of the five channels,
-   * allow it too, while the role check below still protects
-   * admin-only channel settings such as sender ID management.
-   */
-
-  /*
-   * =======================================================
    * ROLE CHECK
    * =======================================================
    */
@@ -1521,44 +1514,23 @@ export const isAllowed = (
 
   if (
     allowedRoles.length > 0 &&
-    !allowedRoles.includes(role)
+    !allowedRoles.includes(effectiveRole)
   ) {
     return false;
   }
 
-  if (
-    [ROLES.CLIENT, ROLES.RESELLER].includes(role) &&
-    CHANNEL_PERMISSIONS.includes(
-      normalizePermission(item.requiredPerm)
-    )
-  ) {
-    return true;
-  }
-
   /*
    * =======================================================
-   * ADMIN / DEVOPS
+   * PERMISSION / CHANNEL CHECK
    * =======================================================
    */
 
-  if (
-    ADMIN_ROLES.includes(role)
-  ) {
-    return true;
-  }
-
-  /*
-   * =======================================================
-   * PERMISSION CHECK
-   * =======================================================
-   */
+  const permissions =
+    normalizePermissions(
+      userPerms
+    );
 
   if (item.requiredPerm) {
-    const permissions =
-      normalizePermissions(
-        userPerms
-      );
-
     const required =
       normalizePermission(
         item.requiredPerm
@@ -1573,6 +1545,17 @@ export const isAllowed = (
     }
   }
 
+  // When logged in as MANAGER, enforce the specific service/management permissions granted by their parent account
+  if (role === ROLES.MANAGER && item.managerPerm) {
+    const needed = Array.isArray(item.managerPerm)
+      ? item.managerPerm.map(normalizePermission)
+      : [normalizePermission(item.managerPerm)];
+
+    if (!needed.some((perm) => permissions.includes(perm))) {
+      return false;
+    }
+  }
+
   return true;
 };
 
@@ -1583,7 +1566,8 @@ export const isAllowed = (
 export const filterMenu = (
   menu,
   userRole,
-  userPerms = []
+  userPerms = [],
+  accountRole = ""
 ) => {
   if (!Array.isArray(menu)) {
     return [];
@@ -1598,7 +1582,8 @@ export const filterMenu = (
         !isAllowed(
           item,
           userRole,
-          userPerms
+          userPerms,
+          accountRole
         )
       ) {
         return result;
@@ -1618,7 +1603,8 @@ export const filterMenu = (
               isAllowed(
                 child,
                 userRole,
-                userPerms
+                userPerms,
+                accountRole
               )
           );
 
@@ -2041,7 +2027,8 @@ export {
   ADMIN_ROLES,
   TENANT_ROLES,
   CHANNEL_ROLES,
-  CLIENT_ALWAYS_VISIBLE_CHANNELS,
+  CAMPAIGN_ROLES,
+  API_ROLES,
 };
 
 export default defaultSidebarMenus;

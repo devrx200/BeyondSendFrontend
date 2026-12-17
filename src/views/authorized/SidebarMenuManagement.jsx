@@ -40,14 +40,15 @@ import { PageLoader } from "@/components";
 import IconPicker from "../../components/common/IconPicker";
 import { ICONS } from "@/utilities/icons";
 
-const AVAILABLE_ROLES = ["ADMIN", "DEVOPS", "RESELLER", "CLIENT"];
-const AVAILABLE_PERMS = ["whatsapp", "sms", "rcs", "voice", "email"];
+const AVAILABLE_ROLES = ["ADMIN", "DEVOPS", "RESELLER", "CLIENT", "MANAGER"];
+const AVAILABLE_PERMS = ["whatsapp", "sms", "rcs", "voice", "email", "push", "telegram"];
 
 const ROLE_CONFIG = {
   ADMIN: "danger",
   DEVOPS: "info",
   RESELLER: "success",
   CLIENT: "primary",
+  MANAGER: "warning",
 };
 
 const SidebarMenuManagement = () => {

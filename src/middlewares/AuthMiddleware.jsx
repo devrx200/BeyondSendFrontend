@@ -23,6 +23,7 @@ const SUPER_ROLES = ["DEVOPS", "ADMIN"];
 const clearAuth = () => {
   sessionStorage.removeItem("authToken");
   sessionStorage.removeItem("userRole");
+  sessionStorage.removeItem("userAccountRole");
   sessionStorage.removeItem("userData");
   localStorage.removeItem("authToken");
   window.userRole = "";
@@ -30,10 +31,12 @@ const clearAuth = () => {
 
 const persistAuth = (user) => {
   const role = (user?.role || "").toUpperCase();
+  const accountRole = (user?.accountRole || role || "").toUpperCase();
   sessionStorage.setItem("userData", JSON.stringify(user || {}));
   sessionStorage.setItem("userRole", role);
+  sessionStorage.setItem("userAccountRole", accountRole);
   window.userRole = role;
-  return role;
+  return { role, accountRole };
 };
 
 const AuthMiddleware = ({ allowedRoles = [] }) => {
@@ -87,11 +90,14 @@ const AuthMiddleware = ({ allowedRoles = [] }) => {
       // on every in-app navigation.
       if (Date.now() - lastAuthValidationTime < VALIDATION_TTL_MS) {
         const known = (sessionStorage.getItem("userRole") || "").toUpperCase();
+        const knownAccountRole = (sessionStorage.getItem("userAccountRole") || known || "").toUpperCase();
+        const effectiveKnown = known === "MANAGER" ? knownAccountRole : known;
         if (known) {
           if (
             !SUPER_ROLES.includes(known) &&
             normalizedAllowedRoles.length > 0 &&
-            !normalizedAllowedRoles.includes(known)
+            !normalizedAllowedRoles.includes(known) &&
+            !normalizedAllowedRoles.includes(effectiveKnown)
           ) {
             if (!cancelled) {
               await unauthorizedAccess("You Don't Have Permission To Access This Page.");
@@ -129,12 +135,14 @@ const AuthMiddleware = ({ allowedRoles = [] }) => {
         lastAuthValidationTime = Date.now();
 
         const user = res.user || res.data?.user || {};
-        const role = persistAuth(user);
+        const { role, accountRole } = persistAuth(user);
+        const effectiveRole = role === "MANAGER" ? accountRole : role;
 
         if (
           !SUPER_ROLES.includes(role) &&
           normalizedAllowedRoles.length > 0 &&
-          !normalizedAllowedRoles.includes(role)
+          !normalizedAllowedRoles.includes(role) &&
+          !normalizedAllowedRoles.includes(effectiveRole)
         ) {
           await unauthorizedAccess("You Don't Have Permission To Access This Page.");
           return;

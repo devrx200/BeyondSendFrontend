@@ -10,6 +10,8 @@ import {
   FaSignOutAlt,
   FaShieldAlt,
   FaBullhorn,
+  FaEnvelope,
+  FaPhoneAlt,
 } from "react-icons/fa";
 
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -160,7 +162,27 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
   const userRole = String(storedUser?.role || decoded?.role || "")
     .trim()
     .toUpperCase();
-  const userPerms = storedUser?.permissions || decoded?.permissions || [];
+  const accountRole = String(
+    storedUser?.accountRole ||
+      sessionStorage.getItem("userAccountRole") ||
+      decoded?.accountRole ||
+      userRole ||
+      ""
+  )
+    .trim()
+    .toUpperCase();
+  const userPerms = Array.from(
+    new Set(
+      [
+        ...(Array.isArray(storedUser?.permissions) ? storedUser.permissions : []),
+        ...(Array.isArray(storedUser?.enabledChannels) ? storedUser.enabledChannels : []),
+        ...(Array.isArray(decoded?.permissions) ? decoded.permissions : []),
+        ...(Array.isArray(decoded?.enabledChannels) ? decoded.enabledChannels : []),
+      ]
+        .map((p) => String(p || "").trim())
+        .filter(Boolean)
+    )
+  );
 
   // DB rows are overrides, never a replacement tree, so an empty or failing
   // response leaves the canonical navigation intact.
@@ -172,7 +194,7 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
     [menuOverrides]
   );
 
-  const visibleMenu = filterMenu(resolvedMenu, userRole, userPerms);
+  const visibleMenu = filterMenu(resolvedMenu, userRole, userPerms, accountRole);
 
   // ── Menu expand / active state ──────────────────────────
   const activeGroupId =
@@ -267,7 +289,7 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
   const userProfile = {
     name: storedUser?.fullName || storedUser?.name || decoded?.fullName || decoded?.name || "Administrator",
     fullName: storedUser?.fullName || storedUser?.name || decoded?.fullName || decoded?.name || "Administrator",
-    role: userRole || "ADMIN",
+    role: userRole || "",
     userDesignations:
       storedUser?.userDesignations ||
       storedUser?.userDeginations ||
@@ -275,12 +297,17 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
       decoded?.userDeginations ||
       "",
     profileImage: storedUser?.profileImage || decoded?.profileImage || "",
-    email: storedUser?.email || decoded?.email || ""
+    email: storedUser?.email || decoded?.email || "",
+    mobile: storedUser?.mobile || decoded?.mobile || "",
+    uRegistrationNo: storedUser?.uRegistrationNo || decoded?.uRegistrationNo || "",
+    accountRole,
   };
 
   const userTooltip = `${userProfile.name}${
     userProfile.role ? ` (${userProfile.role})` : ""
-  }${userProfile.userDesignations ? ` - ${userProfile.userDesignations}` : ""}`;
+  }${userProfile.email ? ` • ${userProfile.email}` : ""}${
+    userProfile.mobile ? ` • ${userProfile.mobile}` : ""
+  }`;
 
   // ── Floating tooltip state ───────────────────────────────
   const [hoveredTooltip, setHoveredTooltip] = useState({
@@ -356,6 +383,38 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
               <span>Session Left : {expiresIn}</span>
             ) : (
               <span className="adm-side-session-time-compact">{expiresIn}</span>
+            )}
+          </div>
+        )}
+
+        {!collapsed && (userProfile.email || userProfile.mobile || userProfile.role) && (
+          <div
+            className="adm-side-account-mini"
+            onMouseEnter={(e) => handleMouseEnter(e, userTooltip)}
+            onMouseLeave={handleMouseLeave}
+          >
+            <div className="adm-side-account-top">
+              <span className="adm-side-account-role">
+                {userProfile.role}
+                {userProfile.role === "MANAGER" && userProfile.accountRole
+                  ? ` · ${userProfile.accountRole}`
+                  : ""}
+              </span>
+              {userProfile.uRegistrationNo && (
+                <span className="adm-side-account-reg">{userProfile.uRegistrationNo}</span>
+              )}
+            </div>
+            {userProfile.email && (
+              <div className="adm-side-account-line" title={userProfile.email}>
+                <FaEnvelope />
+                <span>{userProfile.email}</span>
+              </div>
+            )}
+            {userProfile.mobile && (
+              <div className="adm-side-account-line" title={userProfile.mobile}>
+                <FaPhoneAlt />
+                <span>{userProfile.mobile}</span>
+              </div>
             )}
           </div>
         )}

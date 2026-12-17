@@ -1537,9 +1537,30 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     setSwitchModal(false);
   };
 
-  // Filtered Users List for Directory
+  const storedRole = (sessionStorage.getItem("userRole") || "").toUpperCase();
+  const storedAccountRole = (sessionStorage.getItem("userAccountRole") || storedRole).toUpperCase();
+  const viewerAccountRole = storedRole === "MANAGER" ? storedAccountRole : storedRole;
+  const isViewerDevOps = viewerAccountRole === "DEVOPS";
+
+  const currentUserId = useMemo(() => {
+    try {
+      const u = JSON.parse(sessionStorage.getItem("userData") || "{}");
+      return String(u?._id || u?.id || u?.userId || "");
+    } catch {
+      return "";
+    }
+  }, []);
+
+  // Filtered Users List for Directory (strictly excludes self & higher/peer roles)
   const filteredUsers = useMemo(() => {
-    let list = usersList.filter((u) => u.role === "ADMIN" || u.role === "CLIENT" || u.role === "RESELLER");
+    const allowedDirectoryRoles = isViewerDevOps
+      ? ["ADMIN", "CLIENT", "RESELLER"]
+      : ["CLIENT", "RESELLER"];
+    let list = usersList.filter(
+      (u) =>
+        String(u._id) !== currentUserId &&
+        allowedDirectoryRoles.includes(String(u.role || "").toUpperCase())
+    );
     if (roleFilter !== "ALL") {
       list = list.filter((u) => u.role === roleFilter);
     }
@@ -1557,11 +1578,18 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       );
     }
     return list;
-  }, [usersList, roleFilter, channelFilter, searchQuery]);
+  }, [usersList, roleFilter, channelFilter, searchQuery, currentUserId, isViewerDevOps]);
 
   // Quick switch filtered users
   const quickSwitchFiltered = useMemo(() => {
-    const base = usersList.filter((u) => u.role === "ADMIN" || u.role === "CLIENT" || u.role === "RESELLER");
+    const allowedDirectoryRoles = isViewerDevOps
+      ? ["ADMIN", "CLIENT", "RESELLER"]
+      : ["CLIENT", "RESELLER"];
+    const base = usersList.filter(
+      (u) =>
+        String(u._id) !== currentUserId &&
+        allowedDirectoryRoles.includes(String(u.role || "").toUpperCase())
+    );
     if (!switchSearch.trim()) return base;
     const q = switchSearch.toLowerCase().trim();
     return base.filter(
@@ -1570,7 +1598,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         (u.fullName && u.fullName.toLowerCase().includes(q)) ||
         (u.email && u.email.toLowerCase().includes(q))
     );
-  }, [usersList, switchSearch]);
+  }, [usersList, switchSearch, currentUserId, isViewerDevOps]);
 
   const encryptedCurrentId = useMemo(() => {
     return targetUser?._id ? encryptUserId(targetUser._id) : (routeUserId || "");
@@ -1700,11 +1728,15 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
           {/* Quick Stats */}
           <Row className="g-2 mt-3 pt-3 border-top">
-            <Col xs={6} sm={4} md={2}>
+              <Col xs={6} sm={4} md={2}>
               <div className="p-2.5 rounded-2 bg-light border text-center">
                 <span className="text-muted small d-block">Total Accounts</span>
                 <strong className="fs-5 text-dark">
-                  {usersList.filter((u) => ["ADMIN", "CLIENT", "RESELLER"].includes(u.role)).length}
+                  {usersList.filter((u) => {
+                    const role = String(u.role || "").toUpperCase();
+                    const allowed = isViewerDevOps ? ["ADMIN", "CLIENT", "RESELLER"] : ["CLIENT", "RESELLER"];
+                    return String(u._id) !== currentUserId && allowed.includes(role);
+                  }).length}
                 </strong>
               </div>
             </Col>
@@ -1789,14 +1821,16 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                   >
                     All
                   </Button>
-                  <Button
-                    size="sm"
-                    color={roleFilter === "ADMIN" ? "primary" : "light"}
-                    className="py-1 px-2.5 small fw-semibold"
-                    onClick={() => setRoleFilter("ADMIN")}
-                  >
-                    Admins
-                  </Button>
+                  {isViewerDevOps && (
+                    <Button
+                      size="sm"
+                      color={roleFilter === "ADMIN" ? "primary" : "light"}
+                      className="py-1 px-2.5 small fw-semibold"
+                      onClick={() => setRoleFilter("ADMIN")}
+                    >
+                      Admins
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     color={roleFilter === "CLIENT" ? "primary" : "light"}

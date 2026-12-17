@@ -116,8 +116,10 @@ const MainLogin = () => {
       // into the new session.
       sessionStorage.removeItem("userData");
       sessionStorage.removeItem("userRole");
+      sessionStorage.removeItem("userAccountRole");
       sessionStorage.setItem("authToken", token);
       sessionStorage.setItem("userRole", role);
+      sessionStorage.setItem("userAccountRole", (user.accountRole || role || "").toUpperCase());
       sessionStorage.setItem("userData", JSON.stringify(user));
       localStorage.setItem("authToken", token);
       window.userRole = role;
