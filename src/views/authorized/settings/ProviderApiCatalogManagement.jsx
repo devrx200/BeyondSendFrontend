@@ -154,7 +154,7 @@ const ProviderApiCatalogManagement = () => {
 
   // Filters
   const [selectedChannel, setSelectedChannel] = useState("ALL");
-  const [selectedProvider, setSelectedProvider] = useState("ALL");
+  const [selectedProvider, setSelectedProvider] = useState(() => new URLSearchParams(window.location.search).get("provider") || "ALL");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [selectedMethod, setSelectedMethod] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -465,10 +465,12 @@ const ProviderApiCatalogManagement = () => {
     try {
       const res = await apiClient.post("/provider-api-catalogs/dispatch-test", {
         channelCode: testItem.channelCode || testItem.channel,
+        providerCode: testItem.providerCode || testItem.provider,
         operation: testItem.operation,
         data: parsedData,
       });
-      setTestResult({ success: true, data: res?.data || res });
+      if (res?.success === false || res?.result?.success === false) throw new Error("Provider rejected the request.");
+      setTestResult({ success: true, data: res?.result || res });
       toast.success("Test dispatch executed!");
     } catch (err) {
       setTestResult({

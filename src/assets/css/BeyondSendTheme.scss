@@ -4581,6 +4581,43 @@ div.modal-body.wa-phone-modal-body {
   border: 0 !important;
 }
 
+.comm-config-page {
+  .comm-channel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+    gap: 8px;
+  }
+  .comm-channel-summary, .comm-routing-panel {
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #dfe6ef;
+    background: #fff;
+  }
+  .comm-channel-summary:focus-within, .comm-channel-summary:hover {
+    border-color: #92aef0;
+    box-shadow: 0 4px 14px rgba(32, 62, 109, .07);
+  }
+  .comm-channel-symbol {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #f1f5fa;
+  }
+  .comm-routing-panel {
+    background: #f8fafd;
+    select { min-height: 38px; }
+    @media (min-width: 1200px) {
+      .row > .col-sm-6 { width: 25%; }
+    }
+  }
+  .form-switch input { cursor: pointer; }
+  .tab-pane { overflow-wrap: anywhere; }
+  .tab-pane .badge { white-space: normal; }
+}
+
 @media (max-width: 991.98px) {
   .comm-config-page .comm-tabs-nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4589,8 +4626,14 @@ div.modal-body.wa-phone-modal-body {
 
 @media (max-width: 575.98px) {
   .comm-config-page .comm-tabs-nav {
-    grid-template-columns: 1fr;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 4px;
+    .comm-tab-btn { flex: 0 0 auto; width: auto; scroll-snap-align: start; }
   }
+  .comm-config-page .comm-save-bar > div:last-child,
+  .comm-config-page .comm-save-bar button { width: 100%; justify-content: center; }
 }
 
 .comm-config-page .comm-tabs-nav .comm-tab-btn {
