@@ -54,7 +54,7 @@ const WhatsappResponses = () => {
       const [conversationResponse, templateResponse, agentResponse, quickReplyResponse] = await Promise.all([
         apiClient.get("/whatsapp/conversations/list"),
         apiClient.get("/whatsapp/templates/list", {
-          params: { status: "APPROVED", provider: "PRIMARY", limit: "ALL" }
+          params: { status: "APPROVED", limit: "ALL" }
         }),
         apiClient.get("/whatsapp/inbox/agents"),
         apiClient.get("/whatsapp/quick-replies")

@@ -116,11 +116,7 @@ export default function WhatsappAutomations() {
       const flowList = Array.isArray(data) ? data : data?.data || [];
       setFlows(flowList);
 
-      // If no flow selected, pick the first one (usually CS Mutual Health Insurance)
-      if (flowList.length > 0 && !selectedFlow) {
-        const primary = flowList.find((f) => f.name.includes("CS Mutual")) || flowList[0];
-        initSelectedFlow(primary);
-      }
+      if (flowList.length && !selectedFlow) initSelectedFlow(flowList[0]);
     } catch (error) {
       console.error("Failed to load WhatsApp Flows:", error);
       Swal.fire({
@@ -176,7 +172,7 @@ export default function WhatsappAutomations() {
       Swal.fire({
         icon: "success",
         title: "Flows Synced",
-        text: "WhatsApp Flows are synchronized with your active WhatsApp Business Account.",
+        text: "Flow list refreshed.",
         timer: 1500,
         showConfirmButton: false,
       });
@@ -243,6 +239,10 @@ export default function WhatsappAutomations() {
   const handleOpenSendModal = (flowToTest) => {
     const target = flowToTest || selectedFlow;
     if (!target) return;
+    if (!target.providerFlowId || target.status !== "PUBLISHED") {
+      Swal.fire({icon:"info",title:"Link a published flow first",text:"Choose Link published flow and enter your WhatsApp Flow ID."});
+      return;
+    }
     setSendFlowTarget(target);
     setSendModal(true);
   };
@@ -268,8 +268,8 @@ export default function WhatsappAutomations() {
       setSendModal(false);
       Swal.fire({
         icon: "success",
-        title: "Flow Message Dispatched!",
-        html: `<strong>${sendFlowTarget.name}</strong> has been sent to <strong>+91 ${phoneClean.slice(-10)}</strong> via WhatsApp Business Gateway.<br/><span class="small text-muted">Check your WhatsApp to interact with the live Flow!</span>`,
+        title: "Flow accepted",
+        text: response.message || "Delivery is pending.",
       });
     } catch (error) {
       const msg = error?.response?.data?.message || error?.message || "Failed to dispatch WhatsApp flow message.";
@@ -288,18 +288,18 @@ export default function WhatsappAutomations() {
     const target = flowDoc || selectedFlow;
     if (!target) return;
 
+    const choice = await Swal.fire({
+      title:"Link a published flow", input:"text",inputLabel:"WhatsApp Flow ID",
+      text:"Use an existing published ID for your primary WhatsApp account.",
+      inputValue:target.providerFlowId || "",showCancelButton:true,confirmButtonText:"Link flow",
+      inputValidator:v=>/^\d{5,32}$/.test(v.trim()) ? undefined : "Enter the numeric Flow ID.",
+    });
+    if (!choice.isConfirmed) return;
     try {
-      const response = await apiClient.post(`/whatsapp/flows/${target._id || target.flowId}/publish`);
-      const updated = getApiResponseData(response) || response.data?.data;
-      Swal.fire({
-        icon: "success",
-        title: "Flow Published!",
-        text: `WhatsApp Flow "${target.name}" is now PUBLISHED and live on WhatsApp Business Gateway!`,
-      });
+      const response = await apiClient.post("/whatsapp/flows/" + (target._id || target.flowId) + "/publish",{providerFlowId:choice.value.trim()});
+      Swal.fire({icon:"success",title:"Flow linked",text:response.message});
+      if (selectedFlow?._id === target._id) setSelectedFlow(getApiResponseData(response));
       loadFlows();
-      if (selectedFlow && String(selectedFlow._id) === String(target._id)) {
-        setSelectedFlow({ ...selectedFlow, status: "PUBLISHED" });
-      }
     } catch (err) {
       Swal.fire({
         icon: "error",
@@ -441,7 +441,7 @@ export default function WhatsappAutomations() {
                   ? channelHealth.provider
                   : channelHealth?.verifiedName || "WhatsApp Business"}
                 {channelHealth?.senderNumber ? ` · +${channelHealth.senderNumber}` : ""}
-                {channelHealth?.status === "CONNECTED" ? " · Connected" : " · Active"}
+                {channelHealth?.status === "CONNECTED" ? " · Connected" : " · Not connected"}
               </span>
             </Badge>
 
@@ -490,9 +490,9 @@ export default function WhatsappAutomations() {
                 <FaCheckCircle size={22} />
               </div>
               <div>
-                <div className="small text-muted fw-semibold">Published Live</div>
+                <div className="small text-muted fw-semibold">Linked flows</div>
                 <h4 className="fw-bold mb-0 text-dark">
-                  {flows.filter((f) => f.status === "PUBLISHED").length}
+                  {flows.filter((f) => f.status === "PUBLISHED" && f.providerFlowId).length}
                 </h4>
               </div>
             </CardBody>
@@ -641,7 +641,7 @@ export default function WhatsappAutomations() {
                     <span>Send to Phone</span>
                   </Button>
 
-                  {selectedFlow.status !== "PUBLISHED" && (
+                  {(
                     <Button
                       color="success"
                       size="sm"
@@ -649,7 +649,7 @@ export default function WhatsappAutomations() {
                       onClick={() => handlePublishFlow(selectedFlow)}
                     >
                       <FaRocket size={11} />
-                      <span>Publish Flow</span>
+                      <span>{selectedFlow.providerFlowId ? "Relink flow" : "Link published flow"}</span>
                     </Button>
                   )}
 

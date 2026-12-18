@@ -63,6 +63,7 @@ const AuthorizedLayout = () => {
 
       <div
         className={`adm-backdrop ${mobileOpen ? "is-visible" : ""}`}
+        aria-hidden="true"
         onClick={() => setMobileOpen(false)}
       />
 
@@ -70,11 +71,11 @@ const AuthorizedLayout = () => {
         <AuthorizedHeader toggleSidebar={handleToggle} />
         <NoticeTicker />
         <BreadcrumbBar />
-        <div className="adm-content-scroll">
+        <main className="adm-content-scroll" id="main-content">
           <Suspense fallback={<PageLoader />}>
             <Outlet context={{ apiClient }} />
           </Suspense>
-        </div>
+        </main>
 
         <AuthorizedFooter />
       </div>

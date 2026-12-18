@@ -7,10 +7,9 @@ import FeedbackToggleFloating from "./utilities/FeedbackToggleFloating";
 import AppRoutes from "./routes/routes";
 import GlobalLinkHandler from "./utilities/GlobalLinkHandler";
 import { ToastContainer } from "./utilities/WPToast";
-import "./assets/css/BeyondSendTheme.scss";
 import "./App.scss";
-import './assets/css/enterprise-design.scss';
-import "./assets/css/PublicPagesPolish.scss";
+import "./assets/css/BeyondSendTheme.scss";
+import "./assets/css/PublicPagesDesigen.scss";
 function App() {
   return (
     <Router basename="/">

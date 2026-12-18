@@ -12,13 +12,13 @@ import {
   FaMobileAlt, FaLayerGroup, FaPaperPlane, FaImage, FaUpload
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
+import { io } from "socket.io-client";
 import apiClient, { BASE_HOST, getApiResponseData } from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { isAdminOrDevOps } from "../../../utilities/authRole";
 import { PageLoader } from "@/components";
 
 const WhatsappCampaigns = () => {
-  const MAX_CAMPAIGN_RECIPIENTS = 250000;
   const { toasts, toast } = useToast();
 
   const [campaigns, setCampaigns] = useState([]);
@@ -480,12 +480,6 @@ const WhatsappCampaigns = () => {
       toast.warning("Please enter at least one WhatsApp number");
       return;
     }
-    if (effectiveRecipientCount > MAX_CAMPAIGN_RECIPIENTS) {
-      toast.error(
-        `A campaign can include up to ${MAX_CAMPAIGN_RECIPIENTS.toLocaleString()} recipients. Split larger audiences into multiple campaigns.`
-      );
-      return;
-    }
     if (!form.wabaTemplateId) {
       toast.warning("Select an approved WhatsApp template");
       return;
@@ -720,6 +714,61 @@ const WhatsappCampaigns = () => {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [reportModalOpen, reportCampaignId, reportPage, reportStatusFilter, fetchCampaignReport]);
+
+  useEffect(() => {
+    const token = sessionStorage.getItem("authToken") || localStorage.getItem("authToken");
+    if (!token) return undefined;
+    const socket = io(BASE_HOST, { auth: { token }, transports: ["websocket", "polling"] });
+    let reportRefreshTimer = null;
+    socket.on("whatsapp:campaign", (event) => {
+      if (!event?.campaignId) return;
+      setCampaigns((previous) =>
+        previous.map((campaign) => {
+          if (String(campaign._id) !== String(event.campaignId)) return campaign;
+          if (event.summary) {
+            return {
+              ...campaign,
+              status: event.status || campaign.status,
+              totalSent: event.summary.sent ?? campaign.totalSent,
+              delivered: event.summary.delivered ?? campaign.delivered,
+              read: event.summary.read ?? campaign.read,
+              failed: event.summary.failed ?? campaign.failed,
+            };
+          }
+          return {
+            ...campaign,
+            status: event.status || campaign.status,
+            totalSent: (campaign.totalSent || 0) + (event.sentDelta || 0),
+            failed: (campaign.failed || 0) + (event.failedDelta || 0),
+          };
+        })
+      );
+      if (reportModalOpen && String(reportCampaignId) === String(event.campaignId)) {
+        if (event.summary) {
+          setReportData((previous) =>
+            previous
+              ? {
+                  ...previous,
+                  campaign: { ...previous.campaign, status: event.status || previous.campaign?.status },
+                  summary: event.summary,
+                }
+              : previous
+          );
+          setReportLastUpdated(new Date());
+        }
+        if (!reportRefreshTimer) {
+          reportRefreshTimer = window.setTimeout(() => {
+            reportRefreshTimer = null;
+            fetchCampaignReport(event.campaignId, { silent: true });
+          }, 800);
+        }
+      }
+    });
+    return () => {
+      if (reportRefreshTimer) window.clearTimeout(reportRefreshTimer);
+      socket.disconnect();
+    };
+  }, [reportModalOpen, reportCampaignId, fetchCampaignReport]);
 
   useEffect(() => {
     if (!reportModalOpen || !reportCampaignId || !reportAutoSync) return undefined;

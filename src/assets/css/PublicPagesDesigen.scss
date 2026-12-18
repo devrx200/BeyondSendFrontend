@@ -22,28 +22,11 @@
 body,
 .app-wrapper,
 #main-content {
-  background-color: #f8fafc !important;
+  background-color: var(--bs-surface-subtle, #f8fafc) !important;
 }
 
 .page-layout {
-  --pub-primary: #906600;
-  --pub-primary-hover: #705000;
-  --pub-primary-dark: #705000;
-  --pub-primary-light: #c28a00;
-  --pub-primary-50: #fff3c4;
-  --pub-primary-100: #f1dda0;
-  --pub-primary-pale: #fff9ec;
-  --pub-accent: #16805d;
-  --pub-accent-dark: #066b5b;
-  --pub-success: #10b981;
-  --pub-danger: #f43f5e;
-  --pub-warning: #f59e0b;
-  --pub-bg: #f8fafc;
-  --pub-border: #e2e8f0;
-  --pub-grad-primary: linear-gradient(135deg, #161616 0%, #353535 100%);
-  --pub-grad-hero: linear-gradient(135deg, #111111 0%, #353535 55%, #f2b900 100%);
-  --pub-glow-primary: 0 0 24px rgba(170, 120, 0, 0.2);
-  background: #f8fafc;
+  background: var(--pub-bg);
 }
 
 .page-layout .pub-page-header {

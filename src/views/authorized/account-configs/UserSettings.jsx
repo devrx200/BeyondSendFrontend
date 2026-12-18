@@ -7,13 +7,15 @@ import {
   FaSlidersH, FaSave, FaUndo, FaSyncAlt, FaBell, FaPalette, FaBuilding,
   FaShieldAlt, FaGlobe, FaUser, FaIdBadge, FaLock, FaUnlock, FaCheckCircle,
   FaBriefcase, FaEnvelope, FaPhoneAlt, FaKey, FaCogs, FaSearch, FaUserTie,
-  FaTimes, FaExternalLinkAlt, FaCheck, FaExclamationTriangle
+  FaTimes, FaWhatsapp, FaExternalLinkAlt, FaCheck, FaExclamationTriangle
 } from "react-icons/fa";
 import { useParams, useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import apiClient, { BASE_HOST } from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "@/utilities/WPToast";
 import { PageLoader } from "@/components";
 import { useLanguage } from "@/contexts/LanguageContext";
+
+import ChannelAccountsSwitcher from "@/components/common/ChannelAccountsSwitcher";
 
 const LOCALES = [
   { value: "en", label: "English" },
@@ -73,7 +75,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
   }, [propUserId, routeParams?.userId, searchParams]);
 
   // Pure local tab state — URL remains clean (/authorized/account/profile-settings)
-  const [tab, setTab] = useState(defaultTab || "profile");
+  const [tab, setTab] = useState(defaultTab || (searchParams.get("tab") === "whatsapp" ? "whatsapp" : "profile"));
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -443,6 +445,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
   const tabs = [
     { id: "profile", label: isHindi ? "प्रोफ़ाइल विवरण" : "Profile Details", icon: FaUser },
+    { id: "whatsapp", label: isHindi ? "व्हाट्सऐप खाते" : "WhatsApp accounts", icon: FaWhatsapp },
     { id: "general", label: isHindi ? "सामान्य" : "General", icon: FaGlobe },
     { id: "notifications", label: isHindi ? "सूचनाएं" : "Notifications", icon: FaBell },
     { id: "branding", label: isHindi ? "ब्रांडिंग" : "Branding", icon: FaPalette },
@@ -495,7 +498,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
               <span>{isHindi ? "रिफ्रेश" : "Refresh"}</span>
             </Button>
 
-            {!isLockedForUser && (
+            {tab !== "whatsapp" && !isLockedForUser && (
               <Button
                 size="sm"
                 onClick={reset}
@@ -507,7 +510,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
               </Button>
             )}
 
-            <Button
+            {tab !== "whatsapp" && <Button
               size="sm"
               className="btn-emerald d-flex align-items-center gap-1.5 px-3.5"
               onClick={() => save(!isViewerSuper)}
@@ -515,7 +518,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
             >
               {saving ? <Spinner size="sm" /> : <FaSave size={12} />}
               <span>{isLockedForUser ? "🔒 Profile Locked" : (!isViewerSuper ? (isHindi ? "सहेजें और लॉक करें" : "Save & Lock Profile") : (isHindi ? "सहेजें" : "Save Changes"))}</span>
-            </Button>
+            </Button>}
           </div>
         </CardHeader>
       </Card>
@@ -597,7 +600,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
       )}
 
       {/* ── PROFILE LOCK STATUS BANNER ── */}
-      {isProfileLocked ? (
+      {tab !== "whatsapp" && (isProfileLocked ? (
         <Alert color="danger" className="d-flex align-items-center justify-content-between flex-wrap gap-2 py-2.5 px-3 mb-3 shadow-sm border-danger border-opacity-25">
           <div className="d-flex align-items-center gap-2.5">
             <div className="rounded-circle bg-danger bg-opacity-10 text-danger p-2 d-flex align-items-center justify-content-center">
@@ -667,7 +670,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
             )}
           </div>
         </Alert>
-      )}
+      ))}
 
       {/* ── MAIN TABBED CARD ── */}
       <Card className="shadow-sm border-0">
@@ -691,6 +694,11 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
         <CardBody className="p-3 p-md-4">
 
           {/* ════════ TAB: USER PROFILE DETAILS ════════ */}
+          {tab === "whatsapp" && !loading && user?._id && (
+            <ChannelAccountsSwitcher key={user._id} channel="whatsapp"
+              userId={isViewerSuper ? user._id : ""} readOnly={propReadOnly}
+              title={isHindi ? "व्हाट्सऐप खाते" : "WhatsApp accounts"} />
+          )}
           {tab === "profile" && (
             <div className="d-flex flex-column gap-3">
               {/* HERO PROFILE CARD */}
