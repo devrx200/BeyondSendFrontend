@@ -48,6 +48,7 @@ export const WhatsappTemplates = lazy(() => import("../views/authorized/whatsapp
 export const WhatsappResponses = lazy(() => import("../views/authorized/whatsapp-modules/WhatsappResponses"));
 export const WhatsappCampaigns = lazy(() => import("../views/authorized/whatsapp-modules/WhatsappCampaigns"));
 export const WhatsappDashboard = lazy(() => import("../views/authorized/whatsapp-modules/WhatsappDashboard"));
+export const WhatsappReports = lazy(() => import("../views/authorized/whatsapp-modules/WhatsappReports"));
 export const WhatsappAssistant = lazy(() => import("../views/authorized/whatsapp-modules/WhatsappAssistant"));
 export const WhatsappAutomations = lazy(() => import("../views/authorized/whatsapp-modules/WhatsappAutomations"));
 export const WhatsappWidgets = lazy(() => import("../views/authorized/whatsapp-modules/WhatsappWidgets"));

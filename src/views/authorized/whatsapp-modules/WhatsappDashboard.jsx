@@ -152,6 +152,7 @@ const WhatsappDashboard = () => {
             {loading ? <Spinner size="sm"/> : <FaSyncAlt/>} Refresh
           </Button>
           <Button tag={Link} to="/authorized/whatsapp/templates" color="light" size="sm"><FaFileAlt/> Templates</Button>
+          <Button tag={Link} to="/authorized/whatsapp/reports" color="light" size="sm"><FaChartLine/> Reports</Button>
           <Button tag={Link} to="/authorized/responses/whatsapp" color="light" size="sm"><FaInbox/> Inbox</Button>
           <Button tag={Link} to="/authorized/whatsapp/campaigns" color="success" size="sm"><FaBullhorn/> Campaigns <FaArrowRight size={10}/></Button>
         </div>

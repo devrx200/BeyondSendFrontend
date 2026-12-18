@@ -357,7 +357,7 @@ const CHANNEL_GROUPS = [
         path: "/authorized/whatsapp/templates",
         requiredPerm: "whatsapp",
         allowedRoles: CHANNEL_ROLES,
-       label: t("Manage Templates", "टेम्पलेट प्रबंधित करें"),
+        label: t("Templates", "टेम्पलेट्स"),
       },
 
       {
@@ -367,9 +367,18 @@ const CHANNEL_GROUPS = [
         requiredPerm: "whatsapp",
         allowedRoles: CHANNEL_ROLES,
         label: t(
-          "WhatsApp Campaigns",
-          "व्हाट्सएप कैंपेन"
+          "Campaigns",
+          "कैंपेन"
         ),
+      },
+
+      {
+        id: "wa-reports",
+        icon: FaChartLine,
+        path: "/authorized/whatsapp/reports",
+        requiredPerm: "whatsapp",
+        allowedRoles: CHANNEL_ROLES,
+        label: t("Reports", "रिपोर्ट्स"),
       },
 
       {

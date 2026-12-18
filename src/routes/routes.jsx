@@ -22,7 +22,7 @@ import {
   HelpGuidance, HelpTutorials, SessionManager, ActivityLogManagement,
   DbBackupManagement, SidebarMenuManagement,
   /* Telecom modules */
-  EmailTemplates, EmailCampaigns, SmsTemplates, SmsCampaigns, RcsTemplates, RcsCampaigns, WhatsappTemplates, WhatsappCampaigns, WhatsappDashboard, WhatsappAssistant, WhatsappAutomations, WhatsappWidgets, VoiceTemplates, VoiceCampaigns,
+  EmailTemplates, EmailCampaigns, SmsTemplates, SmsCampaigns, RcsTemplates, RcsCampaigns, WhatsappTemplates, WhatsappCampaigns, WhatsappDashboard, WhatsappReports, WhatsappAssistant, WhatsappAutomations, WhatsappWidgets, VoiceTemplates, VoiceCampaigns,
   TelegramTemplates, TelegramBroadcasts, TelegramGatewayOtp, TelegramBotConfig, TelegramDocs,
   CampaignLists, CampaignSegments, CampaignsManagement, UnsubscribersManagement, BouncesSpamManagement,
   FromIdsConfig, TransactionalDashboard, ApiKeyManagement, MessageLogManagement, WebhookSetup, WebhookLogs,
@@ -100,6 +100,7 @@ const AppRoutes = () => {
             <Route path="whatsapp/templates" element={<WhatsappTemplates />} />
             <Route path="templates/whatsapp" element={<WhatsappTemplates />} />
             <Route path="whatsapp/dashboard" element={<WhatsappDashboard />} />
+            <Route path="whatsapp/reports" element={<WhatsappReports />} />
             <Route path="whatsapp/assistant" element={<WhatsappAssistant />} />
             <Route path="whatsapp/automations" element={<WhatsappAutomations />} />
             <Route path="whatsapp/widgets" element={<WhatsappWidgets />} />
