@@ -17,6 +17,7 @@ import {
   FaTelegramPlane, FaBell
 } from "react-icons/fa";
 import apiClient, { BASE_HOST } from "@apiService";
+import { handleImpersonateLogin } from "@/utilities/impersonate";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../../contexts/LanguageContext";
@@ -618,86 +619,11 @@ const UserManagement = () => {
   };
 
   const canImpersonate = (target) => {
-    if (!target || !target._id) return false;
+    if (!target?._id || !["DEVOPS", "ADMIN", "RESELLER"].includes(loggedRole)) return false;
     if (String(target._id) === String(currentUserId)) return false;
     const targetWeight = ROLE_WEIGHTS[(target.role || "").toUpperCase()] ?? 0;
     if (isDevOps) return true;
     return targetWeight < loggedWeight;
-  };
-
-  const handleImpersonateLogin = async (targetUser) => {
-    const targetName = targetUser.fullName || targetUser.name || targetUser.email;
-    const result = await Swal.fire({
-      title: `Login as "${targetName}"?`,
-      html: `You are about to access the console as <strong>${targetName}</strong> (${targetUser.role}).<br/><br/>
-        <div class="alert alert-light border text-start small mb-0 py-2">
-          <div><i class="fa fa-external-link-alt text-primary me-1"></i> <strong>New Tab:</strong> Keeps your Admin console session completely active and untouched here.</div>
-          <div class="text-muted mt-1"><i class="fa fa-shield-alt text-success me-1"></i> The user's ongoing login sessions and credentials remain 100% safe.</div>
-        </div>`,
-      icon: "question",
-      showCancelButton: true,
-      showDenyButton: true,
-      confirmButtonColor: "#2563eb",
-      denyButtonColor: "#475569",
-      cancelButtonColor: "#94a3b8",
-      confirmButtonText: "🚀 Open in New Tab",
-      denyButtonText: "Open in Current Tab",
-      cancelButtonText: "Cancel",
-    });
-
-    if (!result.isConfirmed && !result.isDenied) return;
-    const isNewTab = result.isConfirmed;
-
-    try {
-      const res = await apiClient.post(`/users/impersonate/${targetUser._id}`);
-      const { token, user } = res.data?.data || {};
-
-      if (!token) throw new Error("No token returned from server");
-
-      const origToken = sessionStorage.getItem("authToken") || localStorage.getItem("authToken");
-      const origUser = sessionStorage.getItem("userData") || localStorage.getItem("userData");
-      const origRole = sessionStorage.getItem("userRole") || localStorage.getItem("userRole") || loggedRole;
-
-      if (isNewTab) {
-        const bridgeUrl = `/auth/impersonate-session#token=${encodeURIComponent(token)}&role=${encodeURIComponent(user?.role || targetUser.role)}&user=${encodeURIComponent(JSON.stringify(user || targetUser))}&adminToken=${encodeURIComponent(origToken || "")}&adminRole=${encodeURIComponent(origRole || "")}&adminUser=${encodeURIComponent(origUser || "")}`;
-
-        window.open(bridgeUrl, "_blank");
-
-        Swal.fire({
-          icon: "success",
-          title: "Session Launched in New Tab!",
-          html: `Logged into <strong>${targetName}</strong> in a new tab.<br/><small class="text-muted">Your Admin console in this tab remains active and preserved.</small>`,
-          timer: 2000,
-          showConfirmButton: false,
-        });
-      } else {
-        sessionStorage.setItem("impersonatorAdminToken", origToken);
-        sessionStorage.setItem("impersonatorAdminUser", origUser);
-        sessionStorage.setItem("impersonatorAdminRole", origRole);
-        localStorage.setItem("impersonatorAdminToken", origToken);
-
-        sessionStorage.setItem("authToken", token);
-        sessionStorage.setItem("userRole", user.role);
-        sessionStorage.setItem("userData", JSON.stringify(user));
-
-        await Swal.fire({
-          icon: "success",
-          title: "Session Switched!",
-          text: `Now managing ${targetName}. Redirecting to dashboard...`,
-          timer: 1200,
-          showConfirmButton: false,
-        });
-
-        window.location.href = "/authorized/dashboard";
-      }
-    } catch (err) {
-      console.error("Impersonate Error:", err);
-      Swal.fire({
-        icon: "error",
-        title: "Login Failed",
-        text: err?.response?.data?.message || err.message || "Failed to log in as user",
-      });
-    }
   };
 
   /* ================= FORM INPUT CHANGE ================= */

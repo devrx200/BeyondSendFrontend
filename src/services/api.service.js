@@ -14,9 +14,7 @@ let isRedirecting = false;
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 90000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  // Let Axios serialize objects as JSON and preserve FormData's multipart boundary.
 });
 
 apiClient.interceptors.request.use(

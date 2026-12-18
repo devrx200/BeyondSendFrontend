@@ -5,6 +5,7 @@ import {
   Card,
   CardBody,
   CardHeader,
+  Alert,
   Spinner,
   Table,
 } from "reactstrap";
@@ -30,6 +31,7 @@ const ChannelAccountsSwitcher = ({
 }) => {
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [actingId, setActingId] = useState("");
   const [reconnectingId, setReconnectingId] = useState("");
   const [deletingId, setDeletingId] = useState("");
@@ -37,6 +39,7 @@ const ChannelAccountsSwitcher = ({
 
   const fetchAccounts = useCallback(async () => {
     setLoading(true);
+    setLoadError("");
     try {
       const params = {};
       if (channel) params.channel = channel;
@@ -44,8 +47,9 @@ const ChannelAccountsSwitcher = ({
       const res = await apiClient.get("/user-config/my-accounts", { params });
       const list = getApiResponseData(res) || res?.data || [];
       setAccounts(Array.isArray(list) ? list : []);
-    } catch {
+    } catch (err) {
       setAccounts([]);
+      setLoadError(err?.response?.data?.message || err?.message || "Failed to load configured accounts.");
     } finally {
       setLoading(false);
     }
@@ -131,7 +135,7 @@ const ChannelAccountsSwitcher = ({
     const confirmed = await Swal.fire({
       icon: "warning",
       title: "Delete This Account?",
-      text: `Remove ${acc.displayName || acc.userId || acc.accountCode} from your configured accounts?`,
+      text: `Remove ${acc.displayName || acc.userId || acc.senderNumber || "this account"} from your configured accounts?`,
       showCancelButton: true,
       confirmButtonColor: "#dc3545",
       confirmButtonText: "Yes, Delete Account",
@@ -203,7 +207,9 @@ const ChannelAccountsSwitcher = ({
         </div>
       </CardHeader>
       <CardBody className="p-0">
-        {loading ? (
+        {loadError ? (
+          <Alert color="danger" className="m-3 mb-0">{loadError}</Alert>
+        ) : loading ? (
           <div className="text-center py-4 text-muted small">
             <Spinner size="sm" className="me-2" /> Loading connected accounts...
           </div>
@@ -236,10 +242,7 @@ const ChannelAccountsSwitcher = ({
                   >
                     <td>
                       <div className="d-flex align-items-center gap-2 flex-wrap">
-                        <Badge color="dark" className="font-monospace" style={{ fontSize: "10.5px" }}>
-                          {acc.accountCode}
-                        </Badge>
-                        <span className="fw-bold text-dark">{acc.displayName}</span>
+                        {acc.displayName && <span className="fw-bold text-dark">{acc.displayName}</span>}
                         {isSuper && acc.providerCode && (
                           <Badge color="info" className="text-uppercase" style={{ fontSize: "10px" }}>
                             {acc.providerCode}
@@ -255,31 +258,36 @@ const ChannelAccountsSwitcher = ({
                       </td>
                     )}
                     <td>
-                      <code className="text-dark bg-light px-2 py-0.5 rounded border">
-                        {acc.userId || "—"}
-                      </code>
+                      {acc.userId && (
+                        <code className="text-dark bg-light px-2 py-0.5 rounded border">
+                          {acc.userId}
+                        </code>
+                      )}
                     </td>
                     <td className="font-monospace fw-semibold text-dark">
-                      {acc.senderNumber ? `+${acc.senderNumber}` : <span className="text-muted">Not set</span>}
+                      {acc.senderNumber && `+${acc.senderNumber}`}
                     </td>
                     <td className="small text-muted">
                       {acc.wabaId ? (
                         <div>ID: <span className="font-monospace text-dark">{acc.wabaId}</span></div>
                       ) : null}
-                      {acc.quality ? (
+                      {acc.phoneNumberId ? (
+                        <div>Phone Number ID: <span className="font-monospace text-dark">{acc.phoneNumberId}</span></div>
+                      ) : null}
+                      {acc.quality && (
                         <div>Quality: <span className="text-uppercase fw-semibold">{acc.quality}</span></div>
-                      ) : (
-                        !acc.wabaId && "Standard Account"
                       )}
                     </td>
                     <td>
-                      <Badge
-                        color={acc.status === "ACTIVE" ? "success" : "secondary"}
-                        pill
-                        style={{ fontSize: "10.5px" }}
-                      >
-                        {acc.status}
-                      </Badge>
+                      {acc.status && (
+                        <Badge
+                          color={acc.status === "ACTIVE" ? "success" : "secondary"}
+                          pill
+                          style={{ fontSize: "10.5px" }}
+                        >
+                          {acc.status}
+                        </Badge>
+                      )}
                     </td>
                     <td className="text-end">
                       <div className="d-inline-flex align-items-center gap-2">
@@ -311,7 +319,7 @@ const ChannelAccountsSwitcher = ({
                             color="success"
                             outline
                             className="fw-semibold d-flex align-items-center gap-1"
-                            disabled={isBusy || isReconnecting || isDeleting}
+                            disabled={isBusy || isReconnecting || isDeleting || !acc.isActive || acc.status !== "ACTIVE"}
                             onClick={() => handleSetPrimary(acc)}
                           >
                             {isBusy ? <Spinner size="sm" /> : <FaStar size={11} />}

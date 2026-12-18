@@ -7,6 +7,7 @@ import {
 } from "reactstrap";
 import { FaPlug, FaPlus, FaEdit, FaTrash, FaSyncAlt, FaToggleOn, FaToggleOff, FaExternalLinkAlt, FaEllipsisV } from "react-icons/fa";
 import apiClient from "@apiService";
+import { Link } from "react-router-dom";
 import { useToast, ToastContainer, wpSwal } from "@/utilities/WPToast";
 import { PageLoader } from "@/components";
 
@@ -244,9 +245,6 @@ const ProviderRegistry = () => {
           <h4 className="mb-1 d-flex align-items-center gap-2">
             <FaPlug className="text-primary" /> Provider APIs
           </h4>
-          <small className="text-muted">
-            Vendor APIs a user can bind. The credential form is generated from these definitions.
-          </small>
         </div>
         <div className="d-flex gap-2">
           <Button color="light" size="sm" onClick={load} disabled={loading}>
@@ -269,7 +267,7 @@ const ProviderRegistry = () => {
                   <th>Provider</th>
                   <th>Channels</th>
                   <th>Auth</th>
-                  <th>Fields</th>
+                  <th>APIs</th>
                   <th>Priority</th>
                   <th>Status</th>
                   <th className="text-end">Actions</th>
@@ -288,7 +286,7 @@ const ProviderRegistry = () => {
                       ))}
                     </td>
                     <td><code className="small">{p.authType}</code></td>
-                    <td><small className="text-muted">{(p.credentialSchema || []).length}</small></td>
+                    <td><Link to={"/authorized/settings/provider-api-catalogs?provider=" + encodeURIComponent(p.code)}>View APIs</Link></td>
                     <td><small>{p.priority}</small></td>
                     <td>
                       {p.isActive
