@@ -309,47 +309,6 @@ const initialConfigState = {
   telegramGatewayCallbackUrl: "",
 };
 
-const DEFAULT_PROVIDERS_BY_CHANNEL = {
-  SMS: [
-    { code: "mobiglitz", name: "Mobiglitz Enterprise" },
-    { code: "airtel_sms", name: "Airtel SMS" },
-    { code: "jio", name: "Jio Enterprise SMS" },
-    { code: "twilio_sms", name: "Twilio SMS" },
-    { code: "infobip", name: "Infobip CPaaS" },
-  ],
-  WHATSAPP: [
-    { code: "routemobile", name: "Route Mobile WhatsApp Gateway" },
-    { code: "meta_cloud", name: "Meta Cloud API" },
-    { code: "gupshup", name: "Gupshup WhatsApp" },
-    { code: "wati", name: "WATI Gateway" },
-    { code: "interakt", name: "Interakt Business API" },
-  ],
-  RCS: [
-    { code: "route_mobile_rcs", name: "Route Mobile (RCS)" },
-    { code: "jio_rcs", name: "Jio RCS" },
-    { code: "google_rbm", name: "Google Direct RBM" },
-    { code: "dotgo", name: "Dotgo / Sinch RCS" },
-  ],
-  VOICE: [
-    { code: "mobiglitz", name: "Mobiglitz Enterprise" },
-    { code: "buzzdial", name: "Buzzdial" },
-    { code: "routemobile_voice", name: "RouteMobile Voice" },
-    { code: "twilio_sms", name: "Twilio Voice" },
-  ],
-  EMAIL: [
-    { code: "smtp", name: "SMTP Relay Gateway" },
-    { code: "ses", name: "Amazon SES" },
-    { code: "sendgrid", name: "SendGrid" },
-    { code: "mailgun", name: "Mailgun Relay API" },
-  ],
-  TELEGRAM: [
-    { code: "telegram_bot", name: "Official Telegram Bot API" },
-  ],
-  PUSH: [
-    { code: "fcm", name: "Firebase Cloud Messaging" },
-  ],
-};
-
 const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   const { userId: routeUserId } = useParams();
   const navigate = useNavigate();
@@ -369,7 +328,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   const [resetting, setResetting] = useState(false);
   const [targetUser, setTargetUser] = useState(null);
   const [enabledChannels, setEnabledChannels] = useState([]);
-  const [providersByChannel, setProvidersByChannel] = useState(DEFAULT_PROVIDERS_BY_CHANNEL);
+  const [providersByChannel, setProvidersByChannel] = useState({});
   const [formData, setFormData] = useState(initialConfigState);
   const [showSecrets, setShowSecrets] = useState({});
   const [secretsSet, setSecretsSet] = useState({});
@@ -413,6 +372,12 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   const [editingAccountIdx, setEditingAccountIdx] = useState(null);
   const [accountFormData, setAccountFormData] = useState(() => createEmptyAccountForm("whatsapp"));
   const [savingInlineAccount, setSavingInlineAccount] = useState(false);
+  const [routeMobileOptInConfigId, setRouteMobileOptInConfigId] = useState("");
+  const [routeMobileOptInMsisdn, setRouteMobileOptInMsisdn] = useState("");
+  const [routeMobileConsentReference, setRouteMobileConsentReference] = useState("");
+  const [routeMobileConsentConfirmed, setRouteMobileConsentConfirmed] = useState(false);
+  const [routeMobileOptInResult, setRouteMobileOptInResult] = useState(null);
+  const [routeMobileOptInBusy, setRouteMobileOptInBusy] = useState(false);
 
   // Directory State (Clients & Resellers list)
   const [directoryLoading, setDirectoryLoading] = useState(false);
@@ -509,19 +474,78 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         setEnabledChannels(keys);
       }
       if (resData.providersByChannel) {
-        setProvidersByChannel((prev) => ({
-          ...prev,
-          ...resData.providersByChannel,
-        }));
+        setProvidersByChannel(resData.providersByChannel);
+      } else {
+        setProvidersByChannel({});
       }
 
       const cfg = resData.config || {};
       if (cfg.channelAccounts && typeof cfg.channelAccounts === "object") {
-        setChannelAccounts((prev) => ({
-          ...prev,
+        const nextChannelAccounts = {
+          sms: [],
+          whatsapp: [],
+          rcs: [],
+          voice: [],
+          email: [],
+          telegram: [],
+          push: [],
           ...cfg.channelAccounts,
-          push: cfg.channelAccounts.push || prev.push || [],
-        }));
+        };
+        const whatsappAccounts = Array.isArray(nextChannelAccounts.whatsapp)
+          ? [...nextChannelAccounts.whatsapp]
+          : [];
+        const legacyWhatsappAccounts = Array.isArray(cfg.customWhatsappProviders)
+          ? cfg.customWhatsappProviders
+              .filter((provider) => {
+                const hasCredentials = [
+                  provider?.apiKey,
+                  provider?.jwtAuth,
+                  provider?.password,
+                  provider?.username,
+                ].some((value) => value !== undefined && value !== null && String(value).trim());
+                return provider?.providerCode && hasCredentials;
+              })
+              .map((provider) => {
+                const providerCode = String(provider.providerCode).toLowerCase().trim();
+                const senderNumber = provider.senderMsisdn || "";
+                return {
+                  configId: `cfg_wa_${providerCode}`,
+                  providerCode,
+                  accountLabel: provider.providerName || `${providerCode.toUpperCase()} Gateway`,
+                  isPrimary: provider.isPrimary === true,
+                  isUseThis: provider.isUseThis === true,
+                  isActive: provider.status !== "DISABLED",
+                  status: provider.status || "ACTIVE",
+                  authType: provider.authType || "api_key",
+                  credentials: {
+                    apiKey: provider.apiKey || "",
+                    token: provider.jwtAuth || provider.apiKey || "",
+                    jwtAuth: provider.jwtAuth || "",
+                    username: provider.username || "",
+                    password: provider.password || "",
+                    baseUrl: provider.baseUrl || "",
+                    senderNumber,
+                  },
+                  settings: {
+                    baseUrl: provider.baseUrl || "",
+                    brandMsisdn: senderNumber,
+                    source: senderNumber,
+                    wabaId: provider.wabaId || "",
+                  },
+                  senderInfo: [],
+                };
+              })
+          : [];
+        const knownProviderCodes = new Set(
+          whatsappAccounts.map((account) => String(account.providerCode || "").toLowerCase())
+        );
+        nextChannelAccounts.whatsapp = [
+          ...whatsappAccounts,
+          ...legacyWhatsappAccounts.filter(
+            (account) => !knownProviderCodes.has(String(account.providerCode || "").toLowerCase())
+          ),
+        ];
+        setChannelAccounts(nextChannelAccounts);
       } else {
         setChannelAccounts({
           sms: [],
@@ -694,7 +718,15 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       const requestedMatch = presetProviderCode
         ? pList.find((p) => String(p.code || "").toLowerCase() === String(presetProviderCode).toLowerCase())
         : null;
-      const defaultP = requestedMatch || pList[0] || { code: "custom", name: "Custom Gateway", authType: "api_key", baseUrl: "" };
+      if (presetProviderCode && !requestedMatch) {
+        toast.error("This provider is not active in Provider Master for this channel.");
+        return;
+      }
+      if (pList.length === 0) {
+        toast.error("No active providers are available in Provider Master for this channel.");
+        return;
+      }
+      const defaultP = requestedMatch || pList[0];
       setEditingAccountIdx(null);
       setAccountFormData(createEmptyAccountForm(ch, defaultP, chAccounts.length));
     }
@@ -919,8 +951,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   const handleSetPrimaryAccount = async (channel, account) => {
     if (!account) return;
     const ch = String(channel).toLowerCase();
-    if (account.status === "DISABLED") {
-      toast.error("A disabled account cannot be selected as primary.");
+    if (account.isActive === false || account.status !== "ACTIVE") {
+      toast.error("Only an active account can be selected as primary.");
       return;
     }
     try {
@@ -941,6 +973,209 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || `Failed to set primary provider`);
     }
+  };
+
+  const handlePrimaryAccountSelection = async (channel, configId) => {
+    const account = (channelAccounts[String(channel).toLowerCase()] || []).find(
+      (entry) => entry.configId === configId
+    );
+    if (!account) {
+      toast.error("Select a configured account to set it as primary.");
+      return;
+    }
+    await handleSetPrimaryAccount(channel, account);
+  };
+
+  const handleRouteMobileOptInRequest = async (action) => {
+    const accounts = (channelAccounts.whatsapp || []).filter(
+      (account) =>
+        ["routemobile", "routemobile_wa", "wbs"].includes(
+          String(account.providerCode || "").toLowerCase()
+        ) &&
+        account.isActive !== false &&
+        account.status === "ACTIVE"
+    );
+    const selectedAccount =
+      accounts.find((account) => account.configId === routeMobileOptInConfigId) ||
+      accounts.find((account) => account.isPrimary) ||
+      accounts[0];
+    const msisdn = routeMobileOptInMsisdn.trim();
+    if (!selectedAccount || !msisdn) {
+      toast.error("Choose an active Route Mobile account and enter the recipient's E.164 number.");
+      return;
+    }
+
+    setRouteMobileOptInBusy(true);
+    setRouteMobileOptInResult(null);
+    try {
+      const payload = {
+        userId: targetUser?._id || effectiveUserId,
+        configId: selectedAccount.configId,
+        msisdn,
+      };
+      const endpoint =
+        action === "register"
+          ? "/user-config/whatsapp/opt-in/register"
+          : "/user-config/whatsapp/opt-in/check";
+      const response = await apiClient.post(endpoint, {
+        ...payload,
+        ...(action === "register"
+          ? {
+              consentConfirmed: routeMobileConsentConfirmed,
+              consentReference: routeMobileConsentReference.trim(),
+            }
+          : {}),
+      });
+      const result = response?.data?.data || response?.data || response;
+      setRouteMobileOptInResult(result);
+      if (result?.optedIn) {
+        toast.success(
+          action === "register"
+            ? "Route Mobile opt-in registered and confirmed."
+            : "Route Mobile confirms this recipient is opted in."
+        );
+      } else {
+        toast.error("Route Mobile has not confirmed this recipient's opt-in. Do not send messages.");
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || "Route Mobile opt-in request failed.");
+    } finally {
+      setRouteMobileOptInBusy(false);
+    }
+  };
+
+  const renderRouteMobileOptIn = () => {
+    const accounts = (channelAccounts.whatsapp || []).filter(
+      (account) =>
+        ["routemobile", "routemobile_wa", "wbs"].includes(
+          String(account.providerCode || "").toLowerCase()
+        ) &&
+        account.isActive !== false &&
+        account.status === "ACTIVE"
+    );
+    if (accounts.length === 0) return null;
+
+    const selectedAccount =
+      accounts.find((account) => account.configId === routeMobileOptInConfigId) ||
+      accounts.find((account) => account.isPrimary) ||
+      accounts[0];
+    const userId = targetUser?._id || effectiveUserId;
+
+    return (
+      <Card className="mb-4 border">
+        <CardHeader className="bg-light py-2">
+          <div className="fw-bold">Route Mobile recipient opt-in</div>
+          <small className="text-muted">
+            Checks or registers consent only; this does not send a WhatsApp message or use campaign credits.
+          </small>
+        </CardHeader>
+        <CardBody className="py-3">
+          <Row className="g-3 align-items-end">
+            <Col md={4}>
+              <FormGroup className="mb-0">
+                <Label className="small fw-semibold">Route Mobile account</Label>
+                <Input
+                  type="select"
+                  bsSize="sm"
+                  value={selectedAccount?.configId || ""}
+                  onChange={(event) => {
+                    setRouteMobileOptInConfigId(event.target.value);
+                    setRouteMobileOptInResult(null);
+                  }}
+                  disabled={routeMobileOptInBusy}
+                >
+                  {accounts.map((account) => (
+                    <option key={account.configId} value={account.configId}>
+                      {account.accountLabel || account.providerCode}
+                    </option>
+                  ))}
+                </Input>
+              </FormGroup>
+            </Col>
+            <Col md={4}>
+              <FormGroup className="mb-0">
+                <Label className="small fw-semibold">Recipient number (E.164)</Label>
+                <Input
+                  type="tel"
+                  bsSize="sm"
+                  placeholder="+919XXXXXXXXX"
+                  value={routeMobileOptInMsisdn}
+                  onChange={(event) => {
+                    setRouteMobileOptInMsisdn(event.target.value);
+                    setRouteMobileOptInResult(null);
+                  }}
+                  disabled={routeMobileOptInBusy}
+                />
+              </FormGroup>
+            </Col>
+            <Col md={4} className="d-flex gap-2">
+              <Button
+                type="button"
+                color="primary"
+                outline
+                size="sm"
+                disabled={!userId || !routeMobileOptInMsisdn.trim() || routeMobileOptInBusy}
+                onClick={() => handleRouteMobileOptInRequest("check")}
+              >
+                {routeMobileOptInBusy ? <Spinner size="sm" /> : "Check opt-in"}
+              </Button>
+              <Button
+                type="button"
+                color="success"
+                size="sm"
+                disabled={
+                  !userId ||
+                  !routeMobileOptInMsisdn.trim() ||
+                  !routeMobileConsentConfirmed ||
+                  !routeMobileConsentReference.trim() ||
+                  routeMobileOptInBusy
+                }
+                onClick={() => handleRouteMobileOptInRequest("register")}
+              >
+                Register opt-in
+              </Button>
+            </Col>
+            <Col md={7}>
+              <FormGroup className="mb-0">
+                <Label className="small fw-semibold">Consent record reference</Label>
+                <Input
+                  type="text"
+                  bsSize="sm"
+                  value={routeMobileConsentReference}
+                  onChange={(event) => setRouteMobileConsentReference(event.target.value)}
+                  placeholder="Reference to the documented consent"
+                  disabled={routeMobileOptInBusy}
+                />
+              </FormGroup>
+            </Col>
+            <Col md={5}>
+              <FormGroup check className="mb-0 pt-2">
+                <Input
+                  id="routeMobileConsentConfirmed"
+                  type="checkbox"
+                  checked={routeMobileConsentConfirmed}
+                  onChange={(event) => setRouteMobileConsentConfirmed(event.target.checked)}
+                  disabled={routeMobileOptInBusy}
+                />
+                <Label for="routeMobileConsentConfirmed" check className="small">
+                  I confirm explicit recipient consent is documented.
+                </Label>
+              </FormGroup>
+            </Col>
+          </Row>
+          {routeMobileOptInResult && (
+            <Alert
+              color={routeMobileOptInResult.optedIn ? "success" : "warning"}
+              className="mt-3 mb-0 py-2"
+            >
+              {routeMobileOptInResult.optedIn
+                ? "Recipient is opted in according to Route Mobile."
+                : "Opt-in is not confirmed. Do not send messages to this recipient."}
+            </Alert>
+          )}
+        </CardBody>
+      </Card>
+    );
   };
 
   const handleSyncProviderTemplates = async () => {
@@ -1158,6 +1393,10 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     const ch = String(channel).toLowerCase();
     const chAccounts = channelAccounts[ch] || [];
     const primAcc = chAccounts.find((a) => a.isPrimary) || chAccounts[0];
+    const activeAccounts = chAccounts.filter(
+      (account) => account.isActive !== false && account.status === "ACTIVE"
+    );
+    const activePrimary = activeAccounts.find((account) => account.isPrimary);
     const primaryVendor = primAcc?.accountLabel || primAcc?.providerCode || formData[`${ch}PrimaryVendor`] || "";
     const isFormOpen = inlineAccountOpenChannel === ch;
 
@@ -1191,6 +1430,29 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
           </div>
         </div>
         <div className="d-flex align-items-center gap-2">
+          <Input
+            type="select"
+            bsSize="sm"
+            aria-label={`Primary ${channelTitle} account`}
+            value={activePrimary?.configId || ""}
+            disabled={activeAccounts.length === 0 || savingInlineAccount}
+            onChange={(e) => handlePrimaryAccountSelection(ch, e.target.value)}
+            className="fw-semibold"
+            style={{ minWidth: "190px", maxWidth: "250px" }}
+          >
+            {activeAccounts.length === 0 ? (
+              <option value="">No active accounts</option>
+            ) : (
+              <>
+                {!activePrimary && <option value="">Select primary account</option>}
+                {activeAccounts.map((account) => (
+                  <option key={account.configId} value={account.configId}>
+                    {account.accountLabel || account.providerCode} ({account.providerCode})
+                  </option>
+                ))}
+              </>
+            )}
+          </Input>
           <Button
             type="button"
             color={isFormOpen ? "secondary" : badgeColor}
@@ -1674,7 +1936,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                       size="sm"
                       className="border fw-semibold py-1 px-2.5 d-flex align-items-center gap-1 text-dark"
                       onClick={() => handleSetPrimaryAccount(ch, acc)}
-                      disabled={acc.status === "DISABLED"}
+                      disabled={acc.isActive === false || acc.status !== "ACTIVE"}
                       title={`Set ${acc.accountLabel || acc.providerCode} as Primary for ${ch.toUpperCase()}`}
                     >
                       <FaStar className="text-warning" size={11} /> Set as Primary
@@ -3122,6 +3384,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                 {/* ── TOP WHATSAPP CONFIGURED ACCOUNTS LIST & FLEET TOOLBAR ── */}
                 {renderChannelFleetToolbar("whatsapp", "WhatsApp", FaWhatsapp, "success")}
                 {renderChannelAccountCards("whatsapp", "WhatsApp", FaWhatsapp)}
+                {renderRouteMobileOptIn()}
 
                 <div className="mb-4 pt-2 border-top">
                   <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 mt-2">

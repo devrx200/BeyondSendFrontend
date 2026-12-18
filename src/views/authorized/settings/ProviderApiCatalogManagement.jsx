@@ -115,15 +115,15 @@ const formatTableDateTime = (val) => {
 };
 
 const emptyApiForm = () => ({
-  channelCode: "WHATSAPP",
-  providerCode: "ROUTEMOBILE_WA",
+  channelCode: "",
+  providerCode: "",
   operation: "",
   name: "",
   category: "TEMPLATES",
   description: "",
   method: "POST",
-  baseUrl: "https://apis.rmlconnect.net",
-  endpointPath: "/wba/templates",
+  baseUrl: "",
+  endpointPath: "",
   authType: "BEARER",
   authKeyField: "jwtAuth",
   headersTemplate: '{\n  "Content-Type": "application/json"\n}',
@@ -148,6 +148,7 @@ const ProviderApiCatalogManagement = () => {
   const { toasts, toast } = useToast();
 
   const [loading, setLoading] = useState(true);
+  const [metadataLoading, setMetadataLoading] = useState(true);
   const [apis, setApis] = useState([]);
   const [channels, setChannels] = useState([]);
   const [providers, setProviders] = useState([]);
@@ -189,48 +190,32 @@ const ProviderApiCatalogManagement = () => {
 
   // Load Channels & Providers dynamically
   useEffect(() => {
+    let active = true;
     const fetchMetadata = async () => {
       try {
         const [chRes, prRes] = await Promise.all([
-          apiClient.get("/registry/channels").catch(() => null),
-          apiClient.get("/registry/providers").catch(() => null),
+          apiClient.get("/registry/channels"),
+          apiClient.get("/registry/providers"),
         ]);
 
-        const rawCh = unwrapData(chRes);
-        if (rawCh.length > 0) {
-          setChannels(rawCh);
-        } else {
-          setChannels([
-            { code: "WHATSAPP", name: "WhatsApp Business" },
-            { code: "SMS", name: "SMS Gateway" },
-            { code: "RCS", name: "RCS Messaging" },
-            { code: "TELEGRAM", name: "Telegram Bot" },
-            { code: "EMAIL", name: "Email Relay" },
-            { code: "VOICE", name: "Voice / OBD" },
-            { code: "PUSH", name: "Push Notifications" },
-          ]);
-        }
-
-        const rawPr = unwrapData(prRes);
-        if (rawPr.length > 0) {
-          setProviders(rawPr);
-        } else {
-          setProviders([
-            { code: "ROUTEMOBILE_WA", name: "RouteMobile WhatsApp" },
-            { code: "META_CLOUD", name: "Meta Cloud API" },
-            { code: "JIO_RCS", name: "Jio Business Messaging" },
-            { code: "TELEGRAM_BOT", name: "Official Telegram Bot" },
-            { code: "MOBIGLITZ_SMS", name: "Mobiglitz SMS" },
-            { code: "TWILIO_SMS", name: "Twilio Gateway" },
-          ]);
-        }
+        if (!active) return;
+        setChannels(unwrapData(chRes));
+        setProviders(unwrapData(prRes));
       } catch (err) {
-        console.warn("Metadata fetch error:", err);
+        if (!active) return;
+        setChannels([]);
+        setProviders([]);
+        toast.error(err?.response?.data?.message || err?.message || "Failed to load channel and provider masters");
+      } finally {
+        if (active) setMetadataLoading(false);
       }
     };
 
     fetchMetadata();
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [toast]);
 
   // Fetch API Catalog items
   const loadApis = useCallback(async () => {
@@ -262,20 +247,35 @@ const ProviderApiCatalogManagement = () => {
   // Providers filtered by currently selected channel in modal form
   const availableModalProviders = useMemo(() => {
     if (!form.channelCode) return providers;
-    const filtered = providers.filter((p) => {
+    return providers.filter((p) => {
       if (!Array.isArray(p.channels) || p.channels.length === 0) return true;
       return p.channels.some((c) => String(c).toUpperCase() === form.channelCode.toUpperCase());
     });
-    return filtered.length > 0 ? filtered : providers;
   }, [form.channelCode, providers]);
 
   // Open Create Modal
   const openCreateModal = () => {
+    if (metadataLoading || channels.length === 0 || providers.length === 0) {
+      toast.error("Add active channels and providers to their master registries before registering API definitions.");
+      return;
+    }
+
     setEditingId(null);
+    const channelCode =
+      selectedChannel !== "ALL" && channels.some((channel) => channel.code === selectedChannel)
+        ? selectedChannel
+        : channels[0]?.code || "";
+    const channelProviders = providers.filter((provider) => {
+      if (!Array.isArray(provider.channels) || provider.channels.length === 0) return true;
+      return provider.channels.some((channel) => String(channel).toUpperCase() === String(channelCode).toUpperCase());
+    });
+    const providerCode = channelProviders.some((provider) => provider.code === selectedProvider)
+      ? selectedProvider
+      : channelProviders[0]?.code || "";
     setForm({
       ...emptyApiForm(),
-      channelCode: selectedChannel !== "ALL" ? selectedChannel : (channels[0]?.code || "WHATSAPP"),
-      providerCode: selectedProvider !== "ALL" ? selectedProvider : (providers[0]?.code || "ROUTEMOBILE_WA"),
+      channelCode,
+      providerCode,
     });
     setModalTab("general");
     setModalOpen(true);
@@ -285,8 +285,8 @@ const ProviderApiCatalogManagement = () => {
   const openEditModal = (item) => {
     setEditingId(item._id);
     setForm({
-      channelCode: item.channelCode || item.channel || "WHATSAPP",
-      providerCode: item.providerCode || item.provider || "ROUTEMOBILE_WA",
+      channelCode: item.channelCode || item.channel || "",
+      providerCode: item.providerCode || item.provider || "",
       operation: item.operation || "",
       name: item.name || "",
       category: item.category || "GENERAL",
@@ -547,6 +547,7 @@ const ProviderApiCatalogManagement = () => {
               color="success"
               size="sm"
               onClick={openCreateModal}
+              disabled={metadataLoading || channels.length === 0 || providers.length === 0}
               className="d-flex align-items-center gap-1 fw-semibold shadow-sm"
             >
               <FaPlus /> + Add Provider API
@@ -554,6 +555,12 @@ const ProviderApiCatalogManagement = () => {
           </div>
         </CardHeader>
       </Card>
+
+      {!metadataLoading && (channels.length === 0 || providers.length === 0) && (
+        <Alert color="warning" className="mb-3">
+          Add active channels and providers to their master registries before registering provider API definitions.
+        </Alert>
+      )}
 
       {/* ── Metrics Summary Cards ── */}
       <Row className="g-3 mb-3">
@@ -746,7 +753,12 @@ const ProviderApiCatalogManagement = () => {
               <FaCode size={40} className="mb-2 text-secondary opacity-50" />
               <h5>No Provider APIs found</h5>
               <p className="small mb-3">No matching API definitions in catalog for the selected filters.</p>
-              <Button color="primary" size="sm" onClick={openCreateModal}>
+              <Button
+                color="primary"
+                size="sm"
+                onClick={openCreateModal}
+                disabled={metadataLoading || channels.length === 0 || providers.length === 0}
+              >
                 <FaPlus className="me-1" /> Add New API
               </Button>
             </div>
@@ -971,8 +983,26 @@ const ProviderApiCatalogManagement = () => {
                     <Input
                       type="select"
                       value={form.channelCode}
-                      onChange={(e) => setForm({ ...form, channelCode: e.target.value.toUpperCase() })}
+                      onChange={(e) => {
+                        const channelCode = e.target.value.toUpperCase();
+                        const nextProviders = providers.filter((provider) => {
+                          if (!Array.isArray(provider.channels) || provider.channels.length === 0) return true;
+                          return provider.channels.some((channel) => String(channel).toUpperCase() === channelCode);
+                        });
+                        const currentProvider = nextProviders.find(
+                          (provider) => String(provider.code).toUpperCase() === String(form.providerCode).toUpperCase()
+                        );
+                        setForm((prev) => ({
+                          ...prev,
+                          channelCode,
+                          providerCode: currentProvider?.code || nextProviders[0]?.code || "",
+                        }));
+                      }}
                     >
+                      {!form.channelCode && <option value="">Select a channel</option>}
+                      {form.channelCode && !channels.some((channel) => String(channel.code).toUpperCase() === String(form.channelCode).toUpperCase()) && (
+                        <option value={form.channelCode}>{form.channelCode} (not in channel master)</option>
+                      )}
                       {channels.map((c) => (
                         <option key={c.code} value={c.code}>{c.name} ({c.code})</option>
                       ))}
@@ -987,6 +1017,12 @@ const ProviderApiCatalogManagement = () => {
                       value={form.providerCode}
                       onChange={(e) => setForm({ ...form, providerCode: e.target.value.toUpperCase() })}
                     >
+                      {!form.providerCode && <option value="">Select a provider</option>}
+                      {form.providerCode && !availableModalProviders.some(
+                        (provider) => String(provider.code).toUpperCase() === String(form.providerCode).toUpperCase()
+                      ) && (
+                        <option value={form.providerCode}>{form.providerCode} (not in provider master)</option>
+                      )}
                       {availableModalProviders.map((p) => (
                         <option key={p.code} value={p.code}>{p.name} ({p.code})</option>
                       ))}
@@ -1209,7 +1245,12 @@ const ProviderApiCatalogManagement = () => {
             <Button color="secondary" size="sm" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>
-            <Button color="primary" size="sm" type="submit" disabled={actionLoading}>
+            <Button
+              color="primary"
+              size="sm"
+              type="submit"
+              disabled={actionLoading || !form.channelCode || !form.providerCode}
+            >
               {actionLoading ? <Spinner size="sm" className="me-1" /> : null}
               {editingId ? "Save Changes" : "Register API"}
             </Button>
