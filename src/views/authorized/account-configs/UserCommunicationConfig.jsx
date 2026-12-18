@@ -1,23 +1,22 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   Card, CardBody, CardHeader, CardFooter, Button, Form, FormGroup,
-  Label, Input, Row, Col, Spinner, Badge,
-  TabContent, TabPane,
+  Label, Input, Row, Col, Spinner, Alert, Badge,
+  Nav, NavItem, NavLink, TabContent, TabPane,
   InputGroup, InputGroupText, Table, Modal, ModalHeader, ModalBody, ModalFooter
 } from "reactstrap";
 import {
-  FaArrowLeft, FaSave, FaEye, FaCogs,
-  FaServer, FaComments, FaPhoneAlt, FaEnvelope,
-  FaSearch, FaUserFriends, FaExchangeAlt,
-  FaTimes, FaBroadcastTower, FaUserTag,
-  FaCheckCircle, FaSlidersH, FaSignInAlt,
-  FaTelegramPlane, FaPlug, FaStar,
+  FaArrowLeft, FaSave, FaEye, FaEyeSlash, FaCheck, FaCogs,
+  FaServer, FaComments, FaPhoneAlt, FaEnvelope, FaKey,
+  FaShieldAlt, FaSearch, FaUserFriends, FaCopy, FaExchangeAlt,
+  FaFilter, FaTimes, FaUndo, FaBroadcastTower, FaUserTag,
+  FaExternalLinkAlt, FaCheckCircle, FaSlidersH, FaSignInAlt,
+  FaTelegramPlane, FaRobot, FaPaperPlane, FaPlug, FaStar, FaGlobe,
   FaInfoCircle, FaWhatsapp, FaPlus, FaEdit, FaTrash
 } from "react-icons/fa";
 import apiClient from "@apiService";
-import { handleImpersonateLogin } from "@/utilities/impersonate";
-import { useToast, ToastContainer, wpSwal } from "@/utilities/WPToast";
+import { useToast, ToastContainer, wpSwal, Swal } from "@/utilities/WPToast";
 import { PageLoader } from "@/components";
 import { encryptUserId, decryptUserId } from "@/utilities/secureId";
 
@@ -49,6 +48,177 @@ const getProviderAccounts = (provider) =>
     : Array.isArray(provider?.configurations)
       ? provider.configurations
       : [];
+
+const FALLBACK_CREDENTIAL_SCHEMAS = {
+  routemobile: [
+    { name: "username", label: "WBS User ID / Username", type: "text", required: true, secret: false, placeholder: "e.g. digiglitzwbs" },
+    { name: "password", label: "WBS Password", type: "password", required: true, secret: true, placeholder: "Enter WBS password" },
+    { name: "senderNumber", label: "Registered Sender MSISDN / Mobile", type: "text", required: true, secret: false, placeholder: "e.g. 919026911461" },
+    { name: "jwtAuth", label: "JWTAUTH Bearer Token", type: "textarea", required: false, secret: true, placeholder: "Auto-generated from User ID & Password if left blank", helpText: "Optional — automatically generated & stored in DB on Save or Connect." },
+    { name: "wabaId", label: "WhatsApp Business Account ID (WABA)", type: "text", required: false, secret: false, placeholder: "Auto-synced if left blank" },
+    { name: "baseUrl", label: "API Base URL", type: "url", required: false, secret: false, placeholder: "https://apis.rmlconnect.net" },
+  ],
+  meta_cloud: [
+    { name: "accessToken", label: "Permanent Access Token", type: "password", required: true, secret: true, placeholder: "EAAG...", helpText: "From Meta App Dashboard > WhatsApp > API Setup" },
+    { name: "phoneNumberId", label: "Phone Number ID", type: "text", required: true, secret: false, placeholder: "e.g. 293847192837461" },
+    { name: "wabaId", label: "WABA ID", type: "text", required: false, secret: false, placeholder: "e.g. 892158596877894" },
+    { name: "senderNumber", label: "Display Phone Number", type: "text", required: false, secret: false, placeholder: "e.g. 919876543210" },
+  ],
+  meta: [
+    { name: "accessToken", label: "Permanent Access Token", type: "password", required: true, secret: true, placeholder: "EAAG..." },
+    { name: "phoneNumberId", label: "Phone Number ID", type: "text", required: true, secret: false, placeholder: "e.g. 293847192837461" },
+    { name: "wabaId", label: "WABA ID", type: "text", required: false, secret: false, placeholder: "e.g. 892158596877894" },
+  ],
+  gupshup: [
+    { name: "apiKey", label: "Gupshup API Key", type: "password", required: true, secret: true, placeholder: "Enter API key" },
+    { name: "username", label: "App Name / Account ID", type: "text", required: false, secret: false, placeholder: "e.g. BeyondSendApp" },
+    { name: "senderNumber", label: "Sender MSISDN", type: "text", required: true, secret: false, placeholder: "919876543210" },
+    { name: "baseUrl", label: "API Base URL", type: "url", required: false, secret: false, placeholder: "https://api.gupshup.io/sm/api/v1" },
+  ],
+  wati: [
+    { name: "apiKey", label: "Bearer API Token", type: "password", required: true, secret: true, placeholder: "Bearer token" },
+    { name: "baseUrl", label: "WATI API Endpoint", type: "url", required: true, secret: false, placeholder: "https://live-server-xxxx.wati.io" },
+    { name: "senderNumber", label: "Sender MSISDN", type: "text", required: false, secret: false, placeholder: "919876543210" },
+  ],
+  interakt: [
+    { name: "apiKey", label: "Secret API Key", type: "password", required: true, secret: true, placeholder: "Base64 API key" },
+    { name: "senderNumber", label: "Sender MSISDN", type: "text", required: false, secret: false, placeholder: "919876543210" },
+    { name: "baseUrl", label: "API Base URL", type: "url", required: false, secret: false, placeholder: "https://api.interakt.ai/v1/public" },
+  ],
+  route_mobile_rcs: [
+    { name: "apiKey", label: "API Key", type: "password", required: true, secret: true, placeholder: "Enter Route Mobile RCS API Key" },
+    { name: "agentId", label: "RCS Agent ID", type: "text", required: true, secret: false, placeholder: "e.g. agent_id" },
+    { name: "apiSecret", label: "API Secret", type: "password", required: false, secret: true, placeholder: "Optional API secret" },
+  ],
+  jio_rcs: [
+    { name: "agentId", label: "Jio Agent ID", type: "text", required: true, secret: false, placeholder: "e.g. agent-102948-jio" },
+    { name: "apiKey", label: "Jio API Key", type: "password", required: true, secret: true, placeholder: "Enter Jio RCS API Key" },
+    { name: "username", label: "RCS Username", type: "text", required: false, secret: false, placeholder: "Optional username" },
+    { name: "password", label: "RCS Password", type: "password", required: false, secret: true, placeholder: "Optional password" },
+  ],
+  google_rbm: [
+    { name: "agentId", label: "RBM Agent ID", type: "text", required: true, secret: false, placeholder: "brand_agent" },
+    { name: "apiKey", label: "Service Account Key / Token", type: "textarea", required: true, secret: true, placeholder: "JSON / OAuth token" },
+  ],
+  dotgo: [
+    { name: "agentId", label: "Bot / Agent ID", type: "text", required: true, secret: false, placeholder: "dotgo_bot_id" },
+    { name: "apiKey", label: "API Key", type: "password", required: true, secret: true, placeholder: "Enter API key" },
+    { name: "apiSecret", label: "API Secret", type: "password", required: false, secret: true, placeholder: "Enter secret" },
+  ],
+  mobiglitz: [
+    { name: "username", label: "API Username", type: "text", required: true, secret: false, placeholder: "e.g. mglitz_user" },
+    { name: "password", label: "API Password", type: "password", required: true, secret: true, placeholder: "Enter password" },
+    { name: "transactionalRouteKey", label: "Transactional Route Key", type: "text", required: false, secret: false, placeholder: "Route key" },
+    { name: "promotionalRouteKey", label: "Promotional Route Key", type: "text", required: false, secret: false, placeholder: "Route key" },
+    { name: "otpRouteKey", label: "OTP Route Key", type: "text", required: false, secret: false, placeholder: "Route key" },
+    { name: "dltEntityId", label: "DLT Entity ID", type: "text", required: false, secret: false, placeholder: "e.g. 12011xxxxxxxx" },
+    { name: "senderId", label: "Sender ID", type: "text", required: false, secret: false, placeholder: "e.g. BYNDSD" },
+  ],
+  airtel_sms: [
+    { name: "customerId", label: "Customer ID", type: "text", required: true, secret: false, placeholder: "e.g. airtel_cust_id" },
+    { name: "authCode", label: "Auth Code", type: "password", required: true, secret: true, placeholder: "Enter auth code" },
+    { name: "cookie", label: "Session Cookie", type: "password", required: false, secret: true, placeholder: "Optional cookie" },
+    { name: "senderId", label: "Sender ID", type: "text", required: false, secret: false, placeholder: "e.g. BYNDSD" },
+  ],
+  twilio_sms: [
+    { name: "accountSid", label: "Account SID", type: "text", required: true, secret: false, placeholder: "ACxxxxxxxx" },
+    { name: "authToken", label: "Auth Token", type: "password", required: true, secret: true, placeholder: "Enter auth token" },
+    { name: "messagingServiceSid", label: "Messaging Service SID", type: "text", required: false, secret: false, placeholder: "MGxxxxxxxx" },
+    { name: "fromNumber", label: "From Number", type: "text", required: false, secret: false, placeholder: "+15551234567" },
+  ],
+  jio: [
+    { name: "apiKey", label: "Jio API Key", type: "password", required: true, secret: true, placeholder: "Enter Jio API key" },
+    { name: "senderId", label: "Approved Header / Sender ID", type: "text", required: true, secret: false, placeholder: "BYNDSD" },
+    { name: "dltEntityId", label: "DLT Entity ID", type: "text", required: false, secret: false, placeholder: "12011xxxxxxxx" },
+  ],
+  infobip: [
+    { name: "apiKey", label: "Infobip API Key", type: "password", required: true, secret: true, placeholder: "App xxxx" },
+    { name: "baseUrl", label: "API Base URL", type: "url", required: true, secret: false, placeholder: "https://xxxxx.api.infobip.com" },
+    { name: "senderId", label: "Sender ID", type: "text", required: false, secret: false, placeholder: "InfoSMS" },
+  ],
+  buzzdial: [
+    { name: "apiKey", label: "Buzzdial API Key", type: "password", required: true, secret: true, placeholder: "Enter Buzzdial API key" },
+  ],
+  routemobile_voice: [
+    { name: "apiKey", label: "Voice API Key / Token", type: "password", required: true, secret: true, placeholder: "Enter API key" },
+    { name: "username", label: "Voice Account Username", type: "text", required: false, secret: false, placeholder: "Username" },
+    { name: "fromNumber", label: "Caller ID / DID", type: "text", required: false, secret: false, placeholder: "91xxxxxxxxxx" },
+  ],
+  smtp: [
+    { name: "host", label: "SMTP Host", type: "text", required: true, secret: false, placeholder: "smtp.example.com" },
+    { name: "port", label: "SMTP Port", type: "number", required: true, secret: false, placeholder: "587" },
+    { name: "username", label: "Username", type: "text", required: true, secret: false, placeholder: "postmaster@domain.com" },
+    { name: "password", label: "Password", type: "password", required: true, secret: true, placeholder: "Enter password" },
+    { name: "secure", label: "Use TLS (Port 465)", type: "boolean", required: false, secret: false },
+    { name: "fromEmail", label: "From Address", type: "text", required: false, secret: false, placeholder: "no-reply@domain.com" },
+  ],
+  sendgrid: [
+    { name: "apiKey", label: "SendGrid API Key", type: "password", required: true, secret: true, placeholder: "SG.xxxx" },
+    { name: "fromEmail", label: "Verified From Address", type: "text", required: true, secret: false, placeholder: "no-reply@domain.com" },
+  ],
+  ses: [
+    { name: "accessKeyId", label: "AWS Access Key ID", type: "text", required: true, secret: false, placeholder: "AKIA..." },
+    { name: "secretAccessKey", label: "AWS Secret Access Key", type: "password", required: true, secret: true, placeholder: "Enter secret" },
+    { name: "region", label: "AWS Region", type: "text", required: false, secret: false, placeholder: "ap-south-1" },
+    { name: "fromEmail", label: "Verified From Email", type: "text", required: true, secret: false, placeholder: "no-reply@domain.com" },
+  ],
+  mailgun: [
+    { name: "apiKey", label: "Mailgun Private API Key", type: "password", required: true, secret: true, placeholder: "key-xxxx" },
+    { name: "domain", label: "Sending Domain", type: "text", required: true, secret: false, placeholder: "mg.yourdomain.com" },
+    { name: "fromEmail", label: "From Address", type: "text", required: true, secret: false, placeholder: "no-reply@yourdomain.com" },
+  ],
+  telegram_gateway: [
+    { name: "token", label: "Gateway Bearer Token", type: "password", required: true, secret: true, placeholder: "AAAA..." },
+    { name: "senderUsername", label: "Sender Channel / Bot (Optional)", type: "text", required: false, secret: false, placeholder: "@MyBrand" },
+    { name: "callbackUrl", label: "Delivery Callback URL", type: "url", required: false, secret: false, placeholder: "https://yourdomain.com/api/v0/telegram/gateway/webhook" },
+  ],
+  telegram_bot: [
+    { name: "token", label: "Bot Token (@BotFather)", type: "password", required: true, secret: true, placeholder: "123456789:ABCdef..." },
+    { name: "botUsername", label: "Bot Username (Optional)", type: "text", required: false, secret: false, placeholder: "MyBrandBot" },
+    { name: "webhookUrl", label: "Updates Webhook URL", type: "url", required: false, secret: false, placeholder: "https://yourdomain.com/api/v0/telegram/bot/webhook" },
+  ],
+  fcm: [
+    { name: "serviceAccountJson", label: "Service Account JSON", type: "textarea", required: true, secret: true, placeholder: "{ \"type\": \"service_account\", ... }" },
+    { name: "projectId", label: "Firebase Project ID", type: "text", required: false, secret: false, placeholder: "my-firebase-project" },
+  ],
+};
+
+const getVendorAccent = (code) => {
+  const c = String(code || "").toLowerCase();
+  if (c.includes("routemobile") || c === "wbs") return { bg: "#1d4ed8", light: "#eff6ff", border: "#bfdbfe", label: "Route Mobile" };
+  if (c.includes("meta")) return { bg: "#15803d", light: "#f0fdf4", border: "#bbf7d0", label: "Meta Cloud" };
+  if (c.includes("jio")) return { bg: "#b91c1c", light: "#fef2f2", border: "#fecaca", label: "Jio Enterprise" };
+  if (c.includes("airtel")) return { bg: "#dc2626", light: "#fef2f2", border: "#fecaca", label: "Airtel IQ" };
+  if (c.includes("mobiglitz")) return { bg: "#0f766e", light: "#f0fdfa", border: "#99f6e4", label: "Mobiglitz" };
+  if (c.includes("twilio")) return { bg: "#be123c", light: "#fff1f2", border: "#fecdd3", label: "Twilio" };
+  if (c.includes("sendgrid") || c.includes("smtp") || c === "ses" || c.includes("mailgun")) return { bg: "#0284c7", light: "#f0f9ff", border: "#bae6fd", label: c.toUpperCase() };
+  if (c.includes("telegram")) return { bg: "#0088cc", light: "#f0f9ff", border: "#bae6fd", label: "Telegram" };
+  if (c.includes("fcm")) return { bg: "#c2410c", light: "#fff7ed", border: "#fed7aa", label: "Firebase FCM" };
+  return { bg: "#334155", light: "#f8fafc", border: "#cbd5e1", label: c ? c.toUpperCase() : "Custom" };
+};
+
+const isMaskedCredentialValue = (val) =>
+  typeof val === "string" && /^[•*]+.{0,4}$/.test(val.trim());
+
+const createEmptyAccountForm = (channel = "whatsapp", providerObj = null, existingCount = 0) => {
+  const code = String(providerObj?.code || "custom").toLowerCase();
+  return {
+    configId: "",
+    providerCode: code,
+    accountLabel: providerObj ? `${providerObj.name || code.toUpperCase()} #${existingCount + 1}` : "",
+    isPrimary: existingCount === 0,
+    isUseThis: existingCount === 0,
+    isActive: true,
+    status: "ACTIVE",
+    authType: providerObj?.authType || "api_key",
+    credentials: {
+      baseUrl: providerObj?.baseUrl || "",
+    },
+    settings: {
+      baseUrl: providerObj?.baseUrl || "",
+    },
+  };
+};
 
 const initialConfigState = {
   // Dynamic CPaaS Routing & Aggregator Failover
@@ -138,24 +308,47 @@ const initialConfigState = {
   telegramGatewaySenderUsername: "",
   telegramGatewayCallbackUrl: "",
 };
-const readable = key => key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, c => c.toUpperCase());
 
-function accountFields(provider, account) {
-  const fields = new Map((provider?.credentialSchema || []).map(f => [f.name, f]));
-  const fallback = account.providerCode === "telegram_bot" || account.providerCode === "telegram_gateway"
-    ? ["token"] : account.authType === "basic" ? ["username", "password"] : [account.authType === "bearer" ? "token" : "apiKey"];
-  const keys = Object.keys(account.credentials || {});
-  if (!fields.size) {
-    for (const key of (keys.length ? keys : fallback)) {
-      fields.set(key, {name:key, label:readable(key), secret:true});
-    }
-  }
-  if (["routemobile","routemobile_wa","wbs"].includes(account.providerCode) && fields.has("username")) {
-    fields.delete("jwtAuth");
-    fields.delete("baseUrl");
-  }
-  return [...fields.values()];
-}
+const DEFAULT_PROVIDERS_BY_CHANNEL = {
+  SMS: [
+    { code: "mobiglitz", name: "Mobiglitz Enterprise" },
+    { code: "airtel_sms", name: "Airtel SMS" },
+    { code: "jio", name: "Jio Enterprise SMS" },
+    { code: "twilio_sms", name: "Twilio SMS" },
+    { code: "infobip", name: "Infobip CPaaS" },
+  ],
+  WHATSAPP: [
+    { code: "routemobile", name: "Route Mobile WhatsApp Gateway" },
+    { code: "meta_cloud", name: "Meta Cloud API" },
+    { code: "gupshup", name: "Gupshup WhatsApp" },
+    { code: "wati", name: "WATI Gateway" },
+    { code: "interakt", name: "Interakt Business API" },
+  ],
+  RCS: [
+    { code: "route_mobile_rcs", name: "Route Mobile (RCS)" },
+    { code: "jio_rcs", name: "Jio RCS" },
+    { code: "google_rbm", name: "Google Direct RBM" },
+    { code: "dotgo", name: "Dotgo / Sinch RCS" },
+  ],
+  VOICE: [
+    { code: "mobiglitz", name: "Mobiglitz Enterprise" },
+    { code: "buzzdial", name: "Buzzdial" },
+    { code: "routemobile_voice", name: "RouteMobile Voice" },
+    { code: "twilio_sms", name: "Twilio Voice" },
+  ],
+  EMAIL: [
+    { code: "smtp", name: "SMTP Relay Gateway" },
+    { code: "ses", name: "Amazon SES" },
+    { code: "sendgrid", name: "SendGrid" },
+    { code: "mailgun", name: "Mailgun Relay API" },
+  ],
+  TELEGRAM: [
+    { code: "telegram_bot", name: "Official Telegram Bot API" },
+  ],
+  PUSH: [
+    { code: "fcm", name: "Firebase Cloud Messaging" },
+  ],
+};
 
 const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   const { userId: routeUserId } = useParams();
@@ -173,8 +366,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   const [activeTab, setActiveTab] = useState("channels");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [dirty, setDirty] = useState(false);
-  const requestId = useRef(0);
+  const [resetting, setResetting] = useState(false);
   const [targetUser, setTargetUser] = useState(null);
   const [enabledChannels, setEnabledChannels] = useState([]);
   const [providersByChannel, setProvidersByChannel] = useState(DEFAULT_PROVIDERS_BY_CHANNEL);
@@ -207,23 +399,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   const [tgWallet, setTgWallet] = useState(null);
   const [tgWalletLoading, setTgWalletLoading] = useState(false);
 
-  // Multi-WhatsApp Numbers (Meta Cloud API & WABA per wa req.pdf)
-  const [whatsappNumbers, setWhatsappNumbers] = useState([]);
-  const [numberModalOpen, setNumberModalOpen] = useState(false);
-  const [editingNumberIdx, setEditingNumberIdx] = useState(null);
-  const [numberFormData, setNumberFormData] = useState({
-    phoneNumber: "",
-    displayName: "",
-    phoneNumberId: "",
-    wabaId: "",
-    metaToken: "",
-    qualityRating: "GREEN",
-    messagingLimitTier: "TIER_1K",
-    status: "CONNECTED",
-    isDefault: false,
-  });
-
-  // Dynamic Multi-Provider Multi-Account Architecture for ALL channels (RCS, WhatsApp, SMS, Voice, Email, Telegram)
+  // Dynamic Multi-Provider Multi-Account Architecture (Inline Collapsible Add/Edit + Cards)
   const [channelAccounts, setChannelAccounts] = useState({
     rcs: [],
     whatsapp: [],
@@ -235,67 +411,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   });
   const [inlineAccountOpenChannel, setInlineAccountOpenChannel] = useState(null);
   const [editingAccountIdx, setEditingAccountIdx] = useState(null);
-  const [accountFormData, setAccountFormData] = useState({
-    configId: "",
-    providerCode: "",
-    accountLabel: "",
-    isPrimary: false,
-    isActive: true,
-    status: "ACTIVE",
-    authType: "api_key",
-    credentials: {
-      username: "",
-      password: "",
-      apiKey: "",
-      token: "",
-      jwtAuth: "",
-      customerId: "",
-      cookie: "",
-      authCode: "",
-    },
-    settings: {
-      baseUrl: "",
-      brandMsisdn: "",
-      wabaId: "",
-      phoneNumberId: "",
-      dltEntityId: "",
-      transactionalRouteKey: "",
-      promotionalRouteKey: "",
-      otpRouteKey: "",
-      implicitRouteKey: "",
-      explicitRouteKey: "",
-      company: "",
-      agentId: "",
-      host: "",
-      port: "",
-      botToken: "",
-      botUsername: "",
-      botId: "",
-      webhookUrl: "",
-      senderUsername: "",
-      callbackUrl: "",
-    },
-  });
-
-  // Dynamic Custom WhatsApp Providers (maintained for backwards compatibility)
-  const [customWhatsappProviders, setCustomWhatsappProviders] = useState([]);
-  const [customWaModalOpen, setCustomWaModalOpen] = useState(false);
-  const [editingCustomWaIdx, setEditingCustomWaIdx] = useState(null);
-  const [customWaForm, setCustomWaForm] = useState({
-    preset: "custom",
-    providerCode: "",
-    providerName: "",
-    authType: "api_key",
-    baseUrl: "",
-    apiKey: "",
-    username: "",
-    password: "",
-    jwtAuth: "",
-    senderMsisdn: "",
-    wabaId: "",
-    isPrimary: false,
-    status: "ACTIVE",
-  });
+  const [accountFormData, setAccountFormData] = useState(() => createEmptyAccountForm("whatsapp"));
+  const [savingInlineAccount, setSavingInlineAccount] = useState(false);
 
   // Directory State (Clients & Resellers list)
   const [directoryLoading, setDirectoryLoading] = useState(false);
@@ -310,13 +427,58 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   const [rawConfig, setRawConfig] = useState(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [activeDetailsProvider, setActiveDetailsProvider] = useState(null);
+  const [connectingProvider, setConnectingProvider] = useState(false);
 
+  const toggleSecret = (fieldKey) => {
+    setShowSecrets((prev) => ({
+      ...prev,
+      [fieldKey]: !prev[fieldKey],
+    }));
+  };
+
+  const copyToClipboard = (text, label = "Value") => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    toast.success(`${label} copied to clipboard!`);
+  };
+
+  // Load Directory of Accounts using standard /users/list API
   const loadDirectory = useCallback(async () => {
     setDirectoryLoading(true);
     try {
-      const res = await apiClient.get("/user-config/directory");
-      const users = Array.isArray(res?.data) ? res.data : [];
-      setUsersList(users.map(u => ({ ...u, name: u.fullName || u.email?.split("@")[0] || "User" })));
+      const res = await apiClient.get("/users/list");
+      const resData = res?.data || res;
+      let rawList = [];
+      if (Array.isArray(resData?.users)) {
+        rawList = resData.users;
+      } else if (Array.isArray(resData?.data)) {
+        rawList = resData.data;
+      } else if (Array.isArray(resData)) {
+        rawList = resData;
+      }
+
+      // Flatten hierarchy tree so all accounts are present in directory
+      const flatten = (items) => {
+        let result = [];
+        items.forEach((item) => {
+          result.push(item);
+          if (Array.isArray(item.children) && item.children.length > 0) {
+            result = result.concat(flatten(item.children));
+          }
+        });
+        return result;
+      };
+
+      const flatUsers = flatten(rawList);
+      // Ensure name and fullName are always non-empty
+      const normalized = flatUsers.map((u) => ({
+        ...u,
+        name: u.name || u.fullName || u.email?.split("@")[0] || "User",
+        fullName: u.fullName || u.name || u.email?.split("@")[0] || "User",
+        enabledChannels: Array.isArray(u.enabledChannels) ? u.enabledChannels : [],
+      }));
+
+      setUsersList(normalized);
     } catch (err) {
       console.error("Failed to load users directory", err);
       setUsersList([]);
@@ -328,15 +490,10 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   // Load Configuration for selected target user
   const loadConfig = useCallback(async () => {
     if (!effectiveUserId && routeUserId) return;
-    const id = ++requestId.current;
-    setTargetUser(null);
     setLoading(true);
-    setConfigReady(false);
-    setAccountModalOpen(false);
     try {
       const endpoint = effectiveUserId ? `/user-config/${effectiveUserId}` : "/user-config";
       const res = await apiClient.get(endpoint);
-      if (id !== requestId.current) return;
       const resData = (res && res.data && (res.data.user || res.data.config)) ? res.data : (res?.data?.data || res?.data || res || {});
 
       setRawConfig(resData.config || resData);
@@ -351,13 +508,14 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         const keys = Object.keys(obj).filter((k) => obj[k]);
         setEnabledChannels(keys);
       }
+      if (resData.providersByChannel) {
+        setProvidersByChannel((prev) => ({
+          ...prev,
+          ...resData.providersByChannel,
+        }));
+      }
+
       const cfg = resData.config || {};
-      if (Array.isArray(cfg.whatsappNumbers)) {
-        setWhatsappNumbers(cfg.whatsappNumbers);
-      }
-      if (Array.isArray(cfg.customWhatsappProviders)) {
-        setCustomWhatsappProviders(cfg.customWhatsappProviders);
-      }
       if (cfg.channelAccounts && typeof cfg.channelAccounts === "object") {
         setChannelAccounts((prev) => ({
           ...prev,
@@ -395,7 +553,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || "Failed to load communication config");
     } finally {
-      if (id === requestId.current) setLoading(false);
+      setLoading(false);
     }
   }, [effectiveUserId, routeUserId, toast]);
 
@@ -410,8 +568,39 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     loadDirectory();
   }, [loadDirectory]);
 
+  const loadTelegramWallet = useCallback(async () => {
+    const uid = targetUser?._id || effectiveUserId;
+    if (!uid) return;
+    try {
+      setTgWalletLoading(true);
+      const res = await apiClient.get(`/credits/summary?userId=${uid}`);
+      const wb =
+        res?.data?.balances?.telegramCredits ||
+        res?.data?.myWallet?.telegramCredits ||
+        res?.balances?.telegramCredits ||
+        res?.myWallet?.telegramCredits;
+      if (wb) setTgWallet(wb);
+    } catch {
+      // non-critical
+    } finally {
+      setTgWalletLoading(false);
+    }
+  }, [targetUser, effectiveUserId]);
+
+  useEffect(() => {
+    if (activeTab === "telegram" && (targetUser?._id || effectiveUserId)) {
+      loadTelegramWallet();
+    }
+  }, [activeTab, targetUser, effectiveUserId, loadTelegramWallet]);
+
+  const handleInputChange = (field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
   const handleChannelToggle = (channelKey) => {
-    setDirty(true);
     setEnabledChannels((prev) => {
       if (prev.includes(channelKey)) {
         return prev.filter((c) => c !== channelKey);
@@ -421,80 +610,39 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     });
   };
 
-  const handleOpenNumberModal = (idx = null) => {
-    if (idx !== null && whatsappNumbers[idx]) {
-      setEditingNumberIdx(idx);
-      setNumberFormData({ ...whatsappNumbers[idx] });
-    } else {
-      setEditingNumberIdx(null);
-      setNumberFormData({
-        phoneNumber: "",
-        displayName: "",
-        phoneNumberId: "",
-        wabaId: "",
-        metaToken: "",
-        qualityRating: "GREEN",
-        messagingLimitTier: "TIER_1K",
-        status: "CONNECTED",
-        isDefault: whatsappNumbers.length === 0,
-      });
-    }
-    setNumberModalOpen(true);
-  };
-
-  const handleSaveNumber = () => {
-    if (!numberFormData.phoneNumber.trim()) {
-      toast.error("Phone number is required");
-      return;
-    }
-    if (!numberFormData.phoneNumberId.trim()) {
-      toast.error("Meta Phone Number ID is required");
-      return;
-    }
-
-    setWhatsappNumbers((prev) => {
-      let updated;
-      if (editingNumberIdx !== null) {
-        updated = prev.map((item, i) => (i === editingNumberIdx ? { ...numberFormData } : item));
-      } else {
-        updated = [...prev, { ...numberFormData, numberId: Date.now().toString() }];
-      }
-
-      if (numberFormData.isDefault) {
-        const targetId = editingNumberIdx !== null ? updated[editingNumberIdx]?.numberId : updated[updated.length - 1]?.numberId;
-        updated = updated.map((num) => ({
-          ...num,
-          isDefault: num.numberId === targetId || (!num.numberId && num.phoneNumber === numberFormData.phoneNumber),
-        }));
-      }
-      return updated;
-    });
-
-    setNumberModalOpen(false);
-    toast.success(editingNumberIdx !== null ? "WhatsApp number updated" : "WhatsApp number added");
-  };
-
-  const handleDeleteNumber = async (idx) => {
-    const isConfirmed = await wpSwal.confirm("Remove WhatsApp Number?", "Remove this connected WhatsApp number?");
-    if (!isConfirmed) return;
-    setWhatsappNumbers((prev) => prev.filter((_, i) => i !== idx));
-    toast.info("WhatsApp number removed");
-  };
-
-  const handleSetDefaultNumber = (idx) => {
-    setWhatsappNumbers((prev) =>
-      prev.map((num, i) => ({
-        ...num,
-        isDefault: i === idx,
-      }))
-    );
-    toast.success("Default sender updated");
-  };
-
   /* ════════════════════════════════════════════════════════════════════════════
-     DYNAMIC MULTI-ACCOUNT MULTI-PROVIDER HANDLERS (ALL CHANNELS)
+     DYNAMIC INLINE ADD / EDIT ENGINE & MULTI-ACCOUNT HANDLERS (ALL CHANNELS)
   ════════════════════════════════════════════════════════════════════════════ */
-  const handleOpenAccountModal = (channel, idx = null) => {
+  const getProvidersForChannel = (channel) => {
+    const chKey = String(channel).toLowerCase() === "email" ? "EMAIL" : String(channel).toUpperCase();
+    return providersByChannel[chKey] || [];
+  };
+
+  const getEffectiveSchema = (channel, providerCode) => {
+    const pList = getProvidersForChannel(channel);
+    const cleanCode = String(providerCode || "").toLowerCase().trim();
+    const matched = pList.find((p) => String(p.code || "").toLowerCase() === cleanCode);
+    if (Array.isArray(matched?.credentialSchema) && matched.credentialSchema.length > 0) {
+      return matched.credentialSchema;
+    }
+    if (FALLBACK_CREDENTIAL_SCHEMAS[cleanCode]) {
+      return FALLBACK_CREDENTIAL_SCHEMAS[cleanCode];
+    }
+    return [
+      { name: "apiKey", label: "API Key / Secret Token", type: "password", required: true, secret: true, placeholder: "Enter API key or token" },
+      { name: "username", label: "Username / Account ID", type: "text", required: false, secret: false, placeholder: "Optional username or ID" },
+      { name: "senderNumber", label: "Sender ID / Number", type: "text", required: false, secret: false, placeholder: "Sender phone or header" },
+      { name: "baseUrl", label: "API Base URL", type: "url", required: false, secret: false, placeholder: "https://api.example.com/v1" },
+    ];
+  };
+
+  const handleCloseInlineForm = (channel = null) => {
+    setInlineAccountOpenChannel(null);
+    setEditingAccountIdx(null);
+    setAccountFormData(createEmptyAccountForm(channel || activeTab || "whatsapp"));
+  };
+
+  const handleOpenInlineForm = (channel, idx = null, presetProviderCode = null) => {
     const ch = String(channel || "whatsapp").toLowerCase();
     const chAccounts = channelAccounts[ch] || [];
 
@@ -529,7 +677,6 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
       setEditingAccountIdx(idx);
       setAccountFormData({
-        ...cur,
         configId: cur.configId || "",
         providerCode: String(cur.providerCode || "").toLowerCase(),
         accountLabel: cur.accountLabel || cur.configName || "",
@@ -538,71 +685,32 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         isActive: cur.isActive !== false,
         status: cur.status || "ACTIVE",
         authType: cur.authType || "api_key",
-        credentials: { ...(cur.credentials || {}) },
+        credentials: normalizedCreds,
         settings: { ...(cur.settings || {}) },
         senderInfo: Array.isArray(cur.senderInfo) ? cur.senderInfo : [],
       });
     } else {
-      const chKey = ch === "email" ? "EMAIL" : ch.toUpperCase();
-      const pList = providersByChannel[chKey] || [];
-      const defaultP = pList[0] || { code: "custom", name: "Custom Gateway" };
+      const pList = getProvidersForChannel(ch);
+      const requestedMatch = presetProviderCode
+        ? pList.find((p) => String(p.code || "").toLowerCase() === String(presetProviderCode).toLowerCase())
+        : null;
+      const defaultP = requestedMatch || pList[0] || { code: "custom", name: "Custom Gateway", authType: "api_key", baseUrl: "" };
       setEditingAccountIdx(null);
-      setAccountFormData({
-        configId: createAccountConfigId(ch, defaultP.code || "custom"),
-        providerCode: defaultP.code || "custom",
-        accountLabel: `${defaultP.name || defaultP.code} Account ${chAccounts.length + 1}`,
-        isPrimary: chAccounts.length === 0,
-        isUseThis: chAccounts.length === 0,
-        isActive: true,
-        status: "ACTIVE",
-        authType: defaultP.authType || "api_key",
-        credentials: {
-          username: "",
-          password: "",
-          apiKey: "",
-          token: "",
-          jwtAuth: "",
-          customerId: "",
-          cookie: "",
-          authCode: "",
-        },
-        settings: {
-          baseUrl: defaultP.baseUrl || "",
-          brandMsisdn: formData.whatsappBrandMsisdn || "",
-          wabaId: formData.wabaId || "",
-          phoneNumberId: formData.phoneNumberId || "",
-          dltEntityId: formData.smsDltEntityId || "",
-          transactionalRouteKey: formData.mglitzSmsTransactionalRouteKey || "",
-          promotionalRouteKey: formData.mglitzSmsPromotionalRouteKey || "",
-          otpRouteKey: formData.mglitzSmsOtpRouteKey || "",
-          implicitRouteKey: formData.mglitzSmsImplicitRouteKey || "",
-          explicitRouteKey: formData.mglitzSmsExplicitRouteKey || "",
-          company: formData.rcsVendorCompany || "",
-          agentId: formData.jioRcsAgentId || "",
-          host: formData.emailSmtpEndpoint || "",
-          port: formData.emailSmtpPort || "587",
-          botToken: formData.telegramBotToken || "",
-          botUsername: formData.telegramBotUsername || "",
-          botId: formData.telegramBotId || "",
-          webhookUrl: formData.webhookUrl || "",
-          senderUsername: formData.telegramGatewaySenderUsername || "",
-          callbackUrl: formData.telegramGatewayCallbackUrl || "",
-        },
-      });
+      setAccountFormData(createEmptyAccountForm(ch, defaultP, chAccounts.length));
     }
-    setAccountModalOpen(true);
+    setInlineAccountOpenChannel(ch);
   };
 
-  const handleSelectAccountPreset = (presetCode) => {
-    const ch = accountModalChannel;
-    const chKey = ch === "email" ? "EMAIL" : ch.toUpperCase();
-    const pList = providersByChannel[chKey] || [];
-    const p = pList.find((item) => item.code.toLowerCase() === String(presetCode).toLowerCase());
+  const handleSelectInlineProvider = (channel, presetCode) => {
+    const pList = getProvidersForChannel(channel);
+    const chAccounts = channelAccounts[String(channel).toLowerCase()] || [];
+    const p = pList.find((item) => String(item.code || "").toLowerCase() === String(presetCode).toLowerCase());
 
     if (!p) {
       setAccountFormData((prev) => ({
         ...prev,
         providerCode: presetCode,
+        accountLabel: editingAccountIdx !== null ? prev.accountLabel : "",
       }));
       return;
     }
@@ -610,18 +718,57 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     setAccountFormData((prev) => ({
       ...prev,
       providerCode: p.code,
-      authType: p.authType || prev.authType || "api_key",
-      accountLabel: prev.accountLabel || `${p.name} Account`,
+      authType: p.authType || "api_key",
+      accountLabel:
+        editingAccountIdx !== null
+          ? prev.accountLabel
+          : `${p.name || p.code.toUpperCase()} #${chAccounts.length + 1}`,
+      credentials: {
+        ...(editingAccountIdx !== null ? prev.credentials : {}),
+        baseUrl: p.baseUrl || prev.credentials?.baseUrl || "",
+      },
       settings: {
-        ...prev.settings,
-        baseUrl: p.baseUrl || prev.settings.baseUrl || "",
+        ...(editingAccountIdx !== null ? prev.settings : {}),
+        baseUrl: p.baseUrl || prev.settings?.baseUrl || "",
       },
     }));
   };
 
-  const handleSaveAccount = () => {
-    if (!accountFormData.accountLabel?.trim()) {
-      toast.error("Account Label is required (e.g. Primary Account, OTP Route, etc.)");
+  const persistChannelAccounts = async (nextChannelAccounts, ensureEnabledChannel = null) => {
+    const nextEnabled =
+      ensureEnabledChannel && !enabledChannels.includes(ensureEnabledChannel)
+        ? [...enabledChannels, ensureEnabledChannel]
+        : enabledChannels;
+
+    const payload = {
+      userId: effectiveUserId || undefined,
+      enabledChannels: nextEnabled,
+      ...formData,
+      channelAccounts: nextChannelAccounts,
+    };
+
+    const endpoint = effectiveUserId ? `/user-config/${effectiveUserId}` : "/user-config";
+    const res = await apiClient.put(endpoint, payload);
+    const resPayload = (res && res.data && (res.data.config || res.data.user)) ? res.data : (res?.data || res);
+    const updatedCfg = resPayload?.config || resPayload?.data?.config;
+    if (updatedCfg?.channelAccounts) {
+      setChannelAccounts((prev) => ({ ...prev, ...updatedCfg.channelAccounts }));
+    }
+    if (Array.isArray(resPayload?.enabledChannels || resPayload?.data?.enabledChannels)) {
+      setEnabledChannels(resPayload?.enabledChannels || resPayload?.data?.enabledChannels);
+    } else if (ensureEnabledChannel && !enabledChannels.includes(ensureEnabledChannel)) {
+      setEnabledChannels(nextEnabled);
+    }
+    await loadConfig();
+    loadDirectory();
+    return res;
+  };
+
+  const handleSaveInlineAccount = async (channel) => {
+    const ch = String(channel || inlineAccountOpenChannel || "whatsapp").toLowerCase();
+    const cleanCode = String(accountFormData.providerCode || "").toLowerCase().trim();
+    if (!cleanCode) {
+      toast.error("Please select a gateway provider.");
       return;
     }
     if (!accountFormData.accountLabel?.trim()) {
@@ -634,33 +781,39 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     const schema = getEffectiveSchema(ch, cleanCode);
 
     const syncedCredentials = { ...(accountFormData.credentials || {}) };
-    if (isRmlModalAccount) {
-      const resolvedModalSender =
-        syncedCredentials.senderNumber ||
-        syncedCredentials.senderMsisdn ||
-        accountFormData.settings?.brandMsisdn ||
-        "";
-      if (resolvedModalSender) {
-        syncedCredentials.senderNumber = resolvedModalSender;
-        syncedCredentials.senderMsisdn = syncedCredentials.senderMsisdn || resolvedModalSender;
+    const syncedSettings = {
+      ...(accountFormData.settings || {}),
+      baseUrl: syncedCredentials.baseUrl || accountFormData.settings?.baseUrl || selectedProvider?.baseUrl || "",
+    };
+
+    const isRmlWa = ch === "whatsapp" && ["routemobile", "routemobile_wa", "wbs"].includes(cleanCode);
+    if (isRmlWa) {
+      const msisdn = String(syncedCredentials.senderNumber || syncedCredentials.senderMsisdn || syncedSettings.brandMsisdn || "").trim();
+      if (msisdn) {
+        syncedCredentials.senderNumber = msisdn;
+        syncedCredentials.senderMsisdn = msisdn;
+        syncedSettings.brandMsisdn = msisdn;
+        syncedSettings.source = msisdn;
+        syncedSettings.clientMsisdn = msisdn;
+      }
+      if (syncedCredentials.username) {
+        syncedCredentials.userId = String(syncedCredentials.username).trim();
+        syncedCredentials.username = String(syncedCredentials.username).trim();
+      }
+      if (syncedCredentials.wabaId) {
+        syncedSettings.wabaId = String(syncedCredentials.wabaId).trim();
       }
     }
 
-    if (accountFormData.isActive && accountFormData.status === "ACTIVE") {
-      const hasRmlUserPwd =
-        isRmlModalAccount &&
-        String(syncedCredentials.username || syncedCredentials.userId || "").trim() !== "" &&
-        String(syncedCredentials.password || "").trim() !== "";
-      const missingCredential = (selectedProvider?.credentialSchema || []).find(
-        (field) => {
-          if (!field.required) return false;
-          if (field.name === "jwtAuth" && hasRmlUserPwd) return false;
-          const val = syncedCredentials?.[field.name];
-          return val === undefined || val === null || (typeof val === "string" && !val.trim());
-        }
-      );
-      if (missingCredential) {
-        toast.error(`${missingCredential.label || missingCredential.name} is required for this provider.`);
+    if (accountFormData.isActive !== false && accountFormData.status === "ACTIVE") {
+      const missingField = schema.find((field) => {
+        if (!field.required) return false;
+        if (field.name === "jwtAuth" && isRmlWa && syncedCredentials.username && syncedCredentials.password) return false;
+        const val = syncedCredentials[field.name];
+        return val === undefined || val === null || (typeof val === "string" && !val.trim());
+      });
+      if (missingField) {
+        toast.error(`${missingField.label || missingField.name} is required for ${selectedProvider?.name || cleanCode.toUpperCase()}.`);
         return;
       }
     }
@@ -669,84 +822,61 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       toast.error("Only an active & verified account can be set as Primary.");
       return;
     }
-    setChannelAccounts((prev) => {
-      const chList = prev[ch] || [];
-      const accData = {
-        ...accountFormData,
-        credentials: syncedCredentials,
-        providerCode: cleanCode,
-        accountLabel: accountFormData.accountLabel.trim(),
-        configId: accountFormData.configId || createAccountConfigId(ch, cleanCode),
-      };
 
-      let updated;
-      if (editingAccountIdx !== null) {
-        updated = chList.map((item, i) => (i === editingAccountIdx ? accData : item));
-      } else {
-        updated = [...chList, accData];
-      }
+    const chList = channelAccounts[ch] || [];
+    const accData = {
+      ...accountFormData,
+      configId: accountFormData.configId || createAccountConfigId(ch, cleanCode),
+      providerCode: cleanCode,
+      accountLabel: accountFormData.accountLabel.trim(),
+      authType: accountFormData.authType || selectedProvider?.authType || "api_key",
+      credentials: syncedCredentials,
+      settings: syncedSettings,
+    };
 
-      if (accData.isPrimary) {
-        updated = updated.map((item) => ({
-          ...item,
-          isPrimary: item.configId === accData.configId,
-          isUseThis:
-            item.providerCode === cleanCode
-              ? item.configId === accData.configId
-              : item.isUseThis === true &&
-                item.isActive === true &&
-                item.status === "ACTIVE",
-        }));
-        handleInputChange(`${ch}PrimaryVendor`, cleanCode);
-      } else {
-        const hasPrim = updated.some(
-          (item) => item.isPrimary && item.isActive === true && item.status === "ACTIVE"
-        );
-        if (!hasPrim && updated.length > 0) {
-          const firstActive = updated.find(
-            (item) => item.isActive === true && item.status === "ACTIVE"
-          );
-          if (firstActive) {
-            firstActive.isPrimary = true;
-            handleInputChange(`${ch}PrimaryVendor`, firstActive.providerCode);
-          }
-        }
-      }
+    let updatedList;
+    if (editingAccountIdx !== null) {
+      updatedList = chList.map((item, i) => (i === editingAccountIdx ? accData : item));
+    } else {
+      updatedList = [...chList, accData];
+    }
 
-      const accountsByProvider = new Map();
-      updated.forEach((item) => {
-        const code = String(item.providerCode || "").toLowerCase();
-        if (!accountsByProvider.has(code)) accountsByProvider.set(code, []);
-        accountsByProvider.get(code).push(item);
-      });
-      for (const [providerCode, accounts] of accountsByProvider) {
-        const usable = accounts.filter(
-          (item) => item.isActive === true && item.status === "ACTIVE"
-        );
-        const selected =
-          usable.find((item) => item.isUseThis === true) ||
-          usable.find((item) => item.isPrimary === true) ||
-          [...usable].sort(
-            (left, right) => (left.priority || 1) - (right.priority || 1)
-          )[0];
-        accounts.forEach((item) => {
-          item.isUseThis = item.configId === selected?.configId;
-        });
-        if (providerCode === cleanCode && !selected) {
-          accounts.forEach((item) => {
-            item.isUseThis = false;
-          });
-        }
-      }
+    if (accData.isPrimary) {
+      updatedList = updatedList.map((item) => ({
+        ...item,
+        isPrimary: item.configId === accData.configId,
+        isUseThis:
+          item.providerCode === cleanCode
+            ? item.configId === accData.configId
+            : item.isUseThis === true && item.isActive !== false && item.status === "ACTIVE",
+      }));
+    } else if (!updatedList.some((item) => item.isPrimary && item.isActive !== false && item.status === "ACTIVE")) {
+      const firstActive = updatedList.find((item) => item.isActive !== false && item.status === "ACTIVE");
+      if (firstActive) firstActive.isPrimary = true;
+    }
 
-      return {
-        ...prev,
-        [ch]: updated,
-      };
-    });
+    const nextChannelAccounts = {
+      ...channelAccounts,
+      [ch]: updatedList,
+    };
 
-    setAccountModalOpen(false);
-    toast.success(editingAccountIdx !== null ? "Provider account updated!" : "New provider account added!");
+    setSavingInlineAccount(true);
+    try {
+      await persistChannelAccounts(
+        nextChannelAccounts,
+        accData.isActive !== false ? ch : null
+      );
+      toast.success(
+        editingAccountIdx !== null
+          ? `${accData.accountLabel} updated and synced in database!`
+          : `${accData.accountLabel} added & configured in database!`
+      );
+      handleCloseInlineForm(ch);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || "Failed to save provider account");
+    } finally {
+      setSavingInlineAccount(false);
+    }
   };
 
   const handleDeleteAccount = async (channel, idx) => {
@@ -760,50 +890,30 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     );
     if (!isConfirmed) return;
 
-    setChannelAccounts((prev) => {
-      const currentList = prev[ch] || [];
-      const updated = currentList.filter((_, i) => i !== idx);
+    const updatedList = (channelAccounts[ch] || []).filter((_, i) => i !== idx);
+    if (targetAcc.isPrimary && updatedList.length > 0) {
+      const firstActive = updatedList.find((item) => item.isActive !== false && item.status === "ACTIVE");
+      if (firstActive) firstActive.isPrimary = true;
+    }
 
-      if (targetAcc.isPrimary && updated.length > 0) {
-        const firstActive = updated.find(
-          (item) => item.isActive === true && item.status === "ACTIVE"
-        );
-        if (firstActive) {
-          firstActive.isPrimary = true;
-          handleInputChange(`${ch}PrimaryVendor`, firstActive.providerCode);
-        }
-      }
+    const nextChannelAccounts = {
+      ...channelAccounts,
+      [ch]: updatedList,
+    };
 
-      const accountsByProvider = new Map();
-      updated.forEach((item) => {
-        const providerCode = String(item.providerCode || "").toLowerCase();
-        if (!accountsByProvider.has(providerCode)) {
-          accountsByProvider.set(providerCode, []);
-        }
-        accountsByProvider.get(providerCode).push(item);
-      });
-      for (const accounts of accountsByProvider.values()) {
-        const usable = accounts.filter(
-          (item) => item.isActive === true && item.status === "ACTIVE"
-        );
-        const selected =
-          usable.find((item) => item.isUseThis === true) ||
-          usable.find((item) => item.isPrimary === true) ||
-          [...usable].sort(
-            (left, right) => (left.priority || 1) - (right.priority || 1)
-          )[0];
-        accounts.forEach((item) => {
-          item.isUseThis = item.configId === selected?.configId;
-        });
-      }
+    if (inlineAccountOpenChannel === ch && editingAccountIdx === idx) {
+      handleCloseInlineForm(ch);
+    }
 
-      return {
-        ...prev,
-        [ch]: updated,
-      };
-    });
-
-    toast.info("Account removed");
+    setSavingInlineAccount(true);
+    try {
+      await persistChannelAccounts(nextChannelAccounts);
+      toast.success("Account removed from database.");
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || "Failed to delete provider account");
+    } finally {
+      setSavingInlineAccount(false);
+    }
   };
 
   const handleSetPrimaryAccount = async (channel, account) => {
@@ -826,163 +936,11 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         res?.data?.message ||
         `Primary gateway for ${ch.toUpperCase()} set to ${account.accountLabel || account.providerCode.toUpperCase()}`
       );
-
       handleInputChange(`${ch}PrimaryVendor`, account.providerCode);
-
-      setChannelAccounts((prev) => {
-        const currentList = prev[ch] || [];
-        const updated = currentList.map((item) => ({
-          ...item,
-          isPrimary: item.configId === account.configId,
-          isUseThis:
-            item.providerCode === account.providerCode
-              ? item.configId === account.configId
-              : item.isUseThis === true &&
-                item.isActive === true &&
-                item.status === "ACTIVE",
-        }));
-        return {
-          ...prev,
-          [ch]: updated,
-        };
-      });
-
       await loadConfig();
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || `Failed to set primary provider`);
     }
-  };
-
-  const handleOpenCustomWaModal = (idx = null) => {
-    if (idx !== null && customWhatsappProviders[idx]) {
-      const cur = customWhatsappProviders[idx];
-      setEditingCustomWaIdx(idx);
-      setCustomWaForm({
-        ...cur,
-        preset: cur.preset || cur.providerCode || "custom",
-        jwtAuth: cur.jwtAuth || cur.token || "",
-      });
-    } else {
-      const waList = providersByChannel.WHATSAPP || [];
-      const defaultProvider = waList.find((p) => !["routemobile", "meta_cloud", "meta"].includes(p.code.toLowerCase())) || waList[0];
-      setEditingCustomWaIdx(null);
-      setCustomWaForm({
-        preset: defaultProvider?.code || "custom",
-        providerCode: defaultProvider?.code || "",
-        providerName: defaultProvider?.name || "",
-        authType: defaultProvider?.authType || "api_key",
-        baseUrl: defaultProvider?.baseUrl || "",
-        apiKey: "",
-        username: "",
-        password: "",
-        jwtAuth: "",
-        senderMsisdn: formData.whatsappBrandMsisdn || "",
-        wabaId: "",
-        isPrimary: false,
-        status: "ACTIVE",
-      });
-    }
-    setCustomWaModalOpen(true);
-  };
-
-  const handleSelectCustomWaPreset = (presetKey) => {
-    if (!presetKey || presetKey === "custom") {
-      setCustomWaForm((prev) => ({
-        ...prev,
-        preset: "custom",
-        providerCode: "",
-        providerName: "",
-        baseUrl: "",
-        authType: "api_key",
-      }));
-      return;
-    }
-
-    const p = (providersByChannel.WHATSAPP || []).find(
-      (item) => item.code.toLowerCase() === presetKey.toLowerCase() || (item.originalCode && item.originalCode.toLowerCase() === presetKey.toLowerCase())
-    );
-    if (!p) return;
-
-    setCustomWaForm((prev) => ({
-      ...prev,
-      preset: p.code,
-      providerCode: p.code,
-      providerName: p.name,
-      baseUrl: p.baseUrl || prev.baseUrl || "",
-      authType: p.authType || prev.authType || "api_key",
-    }));
-  };
-
-  const handleSaveCustomWaProvider = () => {
-    if (!customWaForm.providerName.trim()) {
-      toast.error("Provider Name is required");
-      return;
-    }
-    if (!customWaForm.providerCode.trim()) {
-      toast.error("Provider Code is required");
-      return;
-    }
-    const cleanCode = customWaForm.providerCode.toLowerCase().replace(/[^a-z0-9_]/g, "_").trim();
-
-    setCustomWhatsappProviders((prev) => {
-      let updated;
-      const provData = {
-        ...customWaForm,
-        providerCode: cleanCode,
-      };
-      if (editingCustomWaIdx !== null) {
-        updated = prev.map((item, i) => (i === editingCustomWaIdx ? provData : item));
-      } else {
-        updated = [...prev, provData];
-      }
-      if (customWaForm.isPrimary) {
-        handleInputChange("whatsappPrimaryVendor", cleanCode);
-        updated = updated.map((item) => ({
-          ...item,
-          isPrimary: item.providerCode === cleanCode,
-        }));
-      }
-      return updated;
-    });
-
-    setCustomWaModalOpen(false);
-    toast.success(editingCustomWaIdx !== null ? "Provider configuration updated!" : "New WhatsApp Provider added!");
-  };
-
-  const handleDeleteCustomWaProvider = async (idx) => {
-    const p = customWhatsappProviders[idx];
-    const isConfirmed = await wpSwal.confirm("Remove Provider?", `Remove ${p?.providerName || "this provider"} from configuration?`);
-    if (!isConfirmed) return;
-    setCustomWhatsappProviders((prev) => prev.filter((_, i) => i !== idx));
-    toast.info("Provider removed");
-  };
-
-  const handleSetPrimaryCustomWa = (idx) => {
-    const p = customWhatsappProviders[idx];
-    if (!p) return;
-    handleSetPrimary("whatsapp", p.providerCode);
-    setCustomWhatsappProviders((prev) =>
-      prev.map((item, i) => ({
-        ...item,
-        isPrimary: i === idx,
-      }))
-    );
-  };
-
-  const handleConnectCustomWa = async (cIdx) => {
-    const cp = customWhatsappProviders[cIdx];
-    if (!cp) return;
-    await handleConnectProvider("whatsapp", cp.providerCode, {
-      username: cp.username,
-      password: cp.password || cp.apiKey,
-      apiKey: cp.apiKey,
-      jwtAuth: cp.jwtAuth,
-      token: cp.jwtAuth || cp.apiKey,
-      baseUrl: cp.baseUrl,
-      authType: cp.authType,
-      senderMsisdn: cp.senderMsisdn,
-      wabaId: cp.wabaId,
-    });
   };
 
   const handleSyncProviderTemplates = async () => {
@@ -1067,13 +1025,14 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     }
   };
 
-  const handleSetPrimary = async (channel, provider) => {
+  const handleSetPrimary = async (channel, provider, configId = "") => {
     try {
       const uid = targetUser?._id || effectiveUserId;
       const res = await apiClient.post("/user-config/set-primary-provider", {
         userId: uid,
         channel,
         provider,
+        ...(configId ? { configId } : {}),
       });
 
       toast.success(res?.data?.message || res?.message || `Primary provider set to ${provider}`);
@@ -1130,7 +1089,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       setActiveDetailsProvider({
         channel,
         provider,
-        isPrimary: getRoutingEntry(rawConfig?.routingConfig, channel).primaryConfigId === configId,
+        isPrimary: String(formData[`${channel}PrimaryVendor`] || "").toLowerCase() === provider.toLowerCase(),
         status: provCfg?.status || "CONFIGURED",
         routing: getRoutingEntry(rawConfig?.routingConfig, channel),
         userData: provCfg?.settings?.userData || null,
@@ -1195,54 +1154,19 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   /* ════════════════════════════════════════════════════════════════════════════
      DYNAMIC FLEET TOOLBAR, INLINE ADD/EDIT FORM & ACCOUNT LIST RENDERERS
   ════════════════════════════════════════════════════════════════════════════ */
-  const renderRouting = ch => {
-    const list = channelAccounts[ch] || [];
-    const active = list.filter(usable);
-    if (!active.length) return <small className="text-muted">Add an active account to configure routing.</small>;
-    const route = accountRoute(list, routes[ch]);
-    const setRoute = (key, value) => {
-      setDirty(true);
-      setRoutes(prev => ({ ...prev, [ch]: { ...route, [key]: value } }));
-    };
-    return (
-      <Row className="g-2">
-        {tiers.map(tier => (
-          <Col xs={12} sm={6} key={tier}>
-            <Label className="small fw-semibold mb-1">{readable(tier)}</Label>
-            <Input type="select" bsSize="sm" aria-label={ch + " " + tier}
-              value={route[tier + "ConfigId"] || ""}
-              onChange={e => tier === "primary" ? updateAccounts(ch, list, e.target.value) : setRoute(tier + "ConfigId", e.target.value)}>
-              {(!route.primaryConfigId || tier !== "primary") && <option value="">{tier === "primary" ? "Select account" : "None"}</option>}
-              {active.map(a => <option key={a.configId} value={a.configId}
-                disabled={tier !== "primary" && tiers.some(t => t !== tier && a.configId === route[t + "ConfigId"])}>
-                {a.accountLabel} · {a.providerCode}
-              </option>)}
-            </Input>
-          </Col>
-        ))}
-        <Col xs={12} sm={6}>
-          <Label className="small fw-semibold mb-1">Routing policy</Label>
-          <Input type="select" bsSize="sm" aria-label={ch + " routing policy"} value={route.defaultRouting}
-            onChange={e => setRoute("defaultRouting", e.target.value)}>
-            {Object.entries(routingModes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </Input>
-        </Col>
-      </Row>
-    );
-  };
-
   const renderChannelFleetToolbar = (channel, channelTitle, IconComponent, badgeColor = "primary") => {
     const ch = String(channel).toLowerCase();
     const chAccounts = channelAccounts[ch] || [];
     const primAcc = chAccounts.find((a) => a.isPrimary) || chAccounts[0];
-    const primaryVendor = primAcc?.accountLabel || primAcc?.providerCode || formData[`${ch}PrimaryVendor`] || "Not Assigned";
+    const primaryVendor = primAcc?.accountLabel || primAcc?.providerCode || formData[`${ch}PrimaryVendor`] || "";
+    const isFormOpen = inlineAccountOpenChannel === ch;
 
     return (
       <div
         className="p-3 mb-3 rounded-3 border d-flex flex-wrap align-items-center justify-content-between gap-3 shadow-xs"
         style={{ background: "linear-gradient(135deg, #f8fafc 0%, #ffffff 100%)", borderColor: "#e2e8f0" }}
       >
-        <div className="d-flex align-items-center gap-3" style={{minWidth: 0}}>
+        <div className="d-flex align-items-center gap-3">
           <div
             className={`p-2.5 rounded-circle bg-${badgeColor} text-white d-flex align-items-center justify-content-center shadow-xs`}
             style={{ width: "42px", height: "42px" }}
@@ -1250,31 +1174,389 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
             <IconComponent size={20} />
           </div>
           <div>
-            <div className="d-flex align-items-center gap-2">
-              <h5 className="fw-bold text-dark mb-0">{channelTitle} Gateways</h5>
+            <div className="d-flex flex-wrap align-items-center gap-2">
+              <h5 className="fw-bold text-dark mb-0">{channelTitle}</h5>
               <Badge color="secondary" pill className="px-2.5 py-1">
                 {chAccounts.length} Configured
               </Badge>
               {primaryVendor && (
                 <Badge color="success" pill className="px-2.5 py-1 text-uppercase font-monospace" style={{ fontSize: "11px" }}>
-                  ⭐ Primary: {primaryVendor}
+                  ★ Primary: {primaryVendor}
                 </Badge>
               )}
             </div>
             <p className="text-muted small mb-0 mt-0.5">
-              Add multiple accounts/IDs for this channel, connect any provider dynamically, and set one active Primary for templates and dispatch.
+              Select a gateway from DB providers, configure credentials, connect live, and choose your active Primary account.
             </p>
           </div>
         </div>
-        <div className="d-flex flex-wrap align-items-center gap-2">
+        <div className="d-flex align-items-center gap-2">
           <Button
-            color={badgeColor}
-            className="d-flex align-items-center gap-2 fw-bold text-white shadow-xs px-3.5 py-2"
-            onClick={() => handleOpenAccountModal(ch)}
-            title={`Add new ${channelTitle} provider account`}
+            type="button"
+            color={isFormOpen ? "secondary" : badgeColor}
+            outline={isFormOpen}
+            className={`d-flex align-items-center gap-2 fw-bold shadow-xs px-3.5 py-2 ${isFormOpen ? "" : "text-white"}`}
+            onClick={() => (isFormOpen ? handleCloseInlineForm(ch) : handleOpenInlineForm(ch))}
+            title={isFormOpen ? "Close form" : `Add new ${channelTitle} provider account`}
           >
-            <FaPlus size={13} /> Add {channelTitle} Account
+            {isFormOpen ? <FaTimes size={13} /> : <FaPlus size={13} />}
+            <span>{isFormOpen ? "Close Form" : `Add ${channelTitle} Account`}</span>
           </Button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderChannelInlineForm = (channel, channelTitle, badgeColor = "primary") => {
+    const ch = String(channel).toLowerCase();
+    if (inlineAccountOpenChannel !== ch) return null;
+
+    const pList = getProvidersForChannel(ch);
+    const cleanCode = String(accountFormData.providerCode || "").toLowerCase().trim();
+    const selectedProvider = pList.find((p) => String(p.code || "").toLowerCase() === cleanCode);
+    const schema = getEffectiveSchema(ch, cleanCode);
+    const accent = getVendorAccent(cleanCode);
+    const isRmlWa = ch === "whatsapp" && ["routemobile", "routemobile_wa", "wbs"].includes(cleanCode);
+
+    return (
+      <div
+        className="comm-inline-form mb-4 rounded-3 border bg-white shadow-sm overflow-hidden"
+        style={{ borderColor: accent.border }}
+      >
+        {/* Vendor-Specific Accent Header */}
+        <div
+          className="px-3.5 py-2.5 d-flex flex-wrap align-items-center justify-content-between gap-2 border-bottom"
+          style={{ background: accent.light, borderColor: accent.border }}
+        >
+          <div className="d-flex align-items-center gap-2">
+            <span
+              className="badge text-white px-2.5 py-1 font-monospace text-uppercase"
+              style={{ backgroundColor: accent.bg, fontSize: "11px" }}
+            >
+              {cleanCode || "CUSTOM"}
+            </span>
+            <div>
+              <h6 className="fw-bold text-dark mb-0">
+                {editingAccountIdx !== null ? `Edit ${channelTitle} Account` : `New ${channelTitle} Account`}
+              </h6>
+              <small className="text-muted">
+                {selectedProvider?.description || `Configure ${selectedProvider?.name || cleanCode.toUpperCase()} credentials dynamically`}
+              </small>
+            </div>
+          </div>
+          <div className="d-flex align-items-center gap-2">
+            {selectedProvider?.docsUrl && (
+              <a
+                href={selectedProvider.docsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-sm btn-light border fw-semibold d-flex align-items-center gap-1"
+              >
+                Docs <FaExternalLinkAlt size={10} />
+              </a>
+            )}
+            <Button
+              type="button"
+              color="light"
+              size="sm"
+              className="border fw-semibold d-flex align-items-center gap-1"
+              onClick={() => handleCloseInlineForm(ch)}
+            >
+              <FaTimes size={11} /> Close
+            </Button>
+          </div>
+        </div>
+
+        <div className="p-3.5">
+          {/* Provider Selector & Account Name */}
+          <Row className="g-3 mb-3">
+            <Col md={6}>
+              <FormGroup className="mb-0">
+                <Label className="small fw-semibold text-dark">Gateway Provider *</Label>
+                <Input
+                  type="select"
+                  value={cleanCode}
+                  onChange={(e) => handleSelectInlineProvider(ch, e.target.value)}
+                  className="fw-semibold"
+                >
+                  {pList.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.name} ({p.code.toUpperCase()})
+                    </option>
+                  ))}
+                  <option value="custom">Custom HTTP Gateway</option>
+                </Input>
+                <small className="text-muted" style={{ fontSize: "11px" }}>
+                  Loaded dynamically from Master Database Provider Registry.
+                </small>
+              </FormGroup>
+            </Col>
+
+            <Col md={6}>
+              <FormGroup className="mb-0">
+                <Label className="small fw-semibold text-dark">Account Name / Label *</Label>
+                <Input
+                  placeholder="e.g. Digiglitz Main, OTP Route, Marketing WABA"
+                  value={accountFormData.accountLabel || ""}
+                  onChange={(e) => setAccountFormData((prev) => ({ ...prev, accountLabel: e.target.value }))}
+                />
+                <small className="text-muted" style={{ fontSize: "11px" }}>
+                  Shown cleanly in your {channelTitle} accounts list and routing selectors.
+                </small>
+              </FormGroup>
+            </Col>
+          </Row>
+
+          {/* Route Mobile Auto-Token Info Banner */}
+          {isRmlWa && (
+            <Alert color="info" className="py-2 px-3 mb-3 small border-0 d-flex align-items-center gap-2">
+              <FaInfoCircle className="flex-shrink-0 text-primary" />
+              <span>
+                Enter <strong>WBS User ID</strong>, <strong>WBS Password</strong>, and <strong>Sender MSISDN</strong>.
+                Leave <strong>JWTAUTH Bearer Token</strong> blank — the backend automatically authenticates, updates the token, and syncs WABA ID &amp; Verified Name in DB.
+              </span>
+            </Alert>
+          )}
+
+          {/* Dynamic Provider-Specific Credential Fields */}
+          <Row className="g-3 mb-3">
+            {schema.map((field) => {
+              const fieldVal = accountFormData.credentials?.[field.name] ?? "";
+              const secretKey = `inline_${ch}_${cleanCode}_${field.name}`;
+              const isRevealed = Boolean(showSecrets[secretKey]);
+              const isSavedMasked = Boolean(field.secret && isMaskedCredentialValue(fieldVal));
+              const isJwtField = field.name === "jwtAuth";
+              const colMd = field.type === "textarea" || isJwtField ? 12 : schema.length <= 3 ? 4 : 6;
+
+              if (field.type === "boolean") {
+                return (
+                  <Col md={colMd} key={field.name} className="d-flex align-items-end">
+                    <FormGroup check className="p-2.5 bg-light rounded border w-100 mb-0">
+                      <Input
+                        id={secretKey}
+                        type="checkbox"
+                        checked={Boolean(fieldVal)}
+                        onChange={(e) =>
+                          setAccountFormData((prev) => ({
+                            ...prev,
+                            credentials: { ...prev.credentials, [field.name]: e.target.checked },
+                          }))
+                        }
+                      />
+                      <Label check for={secretKey} className="small fw-semibold text-dark mb-0">
+                        {field.label || field.name}
+                      </Label>
+                    </FormGroup>
+                  </Col>
+                );
+              }
+
+              if (field.type === "select") {
+                return (
+                  <Col md={colMd} key={field.name}>
+                    <FormGroup className="mb-0">
+                      <Label className="small fw-semibold text-dark" for={secretKey}>
+                        {field.label || field.name}{field.required ? " *" : ""}
+                      </Label>
+                      <Input
+                        id={secretKey}
+                        type="select"
+                        value={fieldVal}
+                        onChange={(e) =>
+                          setAccountFormData((prev) => ({
+                            ...prev,
+                            credentials: { ...prev.credentials, [field.name]: e.target.value },
+                          }))
+                        }
+                      >
+                        <option value="">Select {field.label || field.name}</option>
+                        {(field.options || []).map((opt) => (
+                          <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                      </Input>
+                    </FormGroup>
+                  </Col>
+                );
+              }
+
+              const inputType =
+                field.type === "textarea"
+                  ? isSavedMasked && !isRevealed ? "text" : "textarea"
+                  : field.secret
+                    ? isRevealed ? "text" : "password"
+                    : field.type || "text";
+
+              return (
+                <Col md={colMd} key={field.name}>
+                  <FormGroup className="mb-0">
+                    <div className="d-flex align-items-center justify-content-between mb-1">
+                      <Label className="small fw-semibold text-dark mb-0" for={secretKey}>
+                        {field.label || field.name}
+                        {field.required && !(isJwtField && isRmlWa) ? " *" : ""}
+                      </Label>
+                      <div className="d-flex align-items-center gap-1">
+                        {isJwtField && isRmlWa && (
+                          <Badge color="light" className="text-muted border" style={{ fontSize: "10px" }}>
+                            Optional · Auto-Generated
+                          </Badge>
+                        )}
+                        {isSavedMasked && (
+                          <Badge color="success" pill style={{ fontSize: "10px" }}>
+                            ✓ Saved in DB
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+
+                    {field.secret ? (
+                      <InputGroup>
+                        <Input
+                          id={secretKey}
+                          type={inputType}
+                          rows={field.type === "textarea" ? 2 : undefined}
+                          placeholder={field.placeholder || `Enter ${field.label || field.name}`}
+                          value={fieldVal}
+                          onChange={(e) =>
+                            setAccountFormData((prev) => ({
+                              ...prev,
+                              credentials: { ...prev.credentials, [field.name]: e.target.value },
+                            }))
+                          }
+                          className={isJwtField ? "font-monospace small" : ""}
+                        />
+                        <Button
+                          type="button"
+                          color="light"
+                          className="border"
+                          onClick={() => toggleSecret(secretKey)}
+                          title={isRevealed ? "Hide" : "Show"}
+                        >
+                          {isRevealed ? <FaEyeSlash /> : <FaEye />}
+                        </Button>
+                        {fieldVal && !isSavedMasked && (
+                          <Button
+                            type="button"
+                            color="light"
+                            className="border"
+                            onClick={() => copyToClipboard(fieldVal, field.label || field.name)}
+                            title="Copy"
+                          >
+                            <FaCopy />
+                          </Button>
+                        )}
+                      </InputGroup>
+                    ) : (
+                      <Input
+                        id={secretKey}
+                        type={inputType}
+                        rows={field.type === "textarea" ? 2 : undefined}
+                        placeholder={field.placeholder || `Enter ${field.label || field.name}`}
+                        value={fieldVal}
+                        onChange={(e) =>
+                          setAccountFormData((prev) => ({
+                            ...prev,
+                            credentials: { ...prev.credentials, [field.name]: e.target.value },
+                          }))
+                        }
+                      />
+                    )}
+                    {field.helpText && (
+                      <small className="text-muted d-block mt-1" style={{ fontSize: "11px" }}>
+                        {field.helpText}
+                      </small>
+                    )}
+                  </FormGroup>
+                </Col>
+              );
+            })}
+          </Row>
+
+          {/* Status, Active & Primary Controls */}
+          <Row className="g-3 mb-3 align-items-stretch">
+            <Col md={4}>
+              <FormGroup className="p-2.5 bg-light rounded border h-100 mb-0">
+                <Label for={`inlineStatus_${ch}`} className="small fw-semibold text-dark mb-1">
+                  Account Status
+                </Label>
+                <Input
+                  id={`inlineStatus_${ch}`}
+                  type="select"
+                  bsSize="sm"
+                  value={accountFormData.status || "ACTIVE"}
+                  onChange={(e) =>
+                    setAccountFormData((prev) => ({
+                      ...prev,
+                      status: e.target.value,
+                      isPrimary: e.target.value === "ACTIVE" ? prev.isPrimary : false,
+                    }))
+                  }
+                >
+                  <option value="ACTIVE">Active / Verified</option>
+                  <option value="PENDING">Pending Verification</option>
+                  <option value="INACTIVE">Inactive</option>
+                  <option value="DISABLED">Disabled</option>
+                </Input>
+              </FormGroup>
+            </Col>
+            <Col md={4}>
+              <FormGroup check className="p-2.5 bg-light rounded border h-100 d-flex align-items-center mb-0">
+                <Input
+                  type="checkbox"
+                  id={`inlineActive_${ch}`}
+                  checked={accountFormData.isActive !== false}
+                  onChange={(e) =>
+                    setAccountFormData((prev) => ({
+                      ...prev,
+                      isActive: e.target.checked,
+                      isPrimary: e.target.checked ? prev.isPrimary : false,
+                    }))
+                  }
+                />
+                <Label check for={`inlineActive_${ch}`} className="small fw-semibold text-dark mb-0 ms-1">
+                  Enable this account
+                </Label>
+              </FormGroup>
+            </Col>
+            <Col md={4}>
+              <FormGroup check className="p-2.5 bg-light rounded border h-100 d-flex align-items-center mb-0">
+                <Input
+                  type="checkbox"
+                  id={`inlinePrimary_${ch}`}
+                  checked={Boolean(accountFormData.isPrimary)}
+                  disabled={accountFormData.isActive === false || accountFormData.status !== "ACTIVE"}
+                  onChange={(e) => setAccountFormData((prev) => ({ ...prev, isPrimary: e.target.checked }))}
+                />
+                <Label check for={`inlinePrimary_${ch}`} className="small fw-semibold text-dark mb-0 ms-1">
+                  ★ Set as Primary {channelTitle}
+                </Label>
+              </FormGroup>
+            </Col>
+          </Row>
+
+          {/* Save & Cancel Action Bar */}
+          <div className="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-2.5 border-top">
+            <Button
+              type="button"
+              color="light"
+              size="sm"
+              className="border fw-semibold px-3 py-1.5"
+              onClick={() => handleCloseInlineForm(ch)}
+              disabled={savingInlineAccount}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              color={badgeColor}
+              size="sm"
+              className="fw-bold px-3.5 py-1.5 text-white d-flex align-items-center gap-1.5 shadow-xs"
+              onClick={() => handleSaveInlineAccount(ch)}
+              disabled={savingInlineAccount}
+            >
+              {savingInlineAccount ? <Spinner size="sm" /> : <FaCheck size={12} />}
+              <span>{editingAccountIdx !== null ? "Update & Save to DB" : "Save & Connect Account"}</span>
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -1292,16 +1574,19 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
             <span className="fw-bold text-dark fs-6">No {channelTitle} Accounts Configured</span>
           </div>
           <p className="small mb-3 text-muted" style={{ maxWidth: "560px", margin: "0 auto" }}>
-            Add and manage multiple provider accounts or IDs for <strong>{channelTitle}</strong>. One account will be designated as the Primary Gateway to handle templates and messaging.
+            Click below to add your {channelTitle} gateway account from our supported providers and set one active Primary for dispatch.
           </p>
-          <Button
-            color="primary"
-            size="sm"
-            className="fw-semibold px-3 py-1.5 shadow-xs"
-            onClick={() => handleOpenAccountModal(ch)}
-          >
-            <FaPlus className="me-1.5" size={12} /> Connect First {channelTitle} Account
-          </Button>
+          {inlineAccountOpenChannel !== ch && (
+            <Button
+              type="button"
+              color={badgeColor}
+              size="sm"
+              className="fw-semibold px-3 py-1.5 text-white shadow-xs"
+              onClick={() => handleOpenInlineForm(ch)}
+            >
+              <FaPlus className="me-1.5" size={12} /> Add First {channelTitle} Account
+            </Button>
+          )}
         </div>
       );
     }
@@ -1350,36 +1635,39 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
             >
               <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2.5 border-bottom">
                 <div className="d-flex align-items-center gap-2.5">
-                  <span className="badge bg-dark text-white px-2.5 py-1 font-monospace text-uppercase" style={{ fontSize: "11px" }}>
+                  <span
+                    className="badge text-white px-2.5 py-1 font-monospace text-uppercase"
+                    style={{ backgroundColor: accent.bg, fontSize: "11px" }}
+                  >
                     {acc.providerCode}
                   </span>
                   <div>
-                    <h6 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-                      {acc.accountLabel || `${acc.providerCode.toUpperCase()} Gateway`}
+                    <h6 className="fw-bold text-dark mb-0 d-flex flex-wrap align-items-center gap-2">
+                      <span>{acc.accountLabel || `${acc.providerCode.toUpperCase()} Gateway`}</span>
                       {isPrimary && (
                         <Badge color="success" pill style={{ fontSize: "10px" }} className="d-flex align-items-center gap-1">
                           <FaStar className="text-warning" size={10} /> Active Primary
                         </Badge>
                       )}
-                      {acc.isUseThis && !isPrimary && (
-                        <Badge color="info" pill style={{ fontSize: "10px" }}>
-                          In Use for Provider
+                      {isRmlWa && (
+                        <Badge color={hasJwtToken ? "success" : "warning"} pill style={{ fontSize: "10px" }}>
+                          {hasJwtToken ? "✓ Token Synced" : "Pending Connect"}
+                        </Badge>
+                      )}
+                      {acc.status && acc.status !== "ACTIVE" && (
+                        <Badge color="secondary" pill style={{ fontSize: "10px" }}>
+                          {acc.status}
                         </Badge>
                       )}
                     </h6>
                     <small className="text-muted">
-                      Provider: <strong>{provInfo.name || acc.providerCode.toUpperCase()}</strong>
-                      {acc.authType && <> &bull; Auth: {acc.authType}</>}
+                      Provider: <strong>{provInfo.name || acc.providerCode.toUpperCase()}</strong> &bull; Auth: {acc.authType || "API Key"}
                     </small>
                   </div>
                 </div>
 
-                <div className="d-flex align-items-center gap-2">
-                  {isPrimary ? (
-                    <Badge color="success" pill className="px-3 py-1.5 fw-semibold d-flex align-items-center gap-1.5">
-                      <FaCheckCircle size={12} /> Primary Gateway
-                    </Badge>
-                  ) : (
+                <div className="d-flex flex-wrap align-items-center gap-2">
+                  {!isPrimary && (
                     <Button
                       type="button"
                       color="light"
@@ -1387,7 +1675,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                       className="border fw-semibold py-1 px-2.5 d-flex align-items-center gap-1 text-dark"
                       onClick={() => handleSetPrimaryAccount(ch, acc)}
                       disabled={acc.status === "DISABLED"}
-                      title={`Set ${acc.accountLabel || acc.providerCode} as primary gateway for ${ch.toUpperCase()}`}
+                      title={`Set ${acc.accountLabel || acc.providerCode} as Primary for ${ch.toUpperCase()}`}
                     >
                       <FaStar className="text-warning" size={11} /> Set as Primary
                     </Button>
@@ -1562,50 +1850,13 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
-    if (!configReady || saving || !dirty || !targetUser?._id) return;
     setSaving(true);
     try {
-      const syncedChannelAccounts = { ...channelAccounts };
-      if (Array.isArray(syncedChannelAccounts.whatsapp) && syncedChannelAccounts.whatsapp.length > 0) {
-        const nextRmlUser = String(formData.wbsUserId || formData.routemobileUsername || "").trim();
-        const nextRmlPwd = formData.wbsPassword || formData.routemobilePassword || "";
-        const nextRmlJwt = formData.wbsJwtAuth || formData.routemobileJwtAuth || "";
-        const nextBrandMsisdn = String(formData.whatsappBrandMsisdn || "").trim();
-
-        syncedChannelAccounts.whatsapp = syncedChannelAccounts.whatsapp.map((acc) => {
-          const pCode = String(acc?.providerCode || "").toLowerCase();
-          if (pCode === "routemobile" && (!acc.configId || acc.configId === "cfg_wa_routemobile")) {
-            return {
-              ...acc,
-              credentials: {
-                ...(acc.credentials || {}),
-                ...(nextRmlUser ? { username: nextRmlUser, userId: nextRmlUser } : {}),
-                ...(nextRmlPwd ? { password: nextRmlPwd } : {}),
-                ...(nextRmlJwt ? { jwtAuth: nextRmlJwt, token: nextRmlJwt } : {}),
-              },
-              settings: {
-                ...(acc.settings || {}),
-                ...(nextBrandMsisdn
-                  ? {
-                      brandMsisdn: nextBrandMsisdn,
-                      source: nextBrandMsisdn,
-                      clientMsisdn: nextBrandMsisdn,
-                    }
-                  : {}),
-              },
-            };
-          }
-          return acc;
-        });
-      }
-
       const payload = {
         userId: effectiveUserId || undefined,
         enabledChannels,
         ...formData,
-        whatsappNumbers,
-        customWhatsappProviders,
-        channelAccounts: syncedChannelAccounts,
+        channelAccounts,
       };
 
       const endpoint = effectiveUserId ? `/user-config/${effectiveUserId}` : "/user-config";
@@ -1619,9 +1870,6 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
           ...prev,
           ...updatedCfg,
         }));
-        if (Array.isArray(updatedCfg.whatsappNumbers)) {
-          setWhatsappNumbers(updatedCfg.whatsappNumbers);
-        }
         if (updatedCfg.channelAccounts) {
           setChannelAccounts(updatedCfg.channelAccounts);
         }
@@ -1642,14 +1890,58 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     }
   };
 
+  const handleReset = async () => {
+    const isConfirmed = await wpSwal.confirm(
+      "Reset Communication Settings?",
+      "Are you sure you want to reset all communication settings for this account to system defaults?"
+    );
+    if (!isConfirmed) return;
+    setResetting(true);
+    try {
+      const endpoint = "/user-config/reset";
+      const payload = { userId: effectiveUserId || undefined };
+      const res = await apiClient.post(endpoint, payload);
+      toast.success(res?.data?.message || "Configuration reset to defaults successfully!");
+      setEnabledChannels([]);
+      setFormData(initialConfigState);
+      loadConfig();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || "Failed to reset configuration");
+    } finally {
+      setResetting(false);
+    }
+  };
+
   const handleSelectUser = (user) => {
     const encId = encryptUserId(user._id);
     navigate(`/authorized/config/communication/${encId}`);
     setSwitchModal(false);
   };
 
+  const storedRole = (sessionStorage.getItem("userRole") || "").toUpperCase();
+  const storedAccountRole = (sessionStorage.getItem("userAccountRole") || storedRole).toUpperCase();
+  const viewerAccountRole = storedRole === "MANAGER" ? storedAccountRole : storedRole;
+  const isViewerDevOps = viewerAccountRole === "DEVOPS";
+
+  const currentUserId = useMemo(() => {
+    try {
+      const u = JSON.parse(sessionStorage.getItem("userData") || "{}");
+      return String(u?._id || u?.id || u?.userId || "");
+    } catch {
+      return "";
+    }
+  }, []);
+
+  // Filtered Users List for Directory (strictly excludes self & higher/peer roles)
   const filteredUsers = useMemo(() => {
-    let list = usersList;
+    const allowedDirectoryRoles = isViewerDevOps
+      ? ["ADMIN", "CLIENT", "RESELLER"]
+      : ["CLIENT", "RESELLER"];
+    let list = usersList.filter(
+      (u) =>
+        String(u._id) !== currentUserId &&
+        allowedDirectoryRoles.includes(String(u.role || "").toUpperCase())
+    );
     if (roleFilter !== "ALL") {
       list = list.filter((u) => u.role === roleFilter);
     }
@@ -1667,11 +1959,18 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       );
     }
     return list;
-  }, [usersList, roleFilter, channelFilter, searchQuery]);
+  }, [usersList, roleFilter, channelFilter, searchQuery, currentUserId, isViewerDevOps]);
 
   // Quick switch filtered users
   const quickSwitchFiltered = useMemo(() => {
-    const base = usersList;
+    const allowedDirectoryRoles = isViewerDevOps
+      ? ["ADMIN", "CLIENT", "RESELLER"]
+      : ["CLIENT", "RESELLER"];
+    const base = usersList.filter(
+      (u) =>
+        String(u._id) !== currentUserId &&
+        allowedDirectoryRoles.includes(String(u.role || "").toUpperCase())
+    );
     if (!switchSearch.trim()) return base;
     const q = switchSearch.toLowerCase().trim();
     return base.filter(
@@ -1680,10 +1979,93 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         (u.fullName && u.fullName.toLowerCase().includes(q)) ||
         (u.email && u.email.toLowerCase().includes(q))
     );
-  }, [usersList, switchSearch]);
+  }, [usersList, switchSearch, currentUserId, isViewerDevOps]);
 
-  const handleDirectLogin = (user) => {
-    if (user?.canLogin) return handleImpersonateLogin(user);
+  const encryptedCurrentId = useMemo(() => {
+    return targetUser?._id ? encryptUserId(targetUser._id) : (routeUserId || "");
+  }, [targetUser, routeUserId]);
+
+  // Direct login / impersonation for Admin and DevOps
+  const handleDirectLogin = async (specificUser = null) => {
+    const target = specificUser || targetUser || usersList.find((u) => String(u._id) === String(effectiveUserId || targetUser?._id));
+    if (!target || !target._id) {
+      toast.error("User details not available for direct login");
+      return;
+    }
+    const targetName = target.fullName || target.name || target.email || "User";
+    const targetRole = target.role || "CLIENT";
+
+    const result = await Swal.fire({
+      title: `Login as "${targetName}"?`,
+      html: `You are about to access the console directly as <strong>${targetName}</strong> (${targetRole}).<br/><br/>
+        <div class="alert alert-light border text-start small mb-0 py-2">
+          <div><i class="fa fa-external-link-alt text-primary me-1"></i> <strong>New Tab:</strong> Keeps your Admin console session completely active and untouched in this tab.</div>
+          <div class="text-muted mt-1"><i class="fa fa-shield-alt text-success me-1"></i> The user's own ongoing login sessions and credentials remain 100% safe.</div>
+        </div>`,
+      icon: "question",
+      showCancelButton: true,
+      showDenyButton: true,
+      confirmButtonColor: "#3c0082",
+      denyButtonColor: "#475569",
+      cancelButtonColor: "#94a3b8",
+      confirmButtonText: "🚀 Open in New Tab",
+      denyButtonText: "Open in Current Tab",
+      cancelButtonText: "Cancel",
+    });
+
+    if (!result.isConfirmed && !result.isDenied) return;
+    const isNewTab = result.isConfirmed;
+
+    try {
+      const res = await apiClient.post(`/users/impersonate/${target._id}`);
+      const { token, user } = res.data?.data || res.data || {};
+
+      if (!token) throw new Error("No token returned from server");
+
+      const origToken = sessionStorage.getItem("authToken") || localStorage.getItem("authToken");
+      const origUser = sessionStorage.getItem("userData") || localStorage.getItem("userData");
+      const origRole = sessionStorage.getItem("userRole") || localStorage.getItem("userRole") || "ADMIN";
+
+      if (isNewTab) {
+        const bridgeUrl = `/auth/impersonate-session#token=${encodeURIComponent(token)}&role=${encodeURIComponent(user?.role || targetRole)}&user=${encodeURIComponent(JSON.stringify(user || target))}&adminToken=${encodeURIComponent(origToken || "")}&adminRole=${encodeURIComponent(origRole || "")}&adminUser=${encodeURIComponent(origUser || "")}`;
+
+        window.open(bridgeUrl, "_blank");
+
+        Swal.fire({
+          icon: "success",
+          title: "Session Launched in New Tab!",
+          html: `Logged into <strong>${targetName}</strong> (${targetRole}) in a new tab.<br/><small class="text-muted">Your Admin console in this tab remains active and preserved.</small>`,
+          timer: 2000,
+          showConfirmButton: false,
+        });
+      } else {
+        sessionStorage.setItem("impersonatorAdminToken", origToken);
+        sessionStorage.setItem("impersonatorAdminUser", origUser);
+        sessionStorage.setItem("impersonatorAdminRole", origRole);
+        localStorage.setItem("impersonatorAdminToken", origToken);
+
+        sessionStorage.setItem("authToken", token);
+        sessionStorage.setItem("userRole", user?.role || targetRole);
+        sessionStorage.setItem("userData", JSON.stringify(user || target));
+
+        await Swal.fire({
+          icon: "success",
+          title: "Session Switched!",
+          text: `Now managing ${targetName}. Redirecting to dashboard...`,
+          timer: 1200,
+          showConfirmButton: false,
+        });
+
+        window.location.href = "/authorized/dashboard";
+      }
+    } catch (err) {
+      console.error("Direct Login Error:", err);
+      Swal.fire({
+        icon: "error",
+        title: "Direct Login Failed",
+        text: err?.response?.data?.message || err.message || "Failed to log in as user",
+      });
+    }
   };
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -1696,17 +2078,20 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
         {/* Hero Header */}
         <Card className="comm-hero-card mb-4 border-0">
-          <CardBody className="p-2 p-md-3">
+          <CardBody className="p-4">
             <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-              <div className="d-flex align-items-center gap-3" style={{minWidth: 0}}>
+              <div className="d-flex align-items-center gap-3">
                 <span className="comm-hero-icon">
                   <FaCogs size={20} />
                 </span>
                 <div>
-                  <h4 className="fw-bold mb-0 text-dark">Communication settings</h4>
+                  <h4 className="fw-bold mb-0 text-dark">Client &amp; Reseller Communication Setup</h4>
+                  <p className="text-muted small mb-0 mt-1">
+                    Configure telecom vendor credentials, Meta WhatsApp Cloud API, Route Mobile WBS, Jio RCS, Mobiglitz DLT &amp; SMTP relays per account.
+                  </p>
                 </div>
               </div>
-              <div className="d-flex flex-wrap align-items-center gap-2">
+              <div className="d-flex align-items-center gap-2">
                 <Button
                   color="primary"
                   size="sm"
@@ -1729,7 +2114,11 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                 <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#334155" }}>
                   <span className="text-muted small d-block fw-semibold">Total Accounts</span>
                   <strong className="fs-4 text-dark">
-                    {usersList.length}
+                    {usersList.filter((u) => {
+                      const role = String(u.role || "").toUpperCase();
+                      const allowed = isViewerDevOps ? ["ADMIN", "CLIENT", "RESELLER"] : ["CLIENT", "RESELLER"];
+                      return String(u._id) !== currentUserId && allowed.includes(role);
+                    }).length}
                   </strong>
                 </div>
               </Col>
@@ -1815,10 +2204,32 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                   >
                     All
                   </Button>
-                  {[...new Set(usersList.map(u => u.role))].sort().map(role => (
-                    <Button key={role} size="sm" color={roleFilter === role ? "primary" : "light"}
-                      onClick={() => setRoleFilter(role)}>{role}</Button>
-                  ))}
+                  {isViewerDevOps && (
+                    <Button
+                      size="sm"
+                      color={roleFilter === "ADMIN" ? "primary" : "light"}
+                      className="py-1 px-2.5 small fw-semibold"
+                      onClick={() => setRoleFilter("ADMIN")}
+                    >
+                      Admins
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    color={roleFilter === "CLIENT" ? "primary" : "light"}
+                    className="py-1 px-2.5 small fw-semibold"
+                    onClick={() => setRoleFilter("CLIENT")}
+                  >
+                    Clients
+                  </Button>
+                  <Button
+                    size="sm"
+                    color={roleFilter === "RESELLER" ? "info" : "light"}
+                    className="py-1 px-2.5 small fw-semibold"
+                    onClick={() => setRoleFilter("RESELLER")}
+                  >
+                    Resellers
+                  </Button>
                 </div>
               </Col>
               <Col md={3}>
@@ -1833,7 +2244,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                   <option value="whatsapp">WhatsApp Cloud Active</option>
                   <option value="rcs">RCS Business Messaging Active</option>
                   <option value="voice">Voice / OBD Active</option>
-                  <option value="email">Email Active</option>
+                  <option value="email">Email SMTP Active</option>
                 </Input>
               </Col>
             </Row>
@@ -1848,7 +2259,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               Manageable Clients &amp; Resellers ({filteredUsers.length})
             </span>
             <span className="text-muted small">
-              Click &quot;Configure&quot; to manage credentials &amp; gateways
+              Click &quot;Configure Setup&quot; to manage credentials &amp; gateways
             </span>
           </CardHeader>
           <CardBody className="p-0">
@@ -1885,7 +2296,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                       return (
                         <tr key={u._id}>
                           <td className="py-2.5 px-3">
-                            <div className="d-flex flex-wrap align-items-center gap-2">
+                            <div className="d-flex align-items-center gap-2.5">
                               <div
                                 className="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0"
                                 style={{
@@ -1949,7 +2360,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                           </td>
                           <td className="py-2.5 px-3 text-end">
                             <div className="d-flex align-items-center justify-content-end gap-1.5">
-                              {u.canLogin && <Button
+                              <Button
                                 color="light"
                                 size="sm"
                                 className="border fw-semibold px-2.5 py-1.5 shadow-sm d-inline-flex align-items-center gap-1 text-primary"
@@ -1957,14 +2368,14 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                                 onClick={() => handleDirectLogin(u)}
                               >
                                 <FaSignInAlt size={11} /> Login
-                              </Button>}
+                              </Button>
                               <Button
                                 color="primary"
                                 size="sm"
                                 className="fw-semibold px-3 py-1.5 shadow-sm d-inline-flex align-items-center gap-1.5"
                                 onClick={() => handleSelectUser(u)}
                               >
-                                <FaSlidersH size={12} /> Configure
+                                <FaSlidersH size={12} /> Configure Setup
                               </Button>
                             </div>
                           </td>
@@ -2008,7 +2419,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         >
           <FaArrowLeft size={12} /> All Accounts Directory
         </Button>
-        <div className="d-flex flex-wrap align-items-center gap-2">
+        <div className="d-flex align-items-center gap-2">
           <Button
             color="primary"
             outline
@@ -2016,7 +2427,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
             className="d-flex align-items-center gap-1.5 px-3 py-1.5 fw-semibold shadow-sm"
             onClick={() => setSwitchModal(true)}
           >
-            <FaExchangeAlt size={12} /> Switch user
+            <FaExchangeAlt size={12} /> Switch Client / Reseller
           </Button>
         </div>
       </div>
@@ -2025,7 +2436,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       <Card className="comm-profile-banner mb-3">
         <CardBody className="py-3 px-4">
           <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div className="d-flex align-items-center gap-3" style={{minWidth: 0}}>
+            <div className="d-flex align-items-center gap-3">
               <div
                 className="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center shadow-sm"
                 style={{
@@ -2071,17 +2482,17 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               </div>
             </div>
 
-            {matchedUser?.canLogin && <div className="d-flex flex-wrap align-items-center gap-2">
+            <div className="d-flex align-items-center gap-2">
               <Button
                 color="light"
                 size="sm"
                 className="d-flex align-items-center gap-2 px-3 py-2 shadow-sm fw-bold border-0 text-dark"
-                onClick={() => handleDirectLogin(matchedUser)}
+                onClick={() => handleDirectLogin()}
                 title={`Direct single-click login as ${displayName} (${displayRole}) for Admin / DevOps`}
               >
                 <FaSignInAlt size={13} className="text-primary" /> Login as {displayRole}
               </Button>
-            </div>}
+            </div>
           </div>
         </CardBody>
       </Card>
@@ -2091,14 +2502,14 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         <CardHeader className="bg-light adm-tab-card-header comm-tabs-header">
           <div className="comm-tabs-nav" role="tablist" aria-label="Communication Configuration Channels">
             {[
-              { id: "channels", label: "Overview", icon: <FaSlidersH />, channelKey: null, color: "#4f46e5" },
-              { id: "rcs", label: "RCS Messaging", icon: <FaBroadcastTower />, channelKey: "rcs", color: "#7950f2" },
-              { id: "whatsapp", label: "WhatsApp", icon: <FaWhatsapp />, channelKey: "whatsapp", color: "#16a34a" },
-              { id: "sms", label: "SMS & DLT", icon: <FaPhoneAlt />, channelKey: "sms", color: "#0ca678" },
-              { id: "voice", label: "Voice & OBD", icon: <FaPhoneAlt />, channelKey: "voice", color: "#fd7e14" },
-              { id: "smtp", label: "Email", icon: <FaEnvelope />, channelKey: "email", color: "#228be6" },
-              { id: "telegram", label: "Telegram", icon: <FaTelegramPlane />, channelKey: "telegram", color: "#0088cc" },
-              { id: "push", label: "Push Alerts", icon: <FaBroadcastTower />, channelKey: "push", color: "#e64980" },
+              { id: "channels", label: "1. Channels & Vendors", icon: <FaSlidersH />, channelKey: null, color: "#4f46e5" },
+              { id: "rcs", label: "2. RCS Messaging", icon: <FaBroadcastTower />, channelKey: "rcs", color: "#7950f2" },
+              { id: "whatsapp", label: "3. WhatsApp", icon: <FaWhatsapp />, channelKey: "whatsapp", color: "#16a34a" },
+              { id: "sms", label: "4. SMS & DLT", icon: <FaPhoneAlt />, channelKey: "sms", color: "#0ca678" },
+              { id: "voice", label: "5. Voice & OBD", icon: <FaPhoneAlt />, channelKey: "voice", color: "#fd7e14" },
+              { id: "smtp", label: "6. Email SMTP", icon: <FaEnvelope />, channelKey: "email", color: "#228be6" },
+              { id: "telegram", label: "7. Telegram", icon: <FaTelegramPlane />, channelKey: "telegram", color: "#0088cc" },
+              { id: "push", label: "8. Push Alerts", icon: <FaBroadcastTower />, channelKey: "push", color: "#e64980" },
             ].map((tab) => {
               const isTabActive = activeTab === tab.id;
               const isChannelEnabled = tab.channelKey && enabledChannels.includes(tab.channelKey);
@@ -2125,7 +2536,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         </CardHeader>
 
         <Form onSubmit={handleSubmit}>
-          <CardBody className="p-3 p-md-4">
+          <CardBody className="p-4">
             <TabContent activeTab={activeTab}>
               {/* TAB 1: Channels & Vendor Selection */}
               <TabPane tabId="channels">
@@ -2708,49 +3119,12 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
               {/* TAB 3: WhatsApp Business */}
               <TabPane tabId="whatsapp">
-                {/* ── TOP WHATSAPP FLEET TOOLBAR BANNER ── */}
-                <div
-                  className="p-3 mb-4 rounded-3 border d-flex flex-wrap align-items-center justify-content-between gap-3 shadow-xs"
-                  style={{ background: "linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%)", borderColor: "#bbf7d0" }}
-                >
-                  <div className="d-flex align-items-center gap-3">
-                    <div
-                      className="p-2.5 rounded-circle bg-success text-white d-flex align-items-center justify-content-center shadow-xs"
-                      style={{ width: "42px", height: "42px" }}
-                    >
-                      <FaWhatsapp size={22} />
-                    </div>
-                    <div>
-                      <div className="d-flex align-items-center gap-2">
-                        <h5 className="fw-bold text-dark mb-0">WhatsApp Messaging Gateways</h5>
-                        <Badge color="success" pill className="px-2.5 py-1">
-                          {1 + (formData.wbsUserId || formData.routemobileUsername ? 1 : 0) + customWhatsappProviders.length} Configured
-                        </Badge>
-                        {formData.whatsappPrimaryVendor && (
-                          <Badge color="primary" pill className="px-2.5 py-1 text-uppercase font-monospace" style={{ fontSize: "11px" }}>
-                            Primary: {String(formData.whatsappPrimaryVendor).toUpperCase()}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-muted small mb-0 mt-0.5">
-                        Manage Meta Cloud API, Route Mobile WBS, and connect enterprise WhatsApp BSPs (Gupshup, Twilio, Infobip, Jio, Karix, Custom) with real-time routing.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center gap-2">
-                    <Button
-                      color="success"
-                      className="d-flex align-items-center gap-2 fw-bold text-white shadow-xs px-3.5 py-2"
-                      onClick={() => handleOpenCustomWaModal()}
-                      title="Add new WhatsApp provider (Gupshup, Twilio, Infobip, Jio, etc.)"
-                    >
-                      <FaPlus size={13} /> Add WhatsApp Provider
-                    </Button>
-                  </div>
-                </div>
+                {/* ── TOP WHATSAPP CONFIGURED ACCOUNTS LIST & FLEET TOOLBAR ── */}
+                {renderChannelFleetToolbar("whatsapp", "WhatsApp", FaWhatsapp, "success")}
+                {renderChannelAccountCards("whatsapp", "WhatsApp", FaWhatsapp)}
 
-                <div className="mb-4">
-                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <div className="mb-4 pt-2 border-top">
+                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 mt-2">
                     <div>
                       <div className="d-flex align-items-center gap-2 mb-1">
                         <span className="badge bg-success">Meta Cloud API</span>
@@ -2868,10 +3242,10 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                     <div>
                       <div className="d-flex align-items-center gap-2">
                         <span className="badge bg-success">Meta WABA Multi-Number</span>
-                        <h6 className="fw-bold text-dark mb-0">Connected WhatsApp Phone Numbers</h6>
+                        <h6 className="fw-bold text-dark mb-0">Meta Cloud Connected Phone Numbers</h6>
                       </div>
                       <p className="text-muted small mb-0 mt-0.5">
-                        Manage multiple verified Meta Phone Number IDs, quality rating health, messaging tier limits, and default outbound sender.
+                        Manage multiple verified Meta Cloud Phone Number IDs (Route Mobile WBS numbers are managed via the accounts list above).
                       </p>
                     </div>
                     <Button
@@ -3034,6 +3408,15 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                               <FaCheckCircle size={11} /> Connected
                             </Badge>
                           )}
+                          <Button
+                            color="success"
+                            size="sm"
+                            className="d-flex align-items-center gap-1.5 fw-semibold shadow-xs text-white"
+                            onClick={() => handleOpenAccountModal("whatsapp", null, "ROUTEMOBILE")}
+                            title="Add another Route Mobile WBS account for a different phone number / WABA"
+                          >
+                            <FaPlus size={11} /> Add Another Route Mobile Account
+                          </Button>
                           <Button
                             color={isRmlConnected ? "outline-primary" : "primary"}
                             size="sm"
@@ -4630,7 +5013,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
           {/* Sticky Pro Action Toolbar */}
           <CardFooter className="comm-save-bar py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div className="d-flex align-items-center gap-2 flex-wrap">
-              <span className="small text-muted">{dirty ? "Unsaved changes for" : "Configuration for"}</span>
+              <span className="small text-muted">Configuring for:</span>
               <strong className="text-dark small">{displayName}</strong>
               <Badge color={displayRole === "RESELLER" ? "info" : "primary"} pill>
                 {displayRole}
@@ -4639,11 +5022,11 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                 {enabledChannels.length} Channels Enabled
               </Badge>
             </div>
-            <div className="d-flex flex-wrap align-items-center gap-2">
+            <div className="d-flex align-items-center gap-2">
               <Button
                 type="submit"
                 color="primary"
-                disabled={saving || !configReady || !dirty}
+                disabled={saving}
                 className="px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
               >
                 {saving ? <Spinner size="sm" /> : <FaSave />} Save Configuration
@@ -4653,7 +5036,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         </Form>
       </Card>
 
-      {/* Switch user Modal */}
+      {/* Switch Client / Reseller Modal */}
       <Modal isOpen={switchModal} toggle={() => setSwitchModal(false)} size="lg" centered>
         <ModalHeader toggle={() => setSwitchModal(false)} className="py-2.5 px-3">
           <div className="d-flex align-items-center gap-2 fw-bold text-dark">
@@ -4856,7 +5239,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       {/* DYNAMIC PROVIDER DETAILS MODAL (FROM MONGO LIVE CONFIG) */}
       <Modal isOpen={detailsModalOpen} toggle={() => setDetailsModalOpen(false)} size="lg" centered>
         <ModalHeader toggle={() => setDetailsModalOpen(false)} className="bg-light border-bottom">
-          <div className="d-flex flex-wrap align-items-center gap-2">
+          <div className="d-flex align-items-center gap-2">
             <Badge color="primary" pill className="text-uppercase px-2.5 py-1">
               {activeDetailsProvider?.channel || "CHANNEL"}
             </Badge>
@@ -4865,7 +5248,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
             </span>
           </div>
         </ModalHeader>
-        <ModalBody className="p-3 p-md-4">
+        <ModalBody className="p-4">
           {activeDetailsProvider?.loading ? (
             <div className="text-center py-5">
               <Spinner color="primary" />
@@ -4882,7 +5265,20 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                       <FaCheckCircle className="me-1" />
                       {activeDetailsProvider.status || "CONFIGURED"}
                     </Badge>
-                    {activeDetailsProvider.isPrimary && <Badge color="success" className="ms-2">Primary account</Badge>}
+                    {activeDetailsProvider.isPrimary ? (
+                      <Badge color="success" pill className="ms-2 px-2.5 py-1 fw-bold">
+                        ★ Primary Vendor
+                      </Badge>
+                    ) : (
+                      <Button
+                        size="sm"
+                        color="light"
+                        className="border fw-semibold ms-2 py-0.5 px-2 small"
+                        onClick={() => handleSetPrimary(activeDetailsProvider.channel, activeDetailsProvider.provider)}
+                      >
+                        <FaStar className="text-warning me-1" size={11} /> Set as Primary
+                      </Button>
+                    )}
                   </Col>
                   <Col sm={6} className="text-sm-end">
                     <div className="small text-muted mb-0.5">Base Gateway URL</div>
@@ -5084,7 +5480,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                 size="sm"
                 className="fw-bold"
                 onClick={() => {
-                  handleSetPrimary(activeDetailsProvider.channel, activeDetailsProvider.provider);
+                  handleSetPrimary(activeDetailsProvider.channel, activeDetailsProvider.provider, activeDetailsProvider.configId);
                   setActiveDetailsProvider((prev) => ({ ...prev, isPrimary: true }));
                 }}
               >
@@ -5470,133 +5866,268 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
             )}
 
             {/* WHATSAPP SPECIFIC */}
-            {accountModalChannel === "whatsapp" && (
-              <>
-                <Col md={6}>
-                  <FormGroup className="mb-0">
-                    <Label className="small fw-semibold text-dark">Sender MSISDN / Mobile Number</Label>
-                    <Input
-                      placeholder="e.g. 919876543210"
-                      value={accountFormData.settings?.brandMsisdn || accountFormData.credentials?.senderMsisdn || ""}
-                      onChange={(e) =>
-                        setAccountFormData({
-                          ...accountFormData,
-                          settings: { ...accountFormData.settings, brandMsisdn: e.target.value },
-                          credentials: { ...accountFormData.credentials, senderMsisdn: e.target.value },
-                        })
-                      }
-                    />
-                  </FormGroup>
-                </Col>
-                <Col md={6}>
-                  <FormGroup className="mb-0">
-                    <Label className="small fw-semibold text-dark">WABA ID (WhatsApp Business Account ID)</Label>
-                    <Input
-                      placeholder="e.g. 892158596877894"
-                      value={accountFormData.settings?.wabaId || ""}
-                      onChange={(e) =>
-                        setAccountFormData({
-                          ...accountFormData,
-                          settings: { ...accountFormData.settings, wabaId: e.target.value },
-                        })
-                      }
-                    />
-                  </FormGroup>
-                </Col>
-                <Col md={6}>
-                  <FormGroup className="mb-0">
-                    <Label className="small fw-semibold text-dark">Phone Number ID (Meta Cloud)</Label>
-                    <Input
-                      placeholder="e.g. 102938475610293"
-                      value={accountFormData.settings?.phoneNumberId || ""}
-                      onChange={(e) =>
-                        setAccountFormData({
-                          ...accountFormData,
-                          settings: { ...accountFormData.settings, phoneNumberId: e.target.value },
-                        })
-                      }
-                    />
-                  </FormGroup>
-                </Col>
-                <Col md={6}>
-                  <FormGroup className="mb-0">
-                    <Label className="small fw-semibold text-dark">Username / User ID</Label>
-                    <Input
-                      placeholder="e.g. digiglitzwbs"
-                      value={accountFormData.credentials?.username || ""}
-                      onChange={(e) =>
-                        setAccountFormData({
-                          ...accountFormData,
-                          credentials: { ...accountFormData.credentials, username: e.target.value },
-                        })
-                      }
-                    />
-                  </FormGroup>
-                </Col>
-                <Col md={6}>
-                  <FormGroup className="mb-0">
-                    <Label className="small fw-semibold text-dark">Password / Secret</Label>
-                    <Input
-                      type="password"
-                      placeholder="Enter password"
-                      value={accountFormData.credentials?.password || ""}
-                      onChange={(e) =>
-                        setAccountFormData({
-                          ...accountFormData,
-                          credentials: { ...accountFormData.credentials, password: e.target.value },
-                        })
-                      }
-                    />
-                  </FormGroup>
-                </Col>
-                <Col md={6}>
-                  <FormGroup className="mb-0">
-                    <Label className="small fw-semibold text-dark">Meta System User Access Token / API Key</Label>
-                    <Input
-                      type="password"
-                      placeholder="Enter Meta permanent token or API key"
-                      value={accountFormData.credentials?.apiKey || accountFormData.credentials?.token || ""}
-                      onChange={(e) =>
-                        setAccountFormData({
-                          ...accountFormData,
-                          credentials: {
-                            ...accountFormData.credentials,
-                            apiKey: e.target.value,
-                            token: e.target.value,
-                          },
-                        })
-                      }
-                    />
-                  </FormGroup>
-                </Col>
-                <Col xs={12}>
-                  <FormGroup className="mb-0">
-                    <div className="d-flex align-items-center justify-content-between mb-1">
-                      <Label className="small fw-semibold text-dark mb-0">JWTAUTH Bearer Token (Route Mobile / WBS)</Label>
-                      <Badge color="light" className="text-primary border border-primary border-opacity-25" pill style={{ fontSize: "10px" }}>
-                        Optional · Auto-generated
-                      </Badge>
-                    </div>
-                    <Input
-                      type="textarea"
-                      rows={2}
-                      placeholder="Optional — leave empty to auto-generate from Username & Password on save"
-                      value={accountFormData.credentials?.jwtAuth || ""}
-                      onChange={(e) =>
-                        setAccountFormData({
-                          ...accountFormData,
-                          credentials: { ...accountFormData.credentials, jwtAuth: e.target.value },
-                        })
-                      }
-                      className="font-monospace small"
-                    />
-                    <small className="text-muted">
-                      Optional when Username, Password, and Sender MSISDN are entered; automatically fetched &amp; stored on DB.
-                    </small>
-                  </FormGroup>
-                </Col>
-              </>
-            )}
+            {accountModalChannel === "whatsapp" && (() => {
+              const pCodeUpper = String(accountFormData.providerCode || "").toUpperCase();
+              const isRmlModal = ["ROUTEMOBILE", "ROUTEMOBILE_WA", "WBS"].includes(pCodeUpper);
+              const isMetaModal = ["META", "META_CLOUD", "WHATSAPP_CLOUD_API"].includes(pCodeUpper);
+
+              return (
+                <>
+                  {isRmlModal && (
+                    <>
+                      <Col md={4}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">Route Mobile / WBS User ID <span className="text-danger">*</span></Label>
+                          <Input
+                            placeholder="e.g. digiglitzwbs"
+                            value={accountFormData.credentials?.username || accountFormData.credentials?.userId || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                credentials: { ...accountFormData.credentials, username: e.target.value, userId: e.target.value },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                      <Col md={4}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">Route Mobile Password <span className="text-danger">*</span></Label>
+                          <Input
+                            type="password"
+                            placeholder="Enter password"
+                            value={accountFormData.credentials?.password || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                credentials: { ...accountFormData.credentials, password: e.target.value },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                      <Col md={4}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">Sender MSISDN / Mobile <span className="text-danger">*</span></Label>
+                          <Input
+                            placeholder="e.g. 919876543210"
+                            value={accountFormData.settings?.brandMsisdn || accountFormData.credentials?.senderNumber || accountFormData.credentials?.senderMsisdn || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                settings: { ...accountFormData.settings, brandMsisdn: e.target.value, clientMsisdn: e.target.value },
+                                credentials: { ...accountFormData.credentials, senderNumber: e.target.value, senderMsisdn: e.target.value },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                      <Col md={6}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">WABA ID (Optional — auto-synced)</Label>
+                          <Input
+                            placeholder="e.g. 892158596877894"
+                            value={accountFormData.settings?.wabaId || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                settings: { ...accountFormData.settings, wabaId: e.target.value },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                      <Col md={6}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">Verified Business Name (Optional)</Label>
+                          <Input
+                            placeholder="e.g. BeyondSend Pvt Ltd"
+                            value={accountFormData.settings?.verifiedName || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                settings: { ...accountFormData.settings, verifiedName: e.target.value },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                      <Col xs={12}>
+                        <FormGroup className="mb-0">
+                          <div className="d-flex align-items-center justify-content-between mb-1">
+                            <Label className="small fw-semibold text-dark mb-0">JWTAUTH Bearer Token (Route Mobile / WBS)</Label>
+                            <Badge color="light" className="text-primary border border-primary border-opacity-25" pill style={{ fontSize: "10px" }}>
+                              Optional · Auto-generated
+                            </Badge>
+                          </div>
+                          <Input
+                            type="textarea"
+                            rows={2}
+                            placeholder="Optional — leave empty to auto-generate from User ID & Password on save"
+                            value={accountFormData.credentials?.jwtAuth || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                credentials: { ...accountFormData.credentials, jwtAuth: e.target.value },
+                              })
+                            }
+                            className="font-monospace small"
+                          />
+                          <small className="text-muted">
+                            Optional when User ID, Password, and Sender MSISDN are entered; automatically fetched &amp; stored on DB.
+                          </small>
+                        </FormGroup>
+                      </Col>
+                    </>
+                  )}
+
+                  {isMetaModal && (
+                    <>
+                      <Col md={12}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">Meta System User Permanent Access Token <span className="text-danger">*</span></Label>
+                          <Input
+                            type="password"
+                            placeholder="EAAG... (Enter Meta permanent token)"
+                            value={accountFormData.credentials?.accessToken || accountFormData.credentials?.token || accountFormData.credentials?.apiKey || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                credentials: {
+                                  ...accountFormData.credentials,
+                                  accessToken: e.target.value,
+                                  token: e.target.value,
+                                  apiKey: e.target.value,
+                                },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                      <Col md={4}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">Phone Number ID <span className="text-danger">*</span></Label>
+                          <Input
+                            placeholder="e.g. 102938475610293"
+                            value={accountFormData.settings?.phoneNumberId || accountFormData.credentials?.phoneNumberId || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                settings: { ...accountFormData.settings, phoneNumberId: e.target.value },
+                                credentials: { ...accountFormData.credentials, phoneNumberId: e.target.value },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                      <Col md={4}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">WABA ID</Label>
+                          <Input
+                            placeholder="e.g. 892158596877894"
+                            value={accountFormData.settings?.wabaId || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                settings: { ...accountFormData.settings, wabaId: e.target.value },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                      <Col md={4}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">Brand Sender MSISDN</Label>
+                          <Input
+                            placeholder="e.g. 919876543210"
+                            value={accountFormData.settings?.brandMsisdn || accountFormData.credentials?.senderMsisdn || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                settings: { ...accountFormData.settings, brandMsisdn: e.target.value },
+                                credentials: { ...accountFormData.credentials, senderMsisdn: e.target.value },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                    </>
+                  )}
+
+                  {!isRmlModal && !isMetaModal && (
+                    <>
+                      <Col md={6}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">Sender MSISDN / Mobile Number</Label>
+                          <Input
+                            placeholder="e.g. 919876543210"
+                            value={accountFormData.settings?.brandMsisdn || accountFormData.credentials?.senderMsisdn || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                settings: { ...accountFormData.settings, brandMsisdn: e.target.value },
+                                credentials: { ...accountFormData.credentials, senderMsisdn: e.target.value },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                      <Col md={6}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">WABA ID</Label>
+                          <Input
+                            placeholder="e.g. 892158596877894"
+                            value={accountFormData.settings?.wabaId || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                settings: { ...accountFormData.settings, wabaId: e.target.value },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                      <Col md={6}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">Username / Account SID</Label>
+                          <Input
+                            placeholder="Enter username or SID"
+                            value={accountFormData.credentials?.username || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                credentials: { ...accountFormData.credentials, username: e.target.value },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                      <Col md={6}>
+                        <FormGroup className="mb-0">
+                          <Label className="small fw-semibold text-dark">Password / API Key / Secret</Label>
+                          <Input
+                            type="password"
+                            placeholder="Enter API key or secret"
+                            value={accountFormData.credentials?.apiKey || accountFormData.credentials?.password || ""}
+                            onChange={(e) =>
+                              setAccountFormData({
+                                ...accountFormData,
+                                credentials: {
+                                  ...accountFormData.credentials,
+                                  apiKey: e.target.value,
+                                  token: e.target.value,
+                                  password: e.target.value,
+                                },
+                              })
+                            }
+                          />
+                        </FormGroup>
+                      </Col>
+                    </>
+                  )}
+                </>
+              );
+            })()}
 
             {/* RCS SPECIFIC */}
             {accountModalChannel === "rcs" && (
@@ -5895,7 +6426,12 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                 : accountModalChannel.toUpperCase()
             ] || [])
               .find((provider) => provider.code.toLowerCase() === accountFormData.providerCode.toLowerCase())
-              ?.credentialSchema?.map((field) => (
+              ?.credentialSchema
+              ?.filter((field) =>
+                accountModalChannel !== "whatsapp" ||
+                !["username", "password", "jwtAuth", "senderNumber", "wabaId", "accessToken", "phoneNumberId"].includes(field.name)
+              )
+              ?.map((field) => (
                 <Col md={field.type === "textarea" ? 12 : 6} key={field.name}>
                   <FormGroup className="mb-0">
                     <Label className="small fw-semibold text-dark" for={`dynamic-credential-${field.name}`}>
