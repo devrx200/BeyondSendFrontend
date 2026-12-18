@@ -4705,3 +4705,19 @@ div.modal-body.wa-phone-modal-body {
   bottom: 0;
   z-index: 10;
 }
+
+.comm-config-page .comm-inline-form {
+  animation: commSlideDown 0.18s ease-out;
+  box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.16);
+}
+
+@keyframes commSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
