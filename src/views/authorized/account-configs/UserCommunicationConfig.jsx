@@ -707,14 +707,33 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     const selectedProvider = (providersByChannel[channelKey] || []).find(
       (provider) => String(provider.code || "").toLowerCase() === cleanCode
     );
+    const isRmlModalAccount =
+      ch === "whatsapp" && ["routemobile", "routemobile_wa", "wbs"].includes(cleanCode);
+    const syncedCredentials = { ...(accountFormData.credentials || {}) };
+    if (isRmlModalAccount) {
+      const resolvedModalSender =
+        syncedCredentials.senderNumber ||
+        syncedCredentials.senderMsisdn ||
+        accountFormData.settings?.brandMsisdn ||
+        "";
+      if (resolvedModalSender) {
+        syncedCredentials.senderNumber = resolvedModalSender;
+        syncedCredentials.senderMsisdn = syncedCredentials.senderMsisdn || resolvedModalSender;
+      }
+    }
+
     if (accountFormData.isActive && accountFormData.status === "ACTIVE") {
+      const hasRmlUserPwd =
+        isRmlModalAccount &&
+        String(syncedCredentials.username || syncedCredentials.userId || "").trim() !== "" &&
+        String(syncedCredentials.password || "").trim() !== "";
       const missingCredential = (selectedProvider?.credentialSchema || []).find(
-        (field) =>
-          field.required &&
-          (accountFormData.credentials?.[field.name] === undefined ||
-            accountFormData.credentials?.[field.name] === null ||
-            (typeof accountFormData.credentials[field.name] === "string" &&
-              !accountFormData.credentials[field.name].trim()))
+        (field) => {
+          if (!field.required) return false;
+          if (field.name === "jwtAuth" && hasRmlUserPwd) return false;
+          const val = syncedCredentials?.[field.name];
+          return val === undefined || val === null || (typeof val === "string" && !val.trim());
+        }
       );
       if (missingCredential) {
         toast.error(`${missingCredential.label || missingCredential.name} is required for this provider.`);
@@ -729,6 +748,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       const chList = prev[ch] || [];
       const accData = {
         ...accountFormData,
+        credentials: syncedCredentials,
         providerCode: cleanCode,
         accountLabel: accountFormData.accountLabel.trim(),
         configId: accountFormData.configId || createAccountConfigId(ch, cleanCode),
@@ -1062,29 +1082,58 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     setConnectingProvider(true);
     try {
       const uid = targetUser?._id || effectiveUserId;
-      const rawUser = formData.routemobileUsername || formData.wbsUserId || "";
+      const isRml =
+        channel === "whatsapp" &&
+        ["routemobile", "routemobile_wa", "wbs"].includes(String(provider).toLowerCase());
+      const rawUser = String(formData.routemobileUsername || formData.wbsUserId || "").trim();
       const rawPwd = formData.routemobilePassword || formData.wbsPassword || "";
-      const isMaskedPwd = typeof rawPwd === "string" && /^[•*]+$/.test(rawPwd.trim());
+      const isMaskedPwd = typeof rawPwd === "string" && /^[•*]+.{0,4}$/.test(rawPwd.trim());
+      const hasSavedPwd = Boolean(secretsSet.wbsPassword || secretsSet.routemobilePassword);
+      const cleanBrandMsisdn = String(formData.whatsappBrandMsisdn || "").trim();
+
+      if (isRml && !customCreds.username && !rawUser) {
+        toast.error("Route Mobile / WBS User ID is required.");
+        setConnectingProvider(false);
+        return;
+      }
+      if (isRml && !customCreds.password && (!rawPwd || (isMaskedPwd && !hasSavedPwd)) && !hasSavedPwd) {
+        toast.error("Route Mobile Password is required.");
+        setConnectingProvider(false);
+        return;
+      }
+
       const res = await apiClient.post("/user-config/connect-provider", {
         userId: uid,
         channel,
         provider,
-        configId:
-          channel === "whatsapp" && ["routemobile", "routemobile_wa", "wbs"].includes(String(provider).toLowerCase())
-            ? "cfg_wa_routemobile"
-            : undefined,
+        configId: isRml ? "cfg_wa_routemobile" : undefined,
         credentials: {
-          ...(rawUser ? { username: rawUser.trim() } : {}),
+          ...(rawUser ? { username: rawUser, userId: rawUser } : {}),
           ...(rawPwd && !isMaskedPwd ? { password: rawPwd } : {}),
+          ...(cleanBrandMsisdn ? { senderNumber: cleanBrandMsisdn } : {}),
           ...customCreds,
         },
         settings: {
-          brandMsisdn: formData.whatsappBrandMsisdn || "",
+          brandMsisdn: cleanBrandMsisdn,
           wabaId: formData.wabaId || "",
         },
       });
 
-      toast.success(res?.data?.message || res?.message || `${provider} connected and verified successfully!`);
+      const returnedToken = res?.token || res?.data?.token || "";
+      const returnedSender = res?.senderNumber || res?.data?.senderNumber || cleanBrandMsisdn;
+      if (returnedToken || returnedSender) {
+        setFormData((prev) => ({
+          ...prev,
+          ...(returnedToken ? { routemobileJwtAuth: returnedToken, wbsJwtAuth: returnedToken } : {}),
+          ...(returnedSender ? { whatsappBrandMsisdn: returnedSender } : {}),
+        }));
+      }
+      if (returnedToken) {
+        setSecretsSet((prev) => ({ ...prev, wbsJwtAuth: true, routemobileJwtAuth: true }));
+      }
+      setEnabledChannels((prev) => (prev.includes(channel) ? prev : [...prev, channel]));
+
+      toast.success(res?.data?.message || res?.message || `${provider} connected and token updated in DB!`);
       await loadConfig();
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || `Failed to connect ${provider}`);
@@ -1692,96 +1741,98 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   // ──────────────────────────────────────────────────────────────────────────
   if (!routeUserId && !propUserId) {
     return (
-      <div className="container-fluid py-3 px-md-4">
+      <div className="container-fluid py-3 px-md-4 comm-config-page">
         <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
         {/* Hero Header */}
-        <div className="bg-white border rounded-3 p-4 shadow-sm mb-4">
-          <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div>
-              <div className="d-flex align-items-center gap-2">
-                <span className="p-2 rounded-3 bg-primary bg-opacity-10 text-primary">
-                  <FaCogs size={22} />
+        <Card className="comm-hero-card mb-4 border-0">
+          <CardBody className="p-4">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
+              <div className="d-flex align-items-center gap-3">
+                <span className="comm-hero-icon">
+                  <FaCogs size={20} />
                 </span>
-                <h4 className="fw-bold mb-0 text-dark">Client &amp; Reseller Communication Setup</h4>
+                <div>
+                  <h4 className="fw-bold mb-0 text-dark">Client &amp; Reseller Communication Setup</h4>
+                  <p className="text-muted small mb-0 mt-1">
+                    Configure telecom vendor credentials, Meta WhatsApp Cloud API, Route Mobile WBS, Jio RCS, Mobiglitz DLT &amp; SMTP relays per account.
+                  </p>
+                </div>
               </div>
-              <p className="text-muted small mb-0 mt-1">
-                Configure telecom vendor credentials, Meta WhatsApp Cloud API, Jio RCS, Mobiglitz DLT gateways, and SMTP relays for each account.
-              </p>
+              <div className="d-flex align-items-center gap-2">
+                <Button
+                  color="primary"
+                  size="sm"
+                  className="d-flex align-items-center gap-2 px-3 py-2 fw-semibold shadow-sm"
+                  onClick={() => {
+                    if (usersList.length > 0) {
+                      const first = usersList.find((u) => u.role === "CLIENT" || u.role === "RESELLER");
+                      if (first) handleSelectUser(first);
+                    }
+                  }}
+                >
+                  <FaSlidersH /> Quick Setup First Client
+                </Button>
+              </div>
             </div>
-            <div className="d-flex align-items-center gap-2">
-              <Button
-                color="primary"
-                size="sm"
-                className="d-flex align-items-center gap-2 px-3 py-2 fw-semibold shadow-sm"
-                onClick={() => {
-                  if (usersList.length > 0) {
-                    const first = usersList.find((u) => u.role === "CLIENT" || u.role === "RESELLER");
-                    if (first) handleSelectUser(first);
-                  }
-                }}
-              >
-                <FaSlidersH /> Quick Setup First Client
-              </Button>
-            </div>
-          </div>
 
-          {/* Quick Stats */}
-          <Row className="g-2 mt-3 pt-3 border-top">
+            {/* Quick Stats */}
+            <Row className="g-2 mt-3 pt-3 border-top">
               <Col xs={6} sm={4} md={2}>
-              <div className="p-2.5 rounded-2 bg-light border text-center">
-                <span className="text-muted small d-block">Total Accounts</span>
-                <strong className="fs-5 text-dark">
-                  {usersList.filter((u) => {
-                    const role = String(u.role || "").toUpperCase();
-                    const allowed = isViewerDevOps ? ["ADMIN", "CLIENT", "RESELLER"] : ["CLIENT", "RESELLER"];
-                    return String(u._id) !== currentUserId && allowed.includes(role);
-                  }).length}
-                </strong>
-              </div>
-            </Col>
-            <Col xs={6} sm={4} md={2}>
-              <div className="p-2.5 rounded-2 bg-light border text-center">
-                <span className="text-muted small d-block">Clients</span>
-                <strong className="fs-5 text-primary">
-                  {usersList.filter((u) => u.role === "CLIENT").length}
-                </strong>
-              </div>
-            </Col>
-            <Col xs={6} sm={4} md={2}>
-              <div className="p-2.5 rounded-2 bg-light border text-center">
-                <span className="text-muted small d-block">Resellers</span>
-                <strong className="fs-5 text-purple" style={{ color: "#7950f2" }}>
-                  {usersList.filter((u) => u.role === "RESELLER").length}
-                </strong>
-              </div>
-            </Col>
-            <Col xs={6} sm={4} md={2}>
-              <div className="p-2.5 rounded-2 bg-light border text-center">
-                <span className="text-muted small d-block">WhatsApp Active</span>
-                <strong className="fs-5 text-success">
-                  {usersList.filter((u) => (u.enabledChannels || []).includes("whatsapp")).length}
-                </strong>
-              </div>
-            </Col>
-            <Col xs={6} sm={4} md={2}>
-              <div className="p-2.5 rounded-2 bg-light border text-center">
-                <span className="text-muted small d-block">RCS Active</span>
-                <strong className="fs-5 text-info">
-                  {usersList.filter((u) => (u.enabledChannels || []).includes("rcs")).length}
-                </strong>
-              </div>
-            </Col>
-            <Col xs={6} sm={4} md={2}>
-              <div className="p-2.5 rounded-2 bg-light border text-center">
-                <span className="text-muted small d-block">SMS Active</span>
-                <strong className="fs-5 text-warning">
-                  {usersList.filter((u) => (u.enabledChannels || []).includes("sms")).length}
-                </strong>
-              </div>
-            </Col>
-          </Row>
-        </div>
+                <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#334155" }}>
+                  <span className="text-muted small d-block fw-semibold">Total Accounts</span>
+                  <strong className="fs-4 text-dark">
+                    {usersList.filter((u) => {
+                      const role = String(u.role || "").toUpperCase();
+                      const allowed = isViewerDevOps ? ["ADMIN", "CLIENT", "RESELLER"] : ["CLIENT", "RESELLER"];
+                      return String(u._id) !== currentUserId && allowed.includes(role);
+                    }).length}
+                  </strong>
+                </div>
+              </Col>
+              <Col xs={6} sm={4} md={2}>
+                <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#228be6" }}>
+                  <span className="text-muted small d-block fw-semibold">Clients</span>
+                  <strong className="fs-4 text-primary">
+                    {usersList.filter((u) => u.role === "CLIENT").length}
+                  </strong>
+                </div>
+              </Col>
+              <Col xs={6} sm={4} md={2}>
+                <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#7950f2" }}>
+                  <span className="text-muted small d-block fw-semibold">Resellers</span>
+                  <strong className="fs-4" style={{ color: "#7950f2" }}>
+                    {usersList.filter((u) => u.role === "RESELLER").length}
+                  </strong>
+                </div>
+              </Col>
+              <Col xs={6} sm={4} md={2}>
+                <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#10b981" }}>
+                  <span className="text-muted small d-block fw-semibold">WhatsApp Active</span>
+                  <strong className="fs-4 text-success">
+                    {usersList.filter((u) => (u.enabledChannels || []).includes("whatsapp")).length}
+                  </strong>
+                </div>
+              </Col>
+              <Col xs={6} sm={4} md={2}>
+                <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#06b6d4" }}>
+                  <span className="text-muted small d-block fw-semibold">RCS Active</span>
+                  <strong className="fs-4 text-info">
+                    {usersList.filter((u) => (u.enabledChannels || []).includes("rcs")).length}
+                  </strong>
+                </div>
+              </Col>
+              <Col xs={6} sm={4} md={2}>
+                <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#f59e0b" }}>
+                  <span className="text-muted small d-block fw-semibold">SMS Active</span>
+                  <strong className="fs-4 text-warning">
+                    {usersList.filter((u) => (u.enabledChannels || []).includes("sms")).length}
+                  </strong>
+                </div>
+              </Col>
+            </Row>
+          </CardBody>
+        </Card>
 
         {/* Search & Filters */}
         <Card className="shadow-sm border mb-3">
@@ -2023,7 +2074,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   const displayInitial = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="container-fluid py-3 px-md-4">
+    <div className="container-fluid py-3 px-md-4 comm-config-page">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* Top Header Navigation */}
@@ -2050,56 +2101,64 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       </div>
 
       {/* Target User Profile Banner */}
-      <Card className="shadow-sm border mb-3 bg-white">
+      <Card className="comm-profile-banner mb-3">
         <CardBody className="py-3 px-4">
           <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div className="d-flex align-items-center gap-3">
               <div
                 className="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center shadow-sm"
                 style={{
-                  width: 48,
-                  height: 48,
-                  backgroundColor: displayRole === "RESELLER" ? "#7950f2" : "#228be6",
+                  width: 50,
+                  height: 50,
+                  background: displayRole === "RESELLER"
+                    ? "linear-gradient(135deg, #7c3aed, #a855f7)"
+                    : "linear-gradient(135deg, #2563eb, #38bdf8)",
                   fontSize: "20px",
+                  border: "2px solid rgba(255,255,255,0.28)",
                 }}
               >
                 {displayInitial}
               </div>
               <div>
                 <div className="d-flex align-items-center gap-2 flex-wrap">
-                  <h5 className="fw-bold mb-0 text-dark">{displayName}</h5>
+                  <h5 className="fw-bold mb-0 text-white">{displayName}</h5>
                   {displayRegNo && (
                     <span
-                      className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 font-monospace fw-semibold"
-                      style={{ fontSize: "11px" }}
+                      className="badge font-monospace fw-semibold"
+                      style={{
+                        fontSize: "11px",
+                        backgroundColor: "rgba(255,255,255,0.14)",
+                        color: "#e0e7ff",
+                        border: "1px solid rgba(255,255,255,0.2)",
+                      }}
                       title="Registration No."
                     >
-                      🆔 {displayRegNo}
+                      {displayRegNo}
                     </span>
                   )}
                   <Badge color={displayRole === "RESELLER" ? "info" : "primary"} pill>
                     {displayRole}
                   </Badge>
                   <Badge color="success" pill>
-                    ACTIVE
+                    {enabledChannels.length} Active Channel{enabledChannels.length === 1 ? "" : "s"}
                   </Badge>
                 </div>
-                <div className="text-muted small mt-0.5">
+                <div className="small mt-1" style={{ color: "rgba(226, 232, 240, 0.85)" }}>
                   <span>{displayEmail}</span>
                   {displayMobile !== "—" && <span className="ms-2">• {displayMobile}</span>}
                 </div>
               </div>
             </div>
 
-            <div className="d-flex align-items-center">
+            <div className="d-flex align-items-center gap-2">
               <Button
-                color="primary"
-                className="d-flex align-items-center gap-2 px-3 py-1.5 shadow-sm fw-bold border-0"
-                style={{ background: "#3c0082" }}
+                color="light"
+                size="sm"
+                className="d-flex align-items-center gap-2 px-3 py-2 shadow-sm fw-bold border-0 text-dark"
                 onClick={() => handleDirectLogin()}
                 title={`Direct single-click login as ${displayName} (${displayRole}) for Admin / DevOps`}
               >
-                <FaSignInAlt size={13} /> Login as {displayRole}
+                <FaSignInAlt size={13} className="text-primary" /> Login as {displayRole}
               </Button>
             </div>
           </div>
@@ -2107,98 +2166,41 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       </Card>
 
       {/* Tabbed Pro Setup Form */}
-      <Card className="shadow-sm border mb-4">
-        <CardHeader className="bg-light border-bottom p-0">
-          <Nav tabs className="border-0 px-2 pt-2">
-            <NavItem>
-              <NavLink
-                className={`py-2 px-3 fw-semibold cursor-pointer border-0 rounded-top ${
-                  activeTab === "channels" ? "active bg-white text-primary border-top border-primary border-2" : "text-secondary"
-                }`}
-                style={{ cursor: "pointer" }}
-                onClick={() => setActiveTab("channels")}
-              >
-                <FaSlidersH className="me-1.5" /> 1. Channels &amp; Vendors
-              </NavLink>
-            </NavItem>
-            <NavItem>
-              <NavLink
-                className={`py-2 px-3 fw-semibold cursor-pointer border-0 rounded-top ${
-                  activeTab === "rcs" ? "active bg-white text-primary border-top border-primary border-2" : "text-secondary"
-                }`}
-                style={{ cursor: "pointer" }}
-                onClick={() => setActiveTab("rcs")}
-              >
-                <FaBroadcastTower className="me-1.5" /> 2. RCS Messaging
-              </NavLink>
-            </NavItem>
-            <NavItem>
-              <NavLink
-                className={`py-2 px-3 fw-semibold cursor-pointer border-0 rounded-top ${
-                  activeTab === "whatsapp" ? "active bg-white text-primary border-top border-primary border-2" : "text-secondary"
-                }`}
-                style={{ cursor: "pointer" }}
-                onClick={() => setActiveTab("whatsapp")}
-              >
-                <FaComments className="me-1.5" /> 3. WhatsApp Business
-              </NavLink>
-            </NavItem>
-            <NavItem>
-              <NavLink
-                className={`py-2 px-3 fw-semibold cursor-pointer border-0 rounded-top ${
-                  activeTab === "sms" ? "active bg-white text-primary border-top border-primary border-2" : "text-secondary"
-                }`}
-                style={{ cursor: "pointer" }}
-                onClick={() => setActiveTab("sms")}
-              >
-                <FaPhoneAlt className="me-1.5" /> 4. SMS &amp; DLT Gateway
-              </NavLink>
-            </NavItem>
-            <NavItem>
-              <NavLink
-                className={`py-2 px-3 fw-semibold cursor-pointer border-0 rounded-top ${
-                  activeTab === "voice" ? "active bg-white text-primary border-top border-primary border-2" : "text-secondary"
-                }`}
-                style={{ cursor: "pointer" }}
-                onClick={() => setActiveTab("voice")}
-              >
-                <FaPhoneAlt className="me-1.5" /> 5. Voice &amp; OBD Pulse
-              </NavLink>
-            </NavItem>
-            <NavItem>
-              <NavLink
-                className={`py-2 px-3 fw-semibold cursor-pointer border-0 rounded-top ${
-                  activeTab === "smtp" ? "active bg-white text-primary border-top border-primary border-2" : "text-secondary"
-                }`}
-                style={{ cursor: "pointer" }}
-                onClick={() => setActiveTab("smtp")}
-              >
-                <FaEnvelope className="me-1.5" /> 6. Email SMTP Relay
-              </NavLink>
-            </NavItem>
-            <NavItem>
-              <NavLink
-                className={`py-2 px-3 fw-semibold cursor-pointer border-0 rounded-top ${
-                  activeTab === "telegram" ? "active bg-white text-primary border-top border-primary border-2" : "text-secondary"
-                }`}
-                style={{ cursor: "pointer" }}
-                onClick={() => setActiveTab("telegram")}
-              >
-                <FaTelegramPlane className="me-1.5" /> 7. Telegram Services
-              </NavLink>
-            </NavItem>
-            <NavItem>
-              <NavLink
-                className={`py-2 px-3 fw-semibold cursor-pointer border-0 rounded-top ${
-                  activeTab === "push" ? "active bg-white text-primary border-top border-primary border-2" : "text-secondary"
-                }`}
-                style={{ cursor: "pointer" }}
-                onClick={() => setActiveTab("push")}
-              >
-                <FaBroadcastTower className="me-1.5" /> 8. Push Notifications
-              </NavLink>
-            </NavItem>
-          </Nav>
+      <Card className="comm-setup-card mb-4">
+        <CardHeader className="bg-light adm-tab-card-header comm-tabs-header">
+          <div className="comm-tabs-nav" role="tablist" aria-label="Communication Configuration Channels">
+            {[
+              { id: "channels", label: "1. Channels & Vendors", icon: <FaSlidersH />, channelKey: null, color: "#4f46e5" },
+              { id: "rcs", label: "2. RCS Messaging", icon: <FaBroadcastTower />, channelKey: "rcs", color: "#7950f2" },
+              { id: "whatsapp", label: "3. WhatsApp", icon: <FaWhatsapp />, channelKey: "whatsapp", color: "#16a34a" },
+              { id: "sms", label: "4. SMS & DLT", icon: <FaPhoneAlt />, channelKey: "sms", color: "#0ca678" },
+              { id: "voice", label: "5. Voice & OBD", icon: <FaPhoneAlt />, channelKey: "voice", color: "#fd7e14" },
+              { id: "smtp", label: "6. Email SMTP", icon: <FaEnvelope />, channelKey: "email", color: "#228be6" },
+              { id: "telegram", label: "7. Telegram", icon: <FaTelegramPlane />, channelKey: "telegram", color: "#0088cc" },
+              { id: "push", label: "8. Push Alerts", icon: <FaBroadcastTower />, channelKey: "push", color: "#e64980" },
+            ].map((tab) => {
+              const isTabActive = activeTab === tab.id;
+              const isChannelEnabled = tab.channelKey && enabledChannels.includes(tab.channelKey);
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isTabActive}
+                  className={`comm-tab-btn ${isTabActive ? "is-active" : ""}`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  <span className="comm-tab-left">
+                    <span style={{ color: isTabActive ? "#ffffff" : tab.color, display: "inline-flex" }}>
+                      {tab.icon}
+                    </span>
+                    <span className="comm-tab-label">{tab.label}</span>
+                  </span>
+                  {isChannelEnabled && <span className="comm-tab-dot" title="Channel Enabled" />}
+                </button>
+              );
+            })}
+          </div>
         </CardHeader>
 
         <Form onSubmit={handleSubmit}>
@@ -2211,31 +2213,29 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                   <p className="text-muted small mb-3">
                     Check the communication channels authorized for this client or reseller account.
                   </p>
-                  <Row className="g-2 row-cols-2 row-cols-sm-3 row-cols-lg-5">
+                  <Row className="g-2 row-cols-2 row-cols-sm-3 row-cols-lg-4">
                     {AVAILABLE_CHANNELS.map((ch) => {
                       const isChecked = enabledChannels.includes(ch.key);
                       return (
                         <Col key={ch.key}>
                           <div
-                            className={`p-2 border rounded-2 transition-all h-100 ${
-                              isChecked ? "bg-primary bg-opacity-10 border-primary" : "bg-light"
-                            }`}
-                            style={{ cursor: "pointer", minHeight: "64px" }}
+                            className={`comm-channel-tile h-100 ${isChecked ? "is-active" : ""}`}
+                            style={{ minHeight: "68px" }}
                             onClick={() => handleChannelToggle(ch.key)}
                           >
                             <div className="d-flex align-items-center justify-content-between">
-                              <span className="fw-bold d-flex align-items-center gap-1.5" style={{ color: ch.color, fontSize: "12.5px" }}>
-                                <span style={{ fontSize: "13px" }}>{ch.icon}</span> {ch.label}
+                              <span className="fw-bold d-flex align-items-center gap-1.5" style={{ color: ch.color, fontSize: "13px" }}>
+                                <span style={{ fontSize: "14px" }}>{ch.icon}</span> {ch.label}
                               </span>
                               <input
                                 type="checkbox"
                                 className="form-check-input mt-0"
                                 checked={isChecked}
                                 onChange={() => handleChannelToggle(ch.key)}
-                                style={{ width: 15, height: 15, cursor: "pointer" }}
+                                style={{ width: 16, height: 16, cursor: "pointer" }}
                               />
                             </div>
-                            <div className="text-muted text-truncate mt-1" style={{ fontSize: "10.5px", lineHeight: "1.2" }} title={ch.desc}>
+                            <div className="text-muted text-truncate mt-1.5" style={{ fontSize: "11px", lineHeight: "1.25" }} title={ch.desc}>
                               {ch.desc}
                             </div>
                           </div>
@@ -3067,7 +3067,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                   )}
                 </div>
 
-                <div className="pt-3 border-top">
+                <div className="comm-provider-card is-routemobile mt-3">
                   {(() => {
                     const isRmlConnected = Boolean(
                       formData.routemobileJwtAuth ||
@@ -3209,18 +3209,22 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                     </Col>
                     <Col md={12}>
                       <FormGroup className="mb-0">
-                        <div className="d-flex align-items-center justify-content-between mb-1">
+                        <div className="d-flex align-items-center justify-content-between mb-1 flex-wrap gap-2">
                           <Label className="small fw-semibold text-secondary mb-0">
-                            Route Mobile JWTAUTH Token (Bearer API Token)
+                            Route Mobile JWTAUTH Token (Optional — Auto-generated Bearer API Token)
                           </Label>
-                          {(formData.wbsJwtAuth || formData.routemobileJwtAuth || secretsSet.wbsJwtAuth || secretsSet.routemobileJwtAuth) && (
-                            <Badge color="success" pill style={{ fontSize: "10px" }}>✓ Authenticated &amp; Stored</Badge>
+                          {formData.wbsJwtAuth || formData.routemobileJwtAuth || secretsSet.wbsJwtAuth || secretsSet.routemobileJwtAuth ? (
+                            <Badge color="success" pill style={{ fontSize: "10px" }}>✓ Authenticated &amp; Stored in DB</Badge>
+                          ) : (
+                            <Badge color="light" className="text-primary border border-primary border-opacity-25" pill style={{ fontSize: "10px" }}>
+                              Optional · Auto-generated on Connect / Save
+                            </Badge>
                           )}
                         </div>
                         <InputGroup>
                           <Input
                             type={showSecrets.wbsJwtAuth ? "text" : "password"}
-                            placeholder="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9... (Route Mobile JWTAUTH Token)"
+                            placeholder="Optional — leave blank to auto-generate & save via User ID + Password"
                             value={formData.wbsJwtAuth || formData.routemobileJwtAuth || ""}
                             onChange={(e) => {
                               handleInputChange("wbsJwtAuth", e.target.value);
@@ -3248,7 +3252,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                           )}
                         </InputGroup>
                         <small className="text-muted d-block mt-1">
-                          Auto-generated via Route Mobile <code>/auth/v1/login/</code> endpoint. Used for template management and message dispatch.
+                          Optional if <strong>Route Mobile / WBS User ID</strong>, <strong>Password</strong> &amp; <strong>Sender MSISDN</strong> are provided — automatically generated &amp; updated in the database via <code>/auth/v1/login/</code> on Connect or Save.
                         </small>
                       </FormGroup>
                     </Col>
@@ -4703,12 +4707,15 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
           </CardBody>
 
           {/* Sticky Pro Action Toolbar */}
-          <CardFooter className="bg-light py-3 px-4 border-top d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div className="d-flex align-items-center gap-2">
+          <CardFooter className="comm-save-bar py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div className="d-flex align-items-center gap-2 flex-wrap">
               <span className="small text-muted">Configuring for:</span>
               <strong className="text-dark small">{displayName}</strong>
               <Badge color={displayRole === "RESELLER" ? "info" : "primary"} pill>
                 {displayRole}
+              </Badge>
+              <Badge color="success" pill>
+                {enabledChannels.length} Channels Enabled
               </Badge>
             </div>
             <div className="d-flex align-items-center gap-2">
@@ -5656,11 +5663,16 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                 </Col>
                 <Col xs={12}>
                   <FormGroup className="mb-0">
-                    <Label className="small fw-semibold text-dark">JWTAUTH Bearer Token (Route Mobile / WBS)</Label>
+                    <div className="d-flex align-items-center justify-content-between mb-1">
+                      <Label className="small fw-semibold text-dark mb-0">JWTAUTH Bearer Token (Route Mobile / WBS)</Label>
+                      <Badge color="light" className="text-primary border border-primary border-opacity-25" pill style={{ fontSize: "10px" }}>
+                        Optional · Auto-generated
+                      </Badge>
+                    </div>
                     <Input
                       type="textarea"
                       rows={2}
-                      placeholder="eyJ0eXAi... (JWTAUTH Token)"
+                      placeholder="Optional — leave empty to auto-generate from Username & Password on save"
                       value={accountFormData.credentials?.jwtAuth || ""}
                       onChange={(e) =>
                         setAccountFormData({
@@ -5670,6 +5682,9 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                       }
                       className="font-monospace small"
                     />
+                    <small className="text-muted">
+                      Optional when Username, Password, and Sender MSISDN are entered; automatically fetched &amp; stored on DB.
+                    </small>
                   </FormGroup>
                 </Col>
               </>

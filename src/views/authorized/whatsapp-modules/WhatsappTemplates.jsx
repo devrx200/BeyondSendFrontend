@@ -184,6 +184,8 @@ const WhatsappTemplates = () => {
   const [toDate, setToDate] = useState("");
   const [primaryProvider, setPrimaryProvider] = useState("");
   const [primaryConfigId, setPrimaryConfigId] = useState("");
+  const [primaryConfigName, setPrimaryConfigName] = useState("");
+  const [primarySenderNumber, setPrimarySenderNumber] = useState("");
 
   // Backend Pagination State
   const [page, setPage] = useState(1);
@@ -257,6 +259,8 @@ const WhatsappTemplates = () => {
 
       const primaryProv = responseBody?.primaryProvider || "";
       const primaryCfgId = responseBody?.primaryConfigId || "";
+      const primaryCfgName = responseBody?.primaryConfigName || "";
+      const primarySender = responseBody?.primarySenderNumber || "";
       const pagination = responseBody?.pagination;
       const total = res?.total ?? (pagination?.total ?? (Array.isArray(list) ? list.length : 0));
       const tPages = pagination?.totalPages ?? Math.max(1, Math.ceil(total / newLimit));
@@ -265,8 +269,10 @@ const WhatsappTemplates = () => {
       setTotalCount(total);
       setTotalPages(tPages || 1);
       setPage(newPage);
-      if (primaryProv) setPrimaryProvider(primaryProv);
-      if (primaryCfgId) setPrimaryConfigId(primaryCfgId);
+      setPrimaryProvider(primaryProv);
+      setPrimaryConfigId(primaryCfgId);
+      setPrimaryConfigName(primaryCfgName);
+      setPrimarySenderNumber(primarySender);
     } catch (err) {
       console.error("Fetch WhatsApp templates error:", err);
       toast.error(err?.response?.data?.message || err?.message || "Failed to load WhatsApp templates");
@@ -796,9 +802,15 @@ const WhatsappTemplates = () => {
             <div>
               <div className="d-flex align-items-center gap-2 flex-wrap">
                 <h4 className="mb-0 text-white fw-bold wa-banner-title">WhatsApp Templates</h4>
-              <Badge pill color="dark" className="bg-opacity-50 text-white fw-semibold px-2 py-1 wa-banner-badge">
-                {totalCount} Total
-              </Badge>
+                <Badge pill color="dark" className="bg-opacity-50 text-white fw-semibold px-2 py-1 wa-banner-badge">
+                  {totalCount} Total
+                </Badge>
+                {primarySenderNumber && (
+                  <Badge pill color="light" className="text-dark fw-semibold px-2.5 py-1 d-inline-flex align-items-center gap-1">
+                    <FaCheckCircle className="text-success" size={11} />
+                    <span>{primaryConfigName || "WhatsApp Business"} · +{primarySenderNumber}</span>
+                  </Badge>
+                )}
               </div>
               <p className="mb-0 mt-1 text-white-50 small">
                 Create, review, and manage templates for WhatsApp approval.

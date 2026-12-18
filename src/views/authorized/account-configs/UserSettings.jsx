@@ -114,7 +114,10 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
     try {
       const url = effectiveUserId ? `/user-settings/${effectiveUserId}` : "/user-settings";
       const res = await apiClient.get(url);
-      const payload = res?.data?.data || {};
+      const payload =
+        res?.data && (res.data.user || res.data.settings)
+          ? res.data
+          : res?.data?.data || (res?.user ? res : {});
 
       setTimezones(payload.supportedTimezones || []);
       const u = payload.user || null;
@@ -173,7 +176,12 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
       setSearchLoading(true);
       try {
         const res = await apiClient.get(`/user-settings/search-users?search=${encodeURIComponent(userSearchQuery.trim())}`);
-        setUserSearchResults(res?.data?.data || []);
+        const found = Array.isArray(res?.data)
+          ? res.data
+          : Array.isArray(res?.data?.data)
+            ? res.data.data
+            : [];
+        setUserSearchResults(found);
         setShowSearchDropdown(true);
       } catch {
         setUserSearchResults([]);
@@ -209,7 +217,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
         userId: user._id,
         isLocked: !isProfileLocked,
       });
-      toast.success(res?.data?.message || (!isProfileLocked ? "Profile is now LOCKED." : "Profile is now UNLOCKED."));
+      toast.success(res?.message || res?.data?.message || (!isProfileLocked ? "Profile is now LOCKED." : "Profile is now UNLOCKED."));
       await load();
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || "Failed to toggle profile lock status");
@@ -381,7 +389,24 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
         lockOnSubmit: Boolean(lockOnSubmit),
       });
 
-      toast.success(res?.data?.message || (isHindi ? "परिवर्तन सफलतापूर्वक सहेजे गए" : "Changes saved successfully"));
+      toast.success(res?.message || res?.data?.message || (isHindi ? "परिवर्तन सफलतापूर्वक सहेजे गए" : "Changes saved successfully"));
+      if (!effectiveUserId) {
+        try {
+          const existingStored = JSON.parse(sessionStorage.getItem("userData") || "{}");
+          const savedUser = res?.data?.user || {};
+          if (existingStored && typeof existingStored === "object") {
+            sessionStorage.setItem(
+              "userData",
+              JSON.stringify({
+                ...existingStored,
+                fullName: savedUser.fullName || profileForm.fullName || existingStored.fullName,
+                name: savedUser.name || profileForm.fullName || existingStored.name,
+                mobile: savedUser.mobile || profileForm.mobile || existingStored.mobile,
+              })
+            );
+          }
+        } catch {}
+      }
       await load();
       window.dispatchEvent(new Event("user-updated"));
     } catch (err) {
@@ -406,7 +431,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
     try {
       setSaving(true);
       const res = await apiClient.post("/user-settings/reset", { userId: effectiveUserId || undefined });
-      toast.success(res?.data?.message || "Settings reset to defaults");
+      toast.success(res?.message || res?.data?.message || "Settings reset to defaults");
       await load();
     } catch (err) {
       toast.error(err?.message || "Failed to reset settings");
@@ -428,6 +453,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
   return (
     <div className="telecom-module-wrapper">
+      <ToastContainer toasts={toasts} onRemove={toast.remove} />
       {/* ── UNIFIED COMMAND CARD HEADER ── */}
       <Card className="adm-card mb-3">
         <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
