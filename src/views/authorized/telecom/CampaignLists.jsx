@@ -16,6 +16,7 @@ import * as XLSX from "xlsx";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { PageLoader } from "@/components";
+import WhatsappOptInPanel from "@/components/common/WhatsappOptInPanel";
 
 const CampaignLists = () => {
   const { toasts, toast } = useToast();
@@ -82,6 +83,7 @@ const CampaignLists = () => {
     rawText: "",
     parsedData: []
   });
+  const [importOptInReport, setImportOptInReport] = useState(null);
 
   const [directSendForm, setDirectSendForm] = useState({
     channel: "WHATSAPP",
@@ -339,6 +341,7 @@ const CampaignLists = () => {
 
   // ── CSV & Excel Import Handling ──
   const openImportModal = (targetListId = "") => {
+    setImportOptInReport(null);
     setImportForm({
       targetListId: targetListId || (lists.length > 0 ? lists[0]._id : ""),
       newGroupName: "",
@@ -354,14 +357,27 @@ const CampaignLists = () => {
     if (!file) return;
 
     const reader = new FileReader();
-    const isExcel = file.name.endsWith(".xlsx") || file.name.endsWith(".xls");
+    const lowerName = file.name.toLowerCase();
+    const isExcel = lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls");
+    const isJson = lowerName.endsWith(".json");
 
     reader.onload = (evt) => {
       try {
         const data = evt.target.result;
         let rows = [];
 
-        if (isExcel) {
+        if (isJson) {
+          const parsed = JSON.parse(String(data || ""));
+          rows = Array.isArray(parsed)
+            ? parsed
+            : Array.isArray(parsed?.contacts)
+              ? parsed.contacts
+              : Array.isArray(parsed?.recipients)
+                ? parsed.recipients
+                : Array.isArray(parsed?.numbers)
+                  ? parsed.numbers
+                  : [];
+        } else if (isExcel) {
           const workbook = XLSX.read(data, { type: "binary" });
           const firstSheet = workbook.SheetNames[0];
           rows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet]);
@@ -374,9 +390,13 @@ const CampaignLists = () => {
         }
 
         const normalized = rows.map(r => {
-          const name = r.Name || r.name || r["Full Name"] || [r["First Name"], r["Last Name"]].filter(Boolean).join(" ") || "";
-          const mobile = String(r["Mobile Number"] || r.Mobile || r.mobile || r.Phone || r.phone || "").trim();
-          const whatsapp = String(r["WhatsApp Number"] || r.WhatsApp || r.whatsapp || mobile).trim();
+          if (typeof r === "string" || typeof r === "number") {
+            const mobile = String(r).trim();
+            return { name: "", mobileNumber: mobile, phone: mobile, whatsappNumber: mobile, email: "", company: "", tags: "" };
+          }
+          const name = r.Name || r.name || r.fullName || r["Full Name"] || [r["First Name"], r["Last Name"]].filter(Boolean).join(" ") || "";
+          const mobile = String(r["Mobile Number"] || r.Mobile || r.mobile || r.mobileNumber || r.Phone || r.phone || r.number || r.to || "").trim();
+          const whatsapp = String(r["WhatsApp Number"] || r.WhatsApp || r.whatsapp || r.whatsappNumber || mobile).trim();
           const email = String(r.Email || r.email || "").trim();
           const company = String(r.Company || r.company || "").trim();
           const tags = String(r.Tags || r.tags || "").trim();
@@ -388,10 +408,10 @@ const CampaignLists = () => {
           parsedData: normalized
         }));
 
-        toast.info(`Parsed ${normalized.length} contacts from file. Ready to import.`);
+        toast.info(`Parsed ${normalized.length} contacts from file. Checking opt-in status...`);
       } catch (err) {
         console.error("Parse file error:", err);
-        toast.error("Failed to parse file. Please verify CSV or Excel format.");
+        toast.error("Failed to parse file. Supported formats: CSV, Excel (.xlsx/.xls), and JSON.");
       }
     };
 
@@ -403,24 +423,64 @@ const CampaignLists = () => {
   };
 
   const handleParseRawText = () => {
-    if (!importForm.rawText.trim()) {
-      toast.warning("Please enter CSV data");
+    const trimmed = importForm.rawText.trim();
+    if (!trimmed) {
+      toast.warning("Please enter CSV, JSON, or mobile numbers");
       return;
     }
-    const lines = importForm.rawText.split("\n").filter(l => l.trim().length > 0);
-    const parsed = lines.map(line => {
-      const parts = line.split(",").map(p => p.trim());
-      return {
-        name: parts[0] || "",
-        mobileNumber: parts[1] || "",
-        whatsappNumber: parts[2] || parts[1] || "",
-        email: parts[3] || "",
-        company: parts[4] || ""
-      };
-    }).filter(c => c.mobileNumber || c.email);
+    let parsed = [];
+    if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+      try {
+        const json = JSON.parse(trimmed);
+        const rows = Array.isArray(json)
+          ? json
+          : Array.isArray(json?.contacts)
+            ? json.contacts
+            : Array.isArray(json?.recipients)
+              ? json.recipients
+              : Array.isArray(json?.numbers)
+                ? json.numbers
+                : [];
+        parsed = rows.map(r => {
+          if (typeof r === "string" || typeof r === "number") {
+            const mobile = String(r).trim();
+            return { name: "", mobileNumber: mobile, phone: mobile, whatsappNumber: mobile, email: "", company: "" };
+          }
+          const mobile = String(r.mobileNumber || r.phone || r.whatsappNumber || r.mobile || r.number || r.to || "").trim();
+          return {
+            name: String(r.fullName || r.name || "").trim(),
+            mobileNumber: mobile,
+            phone: mobile,
+            whatsappNumber: String(r.whatsappNumber || r.whatsapp || mobile).trim(),
+            email: String(r.email || "").trim(),
+            company: String(r.company || "").trim(),
+          };
+        }).filter(c => c.mobileNumber || c.whatsappNumber || c.email);
+      } catch {
+        toast.error("Invalid JSON syntax. Please check your JSON format.");
+        return;
+      }
+    } else {
+      const lines = trimmed.split("\n").filter(l => l.trim().length > 0);
+      parsed = lines.map(line => {
+        const parts = line.split(",").map(p => p.trim());
+        // If single numeric column pasted (e.g. phone numbers list), map it to mobileNumber
+        if (parts.length === 1 && /\d{8,15}/.test(parts[0].replace(/\D/g, ""))) {
+          return { name: "", mobileNumber: parts[0], phone: parts[0], whatsappNumber: parts[0], email: "", company: "" };
+        }
+        return {
+          name: parts[0] || "",
+          mobileNumber: parts[1] || "",
+          phone: parts[1] || "",
+          whatsappNumber: parts[2] || parts[1] || "",
+          email: parts[3] || "",
+          company: parts[4] || ""
+        };
+      }).filter(c => c.mobileNumber || c.whatsappNumber || c.email);
+    }
 
     setImportForm(prev => ({ ...prev, parsedData: parsed }));
-    toast.info(`Extracted ${parsed.length} contacts from pasted text.`);
+    toast.info(`Extracted ${parsed.length} contacts. Checking opt-in status...`);
   };
 
   const handleExecuteImport = async () => {
@@ -1230,6 +1290,13 @@ const CampaignLists = () => {
                     required
                   />
                   <small className="text-muted">Active WhatsApp Business or Personal number</small>
+                  <WhatsappOptInPanel
+                    mode="single"
+                    phone={contactForm.sameAsMobile ? contactForm.mobileNumber : contactForm.whatsappNumber}
+                    contactName={contactForm.name}
+                    autoCheck={addContactModal}
+                    toast={toast}
+                  />
                 </FormGroup>
               </Col>
 
@@ -1436,13 +1503,13 @@ const CampaignLists = () => {
       ══════════════════════════════════════════════════════════ */}
       <Modal isOpen={importModal} toggle={() => setImportModal(false)} centered size="lg">
         <ModalHeader toggle={() => setImportModal(false)} className="bg-dark text-white">
-          <FaFileImport className="me-2 text-info" /> Batch Import Contacts (CSV & Excel)
+          <FaFileImport className="me-2 text-info" /> Batch Import Contacts (CSV, Excel & JSON)
         </ModalHeader>
         <ModalBody className="p-4 bg-light">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <div>
               <h6 className="fw-bold text-dark mb-0">Upload or Paste Contact File</h6>
-              <small className="text-muted">Supports .csv, .xlsx, .xls with auto-header detection</small>
+              <small className="text-muted">Supports .csv, .xlsx, .xls, .json with auto opt-in check</small>
             </div>
             <Button
               color="light"
@@ -1493,7 +1560,7 @@ const CampaignLists = () => {
             <p className="text-muted small mb-3">Columns: Name, Mobile Number, WhatsApp Number, Email, Company, Tags</p>
             <input
               type="file"
-              accept=".csv, .xlsx, .xls"
+              accept=".csv, .xlsx, .xls, .json, application/json"
               onChange={handleFileUpload}
               className="d-none"
               id="csvFileInput"
@@ -1505,11 +1572,11 @@ const CampaignLists = () => {
 
           {/* PASTE OPTION */}
           <FormGroup>
-            <Label className="fw-bold small text-dark">Or Paste CSV Text (One subscriber per line)</Label>
+            <Label className="fw-bold small text-dark">Or Paste CSV, JSON, or Mobile Numbers</Label>
             <Input
               type="textarea"
               rows={4}
-              placeholder={"Name, Mobile, WhatsApp, Email, Company\nJohn Doe, 9876543210, 9876543210, john@example.com, Acme\nJane Smith, 9876500000, 9876500000, jane@example.com, Tech"}
+              placeholder={"CSV: John Doe, 9876543210, 9876543210, john@example.com, Acme\nJSON: [{\"name\":\"John\",\"phone\":\"919876543210\"}]\nOr one mobile number per line"}
               value={importForm.rawText}
               onChange={(e) => setImportForm({ ...importForm, rawText: e.target.value })}
               className="font-monospace"
@@ -1522,48 +1589,60 @@ const CampaignLists = () => {
             </div>
           </FormGroup>
 
-          {/* PREVIEW STATUS */}
+          {/* PREVIEW STATUS & UNIFIED OPT-IN REPORT */}
           {importForm.parsedData.length > 0 && (
-            <div className="p-3 bg-white rounded-3 border">
-              <div className="d-flex justify-content-between align-items-center mb-2">
-                <span className="fw-bold text-success small">
-                  <FaCheck size={12} className="me-1" />
-                  {importForm.parsedData.length} Valid Contacts Extracted & Ready
-                </span>
-                <Badge color="primary">{importForm.parsedData.length} records</Badge>
-              </div>
-              <div className="table-responsive" style={{ maxHeight: "150px", overflowY: "auto" }}>
-                <Table size="sm" className="mb-0 small">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Name</th>
-                      <th>Mobile</th>
-                      <th>WhatsApp</th>
-                      <th>Email</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {importForm.parsedData.slice(0, 5).map((row, rIdx) => (
-                      <tr key={rIdx}>
-                        <td>{rIdx + 1}</td>
-                        <td>{row.name}</td>
-                        <td className="font-monospace">{row.mobileNumber}</td>
-                        <td className="font-monospace">{row.whatsappNumber}</td>
-                        <td>{row.email}</td>
-                      </tr>
-                    ))}
-                    {importForm.parsedData.length > 5 && (
+            <>
+              <div className="p-3 bg-white rounded-3 border">
+                <div className="d-flex justify-content-between align-items-center mb-2">
+                  <span className="fw-bold text-success small">
+                    <FaCheck size={12} className="me-1" />
+                    {importForm.parsedData.length} Contacts Extracted & Ready
+                  </span>
+                  <Badge color="primary">{importForm.parsedData.length} records</Badge>
+                </div>
+                <div className="table-responsive" style={{ maxHeight: "140px", overflowY: "auto" }}>
+                  <Table size="sm" className="mb-0 small">
+                    <thead>
                       <tr>
-                        <td colSpan="5" className="text-center text-muted fst-italic">
-                          ... and {importForm.parsedData.length - 5} more records
-                        </td>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Mobile</th>
+                        <th>WhatsApp</th>
+                        <th>Email</th>
                       </tr>
-                    )}
-                  </tbody>
-                </Table>
+                    </thead>
+                    <tbody>
+                      {importForm.parsedData.slice(0, 5).map((row, rIdx) => (
+                        <tr key={rIdx}>
+                          <td>{rIdx + 1}</td>
+                          <td>{row.name}</td>
+                          <td className="font-monospace">{row.mobileNumber}</td>
+                          <td className="font-monospace">{row.whatsappNumber}</td>
+                          <td>{row.email}</td>
+                        </tr>
+                      ))}
+                      {importForm.parsedData.length > 5 && (
+                        <tr>
+                          <td colSpan="5" className="text-center text-muted fst-italic">
+                            ... and {importForm.parsedData.length - 5} more records
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </Table>
+                </div>
               </div>
-            </div>
+              <WhatsappOptInPanel
+                mode="bulk"
+                payload={{ contacts: importForm.parsedData }}
+                hasInput={importForm.parsedData.length > 0}
+                autoCheck={importModal}
+                autoCheckKey={`IMPORT_${importForm.parsedData.length}_${importForm.parsedData[0]?.whatsappNumber || ""}_${importForm.parsedData[importForm.parsedData.length - 1]?.whatsappNumber || ""}`}
+                toast={toast}
+                onReportChange={setImportOptInReport}
+                compact
+              />
+            </>
           )}
         </ModalBody>
         <ModalFooter className="bg-white">
@@ -1576,7 +1655,13 @@ const CampaignLists = () => {
             disabled={importForm.parsedData.length === 0 || btnLoading}
             onClick={handleExecuteImport}
           >
-            {btnLoading ? <Spinner size="sm" /> : `Import ${importForm.parsedData.length} Contacts`}
+            {btnLoading ? (
+              <Spinner size="sm" />
+            ) : importOptInReport?.summary ? (
+              `Import ${importForm.parsedData.length} Contacts (${importOptInReport.summary.optedIn} Opted-in)`
+            ) : (
+              `Import ${importForm.parsedData.length} Contacts`
+            )}
           </Button>
         </ModalFooter>
       </Modal>

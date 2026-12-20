@@ -33,6 +33,7 @@ import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { jwtDecode } from "jwt-decode";
 import apiClient, { BASE_HOST } from "@apiService";
+import { CREDIT_KEYS, getWalletCredit } from "@/views/authorized/account-configs/creditConstants";
 
 const AuthorizedHeader = ({ toggleSidebar }) => {
 
@@ -63,33 +64,10 @@ const AuthorizedHeader = ({ toggleSidebar }) => {
       const data = res?.data?.data || res?.data || res || {};
       const balances = data?.myWallet || data?.balances || data;
       if (balances && typeof balances === "object") {
-        const keys = [
-          "emailCredits",
-          "smsCredits",
-          "voiceCredits",
-          "whatsappCredits",
-          "whatsappPromoCredits",
-          "rcsCredits",
-          "pushCredits"
-        ];
-        let sum = 0;
-        keys.forEach((k) => {
-          const val = balances[k];
-          if (typeof val === "number") {
-            sum += val;
-          } else if (val && typeof val === "object") {
-            Object.values(val).forEach((subVal) => {
-              if (typeof subVal === "number") sum += subVal;
-            });
-          }
-        });
-        if (sum === 0) {
-          Object.keys(balances).forEach((k) => {
-            if (typeof balances[k] === "number" && k.endsWith("_credits")) {
-              sum += balances[k];
-            }
-          });
-        }
+        // Always sum canonical CREDIT_KEYS once — nested channel objects contain
+        // duplicate alias keys (e.g. whatsapp_utility_credits + utility) which
+        // previously caused exact 2x double-counting in the header balance.
+        const sum = CREDIT_KEYS.reduce((acc, key) => acc + getWalletCredit(balances, key), 0);
         setWalletTotal(sum);
       }
     } catch {

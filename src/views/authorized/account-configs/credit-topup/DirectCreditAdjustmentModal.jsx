@@ -178,6 +178,12 @@ const DirectCreditAdjustmentModal = ({
                   <Badge color="light" className="border text-dark">
                     Email: {getChannelTotal(selectedAccount, "EMAIL").toLocaleString()}
                   </Badge>
+                  <Badge color="light" className="border text-dark">
+                    Push: {getChannelTotal(selectedAccount, "PUSH").toLocaleString()}
+                  </Badge>
+                  <Badge color="light" className="border text-dark">
+                    Telegram: {getChannelTotal(selectedAccount, "TELEGRAM").toLocaleString()}
+                  </Badge>
                   <Badge color="dark" className="ms-auto fw-bold">
                     Total: {getChannelTotal(selectedAccount, "ALL").toLocaleString()} credits
                   </Badge>
@@ -311,7 +317,7 @@ const DirectCreditAdjustmentModal = ({
                 className="py-0 px-2 fw-semibold"
                 onClick={() => setModalChannel("ALL")}
               >
-                All Channels (20)
+                All Channels ({CREDIT_KEYS.length})
               </Button>
               {CHANNELS_LIST.filter((c) => c.id !== "ALL").map((c) => {
                 const count = (CHANNEL_CATEGORIES_BY_CHANNEL[c.id] || []).length;

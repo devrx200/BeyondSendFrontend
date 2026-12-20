@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { Table, Button, Badge, ButtonGroup, Input } from "reactstrap";
 import { FaPlus, FaMinus, FaHistory, FaTag, FaUserTie, FaUser } from "react-icons/fa";
+import { CHANNEL_CATEGORIES_BY_CHANNEL, getWalletCredit } from "../creditConstants";
 
 const ResellersDirectoryTab = ({
   users = [],
@@ -90,11 +91,13 @@ const ResellersDirectoryTab = ({
               <th>Role</th>
               <th>Parent Client Details</th>
               <th>Pricing Plan</th>
-              <th className="text-end">SMS (6 routes)</th>
-              <th className="text-end">WhatsApp (5 routes)</th>
-              <th className="text-end">RCS (3 routes)</th>
-              <th className="text-end">Voice (4 pulses)</th>
-              <th className="text-end">Email (2 routes)</th>
+              <th className="text-end">SMS ({CHANNEL_CATEGORIES_BY_CHANNEL.SMS.length})</th>
+              <th className="text-end">WhatsApp ({CHANNEL_CATEGORIES_BY_CHANNEL.WHATSAPP.length})</th>
+              <th className="text-end">RCS ({CHANNEL_CATEGORIES_BY_CHANNEL.RCS.length})</th>
+              <th className="text-end">Voice ({CHANNEL_CATEGORIES_BY_CHANNEL.VOICE.length})</th>
+              <th className="text-end">Email ({CHANNEL_CATEGORIES_BY_CHANNEL.EMAIL.length})</th>
+              <th className="text-end">Push ({CHANNEL_CATEGORIES_BY_CHANNEL.PUSH.length})</th>
+              <th className="text-end">Telegram ({CHANNEL_CATEGORIES_BY_CHANNEL.TELEGRAM.length})</th>
               <th className="text-end fw-bold">Total Credits</th>
               <th className="text-center">Actions</th>
             </tr>
@@ -102,44 +105,26 @@ const ResellersDirectoryTab = ({
           <tbody>
             {filteredUsers.length === 0 ? (
               <tr>
-                <td colSpan={11} className="text-center text-muted py-4">
+                <td colSpan={13} className="text-center text-muted py-4">
                   No accounts found matching your query.
                 </td>
               </tr>
             ) : (
               filteredUsers.map((u) => {
                 const w = u.creditWallet || u.myWallet || {};
-                const smsTotal =
-                  (w.sms_otp_credits || 0) +
-                  (w.sms_implicit_credits || 0) +
-                  (w.sms_explicit_credits || 0) +
-                  (w.sms_promotional_credits || 0) +
-                  (w.sms_international_credits || 0) +
-                  (w.sms_dLT_scrubbing_credits || 0);
-
-                const waTotal =
-                  (w.whatsapp_authentication_credits || 0) +
-                  (w.whatsapp_auth_international_credits || 0) +
-                  (w.whatsapp_utility_credits || 0) +
-                  (w.whatsapp_marketing_credits || 0) +
-                  (w.whatsapp_service_credits || 0);
-
-                const rcsTotal =
-                  (w.rcs_otp_credits || 0) +
-                  (w.rcs_service_credits || 0) +
-                  (w.rcs_marketing_credits || 0);
-
-                const voiceTotal =
-                  (w.voice_15s_credits || 0) +
-                  (w.voice_30s_credits || 0) +
-                  (w.voice_60s_credits || 0) +
-                  (w.voice_dtmf_interactive_credits || 0);
-
-                const emailTotal =
-                  (w.email_transactional_credits || 0) +
-                  (w.email_marketing_credits || 0);
-
-                const userTotal = smsTotal + waTotal + rcsTotal + voiceTotal + emailTotal;
+                const sumChannel = (ch) =>
+                  (CHANNEL_CATEGORIES_BY_CHANNEL[ch] || []).reduce(
+                    (s, key) => s + getWalletCredit(w, key),
+                    0
+                  );
+                const smsTotal = sumChannel("SMS");
+                const waTotal = sumChannel("WHATSAPP");
+                const rcsTotal = sumChannel("RCS");
+                const voiceTotal = sumChannel("VOICE");
+                const emailTotal = sumChannel("EMAIL");
+                const pushTotal = sumChannel("PUSH");
+                const tgTotal = sumChannel("TELEGRAM");
+                const userTotal = smsTotal + waTotal + rcsTotal + voiceTotal + emailTotal + pushTotal + tgTotal;
 
                 return (
                   <tr key={u._id} className={u._id === selectedUserId ? "table-active" : ""}>
@@ -219,6 +204,12 @@ const ResellersDirectoryTab = ({
                     </td>
                     <td className="text-end fw-semibold text-warning">{voiceTotal.toLocaleString()}</td>
                     <td className="text-end fw-semibold text-info">{emailTotal.toLocaleString()}</td>
+                    <td className="text-end fw-semibold" style={{ color: "#f59f00" }}>
+                      {pushTotal.toLocaleString()}
+                    </td>
+                    <td className="text-end fw-semibold" style={{ color: "#0088cc" }}>
+                      {tgTotal.toLocaleString()}
+                    </td>
                     <td className="text-end fw-bold text-dark">{userTotal.toLocaleString()}</td>
                     <td className="text-center text-nowrap">
                       {isAdminOrDevops && (

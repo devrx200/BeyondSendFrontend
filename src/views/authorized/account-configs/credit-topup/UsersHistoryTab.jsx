@@ -17,8 +17,8 @@ const UsersHistoryTab = ({
 }) => {
   return (
     <>
-      <Row className="g-2 mb-3">
-        <Col md={4}>
+      <Row className="g-2 mb-3 align-items-center">
+        <Col xs={12} sm={6} lg={4}>
           <InputGroup size="sm">
             <Input
               placeholder="Search payment reference or remarks…"
@@ -26,13 +26,13 @@ const UsersHistoryTab = ({
               onChange={(e) => setHistorySearch(e.target.value)}
             />
             {historySearch && (
-              <Button color="light" onClick={() => setHistorySearch("")}>
+              <Button color="light" className="border" onClick={() => setHistorySearch("")}>
                 ✕
               </Button>
             )}
           </InputGroup>
         </Col>
-        <Col md={2}>
+        <Col xs={12} sm={6} lg={2}>
           <Input
             type="select"
             size="sm"
@@ -47,7 +47,7 @@ const UsersHistoryTab = ({
             <option value="adjustment">Adjustments</option>
           </Input>
         </Col>
-        <Col md={3}>
+        <Col xs={12} sm={6} lg={3}>
           <Input
             type="select"
             size="sm"
@@ -62,21 +62,23 @@ const UsersHistoryTab = ({
             ))}
           </Input>
         </Col>
-        <Col md={3} className="d-flex align-items-center justify-content-end gap-2">
+        <Col xs={12} sm={6} lg={3} className="d-flex align-items-center justify-content-sm-end gap-2 flex-wrap">
           <Button
             color="light"
             size="sm"
+            className="border"
             onClick={() => onPageChange(historyMeta.page - 1)}
             disabled={historyMeta.page <= 1}
           >
             Prev
           </Button>
           <span className="small text-muted text-nowrap">
-            Page {historyMeta.page} / {historyMeta.totalPages || 1} ({historyMeta.totalRecords} txns)
+            Page {historyMeta.page} / {historyMeta.totalPages || 1} ({historyMeta.totalRecords})
           </span>
           <Button
             color="light"
             size="sm"
+            className="border"
             onClick={() => onPageChange(historyMeta.page + 1)}
             disabled={historyMeta.page >= historyMeta.totalPages}
           >
@@ -136,7 +138,7 @@ const UsersHistoryTab = ({
                         <Badge color="info" pill>Refund</Badge>
                       )}
                       {row.creditType === "usage" && (
-                        <Badge color="warning" pill>Usage</Badge>
+                        <Badge color="warning" className="text-dark" pill>Usage</Badge>
                       )}
                       {!["topup", "deduct", "refund", "usage"].includes(row.creditType) && (
                         <Badge color="secondary" pill>{row.creditType}</Badge>

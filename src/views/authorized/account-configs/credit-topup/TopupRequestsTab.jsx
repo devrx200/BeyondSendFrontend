@@ -117,7 +117,7 @@ const TopupRequestsTab = ({
                   </td>
                   <td>
                     {r.status === "PENDING" && (
-                      <Badge color="warning" pill className="d-inline-flex align-items-center gap-1">
+                      <Badge color="warning" className="text-dark d-inline-flex align-items-center gap-1" pill>
                         <FaHourglassHalf /> Pending
                       </Badge>
                     )}

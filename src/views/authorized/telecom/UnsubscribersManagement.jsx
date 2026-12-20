@@ -156,9 +156,25 @@ const UnsubscribersManagement = () => {
                   />
                 </InputGroup>
               </Col>
-              <Col xs={12} md={7} className="d-flex justify-content-md-end gap-2 flex-wrap">
+              <Col xs={12} sm={6} md={3}>
+                <Input
+                  type="select"
+                  size="sm"
+                  className="bg-white"
+                  value={channelFilter}
+                  onChange={(e) => setChannelFilter(e.target.value)}
+                >
+                  <option value="ALL">All Channels</option>
+                  <option value="WHATSAPP">WhatsApp</option>
+                  <option value="SMS">SMS</option>
+                  <option value="RCS">RCS</option>
+                  <option value="VOICE">Voice</option>
+                  <option value="EMAIL">Email</option>
+                </Input>
+              </Col>
+              <Col xs={12} sm={6} md={4} className="d-flex justify-content-sm-end gap-2 flex-wrap">
                 <Badge color="danger" className="py-1.5 px-2.5 rounded-pill shadow-xs">
-                  Total Suppressed: {unsubs.length}
+                  Showing {filtered.length} / {unsubs.length} Suppressed
                 </Badge>
               </Col>
             </Row>

@@ -17,6 +17,11 @@ import apiClient, { BASE_HOST, getApiResponseData } from "@apiService";
 import { useToast, ToastContainer, wpSwal, Swal } from "../../../utilities/WPToast";
 import { isAdminOrDevOps } from "../../../utilities/authRole";
 import { PageLoader } from "@/components";
+import {
+  WhatsappCarouselBuilder,
+  WhatsappCarouselPreview,
+  createEmptyCarouselCard,
+} from "@/components/common/WhatsappCarouselBuilder";
 
 /* ─────────────────────────────────────────────────────────────
  * Supported Meta WhatsApp template languages
@@ -203,11 +208,14 @@ const WhatsappTemplates = () => {
   const [mediaLibraryFiles, setMediaLibraryFiles] = useState([]);
   const [mediaLibraryLoading, setMediaLibraryLoading] = useState(false);
   const [headerFileUploading, setHeaderFileUploading] = useState(false);
+  const [mediaTargetCardIdx, setMediaTargetCardIdx] = useState(null);
+  const [uploadingCardIdx, setUploadingCardIdx] = useState(-1);
 
   // Form State
   const initialForm = {
     name: "",
     category: "MARKETING",
+    templateType: "STANDARD",
     channelCategoryCode: "WA_MARKETING",
     language: "en_US",
     provider: "",
@@ -218,6 +226,25 @@ const WhatsappTemplates = () => {
     body: "",
     footer: "",
     buttons: [],
+    carouselCards: [
+      createEmptyCarouselCard("IMAGE"),
+      createEmptyCarouselCard("IMAGE"),
+    ],
+    // Authentication (OTP) options
+    otpType: "COPY_CODE",
+    addSecurityRecommendation: true,
+    codeExpirationMinutes: 5,
+    messageSendTtlSeconds: 60,
+    packageName: "",
+    signatureHash: "",
+    otpButtonText: "Copy Code",
+    autofillText: "Autofill",
+    // Limited-Time Offer options
+    limitedTimeOffer: {
+      enabled: false,
+      text: "",
+      hasExpiration: true,
+    },
     status: "DRAFT"
   };
 
@@ -304,7 +331,8 @@ const WhatsappTemplates = () => {
     }
   };
 
-  const openMediaLibrary = () => {
+  const openMediaLibrary = (cardIdx = null) => {
+    setMediaTargetCardIdx(cardIdx);
     setMediaLibraryOpen(true);
     fetchMediaLibrary();
   };
@@ -319,8 +347,56 @@ const WhatsappTemplates = () => {
   const selectLibraryMedia = (file) => {
     const url = toAbsoluteMediaUrl(file?.filePath);
     if (!url) return;
-    setForm((previous) => ({ ...previous, mediaUrl: url }));
+    if (mediaTargetCardIdx !== null && mediaTargetCardIdx >= 0) {
+      setForm((previous) => ({
+        ...previous,
+        carouselCards: (previous.carouselCards || []).map((card, i) =>
+          i === mediaTargetCardIdx ? { ...card, mediaUrl: url } : card
+        ),
+      }));
+    } else {
+      setForm((previous) => ({ ...previous, mediaUrl: url }));
+    }
+    setMediaTargetCardIdx(null);
     setMediaLibraryOpen(false);
+  };
+
+  const uploadCarouselCardMedia = async (event, cardIdx, headerType) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const expectedType = String(headerType || "IMAGE").toUpperCase();
+    const extension = file.name.split(".").pop()?.toLowerCase();
+    const allowed =
+      (expectedType === "IMAGE" && ["jpg", "jpeg", "png", "gif", "webp"].includes(extension)) ||
+      (expectedType === "VIDEO" && ["mp4", "mov", "webm", "3gp"].includes(extension));
+    if (!allowed) {
+      toast.error(`Select a valid ${expectedType.toLowerCase()} file for Card ${cardIdx + 1}.`);
+      return;
+    }
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("fileName", file.name.replace(/\.[^/.]+$/, ""));
+    setUploadingCardIdx(cardIdx);
+    try {
+      const res = await apiClient.post("/files/upload", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      const uploaded = getApiResponseData(res);
+      const url = toAbsoluteMediaUrl(uploaded?.filePath);
+      if (!url) throw new Error("Uploaded media did not return a usable URL.");
+      setForm((previous) => ({
+        ...previous,
+        carouselCards: (previous.carouselCards || []).map((card, i) =>
+          i === cardIdx ? { ...card, mediaUrl: url } : card
+        ),
+      }));
+      toast.success(`Card ${cardIdx + 1} media uploaded.`);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || "Card media upload failed.");
+    } finally {
+      setUploadingCardIdx(-1);
+    }
   };
 
   const uploadHeaderMedia = async (event) => {
@@ -472,15 +548,62 @@ const WhatsappTemplates = () => {
     }
 
     // Meta Text Header restrictions: no emojis, newlines, or asterisks
-    if (form.headerType === "TEXT" && form.headerContent?.trim()) {
+    if (form.templateType !== "CAROUSEL" && form.headerType === "TEXT" && form.headerContent?.trim()) {
       const hasInvalidHeaderChar = /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F1E6}-\u{1F1FF}\r\n*]/gu.test(form.headerContent);
       checks.push({
         label: "Header Text Format (No emojis or newlines)",
         valid: !hasInvalidHeaderChar,
         critical: true,
         message: hasInvalidHeaderChar
-          ? "Meta rejects emojis (like 🪔) & asterisks in Text Header. Emojis belong in Body."
+          ? "Meta rejects emojis & asterisks in Text Header. Emojis belong in Body."
           : "Header complies with Meta text rules"
+      });
+    }
+
+    // Carousel compliance rules
+    if (form.templateType === "CAROUSEL") {
+      const cards = Array.isArray(form.carouselCards) ? form.carouselCards : [];
+      const countOk = cards.length >= 2 && cards.length <= 10;
+      const mediaOk = cards.every((c) => Boolean(String(c.mediaUrl || "").trim()));
+      const bodyOk = cards.every((c) => c.body?.trim().length > 0 && c.body.length <= 160);
+      checks.push({
+        label: "Carousel Cards Count (2 – 10 cards)",
+        valid: countOk,
+        critical: true,
+        message: `${cards.length}/10 cards configured`
+      });
+      checks.push({
+        label: "Carousel Media & Body (all cards)",
+        valid: mediaOk && bodyOk,
+        critical: true,
+        message: mediaOk && bodyOk
+          ? "Every card has media URL and valid body text (≤160 chars)"
+          : "Every card needs a media URL and body text (max 160 chars)"
+      });
+    }
+
+    // Limited-Time Offer rules
+    if (form.templateType === "LIMITED_TIME_OFFER") {
+      const textLen = String(form.limitedTimeOffer?.text || "").trim().length;
+      checks.push({
+        label: "LTO Offer Text (1 – 16 chars, MARKETING only)",
+        valid: textLen > 0 && textLen <= 16 && form.category === "MARKETING",
+        critical: true,
+        message: textLen > 0 && textLen <= 16 ? `${textLen}/16 chars` : "Required (max 16 chars, MARKETING category)"
+      });
+    }
+
+    // Authentication (OTP) rules
+    if (form.templateType === "AUTHENTICATION" || form.category === "AUTHENTICATION") {
+      const needsAndroid = ["ONE_TAP", "ZERO_TAP"].includes(form.otpType);
+      const androidOk = !needsAndroid || (Boolean(form.packageName?.trim()) && Boolean(form.signatureHash?.trim()));
+      checks.push({
+        label: `OTP Config (${form.otpType})`,
+        valid: androidOk,
+        critical: needsAndroid,
+        message: androidOk
+          ? `Ready (${form.otpType})`
+          : "Package Name and 11-char Signature Hash required"
       });
     }
 
@@ -494,6 +617,7 @@ const WhatsappTemplates = () => {
       setForm({
         name: t.name || "",
         category: t.category || "MARKETING",
+        templateType: t.templateType || (Array.isArray(t.carouselCards) && t.carouselCards.length > 0 ? "CAROUSEL" : t.category === "AUTHENTICATION" ? "AUTHENTICATION" : "STANDARD"),
         channelCategoryCode: t.channelCategoryCode || `WA_${t.category || "MARKETING"}`,
         language: t.language || "en_US",
         provider: isAdminOrDevOps() ? (t.provider || primaryProvider || "") : "",
@@ -513,10 +637,45 @@ const WhatsappTemplates = () => {
           ? t.buttons.map((b) => ({
               type: b.type || "QUICK_REPLY",
               text: b.text || "",
-              value: b.url || b.phoneNumber || b.payload || b.value || "",
-              code: b.code || ""
+              value: b.url || b.phoneNumber || b.payload || b.code || b.value || "",
+              urlExample: Array.isArray(b.example) ? b.example[0] || "" : "",
+              code: b.code || "",
+              flowId: b.flowId || "",
+              flowAction: b.flowAction || "navigate",
+              navigateScreen: b.navigateScreen || "",
             }))
           : [],
+        carouselCards: Array.isArray(t.carouselCards) && t.carouselCards.length >= 2
+          ? t.carouselCards.map((c) => ({
+              headerType: c.headerType || "IMAGE",
+              mediaUrl: c.mediaUrl || "",
+              body: c.body || "",
+              bodyExample: Array.isArray(c.bodyExample) ? c.bodyExample : [],
+              buttons: Array.isArray(c.buttons)
+                ? c.buttons.map((b) => ({
+                    type: b.type || "QUICK_REPLY",
+                    text: b.text || "",
+                    value: b.url || b.phoneNumber || b.payload || b.value || "",
+                    url: b.url || "",
+                    phoneNumber: b.phoneNumber || "",
+                    payload: b.payload || "",
+                  }))
+                : [],
+            }))
+          : [createEmptyCarouselCard("IMAGE"), createEmptyCarouselCard("IMAGE")],
+        otpType: t.otpType || "COPY_CODE",
+        addSecurityRecommendation: t.addSecurityRecommendation !== false,
+        codeExpirationMinutes: t.codeExpirationMinutes || 5,
+        messageSendTtlSeconds: t.messageSendTtlSeconds || 60,
+        packageName: t.packageName || "",
+        signatureHash: t.signatureHash || "",
+        otpButtonText: t.buttons?.[0]?.text || "Copy Code",
+        autofillText: t.buttons?.[0]?.autofillText || "Autofill",
+        limitedTimeOffer: {
+          enabled: t.limitedTimeOffer?.enabled === true,
+          text: t.limitedTimeOffer?.text || "",
+          hasExpiration: t.limitedTimeOffer?.hasExpiration !== false,
+        },
         status: t.status || "UNKNOWN"
       });
       const templateVariables = Array.from(
@@ -577,7 +736,7 @@ const WhatsappTemplates = () => {
       return;
     }
 
-    if (submitType !== "DRAFT") {
+    if (submitType !== "DRAFT" && form.templateType !== "AUTHENTICATION") {
       const missingExamples = detectedVariables.filter(
         (num) => !String(sampleVariables[num] || "").trim()
       );
@@ -586,14 +745,16 @@ const WhatsappTemplates = () => {
         return;
       }
 
-      const incompleteButtons = form.buttons.some((button) => {
-        if (!String(button.text || "").trim()) return true;
-        return ["URL", "PHONE_NUMBER", "COPY_CODE"].includes(button.type) &&
-          !String(button.value || "").trim();
-      });
-      if (incompleteButtons) {
-        toast.warning("Complete each action button label and required value before submitting.");
-        return;
+      if (form.templateType !== "CAROUSEL") {
+        const incompleteButtons = form.buttons.some((button) => {
+          if (!String(button.text || "").trim()) return true;
+          return ["URL", "PHONE_NUMBER", "COPY_CODE"].includes(button.type) &&
+            !String(button.value || "").trim();
+        });
+        if (incompleteButtons) {
+          toast.warning("Complete each action button label and required value before submitting.");
+          return;
+        }
       }
     }
 
@@ -612,15 +773,53 @@ const WhatsappTemplates = () => {
     try {
       setBtnLoading(true);
 
-      const normalizedButtons = (form.buttons || []).map((b) => ({
-        type: b.type || "QUICK_REPLY",
-        text: b.text || "",
-        url: b.type === "URL" ? b.value || b.url || "" : "",
-        phoneNumber: b.type === "PHONE_NUMBER" ? b.value || b.phoneNumber || "" : "",
-        payload: b.type === "QUICK_REPLY" ? b.value || b.payload || b.text || "" : "",
-        code: b.type === "COPY_CODE" ? b.code || b.value || "" : "",
-        value: b.value || ""
-      }));
+      const isAuth = form.templateType === "AUTHENTICATION" || form.category === "AUTHENTICATION";
+      const isCarousel = form.templateType === "CAROUSEL";
+      const isLto = form.templateType === "LIMITED_TIME_OFFER";
+
+      const normalizedButtons = isAuth
+        ? [
+            {
+              type: "OTP",
+              otpType: form.otpType || "COPY_CODE",
+              text: form.otpButtonText || "Copy Code",
+              autofillText: form.autofillText || "Autofill",
+              packageName: form.packageName || "",
+              signatureHash: form.signatureHash || "",
+            },
+          ]
+        : (form.buttons || []).map((b) => ({
+            type: b.type || "QUICK_REPLY",
+            text: b.text || "",
+            url: b.type === "URL" ? b.value || b.url || "" : "",
+            example: b.type === "URL" && b.urlExample ? [b.urlExample] : [],
+            phoneNumber: b.type === "PHONE_NUMBER" ? b.value || b.phoneNumber || "" : "",
+            payload: b.type === "QUICK_REPLY" ? b.value || b.payload || b.text || "" : "",
+            code: b.type === "COPY_CODE" ? b.code || b.value || "" : "",
+            flowId: b.type === "FLOW" ? b.flowId || "" : "",
+            flowAction: b.type === "FLOW" ? b.flowAction || "navigate" : "",
+            navigateScreen: b.type === "FLOW" ? b.navigateScreen || "" : "",
+            value: b.value || ""
+          }));
+
+      const normalizedCarouselCards = isCarousel
+        ? (form.carouselCards || []).map((card, idx) => ({
+            cardIndex: idx,
+            headerType: card.headerType || "IMAGE",
+            mediaUrl: card.mediaUrl || "",
+            body: card.body || "",
+            bodyExample: Array.isArray(card.bodyExample) ? card.bodyExample : [],
+            buttons: (card.buttons || []).map((b) => ({
+              type: b.type || "QUICK_REPLY",
+              text: b.text || "",
+              url: b.type === "URL" ? b.value || b.url || "" : "",
+              example: b.type === "URL" && (b.urlExample || b.example?.[0]) ? [b.urlExample || b.example[0]] : [],
+              phoneNumber: b.type === "PHONE_NUMBER" ? b.value || b.phoneNumber || "" : "",
+              payload: b.type === "QUICK_REPLY" ? b.value || b.payload || b.text || "" : "",
+              value: b.value || "",
+            })),
+          }))
+        : [];
 
       // Extract sample variables list for bodyExample
       const hasCompleteExamples = detectedVariables.every(
@@ -633,21 +832,37 @@ const WhatsappTemplates = () => {
       const payload = {
         ...form,
         name: form.name.trim(),
+        templateType: form.templateType || "STANDARD",
+        templateSubCategory: form.templateType === "ORDER_DETAILS" ? "ORDER_DETAILS" : "",
         provider: isAdminOrDevOps() ? (primaryProvider || form.provider || undefined) : undefined,
         configId: isAdminOrDevOps() ? (primaryConfigId || "") : "",
         providerTemplateId: (form.wabaTemplateId || "").trim(),
         wabaTemplateId: (form.wabaTemplateId || "").trim(),
-        headerType: form.headerType,
-        headerText: form.headerContent,
-        headerContent: form.headerContent,
-        mediaUrl: form.mediaUrl,
-        header: {
-          type: form.headerType,
-          text: form.headerContent,
-          mediaUrl: form.mediaUrl
+        headerType: isCarousel ? "NONE" : form.headerType,
+        headerText: isCarousel ? "" : form.headerContent,
+        headerContent: isCarousel ? "" : form.headerContent,
+        mediaUrl: isCarousel ? "" : form.mediaUrl,
+        header: isCarousel
+          ? { type: "NONE", text: "", mediaUrl: "" }
+          : {
+              type: form.headerType,
+              text: form.headerContent,
+              mediaUrl: form.mediaUrl
+            },
+        footer: isLto ? "" : (form.footer || "").trim(),
+        buttons: isCarousel ? [] : normalizedButtons,
+        carouselCards: normalizedCarouselCards,
+        otpType: form.otpType,
+        addSecurityRecommendation: form.addSecurityRecommendation,
+        codeExpirationMinutes: form.codeExpirationMinutes ? Number(form.codeExpirationMinutes) : null,
+        messageSendTtlSeconds: form.messageSendTtlSeconds ? Number(form.messageSendTtlSeconds) : null,
+        packageName: form.packageName || "",
+        signatureHash: form.signatureHash || "",
+        limitedTimeOffer: {
+          enabled: isLto,
+          text: isLto ? String(form.limitedTimeOffer?.text || "").trim().slice(0, 16) : "",
+          hasExpiration: form.limitedTimeOffer?.hasExpiration !== false,
         },
-        footer: (form.footer || "").trim(),
-        buttons: normalizedButtons,
         bodyExample,
         status: targetStatus,
         providerStatus: isDraft ? "DRAFT" : "PENDING"
@@ -780,7 +995,10 @@ const WhatsappTemplates = () => {
   const previewHeaderType = previewTemplate?.headerType || previewTemplate?.header?.type || "NONE";
   const previewHeaderUrl = previewTemplate?.mediaUrl || previewTemplate?.header?.mediaUrl || "";
   const compatibleMediaFiles = mediaLibraryFiles.filter((file) => {
-    const type = String(form.headerType).toUpperCase();
+    const type =
+      mediaTargetCardIdx !== null && mediaTargetCardIdx >= 0
+        ? String(form.carouselCards?.[mediaTargetCardIdx]?.headerType || "IMAGE").toUpperCase()
+        : String(form.headerType).toUpperCase();
     const extension = String(file.originalName || file.fileName || "").split(".").pop()?.toLowerCase();
     if (type === "IMAGE") return ["jpg", "jpeg", "png", "gif", "webp"].includes(extension);
     if (type === "VIDEO") return ["mp4", "mov", "webm", "3gp"].includes(extension);
@@ -1022,7 +1240,7 @@ const WhatsappTemplates = () => {
                               ID: {t.wabaTemplateId}
                             </small>
                           ) : (
-                            <span className="badge bg-warning bg-opacity-10 text-warning border border-warning" style={{ fontSize: "9.5px", padding: "1px 5px" }}>
+                            <span className="badge badge-soft-warning badge-sm" style={{ fontSize: "9.5px", padding: "1px 6px" }}>
                               Pending Sync
                             </span>
                           )}
@@ -1031,6 +1249,26 @@ const WhatsappTemplates = () => {
                           <small className="text-muted text-truncate d-block" style={{ maxWidth: "280px" }}>
                             {t.body || "No message content"}
                           </small>
+                          {t.templateType === "CAROUSEL" && (
+                            <span className="badge badge-soft-info badge-sm me-1" style={{ fontSize: "9.5px" }}>
+                              CAROUSEL · {t.carouselCards?.length || 0} CARDS
+                            </span>
+                          )}
+                          {t.templateType === "LIMITED_TIME_OFFER" && (
+                            <span className="badge badge-soft-warning badge-sm me-1" style={{ fontSize: "9.5px" }}>
+                              LTO OFFER
+                            </span>
+                          )}
+                          {(t.templateType === "AUTHENTICATION" || t.category === "AUTHENTICATION") && (
+                            <span className="badge badge-soft-primary badge-sm me-1" style={{ fontSize: "9.5px" }}>
+                              OTP · {t.otpType || "COPY_CODE"}
+                            </span>
+                          )}
+                          {["CATALOG", "MPM", "ORDER_DETAILS", "FLOW"].includes(t.templateType) && (
+                            <span className="badge badge-soft-neutral badge-sm me-1" style={{ fontSize: "9.5px" }}>
+                              {t.templateType.replace("_", " ")}
+                            </span>
+                          )}
                           {t.headerType && t.headerType !== "NONE" && (
                             <span className="badge bg-light text-dark border me-1" style={{ fontSize: "9.5px" }}>
                               {t.headerType} HEADER
@@ -1233,9 +1471,9 @@ const WhatsappTemplates = () => {
           toggle={() => setModal(false)}
           className="text-white border-0 py-3 px-4"
         >
-          <div className="d-flex align-items-center justify-content-between w-100 pe-3">
+          <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 w-100 pe-2">
             <div className="d-flex align-items-center gap-2">
-              <div className="bg-white p-2 rounded-circle d-flex align-items-center justify-content-center">
+              <div className="bg-white p-2 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0">
                 <FaWhatsapp size={18} className="text-success" />
               </div>
               <div>
@@ -1245,9 +1483,12 @@ const WhatsappTemplates = () => {
                 <small className="text-white-50">Configure the message, then review it before saving.</small>
               </div>
             </div>
-            <div className="d-flex align-items-center gap-2">
+            <div className="d-flex align-items-center gap-1.5 flex-wrap">
               <Badge color="light" className="text-dark fw-bold px-2 py-1">
                 {form.category}
+              </Badge>
+              <Badge color="info" className="text-dark fw-bold px-2 py-1">
+                {String(form.templateType || "STANDARD").replace("_", " ")}
               </Badge>
               <Badge color="success" className="fw-bold px-2 py-1">
                 {form.language}
@@ -1299,7 +1540,13 @@ const WhatsappTemplates = () => {
                           setForm({
                             ...form,
                             category: cat,
-                            channelCategoryCode: `WA_${cat}`
+                            channelCategoryCode: `WA_${cat}`,
+                            templateType:
+                              cat === "AUTHENTICATION"
+                                ? "AUTHENTICATION"
+                                : form.templateType === "AUTHENTICATION"
+                                  ? "STANDARD"
+                                  : form.templateType,
                           });
                         }}
                       >
@@ -1336,8 +1583,246 @@ const WhatsappTemplates = () => {
                       </Input>
                     </FormGroup>
                   </Col>
+                  <Col xs={12}>
+                    <div className="pt-2 mt-1 border-top">
+                      <div className="d-flex justify-content-between align-items-center mb-1.5">
+                        <span className="small fw-bold text-dark">Template Type</span>
+                        <span className="text-muted" style={{ fontSize: "10.5px" }}>
+                          All 14 Route Mobile / Meta formats supported
+                        </span>
+                      </div>
+                      <div className="wa-type-grid">
+                        {[
+                          { id: "STANDARD", label: "Standard", hint: "Text / Media / CTA" },
+                          { id: "CAROUSEL", label: "Carousel (2–10)", hint: "Scrollable cards" },
+                          { id: "LIMITED_TIME_OFFER", label: "Limited Offer", hint: "Countdown promo" },
+                          { id: "AUTHENTICATION", label: "OTP / Auth", hint: "Copy / Autofill" },
+                          { id: "CATALOG", label: "Catalog", hint: "Store browse" },
+                          { id: "MPM", label: "Multi-Product", hint: "Product list" },
+                          { id: "ORDER_DETAILS", label: "Order Details", hint: "Payment summary" },
+                          { id: "FLOW", label: "WhatsApp Flow", hint: "Interactive form" },
+                        ].map((tt) => {
+                          const isActive = form.templateType === tt.id;
+                          return (
+                            <button
+                              key={tt.id}
+                              type="button"
+                              className={`wa-type-pill ${isActive ? "is-active" : ""}`}
+                              onClick={() => {
+                                setForm((prev) => ({
+                                  ...prev,
+                                  templateType: tt.id,
+                                  ...(tt.id === "CAROUSEL" || tt.id === "LIMITED_TIME_OFFER" || tt.id === "CATALOG" || tt.id === "MPM"
+                                    ? { category: "MARKETING", channelCategoryCode: "WA_MARKETING" }
+                                    : {}),
+                                  ...(tt.id === "ORDER_DETAILS"
+                                    ? { category: "UTILITY", channelCategoryCode: "WA_UTILITY", buttons: [{ type: "QUICK_REPLY", text: "Review and Pay", value: "ORDER_DETAILS" }] }
+                                    : {}),
+                                  ...(tt.id === "CATALOG"
+                                    ? { buttons: [{ type: "CATALOG", text: "View catalog", value: "" }] }
+                                    : {}),
+                                  ...(tt.id === "MPM"
+                                    ? { buttons: [{ type: "MPM", text: "View items", value: "" }] }
+                                    : {}),
+                                  ...(tt.id === "FLOW"
+                                    ? { buttons: [{ type: "FLOW", text: "Open Form", value: "", flowId: "", navigateScreen: "", flowAction: "navigate" }] }
+                                    : {}),
+                                  ...(tt.id === "AUTHENTICATION"
+                                    ? {
+                                        category: "AUTHENTICATION",
+                                        channelCategoryCode: "WA_AUTHENTICATION",
+                                        body: prev.body || "{{1}} is your verification code. For your security, do not share this code.",
+                                      }
+                                    : {}),
+                                  ...(tt.id === "LIMITED_TIME_OFFER"
+                                    ? { footer: "", limitedTimeOffer: { ...(prev.limitedTimeOffer || {}), enabled: true } }
+                                    : {}),
+                                }));
+                              }}
+                            >
+                              <span className="wa-type-pill-title">{tt.label}</span>
+                              <span className="wa-type-pill-hint">{tt.hint}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </Col>
                 </Row>
               </div>
+
+              {/* SECTION 1B: AUTHENTICATION (OTP) OPTIONS */}
+              {form.templateType === "AUTHENTICATION" && (
+                <div className="wa-template-section">
+                  <div className="d-flex align-items-center gap-2 mb-2 pb-1 border-bottom">
+                    <FaShieldAlt className="text-primary" size={13} />
+                    <span className="fw-bold small text-dark">OTP / Authentication Settings (Route Mobile &amp; Meta)</span>
+                  </div>
+                  <Row className="g-2">
+                    <Col md={4}>
+                      <FormGroup className="mb-0">
+                        <Label className="fw-semibold small mb-1">OTP Variant</Label>
+                        <Input
+                          type="select"
+                          bsSize="sm"
+                          value={form.otpType}
+                          onChange={(e) => setForm({ ...form, otpType: e.target.value })}
+                        >
+                          <option value="COPY_CODE">Copy Code</option>
+                          <option value="ONE_TAP">One-Tap Autofill (Android)</option>
+                          <option value="ZERO_TAP">Zero-Tap (Android)</option>
+                        </Input>
+                      </FormGroup>
+                    </Col>
+                    <Col md={4}>
+                      <FormGroup className="mb-0">
+                        <Label className="fw-semibold small mb-1">Code Expiry (mins)</Label>
+                        <Input
+                          type="number"
+                          min={1}
+                          max={90}
+                          bsSize="sm"
+                          value={form.codeExpirationMinutes || ""}
+                          onChange={(e) => setForm({ ...form, codeExpirationMinutes: e.target.value })}
+                        />
+                      </FormGroup>
+                    </Col>
+                    <Col md={4}>
+                      <FormGroup className="mb-0">
+                        <Label className="fw-semibold small mb-1">Message TTL (secs)</Label>
+                        <Input
+                          type="number"
+                          min={60}
+                          max={600}
+                          bsSize="sm"
+                          value={form.messageSendTtlSeconds || ""}
+                          onChange={(e) => setForm({ ...form, messageSendTtlSeconds: e.target.value })}
+                        />
+                      </FormGroup>
+                    </Col>
+                    <Col md={6}>
+                      <FormGroup className="mb-0">
+                        <Label className="fw-semibold small mb-1">OTP Button Label</Label>
+                        <Input
+                          bsSize="sm"
+                          maxLength={25}
+                          value={form.otpButtonText || ""}
+                          onChange={(e) => setForm({ ...form, otpButtonText: e.target.value })}
+                          placeholder="Copy Code"
+                        />
+                      </FormGroup>
+                    </Col>
+                    <Col md={6} className="d-flex align-items-end">
+                      <div className="form-check mb-1">
+                        <Input
+                          type="checkbox"
+                          id="addSecRecCheck"
+                          checked={form.addSecurityRecommendation}
+                          onChange={(e) => setForm({ ...form, addSecurityRecommendation: e.target.checked })}
+                        />
+                        <Label for="addSecRecCheck" className="form-check-label small">
+                          Add security recommendation text
+                        </Label>
+                      </div>
+                    </Col>
+                    {["ONE_TAP", "ZERO_TAP"].includes(form.otpType) && (
+                      <>
+                        <Col md={4}>
+                          <FormGroup className="mb-0">
+                            <Label className="fw-semibold small mb-1">Autofill Text</Label>
+                            <Input
+                              bsSize="sm"
+                              value={form.autofillText || ""}
+                              onChange={(e) => setForm({ ...form, autofillText: e.target.value })}
+                              placeholder="Autofill"
+                            />
+                          </FormGroup>
+                        </Col>
+                        <Col md={4}>
+                          <FormGroup className="mb-0">
+                            <Label className="fw-semibold small mb-1">Android Package Name *</Label>
+                            <Input
+                              bsSize="sm"
+                              value={form.packageName || ""}
+                              onChange={(e) => setForm({ ...form, packageName: e.target.value })}
+                              placeholder="com.example.app"
+                            />
+                          </FormGroup>
+                        </Col>
+                        <Col md={4}>
+                          <FormGroup className="mb-0">
+                            <Label className="fw-semibold small mb-1">Signature Hash (11 chars) *</Label>
+                            <Input
+                              bsSize="sm"
+                              maxLength={11}
+                              value={form.signatureHash || ""}
+                              onChange={(e) => setForm({ ...form, signatureHash: e.target.value })}
+                              placeholder="K8a/AINcGX7"
+                            />
+                          </FormGroup>
+                        </Col>
+                      </>
+                    )}
+                  </Row>
+                </div>
+              )}
+
+              {/* SECTION 1C: LIMITED-TIME OFFER OPTIONS */}
+              {form.templateType === "LIMITED_TIME_OFFER" && (
+                <div className="wa-template-section">
+                  <div className="d-flex align-items-center gap-2 mb-2 pb-1 border-bottom">
+                    <FaClock className="text-warning" size={13} />
+                    <span className="fw-bold small text-dark">Limited-Time Offer Settings (MARKETING only · No Footer)</span>
+                  </div>
+                  <Row className="g-2 align-items-end">
+                    <Col md={7}>
+                      <FormGroup className="mb-0">
+                        <Label className="fw-semibold small mb-1">
+                          Offer Text * ({(form.limitedTimeOffer?.text || "").length}/16 chars)
+                        </Label>
+                        <Input
+                          bsSize="sm"
+                          maxLength={16}
+                          placeholder="e.g. Expiring soon!"
+                          value={form.limitedTimeOffer?.text || ""}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              limitedTimeOffer: {
+                                ...(form.limitedTimeOffer || {}),
+                                enabled: true,
+                                text: e.target.value,
+                              },
+                            })
+                          }
+                        />
+                      </FormGroup>
+                    </Col>
+                    <Col md={5}>
+                      <div className="form-check mb-1">
+                        <Input
+                          type="checkbox"
+                          id="ltoExpirationCheck"
+                          checked={form.limitedTimeOffer?.hasExpiration !== false}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              limitedTimeOffer: {
+                                ...(form.limitedTimeOffer || {}),
+                                enabled: true,
+                                hasExpiration: e.target.checked,
+                              },
+                            })
+                          }
+                        />
+                        <Label for="ltoExpirationCheck" className="form-check-label small">
+                          Show expiration countdown timer
+                        </Label>
+                      </div>
+                    </Col>
+                  </Row>
+                </div>
+              )}
 
               {/* SECTION 2: HEADER COMPONENT (OPTIONAL) */}
               <div className="wa-template-section">
@@ -1372,9 +1857,18 @@ const WhatsappTemplates = () => {
                         <option value="IMAGE">Image (JPEG/PNG)</option>
                         <option value="VIDEO">Video (MP4)</option>
                         <option value="DOCUMENT">Document (PDF)</option>
+                        <option value="LOCATION">Location Pin (Map)</option>
                       </Input>
                     </FormGroup>
                   </Col>
+
+                  {form.headerType === "LOCATION" && (
+                    <Col md={8}>
+                      <div className="p-2 rounded bg-light border small text-muted mt-md-4">
+                        Pinned map location header — actual latitude/longitude &amp; place name are supplied when sending the message.
+                      </div>
+                    </Col>
+                  )}
 
                   {form.headerType === "TEXT" && (
                     <Col md={8}>
@@ -1407,7 +1901,7 @@ const WhatsappTemplates = () => {
                               color="light"
                               className="border py-0 px-2"
                               style={{ fontSize: "10.5px" }}
-                              onClick={openMediaLibrary}
+                              onClick={() => openMediaLibrary(null)}
                               disabled={mediaLibraryLoading}
                             >
                               <FaImage className="me-1" /> Media Library
@@ -1558,7 +2052,27 @@ const WhatsappTemplates = () => {
                 )}
               </div>
 
-              {/* SECTION 4: FOOTER COMPONENT (OPTIONAL) */}
+              {/* SECTION 4B: CAROUSEL CARDS BUILDER (2–10 UNIFORM CARDS) */}
+              {form.templateType === "CAROUSEL" && (
+                <div className="wa-template-section">
+                  <div className="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                    <span className="fw-bold small text-dark">4. Carousel Cards (2–10 Uniform Cards)</span>
+                    <Badge color="info" pill style={{ fontSize: "10px" }}>
+                      {form.carouselCards?.length || 0} cards
+                    </Badge>
+                  </div>
+                  <WhatsappCarouselBuilder
+                    cards={form.carouselCards || []}
+                    onChange={(nextCards) => setForm({ ...form, carouselCards: nextCards })}
+                    onUploadCardMedia={uploadCarouselCardMedia}
+                    onOpenLibraryForCard={(idx) => openMediaLibrary(idx)}
+                    uploadingCardIndex={uploadingCardIdx}
+                  />
+                </div>
+              )}
+
+              {/* SECTION 4: FOOTER COMPONENT (OPTIONAL — Hidden for Carousel & LTO) */}
+              {form.templateType !== "CAROUSEL" && form.templateType !== "LIMITED_TIME_OFFER" && (
               <div className="wa-template-section">
                 <div className="d-flex align-items-center justify-content-between mb-1.5 pb-1 border-bottom">
                   <div className="d-flex align-items-center gap-2">
@@ -1591,13 +2105,15 @@ const WhatsappTemplates = () => {
                   </Button>
                 </InputGroup>
               </div>
+              )}
 
-              {/* SECTION 5: INTERACTIVE ACTION BUTTONS */}
+              {/* SECTION 5: INTERACTIVE ACTION BUTTONS (Standard & LTO) */}
+              {form.templateType !== "CAROUSEL" && form.templateType !== "AUTHENTICATION" && (
               <div className="wa-template-section mb-0">
-                <div className="d-flex justify-content-between align-items-center mb-1.5 pb-1 border-bottom">
-                  <span className="fw-bold small text-dark">5. Interactive Action Buttons</span>
-                  {form.buttons.length < 3 && (
-                    <div className="d-flex gap-1">
+                <div className="d-flex justify-content-between align-items-center mb-1.5 pb-1 border-bottom flex-wrap gap-1">
+                  <span className="fw-bold small text-dark">5. Interactive Action Buttons ({form.buttons.length}/10)</span>
+                  {form.buttons.length < 10 && (
+                    <div className="d-flex gap-1 flex-wrap">
                       <Button
                         size="sm"
                         color="success"
@@ -1681,6 +2197,9 @@ const WhatsappTemplates = () => {
                               <option value="QUICK_REPLY">Quick Reply</option>
                               <option value="PHONE_NUMBER">Phone Call</option>
                               <option value="COPY_CODE">Copy Code</option>
+                              <option value="CATALOG">View Catalog</option>
+                              <option value="MPM">Multi-Product (MPM)</option>
+                              <option value="FLOW">WhatsApp Flow</option>
                             </Input>
                           </Col>
                           <Col md={4}>
@@ -1732,12 +2251,76 @@ const WhatsappTemplates = () => {
                               <FaTrash size={12} />
                             </Button>
                           </Col>
+                          {btn.type === "URL" && /\{\{\d+\}\}/.test(btn.value || "") && (
+                            <Col xs={12} className="mt-1">
+                              <Input
+                                size="sm"
+                                placeholder="Dynamic URL sample (website_example), e.g. https://example.com/client"
+                                value={btn.urlExample || ""}
+                                onChange={(e) => {
+                                  const updated = [...form.buttons];
+                                  updated[idx] = { ...updated[idx], urlExample: e.target.value };
+                                  setForm({ ...form, buttons: updated });
+                                }}
+                                style={{ fontSize: "11px" }}
+                              />
+                            </Col>
+                          )}
+                          {btn.type === "FLOW" && (
+                            <Col xs={12} className="mt-1">
+                              <Row className="g-1.5">
+                                <Col sm={4}>
+                                  <Input
+                                    size="sm"
+                                    placeholder="flow_id *"
+                                    value={btn.flowId || ""}
+                                    onChange={(e) => {
+                                      const updated = [...form.buttons];
+                                      updated[idx] = { ...updated[idx], flowId: e.target.value };
+                                      setForm({ ...form, buttons: updated });
+                                    }}
+                                    style={{ fontSize: "11px" }}
+                                  />
+                                </Col>
+                                <Col sm={4}>
+                                  <Input
+                                    size="sm"
+                                    placeholder="navigation_screen *"
+                                    value={btn.navigateScreen || ""}
+                                    onChange={(e) => {
+                                      const updated = [...form.buttons];
+                                      updated[idx] = { ...updated[idx], navigateScreen: e.target.value };
+                                      setForm({ ...form, buttons: updated });
+                                    }}
+                                    style={{ fontSize: "11px" }}
+                                  />
+                                </Col>
+                                <Col sm={4}>
+                                  <Input
+                                    type="select"
+                                    size="sm"
+                                    value={btn.flowAction || "navigate"}
+                                    onChange={(e) => {
+                                      const updated = [...form.buttons];
+                                      updated[idx] = { ...updated[idx], flowAction: e.target.value };
+                                      setForm({ ...form, buttons: updated });
+                                    }}
+                                    style={{ fontSize: "11px" }}
+                                  >
+                                    <option value="navigate">navigate</option>
+                                    <option value="data_exchange">data_exchange</option>
+                                  </Input>
+                                </Col>
+                              </Row>
+                            </Col>
+                          )}
                         </Row>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
+              )}
             </Col>
 
             {/* ── RIGHT PANE: LIVE PREVIEW & META GUIDELINES COMPLIANCE AUDIT ── */}
@@ -1849,6 +2432,28 @@ const WhatsappTemplates = () => {
                       </div>
                     )}
 
+                    {/* LTO Countdown Badge inside Builder Preview */}
+                    {form.templateType === "LIMITED_TIME_OFFER" && (
+                      <div className="mb-2 px-2.5 py-1.5 rounded-2 d-flex align-items-center justify-content-between" style={{ background: "#fff8e1", border: "1px solid #ffe082" }}>
+                        <span className="fw-bold text-dark" style={{ fontSize: "11px" }}>
+                          {form.limitedTimeOffer?.text || "Limited-Time Offer"}
+                        </span>
+                        {form.limitedTimeOffer?.hasExpiration !== false && (
+                          <span className="badge bg-warning text-dark" style={{ fontSize: "9.5px" }}>
+                            Expires soon
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Location Header inside Builder Preview */}
+                    {form.headerType === "LOCATION" && (
+                      <div className="mb-2 p-2.5 rounded bg-light border text-center">
+                        <div className="fw-bold text-dark" style={{ fontSize: "11px" }}>Pinned Location Header</div>
+                        <small className="text-muted" style={{ fontSize: "10px" }}>Map pin sent with message coordinates</small>
+                      </div>
+                    )}
+
                     {/* Body with formatted markdown & newlines */}
                     {form.body.trim() && (
                       <div
@@ -1885,8 +2490,23 @@ const WhatsappTemplates = () => {
                     </div>
                   )}
 
+                  {/* Carousel Cards Preview inside Builder */}
+                  {form.templateType === "CAROUSEL" && (
+                    <div className="mt-2">
+                      <div className="d-flex justify-content-between align-items-center mb-1">
+                        <span className="fw-semibold text-muted" style={{ fontSize: "10px" }}>
+                          Carousel ({form.carouselCards?.length || 0} cards)
+                        </span>
+                        <span className="text-muted" style={{ fontSize: "9.5px" }}>
+                          Swipe horizontally →
+                        </span>
+                      </div>
+                      <WhatsappCarouselPreview cards={form.carouselCards || []} />
+                    </div>
+                  )}
+
                   {/* Buttons */}
-                  {form.buttons && form.buttons.some((button) => button.text || button.value) && (
+                  {form.templateType !== "CAROUSEL" && form.buttons && form.buttons.some((button) => button.text || button.value) && (
                     <div className="d-flex flex-column gap-1">
                       {form.buttons.filter((button) => button.text || button.value).map((b, bIdx) => (
                         <div
@@ -1967,8 +2587,12 @@ const WhatsappTemplates = () => {
                           {chk.label}
                         </div>
                         <div
-                          className={`small ${chk.valid ? "text-success" : chk.critical ? "text-danger" : "text-warning"}`}
-                          style={{ fontSize: "10px", lineHeight: "1.2" }}
+                          className={`small ${chk.valid ? "text-success" : chk.critical ? "text-danger" : "fw-semibold"}`}
+                          style={{
+                            fontSize: "10px",
+                            lineHeight: "1.2",
+                            color: chk.valid || chk.critical ? undefined : "#92400e",
+                          }}
                         >
                           {chk.message}
                         </div>
@@ -2155,9 +2779,11 @@ const WhatsappTemplates = () => {
                         <div className="d-flex align-items-center justify-content-center rounded wa-phone-media-placeholder">
                           {previewHeaderType === "VIDEO"
                             ? "Video header"
-                            : previewHeaderType === "DOCUMENT"
-                              ? previewHeaderUrl.split("/").pop()?.split("?")[0] || "Document header"
-                              : previewHeaderType}
+                            : previewHeaderType === "LOCATION"
+                              ? "Pinned map location"
+                              : previewHeaderType === "DOCUMENT"
+                                ? previewHeaderUrl.split("/").pop()?.split("?")[0] || "Document header"
+                                : previewHeaderType}
                         </div>
                       )}
                     </div>
@@ -2186,6 +2812,13 @@ const WhatsappTemplates = () => {
 
                 </div>
               </div>
+
+              {/* ── Carousel Preview inside Standalone Phone Frame ── */}
+              {previewTemplate?.templateType === "CAROUSEL" && Array.isArray(previewTemplate.carouselCards) && previewTemplate.carouselCards.length > 0 && (
+                <div className="mb-2">
+                  <WhatsappCarouselPreview cards={previewTemplate.carouselCards} />
+                </div>
+              )}
 
               {/* ── Action Buttons ── */}
               {previewTemplate?.buttons?.some((button) => button.text || button.value || button.url) && (

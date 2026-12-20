@@ -1,12 +1,14 @@
 /**
  * BeyondSend Telecom Channels & Categories Definitions
  *
- * 20 Exact Granular Routes:
- * 1. SMS (OTP, Implicit, Explicit, Promo, ILDO Intl, DLT Scrubbing)
- * 2. WhatsApp (Domestic Auth, International Auth, Utility, Marketing, Service)
- * 3. RCS (OTP, Service, Marketing)
- * 4. Voice / OBD (15s Pulse, 30s Pulse, 60s Pulse, DTMF Interactive)
- * 5. Email (Dedicated IP Transactional, Bulk Marketing)
+ * 26 Exact Granular Routes across 7 Channels:
+ * 1. SMS (6): OTP, Implicit, Explicit, Promo, ILDO Intl, DLT Scrubbing
+ * 2. WhatsApp (5): Domestic Auth, International Auth, Utility, Marketing, Service
+ * 3. RCS (3): OTP, Service, Marketing
+ * 4. Voice / OBD (4): 15s Pulse, 30s Pulse, 60s Pulse, DTMF Interactive
+ * 5. Email (2): Dedicated IP Transactional, Bulk Marketing
+ * 6. Push Notifications (1): Web & Mobile Push
+ * 7. Telegram (5): Gateway OTP, Marketing Broadcasts, Utility, AI Bot, Live Desk
  */
 
 export const CREDIT_KEYS = [

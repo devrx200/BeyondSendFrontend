@@ -633,26 +633,26 @@ body {
   &.badge-icon { width: 26px; padding: 0; }
 }
 
-.badge-soft-primary { background: var(--bs-color-accent-blue-subtle); color: var(--bs-color-accent-blue-text); border: 1px solid var(--bs-color-accent-blue-border); }
-.badge-soft-neutral { background: var(--bs-color-neutral-subtle);     color: var(--bs-color-neutral-text);     border: 1px solid var(--bs-color-neutral-border); }
-.badge-soft-success { background: var(--bs-color-success-subtle);     color: var(--bs-color-success-text);     border: 1px solid var(--bs-color-success-border); }
-.badge-soft-danger  { background: var(--bs-color-danger-subtle);      color: var(--bs-color-danger-text);      border: 1px solid var(--bs-color-danger-border); }
-.badge-soft-warning { background: var(--bs-color-warning-subtle);     color: var(--bs-color-warning-text);     border: 1px solid var(--bs-color-warning-border); }
-.badge-soft-info    { background: var(--bs-color-info-subtle);        color: var(--bs-color-info-text);        border: 1px solid var(--bs-color-info-border); }
+.badge-soft-primary { --bs-badge-color: var(--bs-color-accent-blue-text); background: var(--bs-color-accent-blue-subtle); color: var(--bs-color-accent-blue-text); border: 1px solid var(--bs-color-accent-blue-border); }
+.badge-soft-neutral { --bs-badge-color: var(--bs-color-neutral-text);     background: var(--bs-color-neutral-subtle);     color: var(--bs-color-neutral-text);     border: 1px solid var(--bs-color-neutral-border); }
+.badge-soft-success { --bs-badge-color: var(--bs-color-success-text);     background: var(--bs-color-success-subtle);     color: var(--bs-color-success-text);     border: 1px solid var(--bs-color-success-border); }
+.badge-soft-danger  { --bs-badge-color: var(--bs-color-danger-text);      background: var(--bs-color-danger-subtle);      color: var(--bs-color-danger-text);      border: 1px solid var(--bs-color-danger-border); }
+.badge-soft-warning { --bs-badge-color: var(--bs-color-warning-text);     background: var(--bs-color-warning-subtle);     color: var(--bs-color-warning-text);     border: 1px solid var(--bs-color-warning-border); }
+.badge-soft-info    { --bs-badge-color: var(--bs-color-info-text);        background: var(--bs-color-info-subtle);        color: var(--bs-color-info-text);        border: 1px solid var(--bs-color-info-border); }
 
-.badge-solid-primary { background: var(--bs-color-accent-blue); color: #fff; border: 1px solid var(--bs-color-accent-blue); }
-.badge-solid-neutral { background: var(--bs-color-neutral);     color: #fff; border: 1px solid var(--bs-color-neutral); }
-.badge-solid-success { background: var(--bs-color-success);     color: #fff; border: 1px solid var(--bs-color-success); }
-.badge-solid-danger  { background: var(--bs-color-danger);      color: #fff; border: 1px solid var(--bs-color-danger); }
-.badge-solid-warning { background: var(--bs-color-warning);     color: #fff; border: 1px solid var(--bs-color-warning); }
-.badge-solid-info    { background: var(--bs-color-info);        color: #fff; border: 1px solid var(--bs-color-info); }
+.badge-solid-primary { --bs-badge-color: #fff;    background: var(--bs-color-accent-blue); color: #fff;    border: 1px solid var(--bs-color-accent-blue); }
+.badge-solid-neutral { --bs-badge-color: #fff;    background: var(--bs-color-neutral);     color: #fff;    border: 1px solid var(--bs-color-neutral); }
+.badge-solid-success { --bs-badge-color: #fff;    background: var(--bs-color-success);     color: #fff;    border: 1px solid var(--bs-color-success); }
+.badge-solid-danger  { --bs-badge-color: #fff;    background: var(--bs-color-danger);      color: #fff;    border: 1px solid var(--bs-color-danger); }
+.badge-solid-warning { --bs-badge-color: #1e293b; background: #f59e0b;                     color: #1e293b; border: 1px solid #d97706; }
+.badge-solid-info    { --bs-badge-color: #fff;    background: var(--bs-color-info);        color: #fff;    border: 1px solid var(--bs-color-info); }
 
-.badge-outline-primary { background: transparent; color: var(--bs-color-accent-blue-text); border: 1px solid var(--bs-color-accent-blue-border); }
-.badge-outline-neutral { background: transparent; color: var(--bs-color-neutral-text);     border: 1px solid var(--bs-color-neutral-border); }
-.badge-outline-success { background: transparent; color: var(--bs-color-success-text);     border: 1px solid var(--bs-color-success-border); }
-.badge-outline-danger  { background: transparent; color: var(--bs-color-danger-text);      border: 1px solid var(--bs-color-danger-border); }
-.badge-outline-warning { background: transparent; color: var(--bs-color-warning-text);     border: 1px solid var(--bs-color-warning-border); }
-.badge-outline-info    { background: transparent; color: var(--bs-color-info-text);        border: 1px solid var(--bs-color-info-border); }
+.badge-outline-primary { --bs-badge-color: var(--bs-color-accent-blue-text); background: transparent; color: var(--bs-color-accent-blue-text); border: 1px solid var(--bs-color-accent-blue-border); }
+.badge-outline-neutral { --bs-badge-color: var(--bs-color-neutral-text);     background: transparent; color: var(--bs-color-neutral-text);     border: 1px solid var(--bs-color-neutral-border); }
+.badge-outline-success { --bs-badge-color: var(--bs-color-success-text);     background: transparent; color: var(--bs-color-success-text);     border: 1px solid var(--bs-color-success-border); }
+.badge-outline-danger  { --bs-badge-color: var(--bs-color-danger-text);      background: transparent; color: var(--bs-color-danger-text);      border: 1px solid var(--bs-color-danger-border); }
+.badge-outline-warning { --bs-badge-color: var(--bs-color-warning-text);     background: transparent; color: var(--bs-color-warning-text);     border: 1px solid var(--bs-color-warning-border); }
+.badge-outline-info    { --bs-badge-color: var(--bs-color-info-text);        background: transparent; color: var(--bs-color-info-text);        border: 1px solid var(--bs-color-info-border); }
 
 /* ── Shared Tab Bar (migrated from enterprise-design.scss) ── */
 .adm-tab-card-header {
@@ -5462,4 +5462,1080 @@ div.modal-body.wa-phone-modal-body {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* ============================================================
+   GLOBAL ENTERPRISE DESIGN SYSTEM & MULTI-DEVICE RESPONSIVE LAYER
+   Ensures one unified Bootstrap 5 visual language across every
+   authorized page, modal, table, form, header, and device size.
+   ============================================================ */
+
+/* ── 1. Missing Bootstrap 5 Half-Step Spacing, Opacity & Utility Tokens ──
+   Many views use 0.5 / 1.5 / 2.5 / 3.5 steps & bg-opacity-20 which
+   stock Bootstrap 5 omits. Defining them here fixes spacing globally. */
+.p-0\.5  { padding: 0.125rem !important; }
+.p-1\.5  { padding: 0.375rem !important; }
+.p-2\.5  { padding: 0.625rem !important; }
+.p-3\.5  { padding: 0.875rem !important; }
+
+.px-0\.5 { padding-left: 0.125rem !important; padding-right: 0.125rem !important; }
+.px-1\.5 { padding-left: 0.375rem !important; padding-right: 0.375rem !important; }
+.px-2\.5 { padding-left: 0.625rem !important; padding-right: 0.625rem !important; }
+.px-3\.5 { padding-left: 0.875rem !important; padding-right: 0.875rem !important; }
+
+.py-0\.5 { padding-top: 0.125rem !important; padding-bottom: 0.125rem !important; }
+.py-1\.5 { padding-top: 0.375rem !important; padding-bottom: 0.375rem !important; }
+.py-2\.5 { padding-top: 0.625rem !important; padding-bottom: 0.625rem !important; }
+.py-3\.5 { padding-top: 0.875rem !important; padding-bottom: 0.875rem !important; }
+
+.m-0\.5  { margin: 0.125rem !important; }
+.m-1\.5  { margin: 0.375rem !important; }
+.m-2\.5  { margin: 0.625rem !important; }
+
+.mb-0\.5 { margin-bottom: 0.125rem !important; }
+.mb-1\.5 { margin-bottom: 0.375rem !important; }
+.mb-2\.5 { margin-bottom: 0.625rem !important; }
+.mb-3\.5 { margin-bottom: 0.875rem !important; }
+
+.mt-0\.5 { margin-top: 0.125rem !important; }
+.mt-1\.5 { margin-top: 0.375rem !important; }
+.mt-2\.5 { margin-top: 0.625rem !important; }
+
+.ms-0\.5 { margin-left: 0.125rem !important; }
+.ms-1\.5 { margin-left: 0.375rem !important; }
+.ms-2\.5 { margin-left: 0.625rem !important; }
+
+.me-0\.5 { margin-right: 0.125rem !important; }
+.me-1\.5 { margin-right: 0.375rem !important; }
+.me-2\.5 { margin-right: 0.625rem !important; }
+
+.gap-0\.5 { gap: 0.125rem !important; }
+.gap-1\.5 { gap: 0.375rem !important; }
+.gap-2\.5 { gap: 0.625rem !important; }
+.gap-3\.5 { gap: 0.875rem !important; }
+
+.g-2\.5,
+.gx-2\.5 { --bs-gutter-x: 0.75rem; }
+.g-2\.5,
+.gy-2\.5 { --bs-gutter-y: 0.75rem; }
+
+.bg-opacity-15 { --bs-bg-opacity: 0.15 !important; }
+.bg-opacity-20 { --bs-bg-opacity: 0.2 !important; }
+.border-opacity-20 { --bs-border-opacity: 0.2 !important; }
+
+.shadow-xs {
+  box-shadow: var(--bs-shadow-xs) !important;
+}
+
+.fs-7 { font-size: 0.8125rem !important; }
+.fs-8 { font-size: 0.75rem !important; }
+.min-w-0 { min-width: 0 !important; }
+.cursor-pointer { cursor: pointer !important; }
+
+/* ── 2. Enterprise Visual Consistency Inside .adm-shell ── */
+.adm-shell {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+
+  .adm-main,
+  .adm-content-scroll,
+  .telecom-module-wrapper {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .telecom-module-wrapper {
+    max-width: var(--bs-content-max-w);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Unified enterprise card & command header styling */
+  .adm-card {
+    border: 1px solid var(--bs-border) !important;
+    border-radius: var(--bs-radius-lg) !important;
+    overflow: hidden;
+    box-shadow: var(--bs-shadow-sm) !important;
+  }
+
+  .adm-card-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    min-width: 0;
+  }
+
+  .adm-header-icon-box {
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .adm-page-title {
+    font-size: clamp(1rem, 1.25vw, 1.22rem) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em;
+    line-height: 1.25 !important;
+  }
+
+  .adm-page-subtitle {
+    font-size: clamp(0.75rem, 0.9vw, 0.82rem) !important;
+    line-height: 1.4 !important;
+  }
+
+  .card {
+    border: 1px solid var(--bs-border);
+    border-radius: var(--bs-radius-lg);
+    background-color: var(--bs-surface);
+    color: var(--bs-text);
+    box-shadow: var(--bs-shadow-xs);
+    max-width: 100%;
+  }
+
+  .card-header {
+    border-bottom-color: var(--bs-border);
+    border-top-left-radius: var(--bs-radius-lg);
+    border-top-right-radius: var(--bs-radius-lg);
+  }
+
+  .card-footer {
+    border-top-color: var(--bs-border);
+    border-bottom-left-radius: var(--bs-radius-lg);
+    border-bottom-right-radius: var(--bs-radius-lg);
+  }
+
+  /* Unified enterprise data tables */
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .table {
+    margin-bottom: 0;
+    color: var(--bs-text);
+    border-color: var(--bs-border);
+    vertical-align: middle;
+
+    thead th {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bs-text-secondary);
+      border-bottom-width: 1px;
+      border-bottom-color: var(--bs-border-strong);
+      vertical-align: middle;
+    }
+
+    td.text-end,
+    th.text-end {
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  /* Unified form labels & checks */
+  .form-label,
+  label {
+    font-weight: 600;
+    color: var(--bs-text);
+  }
+
+  .form-check-input {
+    cursor: pointer;
+
+    &:focus {
+      box-shadow: var(--bs-focus-ring);
+      border-color: var(--bs-color-accent-blue);
+    }
+  }
+
+  /* Smooth scrolling for horizontal tabs & button groups */
+  .nav-tabs,
+  .nav-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+
+    .nav-link {
+      white-space: nowrap;
+    }
+  }
+
+  /* Consistent button sizing & prevent text cutoff */
+  .btn-group {
+    flex-wrap: wrap;
+  }
+
+  /* Breadcrumb overflow protection */
+  .adm-breadcrumb-bar {
+    min-width: 0;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+
+    nav {
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      &::-webkit-scrollbar { display: none; }
+    }
+
+    .adm-breadcrumb {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+  }
+
+  /* Ensure images, videos & canvas never push layouts wider than viewport */
+  img,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  /* Dark mode safety parity for newly standardized components */
+  .list-group-item {
+    background-color: var(--bs-surface);
+    color: var(--bs-text);
+    border-color: var(--bs-border);
+  }
+
+  .list-group-item-action:hover,
+  .list-group-item-action:focus {
+    background-color: var(--bs-surface-hover);
+    color: var(--bs-text);
+  }
+
+  .progress {
+    background-color: var(--bs-surface-muted);
+    border-radius: var(--bs-radius-pill);
+  }
+}
+
+/* Global modal enterprise polish & mobile-safe viewport scrolling */
+.modal {
+  .modal-content {
+    border: 1px solid var(--bs-border);
+    border-radius: var(--bs-radius-lg);
+    box-shadow: var(--bs-shadow-lg);
+    overflow: hidden;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+
+    /* Many Reactstrap modals wrap ModalBody + ModalFooter inside <Form>.
+       Keeping <form> in the flex column chain ensures ModalBody scrolls
+       smoothly and ModalFooter stays pinned and visible on every screen. */
+    > form {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      margin: 0;
+    }
+  }
+
+  .modal-header {
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--bs-border);
+    padding: 0.75rem 1.15rem;
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0;
+    }
+  }
+
+  .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .modal-footer {
+    flex-shrink: 0;
+    border-top: 1px solid var(--bs-border);
+    padding: 0.65rem 1.15rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-close {
+    filter: invert(0);
+  }
+
+  .modal-header.bg-dark .btn-close,
+  .modal-header.text-white .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+  }
+}
+
+/* Dark mode parity for Bootstrap table headers */
+[data-theme="dark"],
+[data-bs-theme="dark"],
+body.dark-mode,
+.dark-theme {
+  .adm-shell {
+    .table-light {
+      --bs-table-bg: #1e293b;
+      --bs-table-color: #e2e8f0;
+      --bs-table-border-color: #334155;
+      color: #e2e8f0;
+    }
+
+    .table-striped > tbody > tr:nth-of-type(odd) > * {
+      color: var(--bs-text);
+    }
+
+    .btn-light {
+      --bs-btn-bg: #1e293b;
+      --bs-btn-border-color: #334155;
+      --bs-btn-color: #e2e8f0;
+      --bs-btn-hover-bg: #334155;
+      --bs-btn-hover-border-color: #475569;
+      --bs-btn-hover-color: #ffffff;
+    }
+
+    .form-control,
+    .form-select {
+      background-color: var(--bs-input-bg);
+      border-color: var(--bs-input-border-color);
+      color: var(--bs-text);
+    }
+
+    .input-group-text {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+  }
+
+  .modal .modal-content {
+    background-color: var(--bs-card-bg);
+    color: var(--bs-text);
+    border-color: var(--bs-border-color);
+  }
+}
+
+/* ── 3. Multi-Device Responsive Breakpoints ── */
+
+/* Large Desktop / Laptop (1200px - 1399px) */
+@media (max-width: 1399.98px) {
+  .adm-shell {
+    --bs-content-max-w: 100%;
+  }
+}
+
+/* Tablet Landscape & Below (<= 1199.98px) */
+@media (max-width: 1199.98px) {
+  .adm-shell {
+    .adm-card-header {
+      padding: 0.75rem 1rem;
+    }
+  }
+}
+
+/* Tablet Portrait & Mobile (<= 991.98px) */
+@media (max-width: 991.98px) {
+  .adm-shell {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    .adm-sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      height: 100vh;
+      height: 100dvh;
+      width: min(280px, 86vw);
+      transform: translateX(-105%);
+      z-index: 1060;
+    }
+
+    .adm-sidebar.is-mobile-open,
+    .adm-sidebar.is-open {
+      transform: translateX(0);
+    }
+
+    .adm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 1055;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--bs-dur-base) var(--bs-ease);
+
+      &.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    .adm-content-scroll {
+      overflow-y: visible;
+      padding: 12px;
+    }
+
+    .adm-breadcrumb-meta {
+      gap: 0.35rem;
+    }
+  }
+
+  .modal .modal-dialog {
+    margin: 0.75rem auto;
+    max-width: calc(100vw - 1.5rem);
+  }
+}
+
+/* Mobile Landscape & Portrait (<= 767.98px) */
+@media (max-width: 767.98px) {
+  .adm-shell {
+    .adm-header {
+      padding-left: 0.65rem;
+      padding-right: 0.65rem;
+      gap: 0.4rem;
+    }
+
+    .adm-breadcrumb-bar {
+      padding: 0.4rem 0.75rem;
+    }
+
+    .adm-breadcrumb-meta {
+      display: none !important;
+    }
+
+    .adm-content-scroll {
+      padding: 10px;
+    }
+
+    .adm-card-header {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 0.65rem;
+      padding: 0.75rem 0.875rem;
+
+      > div:last-child {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+    }
+
+    .adm-toolbar {
+      padding: 0.65rem 0.75rem;
+      gap: 0.5rem;
+    }
+
+    .btn-group {
+      width: 100%;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      scrollbar-width: none;
+      &::-webkit-scrollbar { display: none; }
+
+      .btn {
+        flex: 0 0 auto;
+      }
+    }
+
+    .table {
+      font-size: 0.78rem;
+      thead th { font-size: 0.66rem; }
+    }
+  }
+}
+
+/* Small Phones (<= 575.98px) */
+@media (max-width: 575.98px) {
+  .adm-shell {
+    .adm-content-scroll {
+      padding: 8px;
+    }
+
+    .adm-header-icon-box {
+      width: 36px;
+      height: 36px;
+    }
+
+    .adm-card-header > div:last-child .btn {
+      flex: 1 1 auto;
+      min-height: 36px;
+    }
+
+    .form-control,
+    .form-select,
+    .btn {
+      min-height: 36px;
+    }
+
+    .btn-sm,
+    .form-control-sm,
+    .form-select-sm {
+      min-height: 32px;
+    }
+
+    .card-body {
+      padding: 0.75rem;
+    }
+
+    .bs-page-title {
+      font-size: 1.125rem;
+    }
+  }
+
+  .modal {
+    .modal-dialog {
+      margin: 0.4rem;
+      max-width: calc(100vw - 0.8rem);
+    }
+
+    .modal-content {
+      max-height: calc(100vh - 0.8rem);
+      max-height: calc(100dvh - 0.8rem);
+      border-radius: 10px;
+    }
+
+    .modal-header,
+    .modal-footer {
+      padding: 0.65rem 0.85rem;
+    }
+
+    .modal-body {
+      padding: 0.75rem 0.85rem;
+    }
+
+    .modal-footer .btn {
+      flex: 1 1 auto;
+      min-height: 38px;
+    }
+  }
+}
+
+/* ── 4. WhatsApp Template Type Selector Grid & Enterprise Polish ── */
+.wa-type-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.wa-type-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--bs-radius-md);
+  border: 1px solid var(--bs-border-strong);
+  background: var(--bs-surface);
+  color: var(--bs-text);
+  cursor: pointer;
+  transition: border-color var(--bs-dur-fast) var(--bs-ease),
+              background-color var(--bs-dur-fast) var(--bs-ease),
+              box-shadow var(--bs-dur-fast) var(--bs-ease);
+
+  &:hover {
+    border-color: #10b981;
+    background: #f0fdf4;
+  }
+
+  &.is-active {
+    border-color: #059669;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
+
+    .wa-type-pill-hint {
+      color: rgba(255, 255, 255, 0.85);
+    }
+  }
+}
+
+.wa-type-pill-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.wa-type-pill-hint {
+  font-size: 0.63rem;
+  color: var(--bs-text-muted);
+  line-height: 1.2;
+  margin-top: 1px;
+}
+
+@media (max-width: 991.98px) {
+  .wa-type-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Dark mode parity for Template Type selector */
+[data-theme="dark"],
+[data-bs-theme="dark"],
+body.dark-mode,
+.dark-theme {
+  .wa-type-pill {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+
+    &:hover {
+      background: #243049;
+      border-color: #10b981;
+    }
+
+    &.is-active {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      border-color: #10b981;
+      color: #ffffff;
+    }
+  }
+}
+
+/* Campaign audience mode responsive 4-column -> 2x2 grid */
+.wa-audience-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+
+  .btn {
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .wa-audience-mode-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── 5. Global WCAG AA Badge, Pill & Text/Background Contrast Guard ──
+   Guarantees no white-on-pastel, dark-on-dark, or faint yellow-on-cream text
+   anywhere in Light or Dark mode, regardless of Bootstrap/Reactstrap classes. */
+.badge.badge-soft-primary,
+.badge-soft-primary {
+  --bs-badge-color: var(--bs-color-accent-blue-text);
+  background: var(--bs-color-accent-blue-subtle) !important;
+  color: var(--bs-color-accent-blue-text) !important;
+  border: 1px solid var(--bs-color-accent-blue-border) !important;
+}
+
+.badge.badge-soft-neutral,
+.badge-soft-neutral {
+  --bs-badge-color: var(--bs-color-neutral-text);
+  background: var(--bs-color-neutral-subtle) !important;
+  color: var(--bs-color-neutral-text) !important;
+  border: 1px solid var(--bs-color-neutral-border) !important;
+}
+
+.badge.badge-soft-success,
+.badge-soft-success {
+  --bs-badge-color: var(--bs-color-success-text);
+  background: var(--bs-color-success-subtle) !important;
+  color: var(--bs-color-success-text) !important;
+  border: 1px solid var(--bs-color-success-border) !important;
+}
+
+.badge.badge-soft-danger,
+.badge-soft-danger {
+  --bs-badge-color: var(--bs-color-danger-text);
+  background: var(--bs-color-danger-subtle) !important;
+  color: var(--bs-color-danger-text) !important;
+  border: 1px solid var(--bs-color-danger-border) !important;
+}
+
+.badge.badge-soft-warning,
+.badge-soft-warning {
+  --bs-badge-color: var(--bs-color-warning-text);
+  background: var(--bs-color-warning-subtle) !important;
+  color: var(--bs-color-warning-text) !important;
+  border: 1px solid var(--bs-color-warning-border) !important;
+}
+
+.badge.badge-soft-info,
+.badge-soft-info {
+  --bs-badge-color: var(--bs-color-info-text);
+  background: var(--bs-color-info-subtle) !important;
+  color: var(--bs-color-info-text) !important;
+  border: 1px solid var(--bs-color-info-border) !important;
+}
+
+.badge.badge-outline-primary,
+.badge-outline-primary {
+  --bs-badge-color: var(--bs-color-accent-blue-text);
+  background: transparent !important;
+  color: var(--bs-color-accent-blue-text) !important;
+  border: 1px solid var(--bs-color-accent-blue-border) !important;
+}
+
+.badge.badge-outline-neutral,
+.badge-outline-neutral {
+  --bs-badge-color: var(--bs-color-neutral-text);
+  background: transparent !important;
+  color: var(--bs-color-neutral-text) !important;
+  border: 1px solid var(--bs-color-neutral-border) !important;
+}
+
+.badge.badge-outline-success,
+.badge-outline-success {
+  --bs-badge-color: var(--bs-color-success-text);
+  background: transparent !important;
+  color: var(--bs-color-success-text) !important;
+  border: 1px solid var(--bs-color-success-border) !important;
+}
+
+.badge.badge-outline-danger,
+.badge-outline-danger {
+  --bs-badge-color: var(--bs-color-danger-text);
+  background: transparent !important;
+  color: var(--bs-color-danger-text) !important;
+  border: 1px solid var(--bs-color-danger-border) !important;
+}
+
+.badge.badge-outline-warning,
+.badge-outline-warning {
+  --bs-badge-color: var(--bs-color-warning-text);
+  background: transparent !important;
+  color: var(--bs-color-warning-text) !important;
+  border: 1px solid var(--bs-color-warning-border) !important;
+}
+
+.badge.badge-outline-info,
+.badge-outline-info {
+  --bs-badge-color: var(--bs-color-info-text);
+  background: transparent !important;
+  color: var(--bs-color-info-text) !important;
+  border: 1px solid var(--bs-color-info-border) !important;
+}
+
+.badge.badge-solid-primary,
+.badge-solid-primary {
+  --bs-badge-color: #ffffff;
+  background: var(--bs-color-accent-blue) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--bs-color-accent-blue) !important;
+}
+
+.badge.badge-solid-neutral,
+.badge-solid-neutral {
+  --bs-badge-color: #ffffff;
+  background: var(--bs-color-neutral) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--bs-color-neutral) !important;
+}
+
+.badge.badge-solid-success,
+.badge-solid-success {
+  --bs-badge-color: #ffffff;
+  background: var(--bs-color-success) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--bs-color-success) !important;
+}
+
+.badge.badge-solid-danger,
+.badge-solid-danger {
+  --bs-badge-color: #ffffff;
+  background: var(--bs-color-danger) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--bs-color-danger) !important;
+}
+
+.badge.badge-solid-warning,
+.badge-solid-warning {
+  --bs-badge-color: #1e293b;
+  background: #f59e0b !important;
+  color: #1e293b !important;
+  border: 1px solid #d97706 !important;
+}
+
+.badge.badge-solid-info,
+.badge-solid-info {
+  --bs-badge-color: #ffffff;
+  background: var(--bs-color-info) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--bs-color-info) !important;
+}
+
+/* Preserve size tokens after base .badge overrides */
+.badge.badge-sm {
+  padding: 0.2em 0.55em;
+  font-size: var(--bs-text-2xs);
+  min-height: 20px;
+}
+
+.badge.badge-lg {
+  padding: 0.4em 0.85em;
+  font-size: var(--bs-text-sm);
+  min-height: 26px;
+}
+
+/* Reactstrap <Badge color="..."> uses Bootstrap 5.3 .text-bg-* helpers.
+   Ensure matching high-contrast text on every semantic & neutral badge. */
+.badge.text-bg-primary {
+  --bs-badge-color: var(--frappe-blue-text);
+  background: var(--frappe-blue-subtle) !important;
+  color: var(--frappe-blue-text) !important;
+  border: 1px solid var(--frappe-blue-border) !important;
+}
+
+.badge.text-bg-success {
+  --bs-badge-color: var(--bs-color-success-text);
+  background: var(--bs-color-success-subtle) !important;
+  color: var(--bs-color-success-text) !important;
+  border: 1px solid var(--bs-color-success-border) !important;
+}
+
+.badge.text-bg-danger {
+  --bs-badge-color: var(--bs-color-danger-text);
+  background: var(--bs-color-danger-subtle) !important;
+  color: var(--bs-color-danger-text) !important;
+  border: 1px solid var(--bs-color-danger-border) !important;
+}
+
+.badge.text-bg-warning {
+  --bs-badge-color: var(--bs-color-warning-text);
+  background: var(--bs-color-warning-subtle) !important;
+  color: var(--bs-color-warning-text) !important;
+  border: 1px solid var(--bs-color-warning-border) !important;
+}
+
+.badge.text-bg-info {
+  --bs-badge-color: var(--bs-color-info-text);
+  background: var(--bs-color-info-subtle) !important;
+  color: var(--bs-color-info-text) !important;
+  border: 1px solid var(--bs-color-info-border) !important;
+}
+
+.badge.text-bg-secondary {
+  --bs-badge-color: var(--bs-color-neutral-text);
+  background: var(--bs-color-neutral-subtle) !important;
+  color: var(--bs-color-neutral-text) !important;
+  border: 1px solid var(--bs-color-neutral-border) !important;
+}
+
+.badge.text-bg-light {
+  --bs-badge-color: var(--bs-text);
+  background: var(--bs-surface-muted) !important;
+  color: var(--bs-text) !important;
+  border: 1px solid var(--bs-border-strong) !important;
+}
+
+.badge.text-bg-dark {
+  --bs-badge-color: #ffffff;
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border: 1px solid #334155 !important;
+}
+
+/* Fix explicit solid contrast when a developer adds .bg-* + .text-white on badges */
+.badge.bg-primary.text-white:not([class*="bg-opacity-"]) {
+  --bs-badge-color: #ffffff;
+  background: #1d4ed8 !important;
+  color: #ffffff !important;
+  border: 1px solid #1e40af !important;
+}
+
+.badge.bg-success.text-white:not([class*="bg-opacity-"]) {
+  --bs-badge-color: #ffffff;
+  background: #047857 !important;
+  color: #ffffff !important;
+  border: 1px solid #065f46 !important;
+}
+
+.badge.bg-danger.text-white:not([class*="bg-opacity-"]) {
+  --bs-badge-color: #ffffff;
+  background: #b91c1c !important;
+  color: #ffffff !important;
+  border: 1px solid #991b1b !important;
+}
+
+.badge.bg-info.text-white:not([class*="bg-opacity-"]) {
+  --bs-badge-color: #ffffff;
+  background: #0369a1 !important;
+  color: #ffffff !important;
+  border: 1px solid #075985 !important;
+}
+
+.badge.bg-secondary.text-white:not([class*="bg-opacity-"]) {
+  --bs-badge-color: #ffffff;
+  background: #475569 !important;
+  color: #ffffff !important;
+  border: 1px solid #334155 !important;
+}
+
+.badge.bg-dark.text-white:not([class*="bg-opacity-"]) {
+  --bs-badge-color: #ffffff;
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border: 1px solid #1e293b !important;
+}
+
+.badge.bg-warning:not(.text-white):not([class*="bg-opacity-"]) {
+  --bs-badge-color: var(--bs-color-warning-text);
+  color: var(--bs-color-warning-text) !important;
+}
+
+/* Fix low-contrast amber/cyan/blue text on soft tinted backgrounds (bg-opacity-*) */
+.bg-warning.bg-opacity-10 .text-warning,
+.bg-warning.bg-opacity-15 .text-warning,
+.bg-warning.bg-opacity-20 .text-warning,
+.badge.bg-warning.bg-opacity-10,
+.text-warning.bg-warning.bg-opacity-10,
+.text-warning.bg-warning.bg-opacity-15,
+.text-warning.bg-warning.bg-opacity-20 {
+  --bs-badge-color: var(--bs-color-warning-text);
+  color: var(--bs-color-warning-text) !important;
+}
+
+.badge.bg-info.bg-opacity-10,
+.text-info.bg-info.bg-opacity-10,
+.text-info.bg-info.bg-opacity-15,
+.text-info.bg-info.bg-opacity-20 {
+  --bs-badge-color: var(--bs-color-info-text);
+  color: var(--bs-color-info-text) !important;
+}
+
+.badge.bg-success.bg-opacity-10,
+.text-success.bg-success.bg-opacity-10,
+.text-success.bg-success.bg-opacity-15,
+.text-success.bg-success.bg-opacity-20 {
+  --bs-badge-color: var(--bs-color-success-text);
+  color: var(--bs-color-success-text) !important;
+}
+
+.badge.bg-danger.bg-opacity-10,
+.text-danger.bg-danger.bg-opacity-10,
+.text-danger.bg-danger.bg-opacity-15,
+.text-danger.bg-danger.bg-opacity-20 {
+  --bs-badge-color: var(--bs-color-danger-text);
+  color: var(--bs-color-danger-text) !important;
+}
+
+.badge.bg-primary.bg-opacity-10,
+.text-primary.bg-primary.bg-opacity-10,
+.text-primary.bg-primary.bg-opacity-15,
+.text-primary.bg-primary.bg-opacity-20 {
+  --bs-badge-color: var(--bs-color-accent-blue-text);
+  color: var(--bs-color-accent-blue-text) !important;
+}
+
+/* Fix plain bg-light / bg-white badges carrying dark or white text in dark mode */
+.badge.bg-light.text-white,
+.badge.bg-white.text-white {
+  --bs-badge-color: var(--bs-text);
+  color: var(--bs-text) !important;
+}
+
+.badge.bg-dark.text-dark {
+  --bs-badge-color: #ffffff;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"],
+[data-bs-theme="dark"],
+body.dark-mode,
+.dark-theme {
+  .badge.bg-light,
+  .badge.bg-white {
+    --bs-badge-color: #e2e8f0;
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #334155 !important;
+  }
+
+  .badge.bg-light.text-dark,
+  .badge.bg-white.text-dark,
+  .badge.bg-light.text-muted,
+  .badge.bg-white.text-muted {
+    color: #e2e8f0 !important;
+  }
+
+  .badge.bg-warning:not(.text-white) {
+    --bs-badge-color: #fcd34d;
+    color: #fcd34d !important;
+  }
+
+  .bg-light .text-dark,
+  .bg-white .text-dark {
+    color: #f1f5f9 !important;
+  }
+}
+
+/* Inside dark card headers & banners, avoid unreadable .text-dark badges on dark surface */
+.adm-shell .card-header:not(.bg-white):not(.bg-light) .badge.bg-light {
+  --bs-badge-color: #0f172a;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Fix Bootstrap .badge color="none" fallback (renders text-bg-none / bg-none) */
+.badge.text-bg-none,
+.badge.bg-none {
+  --bs-badge-color: var(--bs-text);
+  background: transparent;
+  color: var(--bs-text);
+}
+
+/* Fix white-on-white / white-on-light buttons across entire app */
+.btn.btn-secondary.text-white {
+  background: #475569 !important;
+  border-color: #334155 !important;
+  color: #ffffff !important;
+
+  &:hover,
+  &:focus,
+  &:active {
+    background: #334155 !important;
+    border-color: #1e293b !important;
+    color: #ffffff !important;
+  }
+}
+
+.btn.btn-light.text-white:not(.btn-outline-light) {
+  color: var(--bs-text) !important;
+}
+
+.btn.btn-warning.text-white {
+  background: #b45309 !important;
+  border-color: #92400e !important;
+  color: #ffffff !important;
+
+  &:hover,
+  &:focus,
+  &:active {
+    background: #92400e !important;
+    border-color: #78350f !important;
+    color: #ffffff !important;
+  }
+}
+
+/* Smooth thin scrollbars inside modals & horizontal carousels */
+.modal-body,
+.wa-template-builder-pane,
+.wa-template-preview-pane {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 }

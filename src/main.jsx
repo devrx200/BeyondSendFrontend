@@ -1,10 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
-import { ServerProvider } from "./contexts/ServerContext.jsx";
-import App from './App.jsx';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
+import { ServerProvider } from "./contexts/ServerContext.jsx";
+import App from './App.jsx';
 import { Fade, PopperContent } from 'reactstrap';
 import PropTypes from 'prop-types';
 import { encodeBase64, decodeBase64 } from "./utilities/rXBase64.js";

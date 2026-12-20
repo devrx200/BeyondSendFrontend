@@ -13,7 +13,10 @@ import { PageLoader } from "@/components";
 
 import {
   CREDIT_KEYS,
+  CHANNELS_LIST,
   CHANNEL_META,
+  CHANNEL_CATEGORIES_BY_CHANNEL,
+  getWalletCredit,
   getEmptyCreditForm,
 } from "./creditConstants";
 
@@ -473,11 +476,15 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
       if (u) {
         const w = u.creditWallet || u.myWallet || u;
         return CREDIT_KEYS.reduce((acc, k) => {
-          acc[k] = Number(w[k]) || 0;
+          acc[k] = getWalletCredit(w, k);
           return acc;
         }, {});
       }
-      return summary?.myWallet || summary?.balances || {};
+      const fallback = summary?.myWallet || summary?.balances || {};
+      return CREDIT_KEYS.reduce((acc, k) => {
+        acc[k] = getWalletCredit(fallback, k);
+        return acc;
+      }, {});
     }
 
     const targetAccounts = users.filter((u) => {
@@ -490,7 +497,7 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
       return CREDIT_KEYS.reduce((acc, k) => {
         acc[k] = targetAccounts.reduce((sum, u) => {
           const w = u.creditWallet || u.myWallet || u;
-          return sum + (Number(w[k]) || 0);
+          return sum + getWalletCredit(w, k);
         }, 0);
         return acc;
       }, {});
@@ -498,40 +505,51 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
 
     if (totals && typeof totals === "object") {
       return CREDIT_KEYS.reduce((acc, k) => {
-        acc[k] = Number(totals[k]) || 0;
+        acc[k] = getWalletCredit(totals, k);
         return acc;
       }, {});
     }
 
-    return summary?.myWallet || summary?.balances || {};
+    const fallback = summary?.myWallet || summary?.balances || {};
+    return CREDIT_KEYS.reduce((acc, k) => {
+      acc[k] = getWalletCredit(fallback, k);
+      return acc;
+    }, {});
   }, [selectedUserId, users, userRoleFilter, totals, summary]);
+
+  const channelList = useMemo(
+    () => CHANNELS_LIST.filter((c) => c.id !== "ALL"),
+    []
+  );
+
+  const channelStats = useMemo(() => {
+    const map = {};
+    for (const ch of channelList) {
+      const keys = CHANNEL_CATEGORIES_BY_CHANNEL[ch.id] || [];
+      const total = keys.reduce((s, k) => s + (Number(balances[k]) || 0), 0);
+      const activeRoutes = keys.filter((k) => (Number(balances[k]) || 0) > 0).length;
+      map[ch.id] = {
+        ...ch,
+        keys,
+        routeCount: keys.length,
+        activeRoutes,
+        total,
+      };
+    }
+    return map;
+  }, [channelList, balances]);
 
   const totalCurrentBalance = useMemo(() => {
     return CREDIT_KEYS.reduce((sum, key) => sum + (Number(balances[key]) || 0), 0);
   }, [balances]);
 
-  const channelSubtotals = useMemo(() => {
-    return {
-      SMS: CREDIT_KEYS.filter((k) => CHANNEL_META[k]?.channel === "SMS")
-        .reduce((s, k) => s + (Number(balances[k]) || 0), 0),
-      WHATSAPP: CREDIT_KEYS.filter((k) => CHANNEL_META[k]?.channel === "WHATSAPP")
-        .reduce((s, k) => s + (Number(balances[k]) || 0), 0),
-      RCS: CREDIT_KEYS.filter((k) => CHANNEL_META[k]?.channel === "RCS")
-        .reduce((s, k) => s + (Number(balances[k]) || 0), 0),
-      VOICE: CREDIT_KEYS.filter((k) => CHANNEL_META[k]?.channel === "VOICE")
-        .reduce((s, k) => s + (Number(balances[k]) || 0), 0),
-      EMAIL: CREDIT_KEYS.filter((k) => CHANNEL_META[k]?.channel === "EMAIL")
-        .reduce((s, k) => s + (Number(balances[k]) || 0), 0),
-    };
-  }, [balances]);
-
-  const displayedCreditKeys = useMemo(() => {
-    if (!overviewChannelFilter || overviewChannelFilter === "ALL") return CREDIT_KEYS;
-    return CREDIT_KEYS.filter((k) => CHANNEL_META[k]?.channel === overviewChannelFilter);
-  }, [overviewChannelFilter]);
+  const activeChannelObj = useMemo(
+    () => (overviewChannelFilter !== "ALL" ? channelStats[overviewChannelFilter] || null : null),
+    [overviewChannelFilter, channelStats]
+  );
 
   const targetUsers = useMemo(() => {
-    return users.filter((u) => u.role === "RESELLER" || u.role === "CLIENT");
+    return users.filter((u) => ["RESELLER", "CLIENT"].includes(String(u.role || "").toUpperCase()));
   }, [users]);
 
   const selectedUserObj = useMemo(() => {
@@ -673,110 +691,337 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
             </div>
           </div>
 
-          {/* Channel Filter Pills */}
-          <div className="d-flex flex-wrap gap-1.5 mb-2.5">
-            <Button
-              size="sm"
-              color={overviewChannelFilter === "ALL" ? "dark" : "light"}
-              className={`py-1 px-2.5 fw-semibold border ${overviewChannelFilter === "ALL" ? "shadow-sm" : "text-secondary"}`}
-              style={{ fontSize: "11.5px" }}
-              onClick={() => setOverviewChannelFilter("ALL")}
-            >
-              All Channels (20)
-            </Button>
-            <Button
-              size="sm"
-              color={overviewChannelFilter === "SMS" ? "success" : "light"}
-              className={`py-1 px-2.5 fw-semibold border ${overviewChannelFilter === "SMS" ? "shadow-sm text-white" : "text-secondary"}`}
-              style={{ fontSize: "11.5px" }}
-              onClick={() => setOverviewChannelFilter("SMS")}
-            >
-              SMS (6) <span className="badge bg-success bg-opacity-25 text-white ms-1.5 small">{channelSubtotals.SMS.toLocaleString()}</span>
-            </Button>
-            <Button
-              size="sm"
-              color={overviewChannelFilter === "WHATSAPP" ? "success" : "light"}
-              className={`py-1 px-2.5 fw-semibold border ${overviewChannelFilter === "WHATSAPP" ? "shadow-sm text-white" : "text-secondary"}`}
-              style={{ fontSize: "11.5px" }}
-              onClick={() => setOverviewChannelFilter("WHATSAPP")}
-            >
-              WhatsApp (5) <span className="badge bg-success bg-opacity-25 text-white ms-1.5 small">{channelSubtotals.WHATSAPP.toLocaleString()}</span>
-            </Button>
-            <Button
-              size="sm"
-              color={overviewChannelFilter === "RCS" ? "primary" : "light"}
-              className={`py-1 px-2.5 fw-semibold border ${overviewChannelFilter === "RCS" ? "shadow-sm text-white" : "text-secondary"}`}
-              style={{ fontSize: "11.5px" }}
-              onClick={() => setOverviewChannelFilter("RCS")}
-            >
-              RCS (3) <span className="badge bg-primary bg-opacity-25 text-primary ms-1.5 small">{channelSubtotals.RCS.toLocaleString()}</span>
-            </Button>
-            <Button
-              size="sm"
-              color={overviewChannelFilter === "VOICE" ? "warning" : "light"}
-              className={`py-1 px-2.5 fw-semibold border ${overviewChannelFilter === "VOICE" ? "shadow-sm text-dark" : "text-secondary"}`}
-              style={{ fontSize: "11.5px" }}
-              onClick={() => setOverviewChannelFilter("VOICE")}
-            >
-              Voice (4) <span className="badge bg-warning bg-opacity-25 text-dark ms-1.5 small">{channelSubtotals.VOICE.toLocaleString()}</span>
-            </Button>
-            <Button
-              size="sm"
-              color={overviewChannelFilter === "EMAIL" ? "info" : "light"}
-              className={`py-1 px-2.5 fw-semibold border ${overviewChannelFilter === "EMAIL" ? "shadow-sm text-white" : "text-secondary"}`}
-              style={{ fontSize: "11.5px" }}
-              onClick={() => setOverviewChannelFilter("EMAIL")}
-            >
-              Email (2) <span className="badge bg-info bg-opacity-25 text-info ms-1.5 small">{channelSubtotals.EMAIL.toLocaleString()}</span>
-            </Button>
-          </div>
+          {/* Categorized Channel List (Left) -> Elaborated Sub-Categories (Right) */}
+          <Row className="g-3">
+            {/* LEFT: All Channels with exact sub-category counts & unit totals */}
+            <Col xs={12} lg={4} xl={3}>
+              <div className="bg-white border rounded-3 shadow-sm overflow-hidden h-100">
+                <div className="px-3 py-2 border-bottom bg-light d-flex justify-content-between align-items-center">
+                  <span className="fw-bold text-dark small text-uppercase" style={{ letterSpacing: "0.4px", fontSize: "11px" }}>
+                    Channels ({channelList.length})
+                  </span>
+                  <span className="badge bg-dark rounded-pill" style={{ fontSize: "10px" }}>
+                    {CREDIT_KEYS.length} routes
+                  </span>
+                </div>
 
-          {/* High-Density Small Cards Grid */}
-          <Row className="g-2">
-            {displayedCreditKeys.map((key) => {
-              const meta = CHANNEL_META[key];
-              const val = Number(balances[key]) || 0;
-              return (
-                <Col key={key} xs={6} sm={4} md={3} lg={2}>
-                  <div
-                    className="telecom-small-card h-100 p-2 rounded-2 bg-white border shadow-sm d-flex align-items-center gap-2"
+                <div className="list-group list-group-flush">
+                  {/* All Channels Overview Row */}
+                  <button
+                    type="button"
+                    className={`list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 ${
+                      overviewChannelFilter === "ALL" ? "bg-dark text-white" : "text-dark"
+                    }`}
                     style={{
-                      borderLeft: `3.5px solid ${meta?.color || "#0d6efd"} !important`,
-                      minHeight: 52,
+                      borderLeft: overviewChannelFilter === "ALL" ? "4px solid #38bdf8" : "4px solid transparent",
                     }}
-                    title={`${meta?.label || key}: ${meta?.desc || ""}`}
+                    onClick={() => setOverviewChannelFilter("ALL")}
                   >
-                    <div
-                      className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                      style={{
-                        width: 28,
-                        height: 28,
-                        background: `${meta?.color || "#0d6efd"}15`,
-                        color: meta?.color || "#0d6efd",
-                        fontSize: 12,
-                      }}
+                    <div className="min-w-0">
+                      <div className="fw-bold" style={{ fontSize: "12.5px" }}>
+                        All Channels Overview
+                      </div>
+                      <small
+                        className={overviewChannelFilter === "ALL" ? "text-white-50" : "text-muted"}
+                        style={{ fontSize: "10.5px" }}
+                      >
+                        {channelList.length} channels · {CREDIT_KEYS.length} sub-categories
+                      </small>
+                    </div>
+                    <span
+                      className={`badge rounded-pill fw-bold ${
+                        overviewChannelFilter === "ALL"
+                          ? "bg-info text-dark"
+                          : totalCurrentBalance > 0
+                            ? "bg-dark text-white"
+                            : "bg-light text-muted border"
+                      }`}
+                      style={{ fontSize: "11px" }}
                     >
-                      {meta?.icon}
-                    </div>
-                    <div className="min-w-0 flex-grow-1">
-                      <div
-                        className="text-truncate fw-semibold text-muted text-uppercase"
-                        style={{ fontSize: "10.5px", letterSpacing: "0.3px", lineHeight: 1.2 }}
-                        title={meta?.label || key}
+                      {totalCurrentBalance.toLocaleString()}
+                    </span>
+                  </button>
+
+                  {channelList.map((ch) => {
+                    const stats = channelStats[ch.id];
+                    const isSelected = overviewChannelFilter === ch.id;
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        className={`list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 ${
+                          isSelected ? "bg-light" : "bg-white"
+                        }`}
+                        style={{
+                          borderLeft: `4px solid ${isSelected ? ch.color : "transparent"}`,
+                        }}
+                        onClick={() => setOverviewChannelFilter(ch.id)}
                       >
-                        {meta?.shortName || meta?.label || key}
+                        <div className="d-flex align-items-center gap-2 min-w-0">
+                          <span
+                            className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                            style={{
+                              width: 28,
+                              height: 28,
+                              background: `${ch.color}1A`,
+                              color: ch.color,
+                              fontSize: 13,
+                            }}
+                          >
+                            {ch.icon}
+                          </span>
+                          <div className="min-w-0 text-start">
+                            <div className={`fw-bold text-truncate ${isSelected ? "text-dark" : "text-secondary"}`} style={{ fontSize: "12.5px" }}>
+                              {ch.name || ch.label}
+                            </div>
+                            <small className="text-muted" style={{ fontSize: "10.5px" }}>
+                              {stats.routeCount} {stats.routeCount === 1 ? "category" : "categories"}
+                              {stats.activeRoutes > 0 ? ` · ${stats.activeRoutes} funded` : ""}
+                            </small>
+                          </div>
+                        </div>
+                        <span
+                          className="badge rounded-pill fw-bold"
+                          style={{
+                            fontSize: "11px",
+                            background: stats.total > 0 ? `${ch.color}20` : "#f1f5f9",
+                            color: stats.total > 0 ? ch.color : "#64748b",
+                            border: `1px solid ${stats.total > 0 ? `${ch.color}40` : "#e2e8f0"}`,
+                          }}
+                        >
+                          {stats.total.toLocaleString()}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </Col>
+
+            {/* RIGHT: Channel Summary Cards (when All selected) OR Elaborated Sub-Categories (when Channel selected) */}
+            <Col xs={12} lg={8} xl={9}>
+              <div className="bg-white border rounded-3 shadow-sm h-100 overflow-hidden">
+                {overviewChannelFilter === "ALL" ? (
+                  <>
+                    <div className="px-3 py-2 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+                      <div>
+                        <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>
+                          Channel-Wise Balance Summary
+                        </span>
+                        <span className="text-muted small ms-2" style={{ fontSize: "11.5px" }}>
+                          Click any channel to expand its sub-categories
+                        </span>
                       </div>
-                      <div
-                        className={`fw-bold lh-1 mt-0.5 ${val > 0 ? "text-dark" : "text-muted opacity-75"}`}
-                        style={{ fontSize: "13.5px" }}
-                      >
-                        {val.toLocaleString()}
+                      <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2.5 py-1" style={{ fontSize: "11px" }}>
+                        Total: {totalCurrentBalance.toLocaleString()} units ({CREDIT_KEYS.length} routes)
+                      </span>
+                    </div>
+
+                    <div className="p-3">
+                      <Row className="g-2.5">
+                        {channelList.map((ch) => {
+                          const stats = channelStats[ch.id];
+                          const sharePct =
+                            totalCurrentBalance > 0
+                              ? Math.round((stats.total / totalCurrentBalance) * 100)
+                              : 0;
+                          return (
+                            <Col key={ch.id} xs={12} sm={6} md={4}>
+                              <button
+                                type="button"
+                                className="w-100 text-start bg-white border rounded-3 p-3 h-100 shadow-xs"
+                                style={{
+                                  borderTop: `3.5px solid ${ch.color}`,
+                                  cursor: "pointer",
+                                  transition: "transform 0.12s ease, box-shadow 0.12s ease",
+                                }}
+                                onClick={() => setOverviewChannelFilter(ch.id)}
+                              >
+                                <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                  <div className="d-flex align-items-center gap-2 min-w-0">
+                                    <span
+                                      className="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                                      style={{
+                                        width: 34,
+                                        height: 34,
+                                        background: `${ch.color}18`,
+                                        color: ch.color,
+                                        fontSize: 16,
+                                      }}
+                                    >
+                                      {ch.icon}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <div className="fw-bold text-dark text-truncate" style={{ fontSize: "13.5px" }}>
+                                        {ch.name || ch.label}
+                                      </div>
+                                      <small className="text-muted" style={{ fontSize: "11px" }}>
+                                        {stats.routeCount} sub-{stats.routeCount === 1 ? "category" : "categories"}
+                                      </small>
+                                    </div>
+                                  </div>
+                                  <span className="badge bg-light text-secondary border" style={{ fontSize: "10px" }}>
+                                    {sharePct}%
+                                  </span>
+                                </div>
+
+                                <div className="d-flex justify-content-between align-items-end">
+                                  <div>
+                                    <div
+                                      className={`fw-bold lh-1 ${stats.total > 0 ? "text-dark" : "text-muted"}`}
+                                      style={{ fontSize: "20px" }}
+                                    >
+                                      {stats.total.toLocaleString()}
+                                    </div>
+                                    <small className="text-muted" style={{ fontSize: "10.5px" }}>
+                                      units available
+                                    </small>
+                                  </div>
+                                  <span
+                                    className="fw-semibold"
+                                    style={{ fontSize: "11px", color: ch.color }}
+                                  >
+                                    View details →
+                                  </span>
+                                </div>
+                              </button>
+                            </Col>
+                          );
+                        })}
+                      </Row>
+                    </div>
+                  </>
+                ) : activeChannelObj ? (
+                  <>
+                    <div
+                      className="px-3 py-2.5 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2"
+                      style={{ background: `${activeChannelObj.color}10` }}
+                    >
+                      <div className="d-flex align-items-center gap-2.5">
+                        <span
+                          className="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                          style={{
+                            width: 38,
+                            height: 38,
+                            background: activeChannelObj.color,
+                            color: "#ffffff",
+                            fontSize: 18,
+                          }}
+                        >
+                          {activeChannelObj.icon}
+                        </span>
+                        <div>
+                          <div className="fw-bold text-dark d-flex align-items-center gap-2" style={{ fontSize: "15px" }}>
+                            <span>{activeChannelObj.label || activeChannelObj.name}</span>
+                            <span className="badge bg-white text-dark border" style={{ fontSize: "10.5px" }}>
+                              {activeChannelObj.routeCount} sub-{activeChannelObj.routeCount === 1 ? "category" : "categories"}
+                            </span>
+                          </div>
+                          <small className="text-muted" style={{ fontSize: "11.5px" }}>
+                            {activeChannelObj.activeRoutes} of {activeChannelObj.routeCount} routes currently have balance
+                          </small>
+                        </div>
+                      </div>
+
+                      <div className="d-flex align-items-center gap-2">
+                        <div className="text-end">
+                          <div className="fw-bold lh-1" style={{ fontSize: "20px", color: activeChannelObj.color }}>
+                            {activeChannelObj.total.toLocaleString()}
+                          </div>
+                          <small className="text-muted" style={{ fontSize: "10px" }}>
+                            Channel Total Units
+                          </small>
+                        </div>
+                        <Button
+                          size="sm"
+                          color="light"
+                          className="border fw-semibold"
+                          style={{ fontSize: "11px" }}
+                          onClick={() => setOverviewChannelFilter("ALL")}
+                        >
+                          ← All Channels
+                        </Button>
                       </div>
                     </div>
-                  </div>
-                </Col>
-              );
-            })}
+
+                    <div className="p-3">
+                      <Row className="g-2.5">
+                        {activeChannelObj.keys.map((key) => {
+                          const meta = CHANNEL_META[key] || { label: key, color: activeChannelObj.color, icon: "•", desc: "" };
+                          const val = Number(balances[key]) || 0;
+                          const pct =
+                            activeChannelObj.total > 0
+                              ? Math.round((val / activeChannelObj.total) * 100)
+                              : 0;
+                          return (
+                            <Col key={key} xs={12} md={6}>
+                              <div
+                                className="rounded-3 bg-white border p-3 h-100 d-flex flex-column justify-content-between"
+                                style={{
+                                  borderLeft: `4px solid ${meta.color || activeChannelObj.color}`,
+                                }}
+                              >
+                                <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                  <div className="d-flex align-items-start gap-2 min-w-0">
+                                    <span
+                                      className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 mt-0.5"
+                                      style={{
+                                        width: 30,
+                                        height: 30,
+                                        background: `${meta.color || activeChannelObj.color}1A`,
+                                        color: meta.color || activeChannelObj.color,
+                                        fontSize: 13,
+                                      }}
+                                    >
+                                      {meta.icon}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <div className="fw-bold text-dark" style={{ fontSize: "13px" }}>
+                                        {meta.label || key}
+                                      </div>
+                                      <code className="text-muted" style={{ fontSize: "10px" }}>
+                                        {meta.code || key}
+                                      </code>
+                                    </div>
+                                  </div>
+                                  <div className="text-end flex-shrink-0">
+                                    <div
+                                      className={`fw-bold lh-1 ${val > 0 ? "text-dark" : "text-muted"}`}
+                                      style={{ fontSize: "18px" }}
+                                    >
+                                      {val.toLocaleString()}
+                                    </div>
+                                    <small className="text-muted" style={{ fontSize: "10px" }}>
+                                      {pct}% of channel
+                                    </small>
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <div className="text-muted mb-1.5" style={{ fontSize: "11px" }}>
+                                    {meta.desc || "Dedicated route credit bucket"}
+                                  </div>
+                                  <div className="progress" style={{ height: "5px" }}>
+                                    <div
+                                      className="progress-bar"
+                                      role="progressbar"
+                                      style={{
+                                        width: `${pct}%`,
+                                        backgroundColor: meta.color || activeChannelObj.color,
+                                      }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </Col>
+                          );
+                        })}
+                      </Row>
+                    </div>
+                  </>
+                ) : null}
+              </div>
+            </Col>
           </Row>
         </div>
       )}

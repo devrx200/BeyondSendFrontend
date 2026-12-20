@@ -3,7 +3,7 @@ import {
   Card, CardBody, CardHeader, Button, Badge, Row, Col, Form, FormGroup, Label, Input, Spinner
 } from "reactstrap";
 import { FaExchangeAlt, FaPaperPlane } from "react-icons/fa";
-import { CHANNELS_LIST, CHANNEL_CATEGORIES_BY_CHANNEL } from "../creditConstants";
+import { CHANNELS_LIST, CHANNEL_CATEGORIES_BY_CHANNEL, CHANNEL_META } from "../creditConstants";
 
 const CarrierDlrSimulatorTab = ({
   users = [],
@@ -52,7 +52,7 @@ const CarrierDlrSimulatorTab = ({
                 </FormGroup>
 
                 <Row className="g-2 mb-2">
-                  <Col sm={6}>
+                  <Col xs={12} sm={6}>
                     <FormGroup className="mb-0">
                       <Label className="small fw-semibold mb-1">Channel</Label>
                       <Input
@@ -61,17 +61,20 @@ const CarrierDlrSimulatorTab = ({
                         value={dlrForm.channel}
                         onChange={(e) => {
                           const ch = e.target.value;
-                          const firstCat = CHANNEL_CATEGORIES_BY_CHANNEL[ch]?.[0]?.category || "OTP";
+                          const firstKey = CHANNEL_CATEGORIES_BY_CHANNEL[ch]?.[0];
+                          const firstCat = (firstKey && CHANNEL_META[firstKey]?.category) || "OTP";
                           setDlrForm((p) => ({ ...p, channel: ch, category: firstCat }));
                         }}
                       >
-                        {CHANNELS_LIST.map((c) => (
-                          <option key={c.id} value={c.id}>{c.name}</option>
+                        {CHANNELS_LIST.filter((c) => c.id !== "ALL").map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name || c.label}
+                          </option>
                         ))}
                       </Input>
                     </FormGroup>
                   </Col>
-                  <Col sm={6}>
+                  <Col xs={12} sm={6}>
                     <FormGroup className="mb-0">
                       <Label className="small fw-semibold mb-1">Category Route</Label>
                       <Input
@@ -80,11 +83,18 @@ const CarrierDlrSimulatorTab = ({
                         value={dlrForm.category}
                         onChange={(e) => setDlrForm((p) => ({ ...p, category: e.target.value }))}
                       >
-                        {(CHANNEL_CATEGORIES_BY_CHANNEL[dlrForm.channel] || []).map((cat) => (
-                          <option key={cat.code} value={cat.category}>
-                            {cat.category} — {cat.name}
-                          </option>
-                        ))}
+                        {(CHANNEL_CATEGORIES_BY_CHANNEL[dlrForm.channel] || []).map((creditKey) => {
+                          const meta = CHANNEL_META[creditKey] || {
+                            category: creditKey,
+                            code: creditKey,
+                            label: creditKey,
+                          };
+                          return (
+                            <option key={meta.code || creditKey} value={meta.category || creditKey}>
+                              {meta.category} — {meta.label}
+                            </option>
+                          );
+                        })}
                       </Input>
                     </FormGroup>
                   </Col>

@@ -17,6 +17,7 @@ import apiClient, { BASE_HOST, getApiResponseData } from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { isAdminOrDevOps } from "../../../utilities/authRole";
 import { PageLoader } from "@/components";
+import WhatsappOptInPanel from "@/components/common/WhatsappOptInPanel";
 
 const WhatsappCampaigns = () => {
   const { toasts, toast } = useToast();
@@ -48,6 +49,8 @@ const WhatsappCampaigns = () => {
   const [templateSearch, setTemplateSearch] = useState("");
   const [jsonPasteText, setJsonPasteText] = useState("");
   const [showJsonPaste, setShowJsonPaste] = useState(false);
+  const [optInReport, setOptInReport] = useState(null);
+  const [sendOnlyOptedIn, setSendOnlyOptedIn] = useState(true);
 
   // Real-Time Delivery Report Modal State
   const [reportModalOpen, setReportModalOpen] = useState(false);
@@ -452,6 +455,70 @@ const WhatsappCampaigns = () => {
     directParsedNumbers,
   ]);
 
+  const optInCheckPayload = useMemo(() => {
+    if (targetMode === "GROUP" && form.listId) return { listId: form.listId };
+    if (targetMode === "INDIVIDUAL") {
+      if (allEligibleContactsSelected) {
+        return { allContacts: true, excludedContactIds };
+      }
+      if (selectedIndividualIds.length > 0) {
+        return { contactIds: selectedIndividualIds };
+      }
+      return null;
+    }
+    if (targetMode === "CSV" && parsedCsvContacts.length > 0) {
+      return { contacts: parsedCsvContacts };
+    }
+    if (targetMode === "DIRECT" && directParsedNumbers.length > 0) {
+      return { contacts: directNumbersText };
+    }
+    return null;
+  }, [
+    targetMode,
+    form.listId,
+    allEligibleContactsSelected,
+    excludedContactIds,
+    selectedIndividualIds,
+    parsedCsvContacts,
+    directParsedNumbers.length,
+    directNumbersText,
+  ]);
+
+  const optInAutoCheckKey = useMemo(() => {
+    if (targetMode === "GROUP") return `GROUP:${form.listId || ""}`;
+    if (targetMode === "INDIVIDUAL") {
+      return `IND:${allEligibleContactsSelected}:${selectedIndividualIds.length}:${selectedIndividualIds.slice(0, 5).join(",")}:${excludedContactIds.length}`;
+    }
+    if (targetMode === "CSV") {
+      const first = parsedCsvContacts[0]?.phone || "";
+      const last = parsedCsvContacts[parsedCsvContacts.length - 1]?.phone || "";
+      return `CSV:${parsedCsvContacts.length}:${first}:${last}`;
+    }
+    if (targetMode === "DIRECT") {
+      return `DIR:${directParsedNumbers.length}:${directParsedNumbers.slice(0, 3).join(",")}:${directParsedNumbers.slice(-2).join(",")}`;
+    }
+    return "";
+  }, [
+    targetMode,
+    form.listId,
+    allEligibleContactsSelected,
+    selectedIndividualIds,
+    excludedContactIds,
+    parsedCsvContacts,
+    directParsedNumbers,
+  ]);
+
+  const finalSendCount = useMemo(() => {
+    if (optInReport?.summary) {
+      if (sendOnlyOptedIn) return Number(optInReport.summary.willSend || 0);
+      return Math.max(
+        0,
+        Number(optInReport.summary.validUnique || 0) - Number(optInReport.summary.suppressed || 0)
+      );
+    }
+    return effectiveRecipientCount;
+  }, [optInReport, sendOnlyOptedIn, effectiveRecipientCount]);
+
   const handleCreate = async (e) => {
     e.preventDefault();
     setCampaignError("");
@@ -528,6 +595,7 @@ const WhatsappCampaigns = () => {
               ? excludedContactIds
               : undefined,
           contacts,
+          sendOnlyOptedIn,
           scheduleType: form.scheduleType,
           scheduledFor: form.scheduleType === "SCHEDULED"
             ? new Date(form.scheduledFor).toISOString()
@@ -537,10 +605,14 @@ const WhatsappCampaigns = () => {
       );
 
       const diagnostics = res?.recipientDiagnostics;
-      const skipped = Number(diagnostics?.invalidCount || 0) + Number(diagnostics?.duplicateCount || 0);
+      const skipParts = [];
+      if (Number(diagnostics?.suppressedCount || 0) > 0) skipParts.push(`${diagnostics.suppressedCount} opted-out`);
+      if (Number(diagnostics?.unregisteredSkippedCount || 0) > 0) skipParts.push(`${diagnostics.unregisteredSkippedCount} unregistered`);
+      if (Number(diagnostics?.invalidCount || 0) > 0) skipParts.push(`${diagnostics.invalidCount} invalid`);
+      if (Number(diagnostics?.duplicateCount || 0) > 0) skipParts.push(`${diagnostics.duplicateCount} duplicate`);
       toast.success(
-        skipped > 0
-          ? `${res?.message || "WhatsApp campaign created successfully!"} ${diagnostics.invalidCount} invalid and ${diagnostics.duplicateCount} duplicate numbers were skipped.`
+        skipParts.length > 0
+          ? `${res?.message || "WhatsApp campaign created successfully!"} Skipped safely: ${skipParts.join(", ")}.`
           : res?.message || "WhatsApp campaign created successfully!"
       );
       setModal(false);
@@ -549,6 +621,7 @@ const WhatsappCampaigns = () => {
       setAllEligibleContactsSelected(false);
       setExcludedContactIds([]);
       setDirectNumbersText("");
+      setOptInReport(null);
       setForm({
         name: "",
         category: "MARKETING",
@@ -1300,7 +1373,7 @@ const WhatsappCampaigns = () => {
                   <Label className="fw-bold small text-dark mb-1.5 d-block">
                     Select Audience Targeting Mode *
                   </Label>
-                  <div className="d-flex gap-1 flex-wrap mb-2">
+                  <div className="wa-audience-mode-grid mb-2">
                     <Button
                       type="button"
                       size="sm"
@@ -1555,6 +1628,42 @@ const WhatsappCampaigns = () => {
                       </small>
                     </div>
                   )}
+
+                  {/* UNIFIED PRE-SEND OPT-IN CHECK, REPORT & BULK REGISTER (ALL 4 MODES) */}
+                  <WhatsappOptInPanel
+                    mode="bulk"
+                    payload={optInCheckPayload}
+                    hasInput={Boolean(optInCheckPayload)}
+                    autoCheck={modal}
+                    autoCheckKey={optInAutoCheckKey}
+                    configId={primaryAccount?.configId || ""}
+                    toast={toast}
+                    onReportChange={setOptInReport}
+                    compact
+                  />
+
+                  {optInReport?.summary && (
+                    <div className="mt-2 pt-2 border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
+                      <div className="form-check mb-0">
+                        <Input
+                          type="checkbox"
+                          id="sendOnlyOptedInToggle"
+                          checked={sendOnlyOptedIn}
+                          onChange={(e) => setSendOnlyOptedIn(e.target.checked)}
+                        />
+                        <Label
+                          for="sendOnlyOptedInToggle"
+                          className="form-check-label small fw-semibold text-dark"
+                          style={{ fontSize: "11px" }}
+                        >
+                          Send only to opted-in numbers ({optInReport.summary.willSend}) — Recommended & Account Safe
+                        </Label>
+                      </div>
+                      <Badge color="success" pill style={{ fontSize: "10.5px" }}>
+                        Will Send: {finalSendCount.toLocaleString()}
+                      </Badge>
+                    </div>
+                  )}
                 </div>
 
                 <FormGroup className="mb-2">
@@ -1746,7 +1855,7 @@ const WhatsappCampaigns = () => {
                   </div>
 
                   <div className="mt-2 p-1.5 bg-light rounded text-center small text-muted border" style={{ fontSize: "11px" }}>
-                    Target: <strong className="text-dark">{targetMode}</strong> · Recipients: <strong className="text-success">{effectiveRecipientCount.toLocaleString()}</strong> WhatsApp users
+                    Target: <strong className="text-dark">{targetMode}</strong> · Will Send: <strong className="text-success">{finalSendCount.toLocaleString()}</strong> / {effectiveRecipientCount.toLocaleString()} WhatsApp users
                     <div className="mt-1">Preview only; delivery status appears after provider confirmation.</div>
                   </div>
                 </div>
@@ -1757,10 +1866,16 @@ const WhatsappCampaigns = () => {
             <Button color="secondary" outline size="sm" onClick={() => setModal(false)}>
               Cancel
             </Button>
-            <Button color="success" type="submit" size="sm" disabled={btnLoading || effectiveRecipientCount === 0} className="fw-bold px-3">
+            <Button
+              color="success"
+              type="submit"
+              size="sm"
+              disabled={btnLoading || effectiveRecipientCount === 0 || (sendOnlyOptedIn && optInReport?.summary && finalSendCount === 0)}
+              className="fw-bold px-3"
+            >
               {btnLoading ? <Spinner size="sm" /> : (
                 <>
-                  <FaPaperPlane size={11} className="me-1" /> Start WhatsApp Broadcast ({effectiveRecipientCount.toLocaleString()})
+                  <FaPaperPlane size={11} className="me-1" /> Start WhatsApp Broadcast ({finalSendCount.toLocaleString()})
                 </>
               )}
             </Button>
