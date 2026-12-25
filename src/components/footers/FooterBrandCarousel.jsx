@@ -130,7 +130,7 @@ const FooterBrandCarousel = () => {
           borderColor: "#eee9dd",
         }}
       >
-        <div className="container-fluid tw:px-4!">
+        <div className="tw:w-full tw:mx-auto tw:px-3 tw:px-4!">
           <div className="tw:text-center! tw:mb-4! tw:px-2!">
             <span
               className="tw:inline-block! tw:px-4! tw:py-1! tw:rounded-full! tw:font-bold! tw:uppercase!"

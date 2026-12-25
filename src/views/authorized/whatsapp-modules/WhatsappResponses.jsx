@@ -1,4 +1,5 @@
-import { createElement, useRef, useState, useMemo, useEffect, useCallback } from "react";
+import { useRef, useState, useMemo, useEffect, useCallback } from "react";
+import { Card, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, InputGroup } from "@/components/ui/input";
 import {
@@ -12,7 +13,7 @@ import {
   WhatsappMark as FaWhatsapp
 } from "@/components/common/BrandMarks";
 import {
-  Archive, Inbox, MailOpen, Users, UserRoundCheck, Paperclip,
+  Inbox, Paperclip,
   ArrowLeft,
   Search,
   Send,
@@ -45,14 +46,15 @@ const formatTime = (time) => {
 };
 
 const views = [
-  ["all", "All chats", Inbox],
-  ["unassigned", "Unassigned", Users],
-  ["mine", "Assigned to me", UserRoundCheck],
-  ["unread", "Unread", MailOpen],
-  ["resolved", "Resolved", Archive],
+  ["all", "All chats"],
+  ["unassigned", "Unassigned"],
+  ["mine", "Assigned to me"],
+  ["unread", "Unread"],
+  ["resolved", "Resolved"],
 ];
 
 const WhatsappResponses = () => {
+  const inspectorRef = useRef(null);
   const [threads, setThreads] = useState([]);
   const [activeThreadId, setActiveThreadId] = useState("");
   const [replyText, setReplyText] = useState("");
@@ -541,11 +543,24 @@ const WhatsappResponses = () => {
 
   useEffect(() => {
     if (!showProfileSidebar) return undefined;
+    const trigger = document.activeElement;
+    const panel = inspectorRef.current;
+    panel?.querySelector("button")?.focus();
     const onKeyDown = (event) => {
       if (event.key === "Escape") setShowProfileSidebar(false);
+      if (event.key !== "Tab" || !panel || !window.matchMedia("(max-width: 1100px)").matches) return;
+      const controls = panel.querySelectorAll("button:enabled, input:enabled, select:enabled, textarea:enabled, a[href]");
+      const first = controls[0], last = controls[controls.length - 1];
+      if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+    };
   }, [showProfileSidebar]);
 
   useEffect(() => {
@@ -574,6 +589,7 @@ const WhatsappResponses = () => {
     };
   }, [threads, viewer]);
 
+  const availableViews = views.filter(([id]) => id !== "mine" || viewer);
   const filteredThreads = threads.filter((thread) => {
     const assignee = thread.assignedTo?._id || thread.assignedTo;
     if (view === "mine" && assignee !== viewer) return false;
@@ -600,75 +616,31 @@ const WhatsappResponses = () => {
   };
 
   return (
-    <div className="inbox-page">
-      {/* ── Dedicated Top Control Bar (same style as other pages) ── */}
-      <div className="inbox-topbar">
-        <div className="inbox-topbar-left">
-          <span className="inbox-topbar-icon" aria-hidden="true">
-            <FaWhatsapp color="#0f766e" size={20} />
-          </span>
-          <div>
-            <h1 className="inbox-topbar-title">Team Inbox</h1>
-            <p className="inbox-topbar-sub">Manage live WhatsApp customer conversations</p>
-          </div>
+    <Card className="inbox-page tw:h-full tw:min-h-[330px] tw:overflow-hidden">
+      <CardHeader className="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:px-3! tw:py-2!">
+        <h1 className="adm-page-title tw:flex tw:items-center tw:gap-2 tw:me-2 tw:mb-0! tw:text-base!">
+          <FaWhatsapp color="#16a34a" size={20} /> WhatsApp inbox
+        </h1>
+        <div className="tw:ms-auto tw:flex tw:gap-2">
+          <Button type="button" color="secondary" outline size="sm" title="Manage quick replies" aria-label="Manage quick replies"
+            onClick={() => setShowQuickReplyModal(true)}><Reply size={16} /></Button>
+          <Button type="button" color="secondary" outline size="sm" title="Refresh inbox" aria-label="Refresh inbox" disabled={loading}
+            onClick={() => fetchData()}><RefreshCw size={16} className={loading ? "tw:animate-spin" : ""} /></Button>
         </div>
-
-        <div className="inbox-view-pills" role="tablist" aria-label="Conversation views">
-          {views.map(([id, label, Icon]) => (id !== "mine" || viewer) && (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={view === id}
-              className={`inbox-view-pill ${view === id ? "is-active" : ""}`}
-              onClick={() => { setView(id); setMobileChat(false); }}
-            >
-              {createElement(Icon, { size: 13 })}
-              <span>{label}</span>
-              <span className="inbox-view-count">{viewCounts[id]}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="inbox-topbar-actions">
-          <button
-            type="button"
-            className="btn btn-sm btn-light border"
-            title="Manage quick replies"
-            aria-label="Manage quick replies"
-            onClick={() => setShowQuickReplyModal(true)}
-          >
-            <Reply size={14} />
-            <span className="tw:hidden! tw:min-[1200px]:inline!">Quick Replies</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm btn-light border"
-            aria-label="Refresh inbox"
-            title="Refresh inbox"
-            disabled={loading}
-            onClick={() => fetchData()}
-          >
-            <RefreshCw size={14} className={loading ? "tw:animate-spin" : ""} />
-            <span className="tw:hidden! tw:min-[1200px]:inline!">Refresh</span>
-          </button>
-        </div>
-      </div>
-
+      </CardHeader>
       <div
         className={
-          "team-inbox" +
+          "team-inbox tw:flex-1 tw:min-h-0 tw:overflow-hidden" +
           (mobileChat && activeThread ? " chat-open" : "") +
           (showProfileSidebar && activeThread ? " profile-open" : "")
         }
       >
         <aside aria-label="Conversations" className="inbox-list">
-          <div className="inbox-view-row tw:pt-2.5!">
+          <div className="inbox-view-row tw:flex tw:items-center tw:justify-between tw:gap-2 tw:px-3.5 tw:pt-3">
             <strong>Messages ({filteredThreads.length})</strong>
-            <span className="inbox-channel-tag">
-              <FaWhatsapp color="#16a34a" size={13} />
-              <span>WhatsApp</span>
-            </span>
+            <select aria-label="Filter conversations" value={view} onChange={(event) => setView(event.target.value)}>
+              {availableViews.map(([id, label]) => <option key={id} value={id}>{label} ({viewCounts[id]})</option>)}
+            </select>
           </div>
         <label className="inbox-search">
           <Search size={18} />
@@ -686,7 +658,7 @@ const WhatsappResponses = () => {
             <p role="status" className="inbox-list-status">Loading conversations…</p>
           ) : (
             !filteredThreads.length && (
-              <p role="status" className="inbox-list-status">No matching conversations</p>
+              <p role="status" className="inbox-list-status">{search || view !== "all" ? "No matching conversations" : "No conversations yet"}</p>
             )
           )}
           {filteredThreads.map((t) => (
@@ -784,15 +756,7 @@ const WhatsappResponses = () => {
                 >
                   {!isAgent && <span className="inbox-avatar">{initials(activeThread)}</span>}
                   <div
-                    className={`inbox-bubble ${isAgent ? "is-outgoing" : "is-incoming"}`}
-                    style={{
-                      maxWidth: "75%",
-                      background: isAgent
-                        ? m.isTemplate
-                          ? "#e1f5fe"
-                          : "#d9f5ed"
-                        : "#ffffff",
-                    }}
+                    className={"inbox-bubble " + (isAgent ? (m.isTemplate ? "is-outgoing is-template" : "is-outgoing") : "is-incoming")}
                   >
                     {m.isTemplate && (
                       <div
@@ -982,8 +946,12 @@ const WhatsappResponses = () => {
           </form>
         </section>
       ) : (
-        <div className="inbox-chat tw:items-center tw:justify-center">
-          Select a conversation
+        <div className="inbox-chat tw:items-center tw:justify-center tw:gap-3 tw:p-6 tw:text-center">
+          <span className="tw:rounded-full tw:bg-teal-500/10 tw:p-4 tw:text-teal-600"><Inbox size={28} aria-hidden="true" /></span>
+          <strong className="tw:text-base">{threads.length ? "Select a conversation" : "WhatsApp inbox"}</strong>
+          <span className="tw:text-sm tw:opacity-70">
+            {threads.length ? "Choose a chat to read and reply." : loading ? "Loading conversations…" : "New conversations will appear here."}
+          </span>
         </div>
       )}
       {showProfileSidebar && activeThread && (
@@ -993,7 +961,7 @@ const WhatsappResponses = () => {
             aria-hidden="true"
             onClick={() => setShowProfileSidebar(false)}
           />
-          <aside className="inbox-inspector" aria-label="Contact details">
+          <aside ref={inspectorRef} className="inbox-inspector" aria-label="Contact details">
             <div className="inbox-inspector-header">
               <h2>Contact details</h2>
               <button
@@ -1282,7 +1250,7 @@ const WhatsappResponses = () => {
         </ModalFooter>
       </Modal>
       </div>
-    </div>
+    </Card>
   );
 };
 

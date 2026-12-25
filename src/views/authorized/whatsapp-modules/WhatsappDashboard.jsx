@@ -197,8 +197,9 @@ const WhatsappDashboard = () => {
   });
   const health = dashboard?.channelHealth;
 
-  const delivery = messages.sent
-    ? Math.min(100, (messages.delivered * 100) / messages.sent)
+  const total = messages.total ?? messages.sent;
+  const delivery = total
+    ? Math.min(100, (messages.delivered * 100) / total)
     : null;
   const read = messages.delivered
     ? Math.min(100, (messages.read * 100) / messages.delivered)
@@ -309,7 +310,7 @@ const WhatsappDashboard = () => {
         <MetricCard
           title="Messages sent"
           value={messages.sent}
-          detail={format(messages.failed) + " failed"}
+          detail={format(messages.failed) + " failed · " + format(messages.queued) + " queued"}
           icon={Megaphone}
           color="primary"
         />
@@ -319,7 +320,7 @@ const WhatsappDashboard = () => {
           detail={
             delivery == null
               ? "No sends yet"
-              : delivery.toFixed(1) + "% of sent"
+              : delivery.toFixed(1) + "% of total"
           }
           icon={ChartLine}
           color="success"
@@ -338,7 +339,7 @@ const WhatsappDashboard = () => {
         <MetricCard
           title="Received"
           value={messages.received}
-          detail={format(dashboard?.conversations?.active) + " open chats"}
+          detail={format(messages.inboxSent) + " inbox replies · " + format(dashboard?.conversations?.active) + " open chats"}
           icon={Inbox}
           color="primary"
         />

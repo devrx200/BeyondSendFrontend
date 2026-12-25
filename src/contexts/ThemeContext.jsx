@@ -27,7 +27,6 @@ export const ThemeProvider = ({ children }) => {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", theme);
-    root.setAttribute("data-bs-theme", theme);
     document.body.classList.toggle("dark-mode", theme === "dark");
     try {
       localStorage.setItem(STORAGE_KEY, theme);

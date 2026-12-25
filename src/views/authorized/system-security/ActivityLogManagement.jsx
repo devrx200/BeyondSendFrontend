@@ -287,7 +287,7 @@ const ActivityLogManagement = () => {
               onClick={fetchLogs}
               disabled={loading}
             >
-              <FaSyncAlt size={11} className={loading ? "fa-spin" : ""} />
+              <FaSyncAlt size={11} className={loading ? "tw:motion-safe:animate-spin" : ""} />
               <span>{isHindi ? 'रिफ्रेश' : 'Refresh'}</span>
             </Button>
           </div>

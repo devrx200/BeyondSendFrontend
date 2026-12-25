@@ -182,7 +182,7 @@ const TelegramGatewayOtp = () => {
   };
 
   return (
-    <div className="container-fluid tw:py-4! tw:min-[768px]:px-6!">
+    <div className="tw:w-full tw:mx-auto tw:px-3 tw:py-4! tw:min-[768px]:px-6!">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* Header */}
@@ -207,7 +207,7 @@ const TelegramGatewayOtp = () => {
               </strong>
             </div>
             <Button color="light" size="sm" className="border" onClick={loadWallet} disabled={loading}>
-              <FaUndo className={loading ? "fa-spin" : ""} />
+              <FaUndo className={loading ? "tw:motion-safe:animate-spin" : ""} />
             </Button>
           </div>
         </div>

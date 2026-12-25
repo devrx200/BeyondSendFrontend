@@ -392,7 +392,7 @@ const CreditPlanChartManagement = () => {
               onClick={() => { loadPlans(); loadMasterCategories(); }}
               disabled={loading}
             >
-              <FaSyncAlt size={11} className={loading ? "fa-spin tw:me-1!" : "tw:me-1!"} /> Refresh
+              <FaSyncAlt size={11} className={loading ? "tw:motion-safe:animate-spin tw:me-1!" : "tw:me-1!"} /> Refresh
             </Button>
             <Button
               color="success"

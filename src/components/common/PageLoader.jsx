@@ -1,7 +1,6 @@
-import React from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 const PageLoader = ({ text, subtext, inline = false }) => {
-  const { isHindi } = useLanguage ? useLanguage() : { isHindi: true };
+  const { isHindi } = useLanguage();
 
   const defaultSubtext = isHindi ? "कृपया प्रतीक्षा करें..." : "Loading, please wait...";
 

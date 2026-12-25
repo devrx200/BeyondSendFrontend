@@ -157,6 +157,12 @@ const ChannelAccountsSwitcher = ({
         configId: acc.configId,
         ...(isSuper && userId ? { userId } : {}),
       });
+      window.dispatchEvent(new Event("bs-primary-changed"));
+      try {
+        localStorage.setItem("bs-primary-changed", String(Date.now()));
+      } catch {
+        // The current tab still receives the change when browser storage is disabled.
+      }
       Swal.fire({
         icon: "success",
         title: "Primary Account Updated",

@@ -26,9 +26,9 @@ import { Link } from "react-router-dom";
 import apiClient, { getApiResponseData } from "@apiService";
 
 const fmt = (n) => new Intl.NumberFormat("en-IN").format(Number(n) || 0);
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
 const daysAgo = (d) => {
-  const dt = new Date();
+  const dt = new Date(Date.now() + 330 * 60000);
   dt.setUTCDate(dt.getUTCDate() - d);
   return dt.toISOString().slice(0, 10);
 };

@@ -1045,7 +1045,7 @@ const WhatsappTemplates = () => {
             <div>
               <div className="tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap!">
                 <h4 className="tw:mb-0! text-white tw:font-bold! wa-banner-title">WhatsApp Templates</h4>
-                <Badge pill color="dark" className="bg-opacity-50 text-white tw:font-semibold! tw:px-2! tw:py-1! wa-banner-badge">
+                <Badge pill color="light" className="tw:font-semibold! tw:px-2.5! tw:py-0.5! border text-dark">
                   {totalCount} Total
                 </Badge>
                 {primarySenderNumber && (
@@ -1087,7 +1087,7 @@ const WhatsappTemplates = () => {
                 </>
               ) : (
                 <>
-                  <FaSyncAlt size={12} className={syncingProvider ? "fa-spin" : ""} /> Sync Templates
+                  <FaSyncAlt size={12} className={syncingProvider ? "tw:animate-spin" : ""} /> Sync Templates
                 </>
               )}
             </Button>

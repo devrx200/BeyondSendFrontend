@@ -215,7 +215,6 @@ const CampaignSegments = () => {
         <ModalHeader
           toggle={() => setModal(false)}
           className="text-white"
-          style={{ background: "linear-gradient(135deg, #1e293b 0%, #334155 100%)" }}
         >
           Build Audience Segment
         </ModalHeader>

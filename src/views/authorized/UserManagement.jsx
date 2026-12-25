@@ -1375,7 +1375,7 @@ const UserManagement = () => {
             onClick={loadUsers}
             title="Refresh user list"
           >
-            <FaSyncAlt size={11} className={loading ? "fa-spin" : ""} />
+            <FaSyncAlt size={11} className={loading ? "tw:motion-safe:animate-spin" : ""} />
             <span className="tw:hidden! tw:min-[768px]:inline!">{isHindi ? "रिफ्रेश" : "Refresh"}</span>
           </Button>
 
@@ -1605,14 +1605,6 @@ const UserManagement = () => {
         <ModalHeader
           toggle={closeModal}
           className="border-0 text-white tw:py-4! tw:px-6!"
-          style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)" }}
-          close={
-            <button
-              className="btn-close btn-close-white"
-              onClick={closeModal}
-              aria-label="Close"
-            />
-          }
         >
           <div className="tw:flex! tw:items-center! tw:gap-2!">
             <span className="tw:rounded-lg! bg-primary bg-opacity-25 tw:p-2! tw:inline-flex! tw:items-center! tw:justify-center!">

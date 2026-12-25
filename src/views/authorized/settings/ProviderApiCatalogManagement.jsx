@@ -526,7 +526,7 @@ const ProviderApiCatalogManagement = () => {
               disabled={loading}
               className="tw:flex! tw:items-center! tw:gap-1! tw:shadow-sm!"
             >
-              <FaSyncAlt className={loading ? "fa-spin" : ""} /> Refresh
+              <FaSyncAlt className={loading ? "tw:motion-safe:animate-spin" : ""} /> Refresh
             </Button>
             <Button
               color="success"

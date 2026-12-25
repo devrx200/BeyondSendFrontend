@@ -2,7 +2,7 @@ import { clsx } from "clsx";
 export function Container({ fluid, className, ...props }) {
   return (
     <div
-      className={clsx(fluid ? "container-fluid" : "container", className)}
+      className={clsx(fluid ? "tw:w-full tw:mx-auto tw:px-3" : "container", className)}
       {...props}
     />
   );

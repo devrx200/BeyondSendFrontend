@@ -9,11 +9,11 @@ const readTooltipText = (el) => {
   if (el.tagName && el.tagName.toLowerCase() === "title") return "";
   const fresh = el.getAttribute("title");
   if (fresh && fresh.trim()) {
-    el.setAttribute("data-bs-tooltip", fresh.trim());
+    el.setAttribute("data-tooltip-text", fresh.trim());
     el.removeAttribute("title");
     return fresh.trim();
   }
-  const cached = el.getAttribute("data-bs-tooltip");
+  const cached = el.getAttribute("data-tooltip-text");
   return cached ? cached.trim() : "";
 };
 
@@ -27,7 +27,7 @@ const findTooltipTarget = (node) => {
       }
       if (
         (el.hasAttribute("title") && el.getAttribute("title")?.trim()) ||
-        (el.hasAttribute("data-bs-tooltip") && el.getAttribute("data-bs-tooltip")?.trim()) ||
+        (el.hasAttribute("data-tooltip-text") && el.getAttribute("data-tooltip-text")?.trim()) ||
         (el.hasAttribute("data-tooltip") && el.getAttribute("data-tooltip")?.trim())
       ) {
         if (el.tagName?.toLowerCase() === "title") return null;

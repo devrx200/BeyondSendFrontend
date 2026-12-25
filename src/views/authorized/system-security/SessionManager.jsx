@@ -528,7 +528,7 @@ const SessionManager = () => {
               onClick={fetchSessions}
               disabled={loading}
             >
-              <FaSyncAlt size={12} className={loading ? "fa-spin" : ""} />
+              <FaSyncAlt size={12} className={loading ? "tw:motion-safe:animate-spin" : ""} />
               <span>{isHindi ? "ताज़ा करें" : "Refresh"}</span>
             </Button>
             <Button

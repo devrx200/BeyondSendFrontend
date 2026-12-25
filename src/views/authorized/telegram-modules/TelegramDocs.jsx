@@ -80,7 +80,7 @@ curl -X POST https://beyondsend.com/api/v0/telegram/messages/utility \\
   };
 
   return (
-    <div className="container-fluid tw:py-4! tw:min-[768px]:px-6!">
+    <div className="tw:w-full tw:mx-auto tw:px-3 tw:py-4! tw:min-[768px]:px-6!">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       <div className="bg-white border tw:rounded-lg! tw:p-6! tw:shadow-sm! tw:mb-6!">

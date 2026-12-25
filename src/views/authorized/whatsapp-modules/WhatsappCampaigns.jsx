@@ -1,3 +1,4 @@
+import CampaignPerformance from "./CampaignPerformance";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -84,6 +85,9 @@ const WhatsappCampaigns = () => {
   const [reportStatusFilter, setReportStatusFilter] = useState("ALL");
   const [reportSearch, setReportSearch] = useState("");
   const [reportPage, setReportPage] = useState(1);
+  const [reportLimit, setReportLimit] = useState(25);
+  const [reportDraft, setReportDraft] = useState("");
+  const [exportingReport, setExportingReport] = useState(false);
   const reportFetchInFlight = useRef(null);
   const reportRequestSequence = useRef(0);
   const reportSyncInFlight = useRef(false);
@@ -700,7 +704,7 @@ const WhatsappCampaigns = () => {
     if (!idToLoad) return;
     const params = {
       page: opts.page ?? reportPage,
-      limit: 25,
+      limit: reportLimit,
       status: opts.status ?? reportStatusFilter,
       search: opts.search ?? reportSearch,
     };
@@ -730,13 +734,14 @@ const WhatsappCampaigns = () => {
       }
       if (!opts.silent && requestId === reportRequestSequence.current) setReportLoading(false);
     }
-  }, [reportCampaignId, reportPage, reportStatusFilter, reportSearch, toast]);
+  }, [reportCampaignId, reportPage, reportLimit, reportStatusFilter, reportSearch, toast]);
 
   const openCampaignReport = (cid) => {
     setReportCampaignId(cid);
     setReportPage(1);
     setReportStatusFilter("ALL");
     setReportSearch("");
+    setReportDraft("");
     setReportData(null);
     setReportError("");
     setReportLastUpdated(null);
@@ -751,7 +756,7 @@ const WhatsappCampaigns = () => {
     setReportSyncing(true);
     try {
       const res = await apiClient.post(`/whatsapp/campaigns/${reportCampaignId}/sync-report`, {}, {
-        params: { page: reportPage, limit: 25, status: reportStatusFilter, search: reportSearch },
+        params: { page: reportPage, limit: reportLimit, status: reportStatusFilter, search: reportSearch },
       });
       setReportData(getApiResponseData(res));
       setReportError("");
@@ -775,29 +780,25 @@ const WhatsappCampaigns = () => {
     }
   };
 
-  const handleExportReportCsv = () => {
-    const logs = reportData?.logs || [];
-    if (!logs.length) {
-      toast.warning("No log rows available to export on this page.");
-      return;
+  const handleExportReportCsv = async () => {
+    if (exportingReport) return;
+    setExportingReport(true);
+    try {
+      const file = await apiClient.get("/whatsapp/campaigns/" + reportCampaignId + "/report", {
+        params: { format: "csv", status: reportStatusFilter, search: reportSearch },
+        responseType: "blob",
+      });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "whatsapp-report-" + reportCampaignId + ".csv";
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      toast.warning("Could not download the report. Please retry.");
+    } finally {
+      setExportingReport(false);
     }
-    const header = "Phone,Name,Status,ProviderStatus,RequestOrMessageId,Time,Error\n";
-    const rows = logs.map((l) => [
-      `"${String(l.recipient || "").replace(/"/g, '""')}"`,
-      `"${String(l.recipientName || "").replace(/"/g, '""')}"`,
-      `"${String(l.status || "")}"`,
-      `"${String(l.providerStatus || "")}"`,
-      `"${String(l.providerMessageId || "")}"`,
-      `"${l.date ? new Date(l.date).toISOString() : ""}"`,
-      `"${String(l.errorMessage || "").replace(/"/g, '""')}"`,
-    ].join(",")).join("\n");
-    const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `whatsapp_report_${reportData?.campaign?.name || reportCampaignId}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   useEffect(() => {
@@ -843,7 +844,7 @@ const WhatsappCampaigns = () => {
               ? {
                   ...previous,
                   campaign: { ...previous.campaign, status: event.status || previous.campaign?.status },
-                  summary: event.summary,
+                  summary: { ...previous.summary, ...event.summary },
                 }
               : previous
           );
@@ -889,7 +890,7 @@ const WhatsappCampaigns = () => {
       apiClient.post(`/whatsapp/campaigns/${reportCampaignId}/sync-report`, {}, {
         params: {
           page: reportPage,
-          limit: 25,
+          limit: reportLimit,
           status: reportStatusFilter,
           search: reportSearch,
         },
@@ -932,6 +933,7 @@ const WhatsappCampaigns = () => {
     reportData?.summary?.queued,
     reportData?.summary?.awaitingDelivery,
     reportPage,
+    reportLimit,
     reportStatusFilter,
     reportSearch,
   ]);
@@ -943,18 +945,14 @@ const WhatsappCampaigns = () => {
     return matchesSearch && matchesStatus;
   });
 
-  // Accurate dynamic sums
-  const totalDelivered = useMemo(() => {
-    return campaigns.reduce((acc, c) => acc + (c.delivered || c.deliveredCount || 0), 0);
-  }, [campaigns]);
-
-  const totalRead = useMemo(() => {
-    return campaigns.reduce((acc, c) => acc + (c.read || c.readCount || 0), 0);
-  }, [campaigns]);
-
-  const grandAudienceCount = useMemo(() => {
-    return lists.reduce((acc, l) => acc + (l.totalContacts || 0), 0);
-  }, [lists]);
+  const campaignTotals = filtered.reduce((result, campaign) => {
+    result.delivered += Number(campaign.delivered ?? campaign.deliveredCount ?? 0);
+    result.read += Number(campaign.read ?? campaign.readCount ?? 0);
+    result.recipients += Number(campaign.totalRecipients ?? 0);
+    result.failed += Number(campaign.failed ?? 0);
+    if (campaign.status === "COMPLETED") result.completed++;
+    return result;
+  }, { delivered: 0, read: 0, recipients: 0, failed: 0, completed: 0 });
 
   const filteredIndividualContacts = useMemo(() => {
     if (!contactSearchTerm.trim()) return allContacts;
@@ -1012,9 +1010,9 @@ const WhatsappCampaigns = () => {
                 <span className="text-muted tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
                   Total Campaigns
                 </span>
-                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{campaigns.length}</h4>
+                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{filtered.length}</h4>
                 <small className="text-success tw:font-semibold!" style={{ fontSize: "10.5px" }}>
-                  <FaCheck size={9} className="tw:me-1!" />WABA Active
+                  <FaCheck size={9} className="tw:me-1!" />{campaignTotals.completed} completed
                 </small>
               </div>
               <div className="tw:rounded-md! bg-success bg-opacity-10 tw:p-2! text-success">
@@ -1031,7 +1029,7 @@ const WhatsappCampaigns = () => {
                 <span className="text-muted tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
                   Delivered Messages
                 </span>
-                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{totalDelivered.toLocaleString()}</h4>
+                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{campaignTotals.delivered.toLocaleString()}</h4>
                 <small className="text-primary tw:font-semibold!" style={{ fontSize: "10.5px" }}>
                   <FaCheckCircle size={9} className="tw:me-1!" />Delivered to phone
                 </small>
@@ -1050,7 +1048,7 @@ const WhatsappCampaigns = () => {
                 <span className="text-muted tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
                   Read Receipts
                 </span>
-                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{totalRead.toLocaleString()}</h4>
+                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{campaignTotals.read.toLocaleString()}</h4>
                 <small className="text-info tw:font-semibold!" style={{ fontSize: "10.5px" }}>
                   <FaCheckCircle size={9} className="tw:me-1!" />Blue ticks verified
                 </small>
@@ -1067,11 +1065,11 @@ const WhatsappCampaigns = () => {
             <CardBody className="tw:p-2.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
                 <span className="text-muted tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
-                  Target Audience
+                  Target recipients
                 </span>
-                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{lists.length} Groups</h4>
+                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{campaignTotals.recipients.toLocaleString()}</h4>
                 <small className="text-secondary tw:font-semibold!" style={{ fontSize: "10.5px" }}>
-                  {grandAudienceCount.toLocaleString()} Subscribers
+                  {campaignTotals.failed.toLocaleString()} failed
                 </small>
               </div>
               <div className="tw:rounded-md! bg-warning bg-opacity-10 tw:p-2! text-warning">
@@ -1161,8 +1159,8 @@ const WhatsappCampaigns = () => {
                     filtered.map((c, idx) => {
                       const total = c.totalRecipients || 0;
                       const sent = c.totalSent || 0;
-                      const delivered = c.delivered || c.deliveredCount || 0;
-                      const read = c.read || c.readCount || 0;
+                      const delivered = Number(c.delivered ?? c.deliveredCount ?? 0);
+                      const read = Number(c.read ?? c.readCount ?? 0);
                       const progressPct = total > 0 ? Math.min(100, Math.round((sent / total) * 100)) : 0;
                       const readPct = delivered > 0 ? Math.min(100, Math.round((read / delivered) * 100)) : 0;
 
@@ -1949,7 +1947,7 @@ const WhatsappCampaigns = () => {
                   </Badge>
                 </div>
 
-                <div className="tw:flex! tw:items-center! tw:gap-2!">
+                <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:gap-2!">
                   <label className="small text-muted tw:flex! tw:items-center! tw:gap-1! tw:mb-0!" style={{ cursor: "pointer" }}>
                     <Input
                       type="checkbox"
@@ -1958,13 +1956,16 @@ const WhatsappCampaigns = () => {
                     />
                     Auto-refresh (6s)
                   </label>
+                  <Button size="sm" color="light" className="border" disabled={reportLoading}
+                    onClick={() => fetchCampaignReport(reportCampaignId)}>Refresh</Button>
                   <Button
                     color="light"
                     size="sm"
                     className="border tw:font-semibold! tw:flex! tw:items-center! tw:gap-1!"
                     onClick={handleExportReportCsv}
+                    disabled={exportingReport || !reportData?.pagination?.total}
                   >
-                    Export CSV
+                    {exportingReport ? "Downloading…" : "Download CSV"}
                   </Button>
                   <Button
                     color="primary"
@@ -1991,26 +1992,7 @@ const WhatsappCampaigns = () => {
                 </span>
               </div>
 
-              {/* 6 LIVE METRIC TILES */}
-              <Row className="grid-space-2 tw:mb-4!">
-                {[
-                  { label: "Total Numbers", val: reportData?.summary?.totalRecipients || 0, color: "dark" },
-                  { label: "Sent / Submitted", val: reportData?.summary?.sent || 0, color: "primary" },
-                  { label: "Pending / Queue", val: reportData?.summary?.remaining || 0, color: "warning" },
-                  { label: "Delivered", val: reportData?.summary?.delivered || 0, color: "success" },
-                  { label: "Read", val: reportData?.summary?.read || 0, color: "info" },
-                  { label: "Failed", val: reportData?.summary?.failed || 0, color: "danger" },
-                ].map((m) => (
-                  <Col xs={6} sm={4} md={2} key={m.label}>
-                    <Card className="border-0 tw:shadow-xs! tw:text-center! tw:h-full!">
-                      <CardBody className="tw:p-2!">
-                        <div className={`tw:font-bold! fs-5 text-${m.color}`}>{Number(m.val).toLocaleString()}</div>
-                        <small className="text-muted" style={{ fontSize: "11px" }}>{m.label}</small>
-                      </CardBody>
-                    </Card>
-                  </Col>
-                ))}
-              </Row>
+              <CampaignPerformance summary={reportData?.summary} />
 
               {/* FILTERS & SEARCH */}
               <Row className="grid-space-2 tw:mb-2! tw:items-center!">
@@ -2021,12 +2003,12 @@ const WhatsappCampaigns = () => {
                     </InputGroupText>
                     <Input
                       placeholder="Search by phone number or request ID..."
-                      value={reportSearch}
-                      onChange={(e) => setReportSearch(e.target.value)}
+                      value={reportDraft}
+                      onChange={(e) => setReportDraft(e.target.value)}
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           setReportPage(1);
-                          fetchCampaignReport(reportCampaignId, { page: 1, search: e.target.value });
+                          setReportSearch(e.target.value.trim());
                         }
                       }}
                     />
@@ -2035,7 +2017,7 @@ const WhatsappCampaigns = () => {
                       className="border"
                       onClick={() => {
                         setReportPage(1);
-                        fetchCampaignReport(reportCampaignId, { page: 1, search: reportSearch });
+                        setReportSearch(reportDraft.trim());
                       }}
                     >
                       Search
@@ -2062,6 +2044,10 @@ const WhatsappCampaigns = () => {
                   </Input>
                 </Col>
                 <Col sm={2} className="tw:text-end! small text-muted">
+                  <select className="form-select" aria-label="Recipients per page" value={reportLimit}
+                    onChange={e => { setReportLimit(Number(e.target.value)); setReportPage(1); }}>
+                    {[10,25,50,100].map(n => <option key={n} value={n}>{n} / page</option>)}
+                  </select>
                   {(reportData?.pagination?.total || 0).toLocaleString()} logs
                 </Col>
               </Row>
@@ -2090,7 +2076,7 @@ const WhatsappCampaigns = () => {
                     ) : (
                       (reportData?.logs || []).map((row, idx) => (
                         <tr key={row._id || idx}>
-                          <td className="text-muted">{((reportPage - 1) * 25) + idx + 1}</td>
+                          <td className="text-muted">{((reportPage - 1) * reportLimit) + idx + 1}</td>
                           <td className="tw:font-mono! tw:font-semibold! text-dark">{row.recipient}</td>
                           <td className="text-muted">{row.recipientName || "—"}</td>
                           <td>

@@ -522,7 +522,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
               disabled={loading}
               title="Refresh profile details"
             >
-              <FaSyncAlt size={11} className={loading ? "fa-spin" : ""} />
+              <FaSyncAlt size={11} className={loading ? "tw:motion-safe:animate-spin" : ""} />
               <span>{isHindi ? "रिफ्रेश" : "Refresh"}</span>
             </Button>
 

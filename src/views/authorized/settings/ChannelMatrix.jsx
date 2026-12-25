@@ -78,7 +78,7 @@ const ChannelMatrix = () => {
   const channels = matrix.channels || [];
 
   return (
-    <div className="container-fluid tw:py-4!">
+    <div className="tw:w-full tw:mx-auto tw:px-3 tw:py-4!">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:mb-4!">

@@ -2120,7 +2120,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   // ──────────────────────────────────────────────────────────────────────────
   if (!routeUserId && !propUserId && isConfigurationAdmin) {
     return (
-      <div className="container-fluid tw:py-4! tw:min-[768px]:px-6! comm-config-page">
+      <div className="tw:w-full tw:mx-auto tw:px-3 tw:py-4! tw:min-[768px]:px-6! comm-config-page">
         <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
         {/* Hero Header */}
@@ -2453,7 +2453,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   const displayInitial = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="container-fluid tw:py-4! tw:min-[768px]:px-6! comm-config-page">
+    <div className="tw:w-full tw:mx-auto tw:px-3 tw:py-4! tw:min-[768px]:px-6! comm-config-page">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* Top Header Navigation */}
@@ -2494,8 +2494,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                   width: 50,
                   height: 50,
                   background: displayRole === "RESELLER"
-                    ? "linear-gradient(135deg, #7c3aed, #a855f7)"
-                    : "linear-gradient(135deg, #2563eb, #38bdf8)",
+                    ? "#07645b"
+                    : "#0a8578",
                   fontSize: "20px",
                   border: "2px solid rgba(255,255,255,0.28)",
                 }}

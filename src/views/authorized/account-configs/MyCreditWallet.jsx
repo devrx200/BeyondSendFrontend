@@ -896,7 +896,7 @@ const MyCreditWallet = () => {
               disabled={loading || historyLoading || requestsLoading}
               title="Refresh wallet balances and transactions"
             >
-              <FaSyncAlt size={11} className={loading || historyLoading || requestsLoading ? "fa-spin" : ""} />
+              <FaSyncAlt size={11} className={loading || historyLoading || requestsLoading ? "tw:motion-safe:animate-spin" : ""} />
               <span className="tw:hidden! tw:min-[576px]:inline!">Refresh</span>
             </Button>
 

@@ -142,7 +142,7 @@ const SubscriptionsManagement = () => {
   const today = new Date();
 
   return (
-    <div className="container-fluid tw:py-4!">
+    <div className="tw:w-full tw:mx-auto tw:px-3 tw:py-4!">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:mb-4!">
@@ -154,7 +154,7 @@ const SubscriptionsManagement = () => {
         </div>
         <div className="tw:flex! tw:gap-2!">
           <Button color="light" size="sm" onClick={loadRecords} disabled={loading}>
-            <FaSyncAlt className={loading ? "fa-spin" : ""} /> Refresh
+            <FaSyncAlt className={loading ? "tw:motion-safe:animate-spin" : ""} /> Refresh
           </Button>
           {canManage && (
             <Button color="primary" size="sm" onClick={openCreate}>

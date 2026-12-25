@@ -58,6 +58,7 @@ export function NavLink({
     <Tag
       type={Tag === "button" ? "button" : undefined}
       disabled={disabled}
+      aria-pressed={Tag === "button" && active != null ? Boolean(active) : undefined}
       className={clsx(
         "nav-link",
         active && "active",

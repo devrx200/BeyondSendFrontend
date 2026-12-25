@@ -1,12 +1,9 @@
 import ProfileAvatar from "../common/ProfileAvatar";
-import NoticeTicker from "../sections/NoticeTicker";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
-import { Modal, ModalHeader, ModalBody } from "@/components/ui/dialog";
 import { Dropdown, DropdownToggle, DropdownMenu, DropdownItem } from "@/components/ui/dropdown-menu";
 
 import {
-  Bell,
   Moon,
   Sun,
   Send,
@@ -35,8 +32,7 @@ import { jwtDecode } from "jwt-decode";
 import apiClient, { BASE_HOST } from "@apiService";
 import { CREDIT_KEYS, getWalletCredit } from "@/views/authorized/account-configs/creditConstants";
 
-const AuthorizedHeader = ({ toggleSidebar, teamInbox }) => {
-  const [noticesOpen, setNoticesOpen] = useState(false);
+const AuthorizedHeader = ({ toggleSidebar }) => {
 
   const navigate = useNavigate();
   const { toggleLanguage, isHindi } = useLanguage();
@@ -44,7 +40,6 @@ const AuthorizedHeader = ({ toggleSidebar, teamInbox }) => {
 
   const [dateTime, setDateTime] = useState(new Date());
   const [profile, setProfile] = useState(null);
-  const [profileModal, setProfileModal] = useState(false);
   const [profileDropdown, setProfileDropdown] = useState(false);
   const [walletTotal, setWalletTotal] = useState(null);
 
@@ -93,24 +88,19 @@ const AuthorizedHeader = ({ toggleSidebar, teamInbox }) => {
 
     if (!token) return;
 
-    let decoded;
-
     try {
-      decoded = jwtDecode(token);
+      jwtDecode(token);
     } catch {
       return;
     }
-
-    const userId =
-      decoded.id ||
-      decoded._id ||
-      decoded.userId;
 
     const storedUser = sessionStorage.getItem('userData') || localStorage.getItem('userData');
     if (storedUser) {
       try {
         setProfile(JSON.parse(storedUser));
-      } catch {}
+      } catch {
+        // Ignore stale cached profile data and let token verification supply it.
+      }
     }
 
     const fetchProfile = async () => {
@@ -121,7 +111,9 @@ const AuthorizedHeader = ({ toggleSidebar, teamInbox }) => {
           setProfile(user);
           sessionStorage.setItem('userData', JSON.stringify(user));
         }
-      } catch {}
+      } catch {
+        // Retain the current profile if verification is temporarily unavailable.
+      }
     };
     fetchProfile();
   }, []);
@@ -327,38 +319,25 @@ const AuthorizedHeader = ({ toggleSidebar, teamInbox }) => {
           </button>
 
           <div className="adm-header-title adm-header-brand">
-            {teamInbox ? (
-              <>
-                <span className="adm-header-brand-mark" aria-hidden="true">
-                  <Send size={14} strokeWidth={2.2} />
-                </span>
-                <span className="adm-header-brand-text">Team Inbox</span>
-              </>
-            ) : (
-              <>
-                <span className="adm-header-brand-mark" aria-hidden="true">
-                  <Send size={14} strokeWidth={2.2} />
-                </span>
-                <span className="adm-header-brand-text">BeyondSend</span>
-                <span className="adm-header-brand-sub tw:hidden! tw:min-[576px]:inline-flex!">Workspace</span>
-              </>
-            )}
+            <span className="adm-header-brand-mark" aria-hidden="true">
+              <Send size={14} strokeWidth={2.2} />
+            </span>
+            <span className="adm-header-brand-text">BeyondSend</span>
+            <span className="adm-header-brand-sub tw:hidden! tw:min-[576px]:inline-flex!">Workspace</span>
           </div>
 
         </div>
 
         {/* CENTER: Live IST Clock & Status Pill (balances wide desktop header) */}
 
-        {!teamInbox && (
-          <div className="adm-header-center tw:hidden! tw:min-[1024px]:flex!">
-            <div className="adm-header-clock" title={isHindi ? "वर्तमान समय (IST)" : "Current Time (IST)"}>
-              <span className="adm-header-live-dot" aria-hidden="true" />
-              <FaClock size={13} strokeWidth={2} />
-              <span className="bs-tabular">{formattedDate} · {formattedTime}</span>
-              <span className="adm-header-tz">IST</span>
-            </div>
+        <div className="adm-header-center tw:hidden! tw:min-[1024px]:flex!">
+          <div className="adm-header-clock" title={isHindi ? "वर्तमान समय (IST)" : "Current Time (IST)"}>
+            <span className="adm-header-live-dot" aria-hidden="true" />
+            <FaClock size={13} strokeWidth={2} />
+            <span className="bs-tabular">{formattedDate} · {formattedTime}</span>
+            <span className="adm-header-tz">IST</span>
           </div>
-        )}
+        </div>
 
         {/* RIGHT: Wallet → Utility Dock (Theme · Lang · Help) → Profile */}
 
@@ -388,18 +367,6 @@ const AuthorizedHeader = ({ toggleSidebar, teamInbox }) => {
           <span className="adm-header-divider tw:hidden! tw:min-[640px]:inline-block!" aria-hidden="true" />
 
           <div className="adm-header-utility-dock" role="toolbar" aria-label="Workspace utilities">
-            {teamInbox && (
-              <button
-                type="button"
-                className="adm-header-chip adm-header-icon-btn"
-                aria-label="Announcements"
-                title="Announcements"
-                onClick={() => setNoticesOpen(true)}
-              >
-                <Bell size={15} strokeWidth={1.9} />
-              </button>
-            )}
-
             <button
               type="button"
               className="adm-header-chip adm-header-icon-btn"
@@ -532,11 +499,6 @@ const AuthorizedHeader = ({ toggleSidebar, teamInbox }) => {
         </div>
 
       </header>
-      {teamInbox && <Modal isOpen={noticesOpen} toggle={() => setNoticesOpen(false)} size="lg">
-        <ModalHeader toggle={() => setNoticesOpen(false)}>Announcements</ModalHeader>
-        <ModalBody><NoticeTicker /></ModalBody>
-      </Modal>}
-
     </>
   );
 };

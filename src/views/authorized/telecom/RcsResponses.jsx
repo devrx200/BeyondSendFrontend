@@ -28,11 +28,9 @@ const RcsResponses = () => {
     try {
       const res = await apiClient.get("/rcs/responses/list");
       const data = getApiResponseData(res) || res?.data?.data || res?.data;
-      if (Array.isArray(data) && data.length > 0) {
-        setResponses(data);
-      }
-    } catch (err) {
-      console.warn("Failed to fetch live RCS responses, using active local stream:", err.message);
+      setResponses(Array.isArray(data) ? data : []);
+    } catch {
+      setResponses([]);
     } finally {
       setLoading(false);
     }
@@ -109,9 +107,6 @@ const RcsResponses = () => {
                 <Badge color="primary" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   Captured Responses: {responses.length}
                 </Badge>
-                <Badge color="success" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
-                  Avg Action Latency: 1.2s
-                </Badge>
               </Col>
             </Row>
           </div>
@@ -130,7 +125,13 @@ const RcsResponses = () => {
                 </tr>
               </thead>
               <tbody style={{ fontSize: "13px" }}>
-                {filtered.map((r) => (
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="tw:text-center! text-muted tw:py-8!">
+                      {loading ? "Loading live RCS responses…" : "No RCS responses captured yet."}
+                    </td>
+                  </tr>
+                ) : filtered.map((r) => (
                   <tr key={r.id}>
                     <td className="tw:font-bold! text-primary tw:font-mono!">{r.id}</td>
                     <td className="tw:font-semibold! tw:font-mono! text-dark">{r.customer}</td>
