@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
-import {
-  Card, CardBody, CardHeader, Button, Table, Form, FormGroup,
-  Label, Input, Modal, ModalHeader, ModalBody, ModalFooter, Row, Col, Container
-} from "reactstrap";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Row, Col, Container } from "@/components/ui/grid";
 import apiClient, { BASE_HOST as API } from "@apiService";
 import Swal from "sweetalert2";
-import { FaSave, FaEdit, FaTrash, FaUserTie } from "react-icons/fa";
+import {
+  Save as FaSave,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  UserRound as FaUserTie
+} from "lucide-react";
 /* ================= VALIDATION REGEX ================= */
 const ENGLISH_TEXT_ONLY = /^[A-Za-z\s.,!?'"()\-\n\r]+$/;
 const URL_REGEX = /^(https?:\/\/)(www\.)?[a-zA-Z0-9\-._~:/?#[\]@!$&'()*+,;=%]+$/;
@@ -311,36 +319,36 @@ const handleDelete = (o) => {
   return (
     <>
       {/* PAGE HEADER */}
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
           <div>
-            <h3 className="adm-page-title mb-1">
-              📞 Contact Management
+            <h3 className="adm-page-title tw:mb-1!">
+              Contact Management
             </h3>
-            <p className="adm-page-subtitle mb-0 text-white">
+            <p className="adm-page-subtitle tw:mb-0! text-white">
               Manage contact details, address, email and communication information
             </p>
           </div>
           <Button color="primary" disabled={loading} onClick={saveContact}>
-            <FaSave className="me-1" />
+            <FaSave className="tw:me-1!" />
             {loading ? "Saving..." : "Save Changes"}
           </Button>
         </CardHeader>
       </Card>
 
-      <Card className="adm-card shadow-sm border-0 mb-4">
+      <Card className="adm-card tw:shadow-sm! border-0 tw:mb-6!">
         <CardBody>
           <Form onSubmit={saveContact}>
 
         
             {/* -------- Address Section -------- */}
-            <Card className="border mb-4">
+            <Card className="border tw:mb-6!">
               <CardBody>
-                <h6 className="fw-semibold mb-3 text-primary">
+                <h6 className="tw:font-semibold! tw:mb-4! text-primary">
                   Address & Contact Details
                 </h6>
 
-                <Row className="g-3">
+                <Row className="grid-space-4">
                   <Col md={6}>
                     <Label className="form-label">Address Line *</Label>
                     <Input
@@ -453,13 +461,13 @@ const handleDelete = (o) => {
             </Card>
 
             {/* -------- Office Hours -------- */}
-            <Card className="border mb-4">
+            <Card className="border tw:mb-6!">
               <CardBody>
-                <h6 className="fw-semibold mb-3 text-primary">
+                <h6 className="tw:font-semibold! tw:mb-4! text-primary">
                   Office Working Hours
                 </h6>
 
-                <Row className="g-3">
+                <Row className="grid-space-4">
                   <Col md={4}>
                     <Label className="form-label">Weekdays</Label>
                     <Input
@@ -512,22 +520,22 @@ const handleDelete = (o) => {
           </Form>
 
           {/* ================= OFFICIALS LIST ================= */}
-      <Card className="border-0 shadow-sm">
+      <Card className="border-0 tw:shadow-sm!">
         <CardBody>
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <h5 className="fw-bold mb-0">Key Officials</h5>
+          <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-4!">
+            <h5 className="tw:font-bold! tw:mb-0!">Key Officials</h5>
             <Button size="sm" color="primary" onClick={() => setModal(true)}>
               + Add Official
             </Button>
           </div>
 
-          <Table bordered hover responsive className="align-middle">
+          <Table bordered hover responsive className="tw:align-middle!">
             <thead className="table-light">
               <tr>
                 <th>Name</th>
                 <th>Designation</th>
                 <th>Status</th>
-                <th className="text-center">Action</th>
+                <th className="tw:text-center!">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -541,8 +549,8 @@ const handleDelete = (o) => {
                         {o.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>
-                    <td className="text-center text-nowrap">
-                      <div className="d-inline-flex gap-1.5 align-items-center">
+                    <td className="tw:text-center! tw:whitespace-nowrap!">
+                      <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                         <Button size="sm" color="light" className="adm-icon-btn is-warning" data-tt="Edit Official" onClick={() => handleEdit(o)}>
                           <FaEdit size={12} />
                         </Button>
@@ -555,13 +563,13 @@ const handleDelete = (o) => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="4" className="p-0">
+                  <td colSpan="4" className="tw:p-0!">
                     <div className="adm-empty-state">
                       <span className="adm-empty-icon">
                         <FaUserTie size={24} />
                       </span>
                       <div className="adm-empty-title">No officials added</div>
-                      <p className="adm-empty-sub mb-0">
+                      <p className="adm-empty-sub tw:mb-0!">
                         Key officials listed on the contact page will appear here. Click <strong>+ Add Official</strong> to register one.
                       </p>
                     </div>
@@ -720,14 +728,14 @@ const handleDelete = (o) => {
               </FormGroup>
             </Col>
              <Col md={4}>
-                  <FormGroup check className="mb-3">
+                  <FormGroup check className="tw:mb-4!">
                     <Input
                       type="checkbox"
                       id="isActive"
                       checked={official.isActive}
                       onChange={(e) => setOfficial({ ...official, isActive: e.target.checked })}
                     />
-                    <Label check for="isActive" className="fw-semibold">
+                    <Label check for="isActive" className="tw:font-semibold!">
                       Is Active
                     </Label>
                   </FormGroup>

@@ -1,8 +1,10 @@
-import { Container } from "reactstrap";
+import { Container } from "@/components/ui/grid";
 import { useLanguage } from "@/contexts/LanguageContext";
 import DynamicBreadcrumb from "@/components/headers/Breadcrumb";
 import SEOHead from "@/components/common/SEOHead";
-import { FaRocket } from "react-icons/fa";
+import {
+  Rocket as FaRocket
+} from "lucide-react";
 
 const PageLayout = ({
   title,
@@ -43,7 +45,7 @@ const PageLayout = ({
         {/* Premium Semantic Page Header */}
         {title && (
           <header className="page-header-wrap" role="banner">
-            <Container className="mt-2 mt-md-3 px-2 px-sm-3">
+            <Container className="tw:mt-2! tw:min-[768px]:mt-4! tw:px-2! tw:min-[576px]:px-4!">
               <div className="pub-page-header">
                 {/* Dot grid overlay */}
                 <div className="pub-dot-grid" aria-hidden="true" />
@@ -63,7 +65,7 @@ const PageLayout = ({
                 </h1>
 
                 {/* Page Description */}
-                <p className="pub-page-header-desc mb-0">
+                <p className="pub-page-header-desc tw:mb-0!">
                   {displayDescription ||
                     (isHindi
                       ? "बियॉन्डसेंड — आधिकारिक पृष्ठ"
@@ -75,8 +77,8 @@ const PageLayout = ({
         )}
 
         {/* Semantic Page Content */}
-        <main className="page-content pb-4 pb-md-5" role="main">
-          <Container className="px-2 px-sm-3">{children}</Container>
+        <main className="page-content tw:pb-6! tw:min-[768px]:pb-12!" role="main">
+          <Container className="tw:px-2! tw:min-[576px]:px-4!">{children}</Container>
         </main>
       </div>
     </>

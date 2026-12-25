@@ -1,21 +1,20 @@
 import { useEffect, useState } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Row, Col } from "@/components/ui/grid";
+import { Badge } from "@/components/ui/badge";
+import { UncontrolledCollapse } from "@/components/ui/collapsible";
 import {
-  Card,
-  CardBody,
-  Button,
-  Table,
-  Modal,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Form,
-  FormGroup,
-  Label,
-  Input,
-  Row,
-  Col, Badge, CardHeader, UncontrolledCollapse
-} from "reactstrap";
-import { FaPlus, FaEdit, FaTrash, FaSave, FaImage } from "react-icons/fa";
+  Plus as FaPlus,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Save as FaSave,
+  Image as FaImage
+} from "lucide-react";
 import apiClient, { BASE_HOST } from "@apiService";
 import Swal from "sweetalert2";
 import { useLanguage } from "../../../contexts/LanguageContext";
@@ -353,73 +352,73 @@ const AboutSectionManagement = () => {
 
   return (
     <>
-      <Card className="adm-card mb-4 border-0 shadow-sm overflow-hidden">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2 p-4">
+      <Card className="adm-card tw:mb-6! border-0 tw:shadow-sm! tw:overflow-hidden!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2! tw:p-6!">
           <div>
-            <h3 className="adm-page-title mb-1">
-              🏢 {isHindi ? "कंपनी के बारे में" : "About Company Content"}
+            <h3 className="adm-page-title tw:mb-1!">
+              {isHindi ? "कंपनी के बारे में" : "About Company Content"}
             </h3>
-            <p className="adm-page-subtitle mb-0 text-white">
+            <p className="adm-page-subtitle tw:mb-0! text-white">
               {isHindi ? "सार्वजनिक 'हमारे बारे में' पृष्ठ पर दिखाया गया शीर्षक और विवरण" : "Title & description shown on the public About page"}
             </p>
           </div>
         </CardHeader>
-        <CardBody className="p-4 bg-white">
-          <Row className="g-4">
+        <CardBody className="tw:p-6! bg-white">
+          <Row className="grid-space-6">
             <Col md={6}>
-              <FormGroup className="mb-0">
-                <Label className="fw-bold text-secondary mb-2" style={{ fontSize: "14px" }}>
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-bold! text-secondary tw:mb-2!" style={{ fontSize: "14px" }}>
                   {isHindi ? "शीर्षक (अंग्रेजी)" : "Title (English)"}
                 </Label>
-                <Input name="titleEng" className="shadow-sm" value={aboutDepartment.titleEng} onChange={handleDeptChange} placeholder="Enter company title in English" />
+                <Input name="titleEng" className="tw:shadow-sm!" value={aboutDepartment.titleEng} onChange={handleDeptChange} placeholder="Enter company title in English" />
               </FormGroup>
             </Col>
             <Col md={6}>
-              <FormGroup className="mb-0">
-                <Label className="fw-bold text-secondary mb-2" style={{ fontSize: "14px" }}>
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-bold! text-secondary tw:mb-2!" style={{ fontSize: "14px" }}>
                   {isHindi ? "शीर्षक (हिंदी)" : "Title (Hindi)"}
                 </Label>
-                <Input name="titleHin" className="shadow-sm" value={aboutDepartment.titleHin} onChange={handleDeptChange} placeholder="हिंदी में कंपनी का शीर्षक दर्ज करें" />
+                <Input name="titleHin" className="tw:shadow-sm!" value={aboutDepartment.titleHin} onChange={handleDeptChange} placeholder="हिंदी में कंपनी का शीर्षक दर्ज करें" />
               </FormGroup>
             </Col>
             <Col md={6}>
-              <FormGroup className="mb-0">
-                <Label className="fw-bold text-secondary mb-2" style={{ fontSize: "14px" }}>
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-bold! text-secondary tw:mb-2!" style={{ fontSize: "14px" }}>
                   {isHindi ? "विवरण (अंग्रेजी)" : "Description (English)"}
                 </Label>
-                <Input type="textarea" rows="6" className="shadow-sm" name="descriptionEng" value={aboutDepartment.descriptionEng} onChange={handleDeptChange} placeholder="Enter detailed description in English..." />
+                <Input type="textarea" rows="6" className="tw:shadow-sm!" name="descriptionEng" value={aboutDepartment.descriptionEng} onChange={handleDeptChange} placeholder="Enter detailed description in English..." />
               </FormGroup>
             </Col>
             <Col md={6}>
-              <FormGroup className="mb-0">
-                <Label className="fw-bold text-secondary mb-2" style={{ fontSize: "14px" }}>
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-bold! text-secondary tw:mb-2!" style={{ fontSize: "14px" }}>
                   {isHindi ? "विवरण (हिंदी)" : "Description (Hindi)"}
                 </Label>
-                <Input type="textarea" rows="6" className="shadow-sm" name="descriptionHin" value={aboutDepartment.descriptionHin} onChange={handleDeptChange} placeholder="हिंदी में विस्तृत विवरण दर्ज करें..." />
+                <Input type="textarea" rows="6" className="tw:shadow-sm!" name="descriptionHin" value={aboutDepartment.descriptionHin} onChange={handleDeptChange} placeholder="हिंदी में विस्तृत विवरण दर्ज करें..." />
               </FormGroup>
             </Col>
           </Row>
-          <div className="d-flex justify-content-end mt-4 pt-4 border-top">
-            <Button color="primary" disabled={deptSaving} onClick={saveAboutDepartment} className="px-4 shadow-sm d-flex align-items-center">
-              <FaSave className="me-2" />
+          <div className="tw:flex! tw:justify-end! tw:mt-6! tw:pt-6! border-top">
+            <Button color="primary" disabled={deptSaving} onClick={saveAboutDepartment} className="tw:px-6! tw:shadow-sm! tw:flex! tw:items-center!">
+              <FaSave className="tw:me-2!" />
               {deptSaving ? (isHindi ? "सहेजा जा रहा है..." : "Saving...") : (isHindi ? "कंपनी सामग्री सहेजें" : "Save Company Content")}
             </Button>
           </div>
         </CardBody>
       </Card>
 
-      <Card className="adm-card mb-4 border-0 shadow-sm overflow-hidden">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2 p-4">
+      <Card className="adm-card tw:mb-6! border-0 tw:shadow-sm! tw:overflow-hidden!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2! tw:p-6!">
           <div>
-            <h3 className="adm-page-title mb-1">
-              👥 {isHindi ? "कंपनी नेतृत्व प्रोफाइल" : "Company Leadership Profiles"}
+            <h3 className="adm-page-title tw:mb-1!">
+              {isHindi ? "कंपनी नेतृत्व प्रोफाइल" : "Company Leadership Profiles"}
             </h3>
-            <p className="adm-page-subtitle mb-0 text-white">
+            <p className="adm-page-subtitle tw:mb-0! text-white">
               {isHindi ? "सार्वजनिक अबाउट सेक्शन लीडर प्रोफाइल प्रबंधित करें" : "Manage the public about section leader profiles"}
             </p>
           </div>
-          <Button color="light" className="text-primary fw-semibold shadow-sm" onClick={toggleModal}>
-            <FaPlus className="me-2" /> {isHindi ? "नया जोड़ें" : "Add Leader"}
+          <Button color="light" className="text-primary tw:font-semibold! tw:shadow-sm!" onClick={toggleModal}>
+            <FaPlus className="tw:me-2!" /> {isHindi ? "नया जोड़ें" : "Add Leader"}
           </Button>
         </CardHeader>
         <CardBody>
@@ -441,7 +440,7 @@ const AboutSectionManagement = () => {
             <tbody>
               {list.length === 0 ? (
                 <tr>
-                  <td colSpan="9" className="text-center text-muted">No records found</td>
+                  <td colSpan="9" className="tw:text-center! text-muted">No records found</td>
                 </tr>
               ) : (
                 list.map((item, i) => (
@@ -453,16 +452,16 @@ const AboutSectionManagement = () => {
                     <td>{isHindi ? item.imgNameHin : item.imgNameEng}</td>
                     <td>{isHindi ? item.designationHin : item.designationEng}</td>
                     <td style={{ maxWidth: "300px" }}>
-                      <Button color="link" id={`about-toggler-${item._id}`} className="p-0 text-decoration-none fw-semibold" size="sm">
+                      <Button color="link" id={`about-toggler-${item._id}`} className="tw:p-0! tw:no-underline! tw:font-semibold!" size="sm">
                         {isHindi ? "विवरण दिखाएँ/छिपाएँ" : "Toggle About Details"}
                       </Button>
                       <UncontrolledCollapse toggler={`#about-toggler-${item._id}`}>
-                        <div className="mt-2 text-muted border-start border-primary border-2 ps-2" style={{ fontSize: "0.85rem", maxHeight: "150px", overflowY: "auto" }}>
+                        <div className="tw:mt-2! text-muted border-start border-primary border-2 tw:ps-2!" style={{ fontSize: "0.85rem", maxHeight: "150px", overflowY: "auto" }}>
                           {(isHindi ? item.aboutContentHin : item.aboutContentEng)
                             ?.split("\n")
                             .filter(line => line.trim() !== "")
                             .map((line, index) => (
-                              <p key={index} className="mb-1">{line}</p>
+                              <p key={index} className="tw:mb-1!">{line}</p>
                             ))}
                         </div>
                       </UncontrolledCollapse>
@@ -490,7 +489,7 @@ const AboutSectionManagement = () => {
                       <Button
                         color="warning"
                         size="sm"
-                        className="p-0 me-1"
+                        className="tw:p-0! tw:me-1!"
                         style={{ width: 32, height: 32 }}
                         onClick={() => handleEdit(item)}
                       >
@@ -499,7 +498,7 @@ const AboutSectionManagement = () => {
                       <Button
                         color="danger"
                         size="sm"
-                        className="p-0"
+                        className="tw:p-0!"
                         style={{ width: 32, height: 32 }}
                         onClick={() => handleDelete(item._id)}
                       >
@@ -597,7 +596,7 @@ const AboutSectionManagement = () => {
                       <Input type="file" onChange={handleImageChange} accept="image/jpeg,image/png,image/jpg" />
                       {errors.image && <small className="text-danger">{errors.image}</small>}
                       {imagePreview && (
-                        <div className="mt-2">
+                        <div className="tw:mt-2!">
                           <img
                             src={imagePreview}
                             width={250}
@@ -609,7 +608,7 @@ const AboutSectionManagement = () => {
                             }}
                             alt="Preview"
                           />
-                          <small className="text-muted d-block mt-1">
+                          <small className="text-muted tw:block! tw:mt-1!">
                             Final size: 250 × 300 px
                           </small>
                         </div>
@@ -617,24 +616,24 @@ const AboutSectionManagement = () => {
                     </FormGroup>
                   </Col>
                   <Col md={4}>
-                    <Label className="fw-semibold small">Status</Label>
+                    <Label className="tw:font-semibold! small">Status</Label>
                     <Input type="select" name="isActive" value={form.isActive} onChange={e => setForm({ ...form, isActive: e.target.value === 'true' })}>
-                      <option value="true">✅ Active</option>
-                      <option value="false">⛔ Inactive</option>
+                      <option value="true">Active</option>
+                      <option value="false">Inactive</option>
                     </Input>
                   </Col>
                   <Col md={4}>
-                    <Label className="fw-semibold small">Show on Header</Label>
+                    <Label className="tw:font-semibold! small">Show on Header</Label>
                     <Input type="select" name="isShowOnHeader" value={form.isShowOnHeader} onChange={e => setForm({ ...form, isShowOnHeader: e.target.value === 'true' })}>
-                      <option value="true">✅ Yes</option>
-                      <option value="false">⛔ No</option>
+                      <option value="true">Yes</option>
+                      <option value="false">No</option>
                     </Input>
                   </Col>
                   <Col md={4}>
-                    <Label className="fw-semibold small">Hide on About Section</Label>
+                    <Label className="tw:font-semibold! small">Hide on About Section</Label>
                     <Input type="select" name="isHideOnAboutSection" value={form.isHideOnAboutSection} onChange={e => setForm({ ...form, isHideOnAboutSection: e.target.value === 'true' })}>
-                      <option value="false">👁️ Visible</option>
-                      <option value="true">🚫 Hidden</option>
+                      <option value="false">Visible</option>
+                      <option value="true">Hidden</option>
                     </Input>
                   </Col>
                 </Row>
@@ -642,7 +641,7 @@ const AboutSectionManagement = () => {
 
               <ModalFooter>
                 <Button color="primary" type="submit">
-                  <FaSave className="me-2" />
+                  <FaSave className="tw:me-2!" />
                   {editingId ? "Update" : "Save"}
                 </Button>
                 <Button color="secondary" onClick={toggleModal}>

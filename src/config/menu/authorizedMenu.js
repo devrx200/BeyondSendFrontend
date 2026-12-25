@@ -1,64 +1,67 @@
+import { ICONS } from "@/utilities/icons";
 import {
-  FaTachometerAlt,
-  FaChartPie,
-  FaFileAlt,
-  FaPaperPlane,
-  FaExchangeAlt,
-  FaChartLine,
-  FaEnvelope,
-  FaCommentAlt,
-  FaComments,
-  FaWhatsapp,
-  FaPhoneAlt,
-  FaList,
-  FaUserSlash,
-  FaKey,
-  FaListUl,
-  FaNetworkWired,
-  FaNewspaper,
-  FaBolt,
-  FaListAlt,
-  FaExclamationCircle,
-  FaFolderOpen,
-  FaDownload,
-  FaLayerGroup,
-  FaWindowMaximize,
-  FaWindowMinimize,
-  FaBars,
-  FaImage,
-  FaThLarge,
-  FaTags,
-  FaAddressBook,
-  FaIdCard,
-  FaHeadset,
-  FaHandsHelping,
-  FaBookOpen,
-  FaCommentDots,
-  FaUsers,
-  FaHistory,
-  FaUserShield,
-  FaDatabase,
-  FaChevronRight,
-  FaClock,
-  FaPager,
-  FaCoins,
-  FaUserCog,
-  FaCalendarCheck,
-  FaSignOutAlt,
-  FaShieldAlt,
-  FaSitemap,
-  FaPlug,
-  FaBullhorn,
-  FaBell,
-  FaUserFriends,
-  FaSlidersH,
-  FaCogs,
-  FaChartBar,
-  FaHourglassHalf,
-  FaTelegramPlane,
-  FaRobot,
-  FaCode,
-} from "react-icons/fa";
+  Gauge as FaTachometerAlt,
+  ChartPie as FaChartPie,
+  FileText as FaFileAlt,
+  Send as FaPaperPlane,
+  ArrowLeftRight as FaExchangeAlt,
+  ChartLine as FaChartLine,
+  Mail as FaEnvelope,
+  MessageSquare as FaCommentAlt,
+  MessagesSquare as FaComments,
+  PhoneCall as FaPhoneAlt,
+  List as FaList,
+  UserRoundX as FaUserSlash,
+  Key as FaKey,
+  List as FaListUl,
+  Network as FaNetworkWired,
+  Newspaper as FaNewspaper,
+  Bolt as FaBolt,
+  ListChecks as FaListAlt,
+  CircleAlert as FaExclamationCircle,
+  FolderOpen as FaFolderOpen,
+  Download as FaDownload,
+  Layers as FaLayerGroup,
+  Maximize2 as FaWindowMaximize,
+  Minimize2 as FaWindowMinimize,
+  Menu as FaBars,
+  Image as FaImage,
+  LayoutGrid as FaThLarge,
+  Tags as FaTags,
+  Contact as FaAddressBook,
+  IdCard as FaIdCard,
+  Headset as FaHeadset,
+  Handshake as FaHandsHelping,
+  BookOpen as FaBookOpen,
+  MessageCircleMore as FaCommentDots,
+  Users as FaUsers,
+  History as FaHistory,
+  ShieldUser as FaUserShield,
+  Database as FaDatabase,
+  ChevronRight as FaChevronRight,
+  Clock as FaClock,
+  PanelsTopLeft as FaPager,
+  Coins as FaCoins,
+  UserCog as FaUserCog,
+  CalendarCheck as FaCalendarCheck,
+  LogOut as FaSignOutAlt,
+  ShieldCheck as FaShieldAlt,
+  Network as FaSitemap,
+  Plug as FaPlug,
+  Megaphone as FaBullhorn,
+  Bell as FaBell,
+  UsersRound as FaUserFriends,
+  SlidersHorizontal as FaSlidersH,
+  Settings as FaCogs,
+  ChartColumn as FaChartBar,
+  Hourglass as FaHourglassHalf,
+  Bot as FaRobot,
+  Code as FaCode
+} from "lucide-react";
+import {
+  WhatsappMark as FaWhatsapp,
+  TelegramPlaneMark as FaTelegramPlane
+} from "@/components/common/BrandMarks";
 
 /* =========================================================
    ROLES
@@ -260,13 +263,13 @@ export const resolveIcon = (
     return fallback;
   }
 
-  if (typeof icon === "function") {
+  if (typeof icon === "function" || icon?.$$typeof === Symbol.for("react.forward_ref")) {
     return icon;
   }
 
   if (typeof icon === "string") {
     return (
-      ICON_MAP[icon] ||
+      ICON_MAP[icon] || ICONS[icon] ||
       fallback
     );
   }

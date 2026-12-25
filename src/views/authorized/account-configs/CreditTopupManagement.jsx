@@ -1,12 +1,21 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useSearchParams, useLocation } from "react-router-dom";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Row, Col } from "@/components/ui/grid";
+import { Input } from "@/components/ui/input";
 import {
-  Card, CardBody, CardHeader, Button, Row, Col, Input
-} from "reactstrap";
-import {
-  FaCoins, FaPlus, FaMinus, FaSyncAlt, FaHistory, FaExchangeAlt,
-  FaTimes, FaHourglassHalf, FaChartBar, FaShieldAlt
-} from "react-icons/fa";
+  Coins as FaCoins,
+  Plus as FaPlus,
+  Minus as FaMinus,
+  RefreshCw as FaSyncAlt,
+  History as FaHistory,
+  ArrowLeftRight as FaExchangeAlt,
+  X as FaTimes,
+  Hourglass as FaHourglassHalf,
+  ChartColumn as FaChartBar,
+  ShieldCheck as FaShieldAlt
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "@/utilities/WPToast";
 import { PageLoader } from "@/components";
@@ -565,15 +574,15 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
 
   if (!isAdminOrDevops) {
     return (
-      <div className="telecom-module-wrapper p-4">
+      <div className="telecom-module-wrapper tw:p-6!">
         <ToastContainer toasts={toasts} onRemove={toast.remove} />
-        <Card className="border-0 shadow-sm">
-          <CardBody className="p-5 text-center">
-            <div className="rounded-circle d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger p-3 mb-3">
+        <Card className="border-0 tw:shadow-sm!">
+          <CardBody className="tw:p-12! tw:text-center!">
+            <div className="tw:rounded-full! tw:inline-flex! tw:items-center! tw:justify-center! bg-danger bg-opacity-10 text-danger tw:p-4! tw:mb-4!">
               <FaShieldAlt size={40} />
             </div>
-            <h4 className="fw-bold text-dark">Access Denied: Admin Console Only</h4>
-            <p className="text-muted mx-auto mb-4" style={{ maxWidth: 480 }}>
+            <h4 className="tw:font-bold! text-dark">Access Denied: Admin Console Only</h4>
+            <p className="text-muted tw:mx-auto! tw:mb-6!" style={{ maxWidth: 480 }}>
               The Credit &amp; Topup Management Console is strictly restricted to System Administrators and DevOps.
             </p>
             <Button color="primary" onClick={() => (window.location.href = "/authorized/account/my-wallet")}>
@@ -590,39 +599,39 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* ── UNIFIED COMMAND CARD HEADER ── */}
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div className="d-flex align-items-center gap-3">
-            <div className="rounded-circle d-flex align-items-center justify-content-center bg-info bg-opacity-20 flex-shrink-0 adm-header-icon-box">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
+            <div className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-info bg-opacity-20 tw:shrink-0! adm-header-icon-box">
               {headerMeta.icon}
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white">{headerMeta.title}</h4>
-              <p className="adm-page-subtitle mb-0 text-white-50">
+              <h4 className="adm-page-title tw:mb-0! text-white">{headerMeta.title}</h4>
+              <p className="adm-page-subtitle tw:mb-0! text-white-50">
                 {headerMeta.subtitle}
               </p>
             </div>
           </div>
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <Button
               color="light"
               size="sm"
-              className="fw-semibold d-flex align-items-center gap-1 bg-white bg-opacity-10 text-white border-0 shadow-sm"
+              className="tw:font-semibold! tw:flex! tw:items-center! tw:gap-1! bg-white bg-opacity-10 text-white border-0 tw:shadow-sm!"
               onClick={refreshAll}
               disabled={loading}
             >
-              <FaSyncAlt size={11} className={loading ? "fa-spin" : ""} /> Refresh
+              <FaSyncAlt size={11} className={loading ? "tw:animate-spin" : ""} /> Refresh
             </Button>
             <Button
               color="success"
-              className="fw-bold shadow-sm px-3 d-flex align-items-center gap-1.5"
+              className="tw:font-bold! tw:shadow-sm! tw:px-4! tw:flex! tw:items-center! tw:gap-1.5!"
               onClick={() => openTopupModal("topup")}
             >
               <FaPlus size={11} /> Add Credits
             </Button>
             <Button
               color="danger"
-              className="fw-bold shadow-sm px-3 d-flex align-items-center gap-1.5"
+              className="tw:font-bold! tw:shadow-sm! tw:px-4! tw:flex! tw:items-center! tw:gap-1.5!"
               onClick={() => openTopupModal("deduct")}
             >
               <FaMinus size={11} /> Deduct Credits
@@ -633,29 +642,29 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
 
       {/* ── CLIENT WALLETS AVAILABLE BALANCE STRIP (Shown on accounts overview) ── */}
       {activeTab === "accounts" && (
-        <div className="mb-4">
-          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2.5">
-            <div className="d-flex align-items-center gap-2">
-              <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 fw-semibold px-2 py-1">
+        <div className="tw:mb-6!">
+          <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:mb-2.5!">
+            <div className="tw:flex! tw:items-center! tw:gap-2!">
+              <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 tw:font-semibold! tw:px-2! tw:py-1!">
                 {selectedUserId ? "FILTERED ACCOUNT" : "ALL CLIENTS OVERVIEW"}
               </span>
-              <span className="fw-bold text-dark small">
+              <span className="tw:font-bold! text-dark small">
                 {selectedUserId
                   ? `${selectedUserObj?.name || "Selected Client"} (${selectedUserObj?.role || "CLIENT"}) — Available Credits`
                   : `Total Available Balance Across All ${targetUsers.length} Clients & Resellers`}
               </span>
             </div>
 
-            <div className="d-flex align-items-center gap-2">
-              <div className="d-flex align-items-center gap-1.5">
-                <span className="text-muted small fw-semibold text-nowrap d-none d-sm-inline">Filter Account:</span>
+            <div className="tw:flex! tw:items-center! tw:gap-2!">
+              <div className="tw:flex! tw:items-center! tw:gap-1.5!">
+                <span className="text-muted small tw:font-semibold! tw:whitespace-nowrap! tw:hidden! tw:min-[576px]:inline!">Filter Account:</span>
                 <Input
                   type="select"
                   bsSize="sm"
                   value={selectedUserId}
                   onChange={(e) => handleUserFilterChange(e.target.value)}
                   style={{ width: "auto", minWidth: 200, fontSize: "12px" }}
-                  className="py-1"
+                  className="tw:py-1!"
                 >
                   <option value="">All Client Accounts (Combined)</option>
                   {targetUsers.map((u) => (
@@ -668,20 +677,20 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                   <Button
                     color="light"
                     size="sm"
-                    className="py-1 px-2 text-danger small fw-semibold border"
+                    className="tw:py-1! tw:px-2! text-danger small tw:font-semibold! border"
                     onClick={() => handleUserFilterChange("")}
                     title="Clear filter"
                   >
-                    <FaTimes size={10} className="me-1" /> All
+                    <FaTimes size={10} className="tw:me-1!" /> All
                   </Button>
                 )}
               </div>
 
               <span
-                className="badge rounded-pill fw-bold px-3 py-1.5 shadow-sm text-nowrap"
+                className="badge tw:rounded-full! tw:font-bold! tw:px-4! tw:py-1.5! tw:shadow-sm! tw:whitespace-nowrap!"
                 style={{
-                  background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
-                  color: "#38bdf8",
+                  background: "var(--desk-active)",
+                  color: "var(--desk-ink)",
                   fontSize: "12px",
                   letterSpacing: "0.2px",
                 }}
@@ -692,15 +701,15 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
           </div>
 
           {/* Categorized Channel List (Left) -> Elaborated Sub-Categories (Right) */}
-          <Row className="g-3">
+          <Row className="grid-space-4">
             {/* LEFT: All Channels with exact sub-category counts & unit totals */}
             <Col xs={12} lg={4} xl={3}>
-              <div className="bg-white border rounded-3 shadow-sm overflow-hidden h-100">
-                <div className="px-3 py-2 border-bottom bg-light d-flex justify-content-between align-items-center">
-                  <span className="fw-bold text-dark small text-uppercase" style={{ letterSpacing: "0.4px", fontSize: "11px" }}>
+              <div className="bg-white border tw:rounded-lg! tw:shadow-sm! tw:overflow-hidden! tw:h-full!">
+                <div className="tw:px-4! tw:py-2! border-bottom bg-light tw:flex! tw:justify-between! tw:items-center!">
+                  <span className="tw:font-bold! text-dark small tw:uppercase!" style={{ letterSpacing: "0.4px", fontSize: "11px" }}>
                     Channels ({channelList.length})
                   </span>
-                  <span className="badge bg-dark rounded-pill" style={{ fontSize: "10px" }}>
+                  <span className="badge bg-dark tw:rounded-full!" style={{ fontSize: "10px" }}>
                     {CREDIT_KEYS.length} routes
                   </span>
                 </div>
@@ -709,7 +718,7 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                   {/* All Channels Overview Row */}
                   <button
                     type="button"
-                    className={`list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 ${
+                    className={`list-group-item list-group-item-action tw:flex! tw:justify-between! tw:items-center! tw:py-2! tw:px-4! ${
                       overviewChannelFilter === "ALL" ? "bg-dark text-white" : "text-dark"
                     }`}
                     style={{
@@ -717,8 +726,8 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                     }}
                     onClick={() => setOverviewChannelFilter("ALL")}
                   >
-                    <div className="min-w-0">
-                      <div className="fw-bold" style={{ fontSize: "12.5px" }}>
+                    <div className="tw:min-w-0!">
+                      <div className="tw:font-bold!" style={{ fontSize: "12.5px" }}>
                         All Channels Overview
                       </div>
                       <small
@@ -729,7 +738,7 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                       </small>
                     </div>
                     <span
-                      className={`badge rounded-pill fw-bold ${
+                      className={`badge tw:rounded-full! tw:font-bold! ${
                         overviewChannelFilter === "ALL"
                           ? "bg-info text-dark"
                           : totalCurrentBalance > 0
@@ -749,7 +758,7 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                       <button
                         key={ch.id}
                         type="button"
-                        className={`list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 ${
+                        className={`list-group-item list-group-item-action tw:flex! tw:justify-between! tw:items-center! tw:py-2! tw:px-4! ${
                           isSelected ? "bg-light" : "bg-white"
                         }`}
                         style={{
@@ -757,9 +766,9 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                         }}
                         onClick={() => setOverviewChannelFilter(ch.id)}
                       >
-                        <div className="d-flex align-items-center gap-2 min-w-0">
+                        <div className="tw:flex! tw:items-center! tw:gap-2! tw:min-w-0!">
                           <span
-                            className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                            className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! tw:shrink-0!"
                             style={{
                               width: 28,
                               height: 28,
@@ -770,8 +779,8 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                           >
                             {ch.icon}
                           </span>
-                          <div className="min-w-0 text-start">
-                            <div className={`fw-bold text-truncate ${isSelected ? "text-dark" : "text-secondary"}`} style={{ fontSize: "12.5px" }}>
+                          <div className="tw:min-w-0! tw:text-start!">
+                            <div className={`tw:font-bold! tw:truncate! ${isSelected ? "text-dark" : "text-secondary"}`} style={{ fontSize: "12.5px" }}>
                               {ch.name || ch.label}
                             </div>
                             <small className="text-muted" style={{ fontSize: "10.5px" }}>
@@ -781,7 +790,7 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                           </div>
                         </div>
                         <span
-                          className="badge rounded-pill fw-bold"
+                          className="badge tw:rounded-full! tw:font-bold!"
                           style={{
                             fontSize: "11px",
                             background: stats.total > 0 ? `${ch.color}20` : "#f1f5f9",
@@ -800,25 +809,25 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
 
             {/* RIGHT: Channel Summary Cards (when All selected) OR Elaborated Sub-Categories (when Channel selected) */}
             <Col xs={12} lg={8} xl={9}>
-              <div className="bg-white border rounded-3 shadow-sm h-100 overflow-hidden">
+              <div className="bg-white border tw:rounded-lg! tw:shadow-sm! tw:h-full! tw:overflow-hidden!">
                 {overviewChannelFilter === "ALL" ? (
                   <>
-                    <div className="px-3 py-2 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div className="tw:px-4! tw:py-2! border-bottom bg-light tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2!">
                       <div>
-                        <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>
+                        <span className="tw:font-bold! text-dark" style={{ fontSize: "13px" }}>
                           Channel-Wise Balance Summary
                         </span>
-                        <span className="text-muted small ms-2" style={{ fontSize: "11.5px" }}>
+                        <span className="text-muted small tw:ms-2!" style={{ fontSize: "11.5px" }}>
                           Click any channel to expand its sub-categories
                         </span>
                       </div>
-                      <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2.5 py-1" style={{ fontSize: "11px" }}>
+                      <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 tw:px-2.5! tw:py-1!" style={{ fontSize: "11px" }}>
                         Total: {totalCurrentBalance.toLocaleString()} units ({CREDIT_KEYS.length} routes)
                       </span>
                     </div>
 
-                    <div className="p-3">
-                      <Row className="g-2.5">
+                    <div className="tw:p-4!">
+                      <Row className="grid-space-3">
                         {channelList.map((ch) => {
                           const stats = channelStats[ch.id];
                           const sharePct =
@@ -829,7 +838,7 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                             <Col key={ch.id} xs={12} sm={6} md={4}>
                               <button
                                 type="button"
-                                className="w-100 text-start bg-white border rounded-3 p-3 h-100 shadow-xs"
+                                className="tw:w-full! tw:text-start! bg-white border tw:rounded-lg! tw:p-4! tw:h-full! tw:shadow-xs!"
                                 style={{
                                   borderTop: `3.5px solid ${ch.color}`,
                                   cursor: "pointer",
@@ -837,10 +846,10 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                                 }}
                                 onClick={() => setOverviewChannelFilter(ch.id)}
                               >
-                                <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                  <div className="d-flex align-items-center gap-2 min-w-0">
+                                <div className="tw:flex! tw:justify-between! tw:items-start! tw:gap-2! tw:mb-2!">
+                                  <div className="tw:flex! tw:items-center! tw:gap-2! tw:min-w-0!">
                                     <span
-                                      className="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                                      className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! tw:shrink-0!"
                                       style={{
                                         width: 34,
                                         height: 34,
@@ -851,8 +860,8 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                                     >
                                       {ch.icon}
                                     </span>
-                                    <div className="min-w-0">
-                                      <div className="fw-bold text-dark text-truncate" style={{ fontSize: "13.5px" }}>
+                                    <div className="tw:min-w-0!">
+                                      <div className="tw:font-bold! text-dark tw:truncate!" style={{ fontSize: "13.5px" }}>
                                         {ch.name || ch.label}
                                       </div>
                                       <small className="text-muted" style={{ fontSize: "11px" }}>
@@ -865,10 +874,10 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                                   </span>
                                 </div>
 
-                                <div className="d-flex justify-content-between align-items-end">
+                                <div className="tw:flex! tw:justify-between! tw:items-end!">
                                   <div>
                                     <div
-                                      className={`fw-bold lh-1 ${stats.total > 0 ? "text-dark" : "text-muted"}`}
+                                      className={`tw:font-bold! tw:leading-none! ${stats.total > 0 ? "text-dark" : "text-muted"}`}
                                       style={{ fontSize: "20px" }}
                                     >
                                       {stats.total.toLocaleString()}
@@ -878,7 +887,7 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                                     </small>
                                   </div>
                                   <span
-                                    className="fw-semibold"
+                                    className="tw:font-semibold!"
                                     style={{ fontSize: "11px", color: ch.color }}
                                   >
                                     View details →
@@ -894,12 +903,12 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                 ) : activeChannelObj ? (
                   <>
                     <div
-                      className="px-3 py-2.5 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2"
+                      className="tw:px-4! tw:py-2.5! border-bottom tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2!"
                       style={{ background: `${activeChannelObj.color}10` }}
                     >
-                      <div className="d-flex align-items-center gap-2.5">
+                      <div className="tw:flex! tw:items-center! tw:gap-2.5!">
                         <span
-                          className="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                          className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! tw:shrink-0!"
                           style={{
                             width: 38,
                             height: 38,
@@ -911,7 +920,7 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                           {activeChannelObj.icon}
                         </span>
                         <div>
-                          <div className="fw-bold text-dark d-flex align-items-center gap-2" style={{ fontSize: "15px" }}>
+                          <div className="tw:font-bold! text-dark tw:flex! tw:items-center! tw:gap-2!" style={{ fontSize: "15px" }}>
                             <span>{activeChannelObj.label || activeChannelObj.name}</span>
                             <span className="badge bg-white text-dark border" style={{ fontSize: "10.5px" }}>
                               {activeChannelObj.routeCount} sub-{activeChannelObj.routeCount === 1 ? "category" : "categories"}
@@ -923,9 +932,9 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                         </div>
                       </div>
 
-                      <div className="d-flex align-items-center gap-2">
-                        <div className="text-end">
-                          <div className="fw-bold lh-1" style={{ fontSize: "20px", color: activeChannelObj.color }}>
+                      <div className="tw:flex! tw:items-center! tw:gap-2!">
+                        <div className="tw:text-end!">
+                          <div className="tw:font-bold! tw:leading-none!" style={{ fontSize: "20px", color: activeChannelObj.color }}>
                             {activeChannelObj.total.toLocaleString()}
                           </div>
                           <small className="text-muted" style={{ fontSize: "10px" }}>
@@ -935,7 +944,7 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                         <Button
                           size="sm"
                           color="light"
-                          className="border fw-semibold"
+                          className="border tw:font-semibold!"
                           style={{ fontSize: "11px" }}
                           onClick={() => setOverviewChannelFilter("ALL")}
                         >
@@ -944,8 +953,8 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                       </div>
                     </div>
 
-                    <div className="p-3">
-                      <Row className="g-2.5">
+                    <div className="tw:p-4!">
+                      <Row className="grid-space-3">
                         {activeChannelObj.keys.map((key) => {
                           const meta = CHANNEL_META[key] || { label: key, color: activeChannelObj.color, icon: "•", desc: "" };
                           const val = Number(balances[key]) || 0;
@@ -956,15 +965,15 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                           return (
                             <Col key={key} xs={12} md={6}>
                               <div
-                                className="rounded-3 bg-white border p-3 h-100 d-flex flex-column justify-content-between"
+                                className="tw:rounded-lg! bg-white border tw:p-4! tw:h-full! tw:flex! tw:flex-col! tw:justify-between!"
                                 style={{
                                   borderLeft: `4px solid ${meta.color || activeChannelObj.color}`,
                                 }}
                               >
-                                <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                  <div className="d-flex align-items-start gap-2 min-w-0">
+                                <div className="tw:flex! tw:justify-between! tw:items-start! tw:gap-2! tw:mb-2!">
+                                  <div className="tw:flex! tw:items-start! tw:gap-2! tw:min-w-0!">
                                     <span
-                                      className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 mt-0.5"
+                                      className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! tw:shrink-0! tw:mt-0.5!"
                                       style={{
                                         width: 30,
                                         height: 30,
@@ -975,8 +984,8 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                                     >
                                       {meta.icon}
                                     </span>
-                                    <div className="min-w-0">
-                                      <div className="fw-bold text-dark" style={{ fontSize: "13px" }}>
+                                    <div className="tw:min-w-0!">
+                                      <div className="tw:font-bold! text-dark" style={{ fontSize: "13px" }}>
                                         {meta.label || key}
                                       </div>
                                       <code className="text-muted" style={{ fontSize: "10px" }}>
@@ -984,9 +993,9 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                                       </code>
                                     </div>
                                   </div>
-                                  <div className="text-end flex-shrink-0">
+                                  <div className="tw:text-end! tw:shrink-0!">
                                     <div
-                                      className={`fw-bold lh-1 ${val > 0 ? "text-dark" : "text-muted"}`}
+                                      className={`tw:font-bold! tw:leading-none! ${val > 0 ? "text-dark" : "text-muted"}`}
                                       style={{ fontSize: "18px" }}
                                     >
                                       {val.toLocaleString()}
@@ -998,7 +1007,7 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
                                 </div>
 
                                 <div>
-                                  <div className="text-muted mb-1.5" style={{ fontSize: "11px" }}>
+                                  <div className="text-muted tw:mb-1.5!" style={{ fontSize: "11px" }}>
                                     {meta.desc || "Dedicated route credit bucket"}
                                   </div>
                                   <div className="progress" style={{ height: "5px" }}>
@@ -1027,8 +1036,8 @@ const CreditTopupManagement = ({ defaultTab = "accounts" }) => {
       )}
 
       {/* ── Direct Dedicated Content (No Wrapped Tab Bar) ── */}
-      <Card className="shadow-sm border-0">
-        <CardBody className="p-3">
+      <Card className="tw:shadow-sm! border-0">
+        <CardBody className="tw:p-4!">
           {activeTab === "requests" && (
             <TopupRequestsTab
               requests={requests}

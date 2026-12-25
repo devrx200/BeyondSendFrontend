@@ -1,5 +1,5 @@
 import { useEffect, useState, Suspense } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useMatch, useNavigate } from "react-router-dom";
 import AuthorizedHeader from "../headers/AuthorizedHeader";
 import AuthorizedSidebar from "../headers/AuthorizedSidebar";
 import AuthorizedFooter from "../footers/AdminFooter";
@@ -12,6 +12,7 @@ import "@/assets/css/WPStyleTheme.scss";
 
 const AuthorizedLayout = () => {
   const navigate = useNavigate();
+  const teamInbox = !!useMatch("/authorized/responses/whatsapp");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { toasts, toast } = useToast();
@@ -53,10 +54,10 @@ const AuthorizedLayout = () => {
   };
 
   return (
-    <div className="adm-shell">
+    <div className={teamInbox ? "adm-shell inbox-shell" : "adm-shell"}>
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
       <AuthorizedSidebar
-        collapsed={collapsed}
+        collapsed={collapsed && !mobileOpen}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
@@ -67,7 +68,7 @@ const AuthorizedLayout = () => {
         onClick={() => setMobileOpen(false)}
       />
 
-      <div className="adm-main">
+      <div className="adm-main" inert={mobileOpen ? "" : undefined}>
         <AuthorizedHeader toggleSidebar={handleToggle} />
         <NoticeTicker />
         <BreadcrumbBar />

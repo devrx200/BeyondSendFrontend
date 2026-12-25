@@ -1,10 +1,18 @@
 import { useState, useEffect } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Container, Row, Col } from "@/components/ui/grid";
+import { Badge } from "@/components/ui/badge";
 import {
-  Card, CardBody, Button, Table, Modal, ModalHeader, ModalBody, ModalFooter,
-  Form, FormGroup, Label, Input, Container, Badge, Row, Col,
-  CardHeader
-} from "reactstrap";
-import { FaPlus, FaEdit, FaTrash, FaFileAlt } from "react-icons/fa";
+  Plus as FaPlus,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  FileText as FaFileAlt
+} from "lucide-react";
 import apiClient, { BASE_HOST } from "@apiService";
 import Swal from "sweetalert2";
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -197,20 +205,20 @@ const DownloadManagement = () => {
   /* ================= UI ================= */
   return (
     <>
-      <Card className="adm-card border-0 shadow-sm overflow-hidden mb-4">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2 py-3 px-3 px-md-4">
-          <div className="d-flex align-items-center gap-2.5">
+      <Card className="adm-card border-0 tw:shadow-sm! tw:overflow-hidden! tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2! tw:py-4! tw:px-4! tw:min-[768px]:px-6!">
+          <div className="tw:flex! tw:items-center! tw:gap-2.5!">
             <div
-              className="rounded-3 d-flex align-items-center justify-content-center text-white shadow-xs flex-shrink-0"
+              className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! text-white tw:shadow-xs! tw:shrink-0!"
               style={{ width: "38px", height: "38px", background: "rgba(255, 255, 255, 0.15)", fontSize: "1.1rem" }}
             >
               <FaFileAlt />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white fw-bold d-flex align-items-center gap-2" style={{ fontSize: "1.1rem" }}>
+              <h4 className="adm-page-title tw:mb-0! text-white tw:font-bold! tw:flex! tw:items-center! tw:gap-2!" style={{ fontSize: "1.1rem" }}>
                 <span>{isHindi ? "डाउनलोड प्रबंधन" : "Download Management"}</span>
               </h4>
-              <p className="adm-page-subtitle mb-0 text-white-50 small">
+              <p className="adm-page-subtitle tw:mb-0! text-white-50 small">
                 <span>{isHindi ? "पोर्टल फ़ाइलें, प्रपत्र और दस्तावेज़ प्रबंधित करें" : "Manage portal files, forms, and documents"}</span>
               </p>
             </div>
@@ -218,55 +226,55 @@ const DownloadManagement = () => {
           <Button
             color="light"
             size="sm"
-            className="text-primary fw-bold shadow-sm d-flex align-items-center gap-1.5 px-3 py-1.5 border-0"
+            className="text-primary tw:font-bold! tw:shadow-sm! tw:flex! tw:items-center! tw:gap-1.5! tw:px-4! tw:py-1.5! border-0"
             onClick={toggleModal}
           >
             <FaPlus size={11} />
             <span>{isHindi ? "डाउनलोड जोड़ें" : "Add Download"}</span>
           </Button>
         </CardHeader>
-        <CardBody className="p-0">
+        <CardBody className="tw:p-0!">
           <div className="table-responsive">
-            <Table hover className="align-middle mb-0">
+            <Table hover className="tw:align-middle! tw:mb-0!">
               <thead className="table-light">
                 <tr>
-                  <th className="py-2.5 px-3 text-secondary small fw-semibold" style={{ width: "50px" }}>#</th>
-                  <th className="py-2.5 px-3 text-secondary small fw-semibold">{isHindi ? "शीर्षक" : "Title (EN)"}</th>
-                  <th className="py-2.5 px-3 text-secondary small fw-semibold">{isHindi ? "श्रेणी" : "Category"}</th>
-                  <th className="py-2.5 px-3 text-secondary small fw-semibold">{isHindi ? "प्रकार" : "Type"}</th>
-                  <th className="py-2.5 px-3 text-secondary small fw-semibold">{isHindi ? "आकार" : "Size"}</th>
-                  <th className="py-2.5 px-3 text-secondary small fw-semibold">{isHindi ? "दिनांक" : "Created Date"}</th>
-                  <th className="py-2.5 px-3 text-secondary small fw-semibold text-center">{isHindi ? "स्थिति" : "Status"}</th>
-                  <th className="py-2.5 px-3 text-secondary small fw-semibold text-center" style={{ width: "120px" }}>{isHindi ? "कार्रवाई" : "Action"}</th>
+                  <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold!" style={{ width: "50px" }}>#</th>
+                  <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold!">{isHindi ? "शीर्षक" : "Title (EN)"}</th>
+                  <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold!">{isHindi ? "श्रेणी" : "Category"}</th>
+                  <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold!">{isHindi ? "प्रकार" : "Type"}</th>
+                  <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold!">{isHindi ? "आकार" : "Size"}</th>
+                  <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold!">{isHindi ? "दिनांक" : "Created Date"}</th>
+                  <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold! tw:text-center!">{isHindi ? "स्थिति" : "Status"}</th>
+                  <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold! tw:text-center!" style={{ width: "120px" }}>{isHindi ? "कार्रवाई" : "Action"}</th>
                 </tr>
               </thead>
               <tbody>
                 {downloads.length === 0 ? (
                   <tr>
-                    <td colSpan="8" className="text-center text-muted py-4 small">
+                    <td colSpan="8" className="tw:text-center! text-muted tw:py-6! small">
                       {isHindi ? "कोई डाउनलोड उपलब्ध नहीं है" : "No downloads found"}
                     </td>
                   </tr>
                 ) : (
                   downloads.map((d, i) => (
                     <tr key={d._id}>
-                      <td className="px-3 text-muted small">{i + 1}</td>
-                      <td className="px-3 fw-semibold text-dark">{d.titleEn}</td>
-                      <td className="px-3">
-                        <Badge color="info" pill className="bg-opacity-10 text-info border border-info border-opacity-25 px-2 py-1">
+                      <td className="tw:px-4! text-muted small">{i + 1}</td>
+                      <td className="tw:px-4! tw:font-semibold! text-dark">{d.titleEn}</td>
+                      <td className="tw:px-4!">
+                        <Badge color="info" pill className="bg-opacity-10 text-info border border-info border-opacity-25 tw:px-2! tw:py-1!">
                           {getCategoryName(d.category)}
                         </Badge>
                       </td>
-                      <td className="px-3 small text-muted">{d.fileType || "—"}</td>
-                      <td className="px-3 small text-muted">{d.fileSize || "—"}</td>
-                      <td className="px-3 small text-muted">{new Date(d.createdAt).toLocaleDateString()}</td>
-                      <td className="px-3 text-center">
-                        <Badge color={d.isActive ? "success" : "secondary"} pill className="px-2 py-1">
+                      <td className="tw:px-4! small text-muted">{d.fileType || "—"}</td>
+                      <td className="tw:px-4! small text-muted">{d.fileSize || "—"}</td>
+                      <td className="tw:px-4! small text-muted">{new Date(d.createdAt).toLocaleDateString()}</td>
+                      <td className="tw:px-4! tw:text-center!">
+                        <Badge color={d.isActive ? "success" : "secondary"} pill className="tw:px-2! tw:py-1!">
                           {d.isActive ? (isHindi ? "सक्रिय" : "Active") : (isHindi ? "निष्क्रिय" : "Inactive")}
                         </Badge>
                       </td>
-                      <td className="px-3 text-center text-nowrap">
-                        <div className="d-flex gap-1.5 justify-content-center align-items-center">
+                      <td className="tw:px-4! tw:text-center! tw:whitespace-nowrap!">
+                        <div className="tw:flex! tw:gap-1.5! tw:justify-center! tw:items-center!">
                           <Button size="sm" color="light" className="adm-icon-btn" data-tt={isHindi ? "संपादित करें" : "Edit Download"} onClick={() => handleEdit(d)}>
                             <FaEdit size={12} />
                           </Button>
@@ -338,14 +346,14 @@ const DownloadManagement = () => {
                   <Label>Upload File</Label>
                   <Input type="file" name="file" onChange={handleFileChange} />
                   {fileInfo && (
-                    <div className="mt-2 text-muted small">
+                    <div className="tw:mt-2! text-muted small">
                       {fileInfo.name} • {fileInfo.size} • {fileInfo.type}
                     </div>
                   )}
                 </FormGroup>
               </Col>
               <Col xs={6}>
-                <Label className="fw-semibold small">{isHindi ? "स्थिति" : "Status"}</Label>
+                <Label className="tw:font-semibold! small">{isHindi ? "स्थिति" : "Status"}</Label>
                 <Input type="select" name="isActive" value={formData.isActive} onChange={e => setFormData({ ...formData, isActive: e.target.value })}>
                   <option value="true">{isHindi ? "सक्रिय (Active)" : "Active"}</option>
                   <option value="false">{isHindi ? "निष्क्रिय (Inactive)" : "Inactive"}</option>

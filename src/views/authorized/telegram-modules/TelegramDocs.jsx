@@ -1,10 +1,20 @@
 import { useState } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Nav, NavItem, NavLink } from "@/components/ui/navigation";
 import {
-  Card, CardBody, CardHeader, Button, Badge, Row, Col, Nav, NavItem, NavLink
-} from "reactstrap";
+  Code as FaCode,
+  Copy as FaCopy,
+  Check as FaCheck,
+  BookOpen as FaBookOpen,
+  ShieldCheck as FaShieldAlt,
+  Bot as FaRobot
+} from "lucide-react";
 import {
-  FaTelegramPlane, FaCode, FaCopy, FaCheck, FaBookOpen, FaShieldAlt, FaRobot
-} from "react-icons/fa";
+  TelegramPlaneMark as FaTelegramPlane
+} from "@/components/common/BrandMarks";
 import { useToast, ToastContainer } from "@/utilities/WPToast";
 
 const TelegramDocs = () => {
@@ -70,69 +80,69 @@ curl -X POST https://beyondsend.com/api/v0/telegram/messages/utility \\
   };
 
   return (
-    <div className="container-fluid py-3 px-md-4">
+    <div className="container-fluid tw:py-4! tw:min-[768px]:px-6!">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
-      <div className="bg-white border rounded-3 p-4 shadow-sm mb-4">
-        <div className="d-flex align-items-center gap-2">
-          <span className="p-2.5 rounded-3 text-white shadow-sm" style={{ backgroundColor: "#0088cc" }}>
+      <div className="bg-white border tw:rounded-lg! tw:p-6! tw:shadow-sm! tw:mb-6!">
+        <div className="tw:flex! tw:items-center! tw:gap-2!">
+          <span className="tw:p-2.5! tw:rounded-lg! text-white tw:shadow-sm!" style={{ backgroundColor: "#0088cc" }}>
             <FaBookOpen size={24} />
           </span>
           <div>
-            <h4 className="fw-bold mb-0 text-dark">Telegram CPaaS API &amp; Webhook Documentation</h4>
-            <p className="text-muted small mb-0 mt-1">
+            <h4 className="tw:font-bold! tw:mb-0! text-dark">Telegram CPaaS API &amp; Webhook Documentation</h4>
+            <p className="text-muted small tw:mb-0! tw:mt-1!">
               Complete developer reference for Telegram Gateway API, Bot Campaigns, and Real-Time Delivery Webhooks.
             </p>
           </div>
         </div>
       </div>
 
-      <Row className="g-4">
+      <Row className="grid-space-6">
         <Col md={4}>
-          <Card className="border shadow-sm">
-            <CardHeader className="bg-white py-3 border-bottom">
-              <h6 className="fw-bold text-dark mb-0">API Endpoints</h6>
+          <Card className="border tw:shadow-sm!">
+            <CardHeader className="bg-white tw:py-4! border-bottom">
+              <h6 className="tw:font-bold! text-dark tw:mb-0!">API Endpoints</h6>
             </CardHeader>
-            <CardBody className="p-2">
-              <Nav vertical pills className="gap-1">
+            <CardBody className="tw:p-2!">
+              <Nav vertical pills className="tw:gap-1!">
                 <NavItem>
                   <NavLink
-                    className={`cursor-pointer ${activeTab === "gateway-otp" ? "active" : ""}`}
+                    className={`tw:cursor-pointer! ${activeTab === "gateway-otp" ? "active" : ""}`}
                     onClick={() => setActiveTab("gateway-otp")}
                   >
-                    <FaShieldAlt className="me-2" /> Gateway Send OTP
+                    <FaShieldAlt className="tw:me-2!" /> Gateway Send OTP
                   </NavLink>
                 </NavItem>
                 <NavItem>
                   <NavLink
-                    className={`cursor-pointer ${activeTab === "gateway-check" ? "active" : ""}`}
+                    className={`tw:cursor-pointer! ${activeTab === "gateway-check" ? "active" : ""}`}
                     onClick={() => setActiveTab("gateway-check")}
                   >
-                    <FaCheck className="me-2" /> Gateway Check Ability
+                    <FaCheck className="tw:me-2!" /> Gateway Check Ability
                   </NavLink>
                 </NavItem>
                 <NavItem>
                   <NavLink
-                    className={`cursor-pointer ${activeTab === "gateway-verify" ? "active" : ""}`}
+                    className={`tw:cursor-pointer! ${activeTab === "gateway-verify" ? "active" : ""}`}
                     onClick={() => setActiveTab("gateway-verify")}
                   >
-                    <FaCode className="me-2" /> Gateway Verify Code
+                    <FaCode className="tw:me-2!" /> Gateway Verify Code
                   </NavLink>
                 </NavItem>
                 <NavItem>
                   <NavLink
-                    className={`cursor-pointer ${activeTab === "broadcast" ? "active" : ""}`}
+                    className={`tw:cursor-pointer! ${activeTab === "broadcast" ? "active" : ""}`}
                     onClick={() => setActiveTab("broadcast")}
                   >
-                    <FaTelegramPlane className="me-2" /> Marketing Broadcasts
+                    <FaTelegramPlane className="tw:me-2!" /> Marketing Broadcasts
                   </NavLink>
                 </NavItem>
                 <NavItem>
                   <NavLink
-                    className={`cursor-pointer ${activeTab === "utility" ? "active" : ""}`}
+                    className={`tw:cursor-pointer! ${activeTab === "utility" ? "active" : ""}`}
                     onClick={() => setActiveTab("utility")}
                   >
-                    <FaRobot className="me-2" /> Utility Alerts
+                    <FaRobot className="tw:me-2!" /> Utility Alerts
                   </NavLink>
                 </NavItem>
               </Nav>
@@ -141,9 +151,9 @@ curl -X POST https://beyondsend.com/api/v0/telegram/messages/utility \\
         </Col>
 
         <Col md={8}>
-          <Card className="border shadow-sm">
-            <CardHeader className="bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
-              <h6 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+          <Card className="border tw:shadow-sm!">
+            <CardHeader className="bg-white tw:py-4! border-bottom tw:flex! tw:items-center! tw:justify-between!">
+              <h6 className="tw:font-bold! text-dark tw:mb-0! tw:flex! tw:items-center! tw:gap-2!">
                 <FaCode className="text-primary" /> cURL Request Example
               </h6>
               <Button
@@ -152,12 +162,12 @@ curl -X POST https://beyondsend.com/api/v0/telegram/messages/utility \\
                 className="border"
                 onClick={() => copyToClipboard(snippets[activeTab], activeTab)}
               >
-                {copiedKey === activeTab ? <FaCheck className="text-success me-1" /> : <FaCopy className="me-1" />}
+                {copiedKey === activeTab ? <FaCheck className="text-success tw:me-1!" /> : <FaCopy className="tw:me-1!" />}
                 {copiedKey === activeTab ? "Copied" : "Copy Code"}
               </Button>
             </CardHeader>
-            <CardBody className="p-3 bg-dark rounded-bottom">
-              <pre className="text-light mb-0" style={{ fontSize: "13px", lineHeight: 1.6, overflowX: "auto", backgroundColor: "transparent" }}>
+            <CardBody className="tw:p-4! bg-dark rounded-bottom">
+              <pre className="text-light tw:mb-0!" style={{ fontSize: "13px", lineHeight: 1.6, overflowX: "auto", backgroundColor: "transparent" }}>
                 <code style={{ backgroundColor: "transparent", color: "#f8f9fa", fontFamily: "monospace" }}>{snippets[activeTab]}</code>
               </pre>
             </CardBody>

@@ -1,47 +1,32 @@
+import { MessageCircle as MessageCircleGlyph, RadioTower as RadioTowerGlyph } from "lucide-react";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Spinner, Alert } from "@/components/ui/feedback";
+import { UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem } from "@/components/ui/dropdown-menu";
+import { Nav, NavItem, NavLink } from "@/components/ui/navigation";
 import {
-  Card,
-  CardBody,
-  CardHeader,
-  Button,
-  Table,
-  Badge,
-  Row,
-  Col,
-  Modal,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Form,
-  FormGroup,
-  Label,
-  Input,
-  Spinner,
-  Alert,
-  UncontrolledDropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem,
-  Nav,
-  NavItem,
-  NavLink,
-} from "reactstrap";
-import {
-  FaCode,
-  FaPlus,
-  FaEdit,
-  FaTrash,
-  FaSyncAlt,
-  FaSearch,
-  FaCheck,
-  FaCopy,
-  FaPlay,
-  FaInfoCircle,
-  FaShieldAlt,
-  FaEllipsisV,
-  FaNetworkWired,
-  FaExternalLinkAlt,
-} from "react-icons/fa";
+  Code as FaCode,
+  Plus as FaPlus,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  RefreshCw as FaSyncAlt,
+  Search as FaSearch,
+  Check as FaCheck,
+  Copy as FaCopy,
+  Play as FaPlay,
+  Info as FaInfoCircle,
+  ShieldCheck as FaShieldAlt,
+  EllipsisVertical as FaEllipsisV,
+  Network as FaNetworkWired,
+  ExternalLink as FaExternalLinkAlt
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "@/utilities/WPToast";
 import { PageLoader } from "@/components";
@@ -503,8 +488,8 @@ const ProviderApiCatalogManagement = () => {
 
   if (!isAdminOrDevops) {
     return (
-      <div className="telecom-module-wrapper p-4">
-        <Alert color="danger" className="d-flex align-items-center gap-2">
+      <div className="telecom-module-wrapper tw:p-6!">
+        <Alert color="danger" className="tw:flex! tw:items-center! tw:gap-2!">
           <FaShieldAlt size={22} />
           <div>
             <strong>Access Denied:</strong> Provider API Catalog Management is restricted to DevOps and Platform Administrators only.
@@ -515,31 +500,31 @@ const ProviderApiCatalogManagement = () => {
   }
 
   return (
-    <div className="provider-api-catalog-page p-3">
+    <div className="provider-api-catalog-page tw:p-4!">
       <ToastContainer toasts={toasts} />
 
       {/* ── Page Header (Matching Channel Category Master Style) ── */}
-      <Card className="shadow-sm border-0 mb-3 bg-gradient-primary text-white">
-        <CardHeader className="bg-transparent border-0 d-flex flex-wrap align-items-center justify-content-between p-3 gap-2">
-          <div className="d-flex align-items-center gap-3">
-            <div className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20 p-2.5" style={{ width: 48, height: 48 }}>
+      <Card className="tw:shadow-sm! border-0 tw:mb-4! bg-gradient-primary text-white">
+        <CardHeader className="bg-transparent border-0 tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:p-4! tw:gap-2!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
+            <div className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20 tw:p-2.5!" style={{ width: 48, height: 48 }}>
               <FaCode size={22} className="text-white" />
             </div>
             <div>
-              <h4 className="mb-0 text-white fw-bold">Provider API Catalog Master</h4>
-              <p className="mb-0 text-white-50 small">
+              <h4 className="tw:mb-0! text-white tw:font-bold!">Provider API Catalog Master</h4>
+              <p className="tw:mb-0! text-white-50 small">
                 DevOps &amp; Admin registry of vendor endpoints, dynamic parameter mappings &amp; authentication schemes
               </p>
             </div>
           </div>
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <Button
               outline
               color="light"
               size="sm"
               onClick={loadApis}
               disabled={loading}
-              className="d-flex align-items-center gap-1 shadow-sm"
+              className="tw:flex! tw:items-center! tw:gap-1! tw:shadow-sm!"
             >
               <FaSyncAlt className={loading ? "fa-spin" : ""} /> Refresh
             </Button>
@@ -548,7 +533,7 @@ const ProviderApiCatalogManagement = () => {
               size="sm"
               onClick={openCreateModal}
               disabled={metadataLoading || channels.length === 0 || providers.length === 0}
-              className="d-flex align-items-center gap-1 fw-semibold shadow-sm"
+              className="tw:flex! tw:items-center! tw:gap-1! tw:font-semibold! tw:shadow-sm!"
             >
               <FaPlus /> + Add Provider API
             </Button>
@@ -557,61 +542,61 @@ const ProviderApiCatalogManagement = () => {
       </Card>
 
       {!metadataLoading && (channels.length === 0 || providers.length === 0) && (
-        <Alert color="warning" className="mb-3">
+        <Alert color="warning" className="tw:mb-4!">
           Add active channels and providers to their master registries before registering provider API definitions.
         </Alert>
       )}
 
       {/* ── Metrics Summary Cards ── */}
-      <Row className="g-3 mb-3">
+      <Row className="grid-space-4 tw:mb-4!">
         <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm h-100">
-            <CardBody className="p-3 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:h-full!">
+            <CardBody className="tw:p-4! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted small text-uppercase fw-semibold">Total Catalog APIs</span>
-                <h3 className="mb-0 fw-bold mt-1 text-primary">{stats.total}</h3>
+                <span className="text-muted small tw:uppercase! tw:font-semibold!">Total Catalog APIs</span>
+                <h3 className="tw:mb-0! tw:font-bold! tw:mt-1! text-primary">{stats.total}</h3>
               </div>
-              <div className="rounded-circle p-2 bg-primary bg-opacity-10 text-primary">
+              <div className="tw:rounded-full! tw:p-2! bg-primary bg-opacity-10 text-primary">
                 <FaCode size={20} />
               </div>
             </CardBody>
           </Card>
         </Col>
         <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm h-100">
-            <CardBody className="p-3 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:h-full!">
+            <CardBody className="tw:p-4! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted small text-uppercase fw-semibold">Active Endpoints</span>
-                <h3 className="mb-0 fw-bold mt-1 text-success">{stats.active}</h3>
+                <span className="text-muted small tw:uppercase! tw:font-semibold!">Active Endpoints</span>
+                <h3 className="tw:mb-0! tw:font-bold! tw:mt-1! text-success">{stats.active}</h3>
               </div>
-              <div className="rounded-circle p-2 bg-success bg-opacity-10 text-success">
+              <div className="tw:rounded-full! tw:p-2! bg-success bg-opacity-10 text-success">
                 <FaCheck size={20} />
               </div>
             </CardBody>
           </Card>
         </Col>
         <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm h-100">
-            <CardBody className="p-3 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:h-full!">
+            <CardBody className="tw:p-4! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted small text-uppercase fw-semibold">WhatsApp WBS APIs</span>
-                <h3 className="mb-0 fw-bold mt-1" style={{ color: "#25D366" }}>{stats.wa}</h3>
+                <span className="text-muted small tw:uppercase! tw:font-semibold!">WhatsApp WBS APIs</span>
+                <h3 className="tw:mb-0! tw:font-bold! tw:mt-1!" style={{ color: "#25D366" }}>{stats.wa}</h3>
               </div>
-              <div className="rounded-circle p-2 text-white" style={{ backgroundColor: "#25D366" }}>
-                💬
+              <div className="tw:rounded-full! tw:p-2! text-white" style={{ backgroundColor: "#25D366" }}>
+                <MessageCircleGlyph size="1em" />
               </div>
             </CardBody>
           </Card>
         </Col>
         <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm h-100">
-            <CardBody className="p-3 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:h-full!">
+            <CardBody className="tw:p-4! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted small text-uppercase fw-semibold">RCS CX APIs</span>
-                <h3 className="mb-0 fw-bold mt-1 text-info">{stats.rcs}</h3>
+                <span className="text-muted small tw:uppercase! tw:font-semibold!">RCS CX APIs</span>
+                <h3 className="tw:mb-0! tw:font-bold! tw:mt-1! text-info">{stats.rcs}</h3>
               </div>
-              <div className="rounded-circle p-2 bg-info bg-opacity-10 text-info">
-                ◈
+              <div className="tw:rounded-full! tw:p-2! bg-info bg-opacity-10 text-info">
+                <RadioTowerGlyph size="1em" />
               </div>
             </CardBody>
           </Card>
@@ -619,14 +604,14 @@ const ProviderApiCatalogManagement = () => {
       </Row>
 
       {/* ── Channel Filter Tabs & Search Controls ── */}
-      <Card className="border-0 shadow-sm mb-3">
-        <CardBody className="p-3">
+      <Card className="border-0 tw:shadow-sm! tw:mb-4!">
+        <CardBody className="tw:p-4!">
           {/* Channel Pills */}
-          <div className="d-flex flex-wrap gap-1 mb-3 pb-2 border-bottom">
+          <div className="tw:flex! tw:flex-wrap! tw:gap-1! tw:mb-4! tw:pb-2! border-bottom">
             <Button
               size="sm"
               color={selectedChannel === "ALL" ? "primary" : "light"}
-              className="fw-semibold px-3 rounded-pill"
+              className="tw:font-semibold! tw:px-4! tw:rounded-full!"
               onClick={() => setSelectedChannel("ALL")}
             >
               All Channels ({apis.length})
@@ -639,12 +624,12 @@ const ProviderApiCatalogManagement = () => {
                   key={code}
                   size="sm"
                   color={isSel ? "dark" : "light"}
-                  className="fw-semibold px-3 rounded-pill d-flex align-items-center gap-1"
+                  className="tw:font-semibold! tw:px-4! tw:rounded-full! tw:flex! tw:items-center! tw:gap-1!"
                   style={isSel ? { backgroundColor: CHANNEL_COLOR_MAP[code] || "#4f46e5", borderColor: CHANNEL_COLOR_MAP[code] || "#4f46e5" } : {}}
                   onClick={() => setSelectedChannel(code)}
                 >
                   <span
-                    className="d-inline-block rounded-circle"
+                    className="tw:inline-block! tw:rounded-full!"
                     style={{ width: 8, height: 8, backgroundColor: CHANNEL_COLOR_MAP[code] || "#6c757d" }}
                   />
                   {c.name || code}
@@ -654,17 +639,17 @@ const ProviderApiCatalogManagement = () => {
           </div>
 
           {/* Filter Selects & Search Input */}
-          <Row className="g-2 align-items-center">
+          <Row className="grid-space-2 tw:items-center!">
             <Col xs={12} md={3}>
-              <div className="position-relative">
+              <div className="tw:relative!">
                 <Input
                   size="sm"
                   placeholder="Search API name, path, operation..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="ps-4"
+                  className="tw:ps-6!"
                 />
-                <FaSearch className="position-absolute text-muted" style={{ left: 10, top: 9 }} size={12} />
+                <FaSearch className="tw:absolute! text-muted" style={{ left: 10, top: 9 }} size={12} />
               </div>
             </Col>
             <Col xs={6} md={2}>
@@ -718,12 +703,12 @@ const ProviderApiCatalogManagement = () => {
                 <option value="INACTIVE">Inactive Only</option>
               </Input>
             </Col>
-            <Col xs={12} md={1} className="text-end">
+            <Col xs={12} md={1} className="tw:text-end!">
               <Button
                 color="secondary"
                 outline
                 size="sm"
-                className="w-100"
+                className="tw:w-full!"
                 onClick={() => {
                   setSelectedChannel("ALL");
                   setSelectedProvider("ALL");
@@ -741,40 +726,40 @@ const ProviderApiCatalogManagement = () => {
       </Card>
 
       {/* ── Table Card ── */}
-      <Card className="border-0 shadow-sm">
-        <CardBody className="p-0">
+      <Card className="border-0 tw:shadow-sm!">
+        <CardBody className="tw:p-0!">
           {loading ? (
-            <div className="py-5 text-center">
+            <div className="tw:py-12! tw:text-center!">
               <Spinner color="primary" />
-              <p className="mt-2 text-muted small">Loading Provider APIs...</p>
+              <p className="tw:mt-2! text-muted small">Loading Provider APIs...</p>
             </div>
           ) : apis.length === 0 ? (
-            <div className="py-5 text-center text-muted">
-              <FaCode size={40} className="mb-2 text-secondary opacity-50" />
+            <div className="tw:py-12! tw:text-center! text-muted">
+              <FaCode size={40} className="tw:mb-2! text-secondary tw:opacity-50!" />
               <h5>No Provider APIs found</h5>
-              <p className="small mb-3">No matching API definitions in catalog for the selected filters.</p>
+              <p className="small tw:mb-4!">No matching API definitions in catalog for the selected filters.</p>
               <Button
                 color="primary"
                 size="sm"
                 onClick={openCreateModal}
                 disabled={metadataLoading || channels.length === 0 || providers.length === 0}
               >
-                <FaPlus className="me-1" /> Add New API
+                <FaPlus className="tw:me-1!" /> Add New API
               </Button>
             </div>
           ) : (
             <div className="table-responsive">
-              <Table hover className="align-middle mb-0">
+              <Table hover className="tw:align-middle! tw:mb-0!">
                 <thead className="table-light">
                   <tr>
                     <th style={{ width: 140 }}>CHANNEL &amp; PROVIDER</th>
                     <th>OPERATION &amp; NAME</th>
                     <th>METHOD &amp; ENDPOINT</th>
                     <th>AUTH TYPE</th>
-                    <th className="text-center" style={{ width: 90 }}>STATUS</th>
+                    <th className="tw:text-center!" style={{ width: 90 }}>STATUS</th>
                     <th style={{ minWidth: 120 }}>CREATED AT</th>
                     <th style={{ minWidth: 120 }}>UPDATED AT</th>
-                    <th className="text-end" style={{ width: 100 }}>ACTIONS</th>
+                    <th className="tw:text-end!" style={{ width: 100 }}>ACTIONS</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -788,9 +773,9 @@ const ProviderApiCatalogManagement = () => {
                       <tr key={item._id}>
                         {/* Channel & Provider */}
                         <td>
-                          <div className="d-flex flex-column gap-1">
+                          <div className="tw:flex! tw:flex-col! tw:gap-1!">
                             <span
-                              className="badge px-2 py-1 text-white fw-semibold"
+                              className="badge tw:px-2! tw:py-1! text-white tw:font-semibold!"
                               style={{
                                 backgroundColor: CHANNEL_COLOR_MAP[ch] || "#4f46e5",
                                 width: "fit-content",
@@ -799,26 +784,26 @@ const ProviderApiCatalogManagement = () => {
                             >
                               {ch}
                             </span>
-                            <span className="fw-bold small text-dark">{pr}</span>
+                            <span className="tw:font-bold! small text-dark">{pr}</span>
                           </div>
                         </td>
 
                         {/* Operation & Name */}
                         <td>
                           <div>
-                            <div className="d-flex align-items-center gap-1.5 flex-wrap">
-                              <Badge color="light" className="text-dark border font-monospace px-1.5 py-1">
+                            <div className="tw:flex! tw:items-center! tw:gap-1.5! tw:flex-wrap!">
+                              <Badge color="light" className="text-dark border tw:font-mono! tw:px-1.5! tw:py-1!">
                                 {item.operation}
                               </Badge>
-                              <Badge color="info" pill className="text-uppercase" style={{ fontSize: "0.68rem" }}>
+                              <Badge color="info" pill className="tw:uppercase!" style={{ fontSize: "0.68rem" }}>
                                 {item.category || "GENERAL"}
                               </Badge>
                             </div>
-                            <div className="fw-bold mt-1 text-primary" style={{ fontSize: "0.88rem" }}>
+                            <div className="tw:font-bold! tw:mt-1! text-primary" style={{ fontSize: "0.88rem" }}>
                               {item.name}
                             </div>
                             {item.description && (
-                              <div className="text-muted small text-truncate" style={{ maxWidth: 350 }}>
+                              <div className="text-muted small tw:truncate!" style={{ maxWidth: 350 }}>
                                 {item.description}
                               </div>
                             )}
@@ -827,37 +812,37 @@ const ProviderApiCatalogManagement = () => {
 
                         {/* Method & Endpoint */}
                         <td>
-                          <div className="d-flex align-items-center gap-2">
-                            <Badge color={METHOD_COLOR_MAP[method] || "secondary"} className="fw-bold px-2 py-1">
+                          <div className="tw:flex! tw:items-center! tw:gap-2!">
+                            <Badge color={METHOD_COLOR_MAP[method] || "secondary"} className="tw:font-bold! tw:px-2! tw:py-1!">
                               {method}
                             </Badge>
-                            <span className="font-monospace small text-truncate" style={{ maxWidth: 300 }} title={fullUrl}>
+                            <span className="tw:font-mono! small tw:truncate!" style={{ maxWidth: 300 }} title={fullUrl}>
                               {item.endpointPath}
                             </span>
                           </div>
-                          <div className="text-muted small text-truncate" style={{ maxWidth: 350 }}>
+                          <div className="text-muted small tw:truncate!" style={{ maxWidth: 350 }}>
                             {item.baseUrl}
                           </div>
                         </td>
 
                         {/* Auth */}
                         <td>
-                          <Badge color="secondary" outline className="text-uppercase font-monospace px-2 py-1">
+                          <Badge color="secondary" outline className="tw:uppercase! tw:font-mono! tw:px-2! tw:py-1!">
                             {item.authType || "BEARER"}
                           </Badge>
                           {item.authKeyField && (
-                            <div className="text-muted small font-monospace">
+                            <div className="text-muted small tw:font-mono!">
                               key: {item.authKeyField}
                             </div>
                           )}
                         </td>
 
                         {/* Status */}
-                        <td className="text-center">
+                        <td className="tw:text-center!">
                           <Button
                             color={item.isActive ? "success" : "secondary"}
                             size="sm"
-                            className="px-2 py-0.5 rounded-pill fw-semibold"
+                            className="tw:px-2! tw:py-0.5! tw:rounded-full! tw:font-semibold!"
                             style={{ fontSize: "0.75rem" }}
                             onClick={() => handleToggle(item)}
                           >
@@ -871,9 +856,9 @@ const ProviderApiCatalogManagement = () => {
                             const { date, time } = formatTableDateTime(item.createdAt);
                             return (
                               <div>
-                                <div className="small fw-semibold text-dark text-nowrap">{date}</div>
+                                <div className="small tw:font-semibold! text-dark tw:whitespace-nowrap!">{date}</div>
                                 {time && (
-                                  <div className="text-muted font-monospace" style={{ fontSize: "10.5px" }}>
+                                  <div className="text-muted tw:font-mono!" style={{ fontSize: "10.5px" }}>
                                     {time}
                                   </div>
                                 )}
@@ -888,9 +873,9 @@ const ProviderApiCatalogManagement = () => {
                             const { date, time } = formatTableDateTime(item.updatedAt || item.createdAt);
                             return (
                               <div>
-                                <div className="small fw-semibold text-dark text-nowrap">{date}</div>
+                                <div className="small tw:font-semibold! text-dark tw:whitespace-nowrap!">{date}</div>
                                 {time && (
-                                  <div className="text-muted font-monospace" style={{ fontSize: "10.5px" }}>
+                                  <div className="text-muted tw:font-mono!" style={{ fontSize: "10.5px" }}>
                                     {time}
                                   </div>
                                 )}
@@ -900,20 +885,20 @@ const ProviderApiCatalogManagement = () => {
                         </td>
 
                         {/* Actions */}
-                        <td className="text-end">
+                        <td className="tw:text-end!">
                           <UncontrolledDropdown>
                             <DropdownToggle color="light" size="sm" className="btn-icon">
                               <FaEllipsisV />
                             </DropdownToggle>
                             <DropdownMenu end>
                               <DropdownItem onClick={() => openInspectModal(item)}>
-                                <FaInfoCircle className="me-2 text-info" /> Inspect Details &amp; Payload
+                                <FaInfoCircle className="tw:me-2! text-info" /> Inspect Details &amp; Payload
                               </DropdownItem>
                               <DropdownItem onClick={() => openTestModal(item)}>
-                                <FaPlay className="me-2 text-success" /> Test Dispatch Probe
+                                <FaPlay className="tw:me-2! text-success" /> Test Dispatch Probe
                               </DropdownItem>
                               <DropdownItem onClick={() => openEditModal(item)}>
-                                <FaEdit className="me-2 text-primary" /> Edit API Definition
+                                <FaEdit className="tw:me-2! text-primary" /> Edit API Definition
                               </DropdownItem>
                               <DropdownItem onClick={() => handleToggle(item)}>
                                 <span className={item.isActive ? "text-warning" : "text-success"}>
@@ -922,7 +907,7 @@ const ProviderApiCatalogManagement = () => {
                               </DropdownItem>
                               <DropdownItem divider />
                               <DropdownItem onClick={() => handleDelete(item)} className="text-danger">
-                                <FaTrash className="me-2" /> Delete API
+                                <FaTrash className="tw:me-2!" /> Delete API
                               </DropdownItem>
                             </DropdownMenu>
                           </UncontrolledDropdown>
@@ -940,15 +925,15 @@ const ProviderApiCatalogManagement = () => {
       {/* ── Add / Edit Modal ── */}
       <Modal isOpen={modalOpen} toggle={() => setModalOpen(false)} size="lg" backdrop="static">
         <ModalHeader toggle={() => setModalOpen(false)} className="bg-light">
-          <span className="fw-bold">{editingId ? "Edit Provider API Definition" : "Register New Provider API"}</span>
+          <span className="tw:font-bold!">{editingId ? "Edit Provider API Definition" : "Register New Provider API"}</span>
         </ModalHeader>
         <Form onSubmit={handleSave}>
-          <ModalBody className="p-4">
+          <ModalBody className="tw:p-6!">
             {/* Modal Tabs */}
-            <Nav tabs className="mb-3">
+            <Nav tabs className="tw:mb-4!">
               <NavItem>
                 <NavLink
-                  className={modalTab === "general" ? "active fw-bold text-primary" : "text-muted"}
+                  className={modalTab === "general" ? "active tw:font-bold! text-primary" : "text-muted"}
                   onClick={() => setModalTab("general")}
                   style={{ cursor: "pointer" }}
                 >
@@ -957,7 +942,7 @@ const ProviderApiCatalogManagement = () => {
               </NavItem>
               <NavItem>
                 <NavLink
-                  className={modalTab === "auth" ? "active fw-bold text-primary" : "text-muted"}
+                  className={modalTab === "auth" ? "active tw:font-bold! text-primary" : "text-muted"}
                   onClick={() => setModalTab("auth")}
                   style={{ cursor: "pointer" }}
                 >
@@ -966,7 +951,7 @@ const ProviderApiCatalogManagement = () => {
               </NavItem>
               <NavItem>
                 <NavLink
-                  className={modalTab === "mappings" ? "active fw-bold text-primary" : "text-muted"}
+                  className={modalTab === "mappings" ? "active tw:font-bold! text-primary" : "text-muted"}
                   onClick={() => setModalTab("mappings")}
                   style={{ cursor: "pointer" }}
                 >
@@ -976,10 +961,10 @@ const ProviderApiCatalogManagement = () => {
             </Nav>
 
             {modalTab === "general" && (
-              <Row className="g-3">
+              <Row className="grid-space-4">
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-bold">Channel Code <span className="text-danger">*</span></Label>
+                    <Label className="small tw:font-bold!">Channel Code <span className="text-danger">*</span></Label>
                     <Input
                       type="select"
                       value={form.channelCode}
@@ -1011,7 +996,7 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-bold">Provider Code <span className="text-danger">*</span></Label>
+                    <Label className="small tw:font-bold!">Provider Code <span className="text-danger">*</span></Label>
                     <Input
                       type="select"
                       value={form.providerCode}
@@ -1031,7 +1016,7 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-bold">Operation Machine Key <span className="text-danger">*</span></Label>
+                    <Label className="small tw:font-bold!">Operation Machine Key <span className="text-danger">*</span></Label>
                     <Input
                       type="text"
                       placeholder="e.g. CREATE_TEMPLATE, SEND_MESSAGE, LOGIN"
@@ -1043,7 +1028,7 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-bold">Functional Category</Label>
+                    <Label className="small tw:font-bold!">Functional Category</Label>
                     <Input
                       type="select"
                       value={form.category}
@@ -1057,7 +1042,7 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={12}>
                   <FormGroup>
-                    <Label className="small fw-bold">API Name <span className="text-danger">*</span></Label>
+                    <Label className="small tw:font-bold!">API Name <span className="text-danger">*</span></Label>
                     <Input
                       type="text"
                       placeholder="e.g. Route Mobile WBS Template Submission API"
@@ -1069,7 +1054,7 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={12}>
                   <FormGroup>
-                    <Label className="small fw-bold">Description</Label>
+                    <Label className="small tw:font-bold!">Description</Label>
                     <Input
                       type="textarea"
                       rows={2}
@@ -1081,7 +1066,7 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={3}>
                   <FormGroup>
-                    <Label className="small fw-bold">HTTP Method <span className="text-danger">*</span></Label>
+                    <Label className="small tw:font-bold!">HTTP Method <span className="text-danger">*</span></Label>
                     <Input
                       type="select"
                       value={form.method}
@@ -1095,7 +1080,7 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={5}>
                   <FormGroup>
-                    <Label className="small fw-bold">Base URL <span className="text-danger">*</span></Label>
+                    <Label className="small tw:font-bold!">Base URL <span className="text-danger">*</span></Label>
                     <Input
                       type="text"
                       placeholder="https://apis.rmlconnect.net"
@@ -1107,7 +1092,7 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={4}>
                   <FormGroup>
-                    <Label className="small fw-bold">Endpoint Path <span className="text-danger">*</span></Label>
+                    <Label className="small tw:font-bold!">Endpoint Path <span className="text-danger">*</span></Label>
                     <Input
                       type="text"
                       placeholder="/wba/templates"
@@ -1121,10 +1106,10 @@ const ProviderApiCatalogManagement = () => {
             )}
 
             {modalTab === "auth" && (
-              <Row className="g-3">
+              <Row className="grid-space-4">
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-bold">Authentication Type</Label>
+                    <Label className="small tw:font-bold!">Authentication Type</Label>
                     <Input
                       type="select"
                       value={form.authType}
@@ -1138,7 +1123,7 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-bold">Auth Key Field (Credential Reference)</Label>
+                    <Label className="small tw:font-bold!">Auth Key Field (Credential Reference)</Label>
                     <Input
                       type="text"
                       placeholder="e.g. jwtAuth, apiKey, token, password"
@@ -1149,11 +1134,11 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={12}>
                   <FormGroup>
-                    <Label className="small fw-bold">Headers Template (JSON format)</Label>
+                    <Label className="small tw:font-bold!">Headers Template (JSON format)</Label>
                     <Input
                       type="textarea"
                       rows={4}
-                      className="font-monospace small"
+                      className="tw:font-mono! small"
                       value={form.headersTemplate}
                       onChange={(e) => setForm({ ...form, headersTemplate: e.target.value })}
                     />
@@ -1162,7 +1147,7 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-bold">Rate Limit (req/sec)</Label>
+                    <Label className="small tw:font-bold!">Rate Limit (req/sec)</Label>
                     <Input
                       type="number"
                       value={form.rateLimitPerSec}
@@ -1170,7 +1155,7 @@ const ProviderApiCatalogManagement = () => {
                     />
                   </FormGroup>
                 </Col>
-                <Col md={6} className="d-flex align-items-center pt-4">
+                <Col md={6} className="tw:flex! tw:items-center! tw:pt-6!">
                   <FormGroup check>
                     <Input
                       type="checkbox"
@@ -1178,7 +1163,7 @@ const ProviderApiCatalogManagement = () => {
                       checked={form.isActive}
                       onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
                     />
-                    <Label check for="apiActiveCheck" className="fw-semibold">
+                    <Label check for="apiActiveCheck" className="tw:font-semibold!">
                       API Endpoint is Active &amp; Ready for Transmission
                     </Label>
                   </FormGroup>
@@ -1187,14 +1172,14 @@ const ProviderApiCatalogManagement = () => {
             )}
 
             {modalTab === "mappings" && (
-              <Row className="g-3">
+              <Row className="grid-space-4">
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-bold">Request Parameter Mapping (JSON)</Label>
+                    <Label className="small tw:font-bold!">Request Parameter Mapping (JSON)</Label>
                     <Input
                       type="textarea"
                       rows={5}
-                      className="font-monospace small"
+                      className="tw:font-mono! small"
                       value={form.requestMapping}
                       onChange={(e) => setForm({ ...form, requestMapping: e.target.value })}
                     />
@@ -1203,11 +1188,11 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-bold">Response Parameter Mapping (JSON)</Label>
+                    <Label className="small tw:font-bold!">Response Parameter Mapping (JSON)</Label>
                     <Input
                       type="textarea"
                       rows={5}
-                      className="font-monospace small"
+                      className="tw:font-mono! small"
                       value={form.responseMapping}
                       onChange={(e) => setForm({ ...form, responseMapping: e.target.value })}
                     />
@@ -1216,11 +1201,11 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-bold">Sample Payload (JSON)</Label>
+                    <Label className="small tw:font-bold!">Sample Payload (JSON)</Label>
                     <Input
                       type="textarea"
                       rows={5}
-                      className="font-monospace small"
+                      className="tw:font-mono! small"
                       value={form.samplePayload}
                       onChange={(e) => setForm({ ...form, samplePayload: e.target.value })}
                     />
@@ -1228,11 +1213,11 @@ const ProviderApiCatalogManagement = () => {
                 </Col>
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-bold">Sample Response (JSON)</Label>
+                    <Label className="small tw:font-bold!">Sample Response (JSON)</Label>
                     <Input
                       type="textarea"
                       rows={5}
-                      className="font-monospace small"
+                      className="tw:font-mono! small"
                       value={form.sampleResponse}
                       onChange={(e) => setForm({ ...form, sampleResponse: e.target.value })}
                     />
@@ -1251,7 +1236,7 @@ const ProviderApiCatalogManagement = () => {
               type="submit"
               disabled={actionLoading || !form.channelCode || !form.providerCode}
             >
-              {actionLoading ? <Spinner size="sm" className="me-1" /> : null}
+              {actionLoading ? <Spinner size="sm" className="tw:me-1!" /> : null}
               {editingId ? "Save Changes" : "Register API"}
             </Button>
           </ModalFooter>
@@ -1261,15 +1246,15 @@ const ProviderApiCatalogManagement = () => {
       {/* ── Inspect Details Modal ── */}
       <Modal isOpen={inspectModalOpen} toggle={() => setInspectModalOpen(false)} size="lg">
         <ModalHeader toggle={() => setInspectModalOpen(false)}>
-          <span className="fw-bold">{inspectItem?.name || "API Specification"}</span>
+          <span className="tw:font-bold!">{inspectItem?.name || "API Specification"}</span>
         </ModalHeader>
-        <ModalBody className="p-3">
+        <ModalBody className="tw:p-4!">
           {inspectItem && (
             <div>
-              <div className="p-2.5 rounded bg-light mb-3 d-flex align-items-center justify-content-between">
-                <div className="d-flex align-items-center gap-2">
+              <div className="tw:p-2.5! tw:rounded-md! bg-light tw:mb-4! tw:flex! tw:items-center! tw:justify-between!">
+                <div className="tw:flex! tw:items-center! tw:gap-2!">
                   <Badge color={METHOD_COLOR_MAP[inspectItem.method] || "primary"}>{inspectItem.method}</Badge>
-                  <span className="font-monospace small fw-bold">{inspectItem.baseUrl}{inspectItem.endpointPath}</span>
+                  <span className="tw:font-mono! small tw:font-bold!">{inspectItem.baseUrl}{inspectItem.endpointPath}</span>
                 </div>
                 <Button
                   size="sm"
@@ -1281,42 +1266,42 @@ const ProviderApiCatalogManagement = () => {
                 </Button>
               </div>
 
-              <Row className="g-2 mb-3">
+              <Row className="grid-space-2 tw:mb-4!">
                 <Col xs={4}>
-                  <small className="text-muted d-block">Channel</small>
-                  <span className="fw-bold">{inspectItem.channelCode || inspectItem.channel}</span>
+                  <small className="text-muted tw:block!">Channel</small>
+                  <span className="tw:font-bold!">{inspectItem.channelCode || inspectItem.channel}</span>
                 </Col>
                 <Col xs={4}>
-                  <small className="text-muted d-block">Provider</small>
-                  <span className="fw-bold">{inspectItem.providerCode || inspectItem.provider}</span>
+                  <small className="text-muted tw:block!">Provider</small>
+                  <span className="tw:font-bold!">{inspectItem.providerCode || inspectItem.provider}</span>
                 </Col>
                 <Col xs={4}>
-                  <small className="text-muted d-block">Auth Scheme</small>
-                  <span className="fw-bold">{inspectItem.authType} ({inspectItem.authKeyField || "apiKey"})</span>
+                  <small className="text-muted tw:block!">Auth Scheme</small>
+                  <span className="tw:font-bold!">{inspectItem.authType} ({inspectItem.authKeyField || "apiKey"})</span>
                 </Col>
-                <Col xs={6} className="mt-2">
-                  <small className="text-muted d-block">Created At</small>
-                  <span className="fw-semibold text-dark font-monospace small">
+                <Col xs={6} className="tw:mt-2!">
+                  <small className="text-muted tw:block!">Created At</small>
+                  <span className="tw:font-semibold! text-dark tw:font-mono! small">
                     {formatTableDateTime(inspectItem.createdAt).date} {formatTableDateTime(inspectItem.createdAt).time}
                   </span>
                 </Col>
-                <Col xs={6} className="mt-2">
-                  <small className="text-muted d-block">Last Updated</small>
-                  <span className="fw-semibold text-dark font-monospace small">
+                <Col xs={6} className="tw:mt-2!">
+                  <small className="text-muted tw:block!">Last Updated</small>
+                  <span className="tw:font-semibold! text-dark tw:font-mono! small">
                     {formatTableDateTime(inspectItem.updatedAt || inspectItem.createdAt).date} {formatTableDateTime(inspectItem.updatedAt || inspectItem.createdAt).time}
                   </span>
                 </Col>
               </Row>
 
-              <Label className="small fw-bold mt-2">Headers Template</Label>
-              <pre className="p-2 bg-dark text-white rounded font-monospace small" style={{ maxHeight: 150 }}>
+              <Label className="small tw:font-bold! tw:mt-2!">Headers Template</Label>
+              <pre className="tw:p-2! bg-dark text-white tw:rounded-md! tw:font-mono! small" style={{ maxHeight: 150 }}>
                 {JSON.stringify(inspectItem.headersTemplate || {}, null, 2)}
               </pre>
 
               {inspectItem.samplePayload && (
                 <>
-                  <Label className="small fw-bold mt-2">Sample Request Payload</Label>
-                  <pre className="p-2 bg-dark text-white rounded font-monospace small" style={{ maxHeight: 180 }}>
+                  <Label className="small tw:font-bold! tw:mt-2!">Sample Request Payload</Label>
+                  <pre className="tw:p-2! bg-dark text-white tw:rounded-md! tw:font-mono! small" style={{ maxHeight: 180 }}>
                     {JSON.stringify(inspectItem.samplePayload, null, 2)}
                   </pre>
                 </>
@@ -1324,8 +1309,8 @@ const ProviderApiCatalogManagement = () => {
 
               {inspectItem.sampleResponse && (
                 <>
-                  <Label className="small fw-bold mt-2">Sample Response Format</Label>
-                  <pre className="p-2 bg-dark text-white rounded font-monospace small" style={{ maxHeight: 180 }}>
+                  <Label className="small tw:font-bold! tw:mt-2!">Sample Response Format</Label>
+                  <pre className="tw:p-2! bg-dark text-white tw:rounded-md! tw:font-mono! small" style={{ maxHeight: 180 }}>
                     {JSON.stringify(inspectItem.sampleResponse, null, 2)}
                   </pre>
                 </>
@@ -1343,28 +1328,28 @@ const ProviderApiCatalogManagement = () => {
       {/* ── Test Probe Modal ── */}
       <Modal isOpen={testModalOpen} toggle={() => setTestModalOpen(false)} size="md">
         <ModalHeader toggle={() => setTestModalOpen(false)}>
-          <span className="fw-bold">Test Dispatch Probe: {testItem?.operation}</span>
+          <span className="tw:font-bold!">Test Dispatch Probe: {testItem?.operation}</span>
         </ModalHeader>
-        <ModalBody className="p-3">
-          <p className="small text-muted mb-2">
+        <ModalBody className="tw:p-4!">
+          <p className="small text-muted tw:mb-2!">
             Simulate or dispatch a live request to <strong>{testItem?.name}</strong> using current account credentials.
           </p>
           <FormGroup>
-            <Label className="small fw-bold">Test Request Payload (JSON)</Label>
+            <Label className="small tw:font-bold!">Test Request Payload (JSON)</Label>
             <Input
               type="textarea"
               rows={6}
-              className="font-monospace small"
+              className="tw:font-mono! small"
               value={testPayload}
               onChange={(e) => setTestPayload(e.target.value)}
             />
           </FormGroup>
 
           {testResult && (
-            <div className="mt-3">
-              <Label className="small fw-bold">Dispatch Result</Label>
+            <div className="tw:mt-4!">
+              <Label className="small tw:font-bold!">Dispatch Result</Label>
               <pre
-                className={`p-2 rounded font-monospace small ${testResult.success ? "bg-success bg-opacity-10 text-success border border-success" : "bg-danger bg-opacity-10 text-danger border border-danger"}`}
+                className={`tw:p-2! tw:rounded-md! tw:font-mono! small ${testResult.success ? "bg-success bg-opacity-10 text-success border border-success" : "bg-danger bg-opacity-10 text-danger border border-danger"}`}
                 style={{ maxHeight: 200 }}
               >
                 {JSON.stringify(testResult, null, 2)}
@@ -1377,7 +1362,7 @@ const ProviderApiCatalogManagement = () => {
             Close
           </Button>
           <Button color="success" size="sm" onClick={handleExecuteTest} disabled={testLoading}>
-            {testLoading ? <Spinner size="sm" className="me-1" /> : <FaPlay className="me-1" />} Execute Probe
+            {testLoading ? <Spinner size="sm" className="tw:me-1!" /> : <FaPlay className="tw:me-1!" />} Execute Probe
           </Button>
         </ModalFooter>
       </Modal>

@@ -1,13 +1,25 @@
 import { useState, useEffect, useCallback } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Spinner, Alert } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Badge, Row, Col, Table,
-  Modal, ModalHeader, ModalBody, ModalFooter, Form, FormGroup, Label,
-  Input, Spinner, Alert,
-} from "reactstrap";
-import {
-  FaSitemap, FaUserPlus, FaSyncAlt, FaChevronDown, FaChevronRight,
-  FaUsers, FaCoins, FaCheckCircle, FaTimesCircle, FaKey,
-} from "react-icons/fa";
+  Network as FaSitemap,
+  UserPlus as FaUserPlus,
+  RefreshCw as FaSyncAlt,
+  ChevronDown as FaChevronDown,
+  ChevronRight as FaChevronRight,
+  Users as FaUsers,
+  Coins as FaCoins,
+  CircleCheck as FaCheckCircle,
+  CircleX as FaTimesCircle,
+  Key as FaKey
+} from "lucide-react";
 import { jwtDecode } from "jwt-decode";
 import apiClient from "@apiService";
 import { useToast, ToastContainer } from "@/utilities/WPToast";
@@ -50,24 +62,24 @@ const TreeNode = ({ node, depth = 0 }) => {
       <tr>
         <td style={{ paddingLeft: 12 + depth * 24 }}>
           {hasChildren ? (
-            <Button color="link" size="sm" className="p-0 me-1 text-decoration-none" onClick={() => setOpen((o) => !o)}>
+            <Button color="link" size="sm" className="tw:p-0! tw:me-1! tw:no-underline!" onClick={() => setOpen((o) => !o)}>
               {open ? <FaChevronDown /> : <FaChevronRight />}
             </Button>
           ) : (
-            <span className="me-1" style={{ display: "inline-block", width: 16 }} />
+            <span className="tw:me-1!" style={{ display: "inline-block", width: 16 }} />
           )}
-          <span className="fw-semibold">{node.name}</span>
+          <span className="tw:font-semibold!">{node.name}</span>
         </td>
         <td><small>{node.email}</small></td>
         <td><Badge color={ROLE_COLOR[node.role] || "light"} className="text-dark">{node.role}</Badge></td>
-        <td className="text-end">
+        <td className="tw:text-end!">
           {node.enabledChannelCount > 0 ? (
             <Badge color="success">{node.enabledChannelCount} channel(s)</Badge>
           ) : (
             <Badge color="secondary">None</Badge>
           )}
         </td>
-        <td className="text-end">
+        <td className="tw:text-end!">
           <small>{node.credits?.total ?? 0}</small>
         </td>
       </tr>
@@ -148,19 +160,19 @@ const Onboarding = () => {
   if (loading && !tree) return <PageLoader />;
 
   return (
-    <div className="container-fluid py-3">
+    <div className="container-fluid tw:py-4!">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:mb-4!">
         <div>
-          <h4 className="mb-1 d-flex align-items-center gap-2">
+          <h4 className="tw:mb-1! tw:flex! tw:items-center! tw:gap-2!">
             <FaSitemap className="text-primary" /> Onboarding
           </h4>
           <small className="text-muted">
             Tenant hierarchy for your scope. A new account is always created beneath you.
           </small>
         </div>
-        <div className="d-flex gap-2">
+        <div className="tw:flex! tw:gap-2!">
           <Button color="light" size="sm" onClick={load} disabled={loading}>
             <FaSyncAlt className={loading ? "fa-spin" : ""} /> Refresh
           </Button>
@@ -170,22 +182,22 @@ const Onboarding = () => {
             onClick={() => setShowModal(true)}
             data-tt={creatable.length === 0 ? "You cannot onboard anyone" : undefined}
           >
-            <FaUserPlus className="me-1" /> Onboard user
+            <FaUserPlus className="tw:me-1!" /> Onboard user
           </Button>
         </div>
       </div>
 
       {stats?.byRole && (
-        <Row className="g-3 mb-3">
+        <Row className="grid-space-4 tw:mb-4!">
           {Object.entries(stats.byRole).map(([role, count]) => (
             <Col xs={6} md={3} lg={2} key={role}>
-              <Card className="shadow-sm border-0 h-100">
-                <CardBody className="py-3">
-                  <div className="d-flex align-items-center gap-2 mb-1">
+              <Card className="tw:shadow-sm! border-0 tw:h-full!">
+                <CardBody className="tw:py-4!">
+                  <div className="tw:flex! tw:items-center! tw:gap-2! tw:mb-1!">
                     <FaUsers className="text-muted" />
                     <small className="text-muted">{role}</small>
                   </div>
-                  <div className="fs-4 fw-bold">{count}</div>
+                  <div className="fs-4 tw:font-bold!">{count}</div>
                 </CardBody>
               </Card>
             </Col>
@@ -193,22 +205,22 @@ const Onboarding = () => {
         </Row>
       )}
 
-      <Card className="shadow-sm border-0">
+      <Card className="tw:shadow-sm! border-0">
         <CardHeader className="bg-white">
           <strong>Hierarchy</strong>
         </CardHeader>
-        <CardBody className="p-0">
+        <CardBody className="tw:p-0!">
           {!tree?.root ? (
-            <Alert color="info" className="m-3">No users found in your scope.</Alert>
+            <Alert color="info" className="tw:m-4!">No users found in your scope.</Alert>
           ) : (
-            <Table responsive hover className="mb-0 align-middle">
+            <Table responsive hover className="tw:mb-0! tw:align-middle!">
               <thead className="table-light">
                 <tr>
                   <th>User</th>
                   <th>Email</th>
                   <th>Role</th>
-                  <th className="text-end">Channels</th>
-                  <th className="text-end">Credits</th>
+                  <th className="tw:text-end!">Channels</th>
+                  <th className="tw:text-end!">Credits</th>
                 </tr>
               </thead>
               <tbody>
@@ -229,20 +241,20 @@ const Onboarding = () => {
           <ModalHeader toggle={() => setShowModal(false)}>Onboard a new user</ModalHeader>
           <ModalBody>
             <FormGroup>
-              <Label className="small fw-semibold">Full name <span className="text-danger">*</span></Label>
+              <Label className="small tw:font-semibold!">Full name <span className="text-danger">*</span></Label>
               <Input value={form.name} onChange={(e) => set("name", e.target.value)} />
             </FormGroup>
             <FormGroup>
-              <Label className="small fw-semibold">Email <span className="text-danger">*</span></Label>
+              <Label className="small tw:font-semibold!">Email <span className="text-danger">*</span></Label>
               <Input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
             </FormGroup>
             <FormGroup>
-              <Label className="small fw-semibold">Mobile <span className="text-danger">*</span></Label>
+              <Label className="small tw:font-semibold!">Mobile <span className="text-danger">*</span></Label>
               <Input value={form.mobile} onChange={(e) => set("mobile", e.target.value)} />
             </FormGroup>
             <FormGroup>
-              <Label className="small fw-semibold">Password <span className="text-danger">*</span></Label>
-              <div className="d-flex gap-2">
+              <Label className="small tw:font-semibold!">Password <span className="text-danger">*</span></Label>
+              <div className="tw:flex! tw:gap-2!">
                 <Input
                   type="password" value={form.password} autoComplete="new-password"
                   onChange={(e) => set("password", e.target.value)}
@@ -254,7 +266,7 @@ const Onboarding = () => {
               <small className="text-muted">At least 8 characters. Share it securely with the new user.</small>
             </FormGroup>
             <FormGroup>
-              <Label className="small fw-semibold">Role <span className="text-danger">*</span></Label>
+              <Label className="small tw:font-semibold!">Role <span className="text-danger">*</span></Label>
               <Input type="select" value={form.role} onChange={(e) => set("role", e.target.value)}>
                 {creatable.map((r) => (
                   <option key={r} value={r}>{r}</option>
@@ -265,7 +277,7 @@ const Onboarding = () => {
               )}
             </FormGroup>
             <FormGroup>
-              <Label className="small fw-semibold">Designation</Label>
+              <Label className="small tw:font-semibold!">Designation</Label>
               <Input
                 value={form.userDesignations}
                 placeholder="e.g. Support Executive"
@@ -273,7 +285,7 @@ const Onboarding = () => {
               />
             </FormGroup>
             <FormGroup>
-              <Label className="small fw-semibold">Note</Label>
+              <Label className="small tw:font-semibold!">Note</Label>
               <Input
                 value={form.note}
                 placeholder="Internal note (optional)"
@@ -284,7 +296,7 @@ const Onboarding = () => {
           <ModalFooter>
             <Button color="light" onClick={() => setShowModal(false)} disabled={saving}>Cancel</Button>
             <Button color="success" type="submit" disabled={saving || creatable.length === 0}>
-              {saving ? <Spinner size="sm" /> : <FaCheckCircle className="me-1" />} Create
+              {saving ? <Spinner size="sm" /> : <FaCheckCircle className="tw:me-1!" />} Create
             </Button>
           </ModalFooter>
         </Form>

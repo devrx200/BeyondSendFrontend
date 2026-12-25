@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { FaBuilding } from "react-icons/fa";
+import {
+  Building as FaBuilding
+} from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import apiClient, { BASE_HOST } from "@apiService";
 
@@ -122,16 +124,16 @@ const FooterBrandCarousel = () => {
     <>
 
       <section
-        className="py-4 border-top border-bottom"
+        className="tw:py-6! border-top border-bottom"
         style={{
           background: "#fffdf7",
           borderColor: "#eee9dd",
         }}
       >
-        <div className="container-fluid px-3">
-          <div className="text-center mb-3 px-2">
+        <div className="container-fluid tw:px-4!">
+          <div className="tw:text-center! tw:mb-4! tw:px-2!">
             <span
-              className="d-inline-block px-3 py-1 rounded-pill fw-bold text-uppercase"
+              className="tw:inline-block! tw:px-4! tw:py-1! tw:rounded-full! tw:font-bold! tw:uppercase!"
               style={{
                 fontSize: "clamp(0.68rem, 2.2vw, 0.78rem)",
                 letterSpacing: "0.08em",

@@ -1,8 +1,18 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
+import { Card, CardBody } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Spinner, Alert } from "@/components/ui/feedback";
+import { Input } from "@/components/ui/input";
 import {
-  Card, CardBody, Button, Table, Badge, Spinner, Alert, Input,
-} from "reactstrap";
-import { FaThLarge, FaSyncAlt, FaSearch, FaCheck, FaMinus, FaBullhorn } from "react-icons/fa";
+  LayoutGrid as FaThLarge,
+  RefreshCw as FaSyncAlt,
+  Search as FaSearch,
+  Check as FaCheck,
+  Minus as FaMinus,
+  Megaphone as FaBullhorn
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer } from "@/utilities/WPToast";
 import { PageLoader } from "@/components";
@@ -68,23 +78,23 @@ const ChannelMatrix = () => {
   const channels = matrix.channels || [];
 
   return (
-    <div className="container-fluid py-3">
+    <div className="container-fluid tw:py-4!">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:mb-4!">
         <div>
-          <h4 className="mb-1 d-flex align-items-center gap-2">
+          <h4 className="tw:mb-1! tw:flex! tw:items-center! tw:gap-2!">
             <FaThLarge className="text-primary" /> Channel Assignment Matrix
           </h4>
           <small className="text-muted">
             Which tenants have which channel configured. Credential values are never displayed.
           </small>
         </div>
-        <div className="d-flex gap-2 align-items-center">
-          <div className="position-relative">
-            <FaSearch className="position-absolute text-muted" style={{ top: 10, left: 10 }} />
+        <div className="tw:flex! tw:gap-2! tw:items-center!">
+          <div className="tw:relative!">
+            <FaSearch className="tw:absolute! text-muted" style={{ top: 10, left: 10 }} />
             <Input
-              size="sm" placeholder="Search users…" className="ps-4"
+              size="sm" placeholder="Search users…" className="tw:ps-6!"
               style={{ width: 220 }} value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -98,21 +108,21 @@ const ChannelMatrix = () => {
       {channels.length === 0 ? (
         <Alert color="warning">No channels are registered yet.</Alert>
       ) : (
-        <Card className="shadow-sm border-0">
-          <CardBody className="p-0">
+        <Card className="tw:shadow-sm! border-0">
+          <CardBody className="tw:p-0!">
             <div className="table-responsive">
-              <Table hover bordered size="sm" className="mb-0 align-middle text-center">
+              <Table hover bordered size="sm" className="tw:mb-0! tw:align-middle! tw:text-center!">
                 <thead className="table-light">
                   <tr>
-                    <th className="text-start" style={{ minWidth: 220 }}>User</th>
+                    <th className="tw:text-start!" style={{ minWidth: 220 }}>User</th>
                     {channels.map((c) => {
                       const Icon = ICON_MAP[c.icon] || FaBullhorn;
                       return (
                         <th key={c.code ?? c}>
-                          <div className="d-flex flex-column align-items-center gap-1">
+                          <div className="tw:flex! tw:flex-col! tw:items-center! tw:gap-1!">
                             <Icon className="text-primary" />
                             <span style={{ whiteSpace: "nowrap" }}>{c.name || c}</span>
-                            <small className="text-muted fw-normal">{c.code || c}</small>
+                            <small className="text-muted tw:font-normal!">{c.code || c}</small>
                           </div>
                         </th>
                       );
@@ -122,7 +132,7 @@ const ChannelMatrix = () => {
                 <tbody>
                   {visibleUsers.length === 0 && (
                     <tr>
-                      <td colSpan={channels.length + 1} className="text-center text-muted py-4">
+                      <td colSpan={channels.length + 1} className="tw:text-center! text-muted tw:py-6!">
                         No users match your search.
                       </td>
                     </tr>
@@ -132,10 +142,10 @@ const ChannelMatrix = () => {
                     const row = lookup[uid] || {};
                     return (
                       <tr key={uid}>
-                        <td className="text-start">
-                          <div className="fw-semibold">{u.name}</div>
+                        <td className="tw:text-start!">
+                          <div className="tw:font-semibold!">{u.name}</div>
                           <small className="text-muted">{u.email}</small>
-                          {u.role && <Badge color="light" className="text-dark border ms-1">{u.role}</Badge>}
+                          {u.role && <Badge color="light" className="text-dark border tw:ms-1!">{u.role}</Badge>}
                         </td>
                         {channels.map((c) => {
                           const code = c.code ?? c;
@@ -143,7 +153,7 @@ const ChannelMatrix = () => {
                           if (!cell) {
                             return (
                               <td key={code} className="text-muted">
-                                <FaMinus className="opacity-25" />
+                                <FaMinus className="tw:opacity-25!" />
                               </td>
                             );
                           }

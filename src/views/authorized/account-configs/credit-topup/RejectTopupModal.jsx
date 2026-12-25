@@ -1,6 +1,12 @@
 import React from "react";
-import { Modal, ModalHeader, ModalBody, ModalFooter, Form, FormGroup, Label, Input, Button, Spinner } from "reactstrap";
-import { FaTimes } from "react-icons/fa";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/feedback";
+import {
+  X as FaTimes
+} from "lucide-react";
 
 const RejectTopupModal = ({
   isOpen,
@@ -15,17 +21,17 @@ const RejectTopupModal = ({
     <Modal isOpen={isOpen} toggle={toggle} backdrop="static">
       <Form onSubmit={onSubmit}>
         <ModalHeader toggle={toggle}>
-          <span className="text-danger d-flex align-items-center gap-2">
+          <span className="text-danger tw:flex! tw:items-center! tw:gap-2!">
             <FaTimes /> Reject Credit Topup Request
           </span>
         </ModalHeader>
         <ModalBody>
-          <p className="small text-muted mb-3">
+          <p className="small text-muted tw:mb-4!">
             Provide a reason for rejecting the topup request from{" "}
             <strong>{activeRequest?.user?.name || "User"}</strong> (Amount: ₹{activeRequest?.amount}).
           </p>
           <FormGroup>
-            <Label className="small fw-semibold">Rejection Reason</Label>
+            <Label className="small tw:font-semibold!">Rejection Reason</Label>
             <Input
               type="textarea"
               rows="3"
@@ -36,12 +42,12 @@ const RejectTopupModal = ({
             />
           </FormGroup>
         </ModalBody>
-        <ModalFooter className="py-2">
+        <ModalFooter className="tw:py-2!">
           <Button color="light" onClick={toggle} disabled={actionLoading}>
             Cancel
           </Button>
           <Button color="danger" type="submit" disabled={actionLoading}>
-            {actionLoading ? <Spinner size="sm" className="me-1" /> : <FaTimes className="me-1" />}
+            {actionLoading ? <Spinner size="sm" className="tw:me-1!" /> : <FaTimes className="tw:me-1!" />}
             Confirm Rejection
           </Button>
         </ModalFooter>

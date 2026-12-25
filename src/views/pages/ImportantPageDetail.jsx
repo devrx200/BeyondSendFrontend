@@ -1,12 +1,21 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Container, Row, Col, Spinner } from 'reactstrap';
+import { Container, Row, Col } from "@/components/ui/grid";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  FaCalendarAlt, FaCalendarPlus, FaChevronLeft,
-  FaDownload, FaHome, FaList, FaPrint, FaArrowLeft,
-} from 'react-icons/fa';
-import { FaTicketSimple } from 'react-icons/fa6';
+  Calendar as FaCalendarAlt,
+  CalendarPlus as FaCalendarPlus,
+  ChevronLeft as FaChevronLeft,
+  Download as FaDownload,
+  House as FaHome,
+  List as FaList,
+  Printer as FaPrint,
+  ArrowLeft as FaArrowLeft
+} from "lucide-react";
+import {
+  Ticket as FaTicketSimple
+} from "lucide-react";
 import apiClient, { BASE_HOST as API } from "@apiService";
 import { PageLoader } from "@/components";
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -125,19 +134,19 @@ const ImportantPageDetail = ({ prefetchedData = null }) => {
           <meta name="robots" content="noindex" />
           <meta name="description" content={isHindi ? 'अनुरोधित पृष्ठ मौजूद नहीं है' : 'The requested page does not exist'} />
         </Helmet>
-        <Container className="py-5">
-          <Row className="justify-content-center">
+        <Container className="tw:py-12!">
+          <Row className="tw:justify-center!">
             <Col md={8} lg={6}>
-              <div className="pub-card text-center" style={{ borderRadius: 'var(--pub-radius-lg)' }}>
+              <div className="pub-card tw:text-center!" style={{ borderRadius: 'var(--pub-radius-lg)' }}>
                 <div className="detail-card-header">
                   <div className="pub-dot-grid" aria-hidden="true" />
                 </div>
-                <div className="p-5">
-                  <p className="fw-bold mb-3" style={{ fontSize: '80px', background: 'linear-gradient(135deg, #191919, #d99a00)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', lineHeight: 1 }}>404</p>
-                  <h1 className="h4 fw-semibold mb-2" style={{ fontFamily: 'var(--pub-font)', color: 'var(--pub-default)' }}>
+                <div className="tw:p-12!">
+                  <p className="tw:font-bold! tw:mb-4!" style={{ fontSize: '80px', background: 'linear-gradient(135deg, #191919, #d99a00)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', lineHeight: 1 }}>404</p>
+                  <h1 className="h4 tw:font-semibold! tw:mb-2!" style={{ fontFamily: 'var(--pub-font)', color: 'var(--pub-default)' }}>
                     {isHindi ? 'उफ़! पृष्ठ नहीं मिला' : 'Oops! Page Not Found'}
                   </h1>
-                  <p className="text-muted mb-4">
+                  <p className="text-muted tw:mb-6!">
                     {isHindi
                       ? 'आप जिस पृष्ठ को खोज रहे हैं, उसे हटा दिया गया होगा।'
                       : 'The page you are looking for might have been removed or is temporarily unavailable.'}
@@ -185,46 +194,46 @@ const ImportantPageDetail = ({ prefetchedData = null }) => {
 
       <Container className="rich-content-container">
         {/* Breadcrumb */}
-        <div className="pub-breadcrumb mb-4">
-          <Link to="/" className="d-inline-flex align-items-center gap-1">
+        <div className="pub-breadcrumb tw:mb-6!">
+          <Link to="/" className="tw:inline-flex! tw:items-center! tw:gap-1!">
             <FaHome size={13} aria-hidden="true" />
             {isHindi ? 'होम' : 'Home'}
           </Link>
           <span className="sep">›</span>
-          <span className="active d-inline-flex align-items-center gap-1">
-            <FaList size={13} className="flex-shrink-0" />
-            <span className="text-truncate" style={{ maxWidth: '60vw' }}>{pageTitle}</span>
+          <span className="active tw:inline-flex! tw:items-center! tw:gap-1!">
+            <FaList size={13} className="tw:shrink-0!" />
+            <span className="tw:truncate!" style={{ maxWidth: '60vw' }}>{pageTitle}</span>
           </span>
         </div>
 
-        <div className="pub-card overflow-hidden" style={{ borderRadius: 'var(--pub-radius-lg)' }}>
+        <div className="pub-card tw:overflow-hidden!" style={{ borderRadius: 'var(--pub-radius-lg)' }}>
           {/* Gradient Header */}
-          <div className="detail-card-header p-3 p-md-4">
+          <div className="detail-card-header tw:p-4! tw:min-[768px]:p-6!">
             <div className="pub-dot-grid" aria-hidden="true" />
             <h1
-              className="fw-bold mb-2 text-white d-flex align-items-start gap-2"
+              className="tw:font-bold! tw:mb-2! text-white tw:flex! tw:items-start! tw:gap-2!"
               style={{ fontFamily: 'var(--pub-font)', fontSize: 'clamp(1rem, 2.5vw, 1.35rem)', letterSpacing: '-0.3px', lineHeight: 1.3, position: 'relative', zIndex: 1 }}
             >
-              <FaTicketSimple size={20} className="mt-1 flex-shrink-0 opacity-90" aria-hidden="true" />
+              <FaTicketSimple size={20} className="tw:mt-1! tw:shrink-0! opacity-90" aria-hidden="true" />
               <span>{pageTitle}</span>
             </h1>
 
             <hr style={{ borderColor: 'rgba(255,255,255,0.15)', margin: '12px 0' }} />
 
-            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2" style={{ position: 'relative', zIndex: 1 }}>
-              <div className="d-flex flex-wrap align-items-center gap-2">
+            <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-2!" style={{ position: 'relative', zIndex: 1 }}>
+              <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:gap-2!">
                 <span className="rich-meta-badge">
                   <FaCalendarAlt size={11} className="text-teal" />
-                  <span className="fw-semibold">{isHindi ? 'प्रकाशन:' : 'Created:'}</span>
+                  <span className="tw:font-semibold!">{isHindi ? 'प्रकाशन:' : 'Created:'}</span>
                   {formatDateTime(detail.createdAt, isHindi)}
                 </span>
                 <span className="rich-meta-badge">
                   <FaCalendarPlus size={11} />
-                  <span className="fw-semibold">{isHindi ? 'अपडेट:' : 'Updated:'}</span>
+                  <span className="tw:font-semibold!">{isHindi ? 'अपडेट:' : 'Updated:'}</span>
                   {formatDateTime(detail.updatedAt, isHindi)}
                 </span>
               </div>
-              <Link to="/" className="rich-back-btn ms-auto ms-sm-0">
+              <Link to="/" className="rich-back-btn tw:ms-auto! tw:min-[576px]:ms-0!">
                 <FaChevronLeft size={10} />
                 {isHindi ? 'मुख्य पृष्ठ' : 'Back To Home'}
               </Link>
@@ -232,17 +241,17 @@ const ImportantPageDetail = ({ prefetchedData = null }) => {
           </div>
 
           {/* Content */}
-          <div className="p-4 p-md-5">
+          <div className="tw:p-6! tw:min-[768px]:p-12!">
             <div
               id="printable-content"
-              className="lh-lg cms-content"
+              className="tw:leading-loose! cms-content"
               dangerouslySetInnerHTML={{ __html: rawDesc }}
             />
 
             <hr style={{ borderColor: '#eee9dd', margin: '28px 0 20px' }} />
 
             {/* Action Buttons */}
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2!">
               {detail.file && (
                 <a
                   href={`${API}${detail.file}`}
@@ -255,7 +264,7 @@ const ImportantPageDetail = ({ prefetchedData = null }) => {
               )}
               <button
                 onClick={handlePrint}
-                className="rich-action-btn rich-action-btn-primary ms-auto"
+                className="rich-action-btn rich-action-btn-primary tw:ms-auto!"
               >
                 <FaPrint size={13} aria-hidden="true" />
                 <span>{isHindi ? 'प्रिंट करें' : 'Print'}</span>
@@ -264,8 +273,8 @@ const ImportantPageDetail = ({ prefetchedData = null }) => {
           </div>
 
           {/* Centered Footer */}
-          <div className="rich-card-footer justify-content-center text-center">
-            <div className="rich-card-footer-note justify-content-center mx-auto">
+          <div className="rich-card-footer tw:justify-center! tw:text-center!">
+            <div className="rich-card-footer-note tw:justify-center! tw:mx-auto!">
               <span className="rich-footer-badge">BeyondSend</span>
               <span className="rich-footer-text">{isHindi ? 'पढ़ने के लिए धन्यवाद !' : 'Thanks For Reading !'}</span>
             </div>

@@ -1,49 +1,64 @@
 import { useState, useEffect } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, InputGroup, InputGroupText, Spinner
-} from "reactstrap";
+  Plus as FaPlus,
+  Search as FaSearch,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Bot as FaRobot,
+  CheckCheck as FaCheckDouble,
+  Send as FaPaperPlane,
+  RefreshCw as FaSyncAlt,
+  Smartphone as FaMobileAlt,
+  Server as FaServer
+} from "lucide-react";
 import {
-  FaTelegramPlane, FaPlus, FaSearch, FaEdit, FaTrash,
-  FaRobot, FaCheckDouble, FaPaperPlane, FaSyncAlt, FaMobileAlt, FaServer
-} from "react-icons/fa";
+  TelegramPlaneMark as FaTelegramPlane
+} from "@/components/common/BrandMarks";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { PageLoader } from "@/components";
-// Pure Bootstrap 5 Status & Provider badge helpers
+// Status & Provider badge helpers
 const renderStatusBadge = (status) => {
   const s = String(status || "APPROVED").toUpperCase();
   if (s === "APPROVED" || s === "ACTIVE") {
     return (
-      <span className="badge rounded-pill bg-success text-white fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-success text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         APPROVED
       </span>
     );
   }
   if (s === "REJECTED" || s === "FAILED") {
     return (
-      <span className="badge rounded-pill bg-danger text-white fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-danger text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         REJECTED
       </span>
     );
   }
   if (s === "PENDING" || s === "PENDING_APPROVAL" || s === "SUBMITTED" || s === "UNDER_REVIEW") {
     return (
-      <span className="badge rounded-pill bg-warning text-dark fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-warning text-dark tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         {s === "PENDING_APPROVAL" ? "PENDING" : s}
       </span>
     );
   }
   if (s === "DRAFT") {
     return (
-      <span className="badge rounded-pill bg-secondary text-white fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-secondary text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         DRAFT
       </span>
     );
   }
   return (
-    <span className="badge rounded-pill bg-secondary text-white fw-semibold px-2.5 py-1 text-uppercase">
+    <span className="badge tw:rounded-full! bg-secondary text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
       {s}
     </span>
   );
@@ -59,12 +74,12 @@ const renderProviderBadge = (providerCode, status) => {
 
   return (
     <span
-      className={`badge rounded-pill font-monospace px-2 py-1 text-uppercase d-inline-flex align-items-center gap-1 ${bgClass}`}
+      className={`badge tw:rounded-full! tw:font-mono! tw:px-2! tw:py-1! tw:uppercase! tw:inline-flex! tw:items-center! tw:gap-1! ${bgClass}`}
       style={{ fontSize: "10px" }}
     >
       <FaServer size={8} />
       <span>{providerCode}</span>
-      {status ? <span className="fw-bold">({status})</span> : null}
+      {status ? <span className="tw:font-bold!">({status})</span> : null}
     </span>
   );
 };
@@ -93,8 +108,8 @@ const TelegramTemplates = () => {
     body: "Hello {{1}}, your order #{{2}} has been confirmed! Track here: {{3}}",
     interactiveType: "INLINE_KEYBOARD",
     buttons: [
-      { type: "URL", text: "Track Order 📦", value: "https://beyondsend.com/track" },
-      { type: "CALLBACK", text: "Contact Support 🎧", value: "action_support" }
+      { type: "URL", text: "Track Order ", value: "https://beyondsend.com/track" },
+      { type: "CALLBACK", text: "Contact Support ", value: "action_support" }
     ]
   });
 
@@ -248,33 +263,33 @@ const TelegramTemplates = () => {
   });
 
   return (
-    <div className="container-fluid py-3">
+    <div className="container-fluid tw:py-4!">
       <ToastContainer toasts={toasts} />
 
       {/* Header */}
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+      <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-4! tw:mb-6!">
         <div>
-          <h4 className="fw-bold mb-1 d-flex align-items-center gap-2" style={{ color: "#0088cc" }}>
+          <h4 className="tw:font-bold! tw:mb-1! tw:flex! tw:items-center! tw:gap-2!" style={{ color: "#0088cc" }}>
             <FaTelegramPlane size={24} /> Telegram Templates (Bot & Gateway Relays)
           </h4>
-          <p className="text-muted small mb-0">
+          <p className="text-muted small tw:mb-0!">
             Design, test, and manage interactive Telegram Bot message layouts with dynamic multi-provider routing.
           </p>
         </div>
-        <div className="d-flex align-items-center gap-2">
-          <Button color="light" className="border shadow-sm d-flex align-items-center gap-1.5" onClick={fetchTemplates}>
+        <div className="tw:flex! tw:items-center! tw:gap-2!">
+          <Button color="light" className="border tw:shadow-sm! tw:flex! tw:items-center! tw:gap-1.5!" onClick={fetchTemplates}>
             <FaSyncAlt /> Refresh
           </Button>
-          <Button color="primary" className="shadow-sm d-flex align-items-center gap-1.5" onClick={handleOpenCreate} style={{ backgroundColor: "#0088cc", borderColor: "#0088cc" }}>
+          <Button color="primary" className="tw:shadow-sm! tw:flex! tw:items-center! tw:gap-1.5!" onClick={handleOpenCreate} style={{ backgroundColor: "#0088cc", borderColor: "#0088cc" }}>
             <FaPlus /> New Template
           </Button>
         </div>
       </div>
 
       {/* Filters */}
-      <Card className="border-0 shadow-sm mb-4 rounded-3">
-        <CardBody className="p-3">
-          <Row className="g-2">
+      <Card className="border-0 tw:shadow-sm! tw:mb-6! tw:rounded-lg!">
+        <CardBody className="tw:p-4!">
+          <Row className="grid-space-2">
             <Col md={5}>
               <InputGroup size="sm">
                 <InputGroupText className="bg-light">
@@ -321,15 +336,15 @@ const TelegramTemplates = () => {
       </Card>
 
       {/* Templates Table */}
-      <Card className="border-0 shadow-sm rounded-3">
-        <CardBody className="p-0">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-lg!">
+        <CardBody className="tw:p-0!">
           <div className="table-responsive">
             {loading ? (
-              <div className="p-5 text-center">
+              <div className="tw:p-12! tw:text-center!">
                 <PageLoader />
               </div>
             ) : (
-              <Table hover className="align-middle mb-0">
+              <Table hover className="tw:align-middle! tw:mb-0!">
                 <thead className="table-light">
                   <tr>
                     <th style={{ width: "40px" }}>#</th>
@@ -339,13 +354,13 @@ const TelegramTemplates = () => {
                     <th>Message Content</th>
                     <th>Inline Buttons</th>
                     <th>Status</th>
-                    <th className="text-center" style={{ width: "140px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "140px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan="8" className="text-center py-5 text-muted">
+                      <td colSpan="8" className="tw:text-center! tw:py-12! text-muted">
                         No Telegram templates found matching query.
                       </td>
                     </tr>
@@ -353,11 +368,11 @@ const TelegramTemplates = () => {
                     filtered.map((t, idx) => (
                       <tr key={t._id || idx}>
                         <td className="text-muted small">{idx + 1}</td>
-                        <td className="fw-semibold text-dark">
+                        <td className="tw:font-semibold! text-dark">
                           {t.name}
                         </td>
                         <td>
-                          <Badge color="info" pill className="px-2 py-1">
+                          <Badge color="info" pill className="tw:px-2! tw:py-1!">
                             {t.category || "UTILITY"}
                           </Badge>
                         </td>
@@ -365,7 +380,7 @@ const TelegramTemplates = () => {
                           {renderProviderBadge(t.provider || "TELEGRAM_BOT", t.status)}
                         </td>
                         <td>
-                          <div className="text-truncate" style={{ maxWidth: "260px" }}>
+                          <div className="tw:truncate!" style={{ maxWidth: "260px" }}>
                             {t.body || t.telegramConfig?.bodyText}
                           </div>
                         </td>
@@ -377,8 +392,8 @@ const TelegramTemplates = () => {
                         <td>
                           {renderStatusBadge(t.status)}
                         </td>
-                        <td className="text-center">
-                          <div className="d-inline-flex gap-1.5 align-items-center">
+                        <td className="tw:text-center!">
+                          <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                             <Button
                               size="sm"
                               color="light"
@@ -424,11 +439,11 @@ const TelegramTemplates = () => {
           {editingId ? "Edit Telegram Template" : "New Telegram Template"}
         </ModalHeader>
         <Form onSubmit={handleSubmit}>
-          <ModalBody className="p-4 bg-light">
-            <Row className="g-3">
+          <ModalBody className="tw:p-6! bg-light">
+            <Row className="grid-space-4">
               <Col md={7}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Template Name *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Template Name *</Label>
                   <Input
                     placeholder="e.g. order_shipped_v1"
                     value={form.name}
@@ -438,8 +453,8 @@ const TelegramTemplates = () => {
                 </FormGroup>
               </Col>
               <Col md={5}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Provider Routing (Dynamic)</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Provider Routing (Dynamic)</Label>
                   <Input
                     type="select"
                     value={form.provider}
@@ -456,8 +471,8 @@ const TelegramTemplates = () => {
               </Col>
 
               <Col md={6}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Category *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Category *</Label>
                   <Input
                     type="select"
                     value={form.category}
@@ -471,8 +486,8 @@ const TelegramTemplates = () => {
                 </FormGroup>
               </Col>
               <Col md={6}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Keyboard Type</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Keyboard Type</Label>
                   <Input
                     type="select"
                     value={form.interactiveType}
@@ -486,8 +501,8 @@ const TelegramTemplates = () => {
               </Col>
 
               <Col md={12}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Message Body Text *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Message Body Text *</Label>
                   <Input
                     type="textarea"
                     rows={4}
@@ -496,11 +511,11 @@ const TelegramTemplates = () => {
                     onChange={e => setForm({ ...form, body: e.target.value })}
                     required
                   />
-                  <div className="mt-1 d-flex gap-2">
+                  <div className="tw:mt-1! tw:flex! tw:gap-2!">
                     <Button
                       size="sm"
                       color="light"
-                      className="border py-0 px-2 fw-semibold"
+                      className="border tw:py-0! tw:px-2! tw:font-semibold!"
                       onClick={() => {
                         const count = (form.body.match(/\{\{\d+\}\}/g) || []).length + 1;
                         setForm({ ...form, body: form.body + ` {{${count}}}` });
@@ -514,21 +529,21 @@ const TelegramTemplates = () => {
 
               {form.interactiveType !== "NONE" && (
                 <Col md={12}>
-                  <div className="d-flex justify-content-between align-items-center mb-2">
-                    <Label className="fw-bold small text-dark mb-0">Interactive Action Buttons</Label>
+                  <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-2!">
+                    <Label className="tw:font-bold! small text-dark tw:mb-0!">Interactive Action Buttons</Label>
                     <Button
                       size="sm"
                       color="primary"
                       outline
                       onClick={handleAddButton}
                       disabled={form.buttons.length >= 4}
-                      className="py-0 px-2 fw-semibold"
+                      className="tw:py-0! tw:px-2! tw:font-semibold!"
                     >
                       + Add Button
                     </Button>
                   </div>
                   {form.buttons.map((btn, idx) => (
-                    <Row key={idx} className="g-2 mb-2 align-items-center">
+                    <Row key={idx} className="grid-space-2 tw:mb-2! tw:items-center!">
                       <Col md={3}>
                         <Input
                           type="select"
@@ -557,12 +572,12 @@ const TelegramTemplates = () => {
                           onChange={e => handleButtonChange(idx, "value", e.target.value)}
                         />
                       </Col>
-                      <Col md={1} className="text-center">
+                      <Col md={1} className="tw:text-center!">
                         <Button
                           size="sm"
                           color="danger"
                           outline
-                          className="p-1"
+                          className="tw:p-1!"
                           onClick={() => handleRemoveButton(idx)}
                         >
                           <FaTrash size={11} />
@@ -590,17 +605,17 @@ const TelegramTemplates = () => {
         <ModalHeader toggle={() => setPreviewTemplate(null)} style={{ backgroundColor: "#0088cc", color: "#fff" }}>
           Telegram Message Preview
         </ModalHeader>
-        <ModalBody className="p-3 bg-dark">
+        <ModalBody className="tw:p-4! bg-dark">
           <div
-            className="rounded-4 p-3 shadow-sm mx-auto position-relative"
+            className="tw:rounded-2xl! tw:p-4! tw:shadow-sm! tw:mx-auto! tw:relative!"
             style={{ maxWidth: "260px", background: "#517da2", border: "6px solid #0f172a" }}
           >
-            <div className="bg-white p-2.5 rounded-3 shadow-xs mb-2 text-dark small" style={{ whiteSpace: "pre-line" }}>
+            <div className="bg-white tw:p-2.5! tw:rounded-lg! tw:shadow-xs! tw:mb-2! text-dark small" style={{ whiteSpace: "pre-line" }}>
               {previewTemplate?.body || previewTemplate?.telegramConfig?.bodyText}
             </div>
-            <div className="d-grid gap-1">
+            <div className="tw:grid! tw:gap-1!">
               {(previewTemplate?.buttons || previewTemplate?.telegramConfig?.buttons || []).map((b, i) => (
-                <Button key={i} size="sm" color="light" className="text-primary fw-bold py-1 border shadow-xs" style={{ fontSize: "11px" }}>
+                <Button key={i} size="sm" color="light" className="text-primary tw:font-bold! tw:py-1! border tw:shadow-xs!" style={{ fontSize: "11px" }}>
                   {b.text || "Action"}
                 </Button>
               ))}

@@ -1,13 +1,22 @@
 import { useEffect, useState } from "react";
+import { Row, Col } from "@/components/ui/grid";
+import { Badge } from "@/components/ui/badge";
+import { Modal, ModalHeader, ModalBody } from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Row, Col, Badge, Modal, ModalHeader, ModalBody, Spinner,
-} from "reactstrap";
+  FileText as FaFilePdf,
+  CirclePlay as FaPlayCircle,
+  Download as FaDownload,
+  Eye as FaEye,
+  ExternalLink as FaExternalLinkAlt,
+  ChevronLeft as FaChevronLeft,
+  ChevronRight as FaChevronRight,
+  FolderOpen as FaFolderOpen,
+  VideoOff as FaVideoSlash
+} from "lucide-react";
 import {
-  FaFilePdf, FaPlayCircle, FaDownload,
-  FaEye, FaExternalLinkAlt, FaChevronLeft,
-  FaChevronRight, FaFolderOpen, FaVideoSlash,
-  FaYoutube,
-} from "react-icons/fa";
+  YoutubeMark as FaYoutube
+} from "@/components/common/BrandMarks";
 import { PageLayout, PageLoader } from "@/components";
 import { useLanguage } from "../../contexts/LanguageContext";
 import apiClient, { BASE_HOST as API } from "@apiService";
@@ -42,7 +51,7 @@ const Pager = ({ page, setPage, total }) => {
   const pages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
   if (pages <= 1) return null;
   return (
-    <div className="d-flex flex-wrap justify-content-center gap-1 mt-3 pt-2 border-top">
+    <div className="tw:flex! tw:flex-wrap! tw:justify-center! tw:gap-1! tw:mt-4! tw:pt-2! border-top">
       <button className="hs-page-btn" disabled={page === 1} onClick={() => setPage(p => p - 1)} aria-label="Previous">
         <FaChevronLeft size={11} />
       </button>
@@ -77,18 +86,18 @@ const PdfItem = ({ item, onPreview, isHindi }) => {
   return (
     <div className="hs-item">
       <div className="hs-item-left">
-        <div className="d-flex align-items-start gap-2 mb-1">
-          <FaFilePdf size={18} className="text-danger flex-shrink-0 mt-1" aria-hidden="true" />
-          <p className="fw-semibold mb-0" style={{ fontSize: ".88rem", lineHeight: 1.4, color: 'var(--pub-default)' }}>
+        <div className="tw:flex! tw:items-start! tw:gap-2! tw:mb-1!">
+          <FaFilePdf size={18} className="text-danger tw:shrink-0! tw:mt-1!" aria-hidden="true" />
+          <p className="tw:font-semibold! tw:mb-0!" style={{ fontSize: ".88rem", lineHeight: 1.4, color: 'var(--pub-default)' }}>
             {item.title}
           </p>
         </div>
         {item.description && (
-          <p className="text-muted mb-1" style={{ fontSize: ".78rem", paddingLeft: 26 }}>
+          <p className="text-muted tw:mb-1!" style={{ fontSize: ".78rem", paddingLeft: 26 }}>
             {item.description}
           </p>
         )}
-        <div className="d-flex flex-wrap gap-2 ps-1">
+        <div className="tw:flex! tw:flex-wrap! tw:gap-2! tw:ps-1!">
           <span style={{ fontSize: ".7rem", background: '#f3f2ee', color: '#605b50', padding: '2px 10px', borderRadius: 999, fontWeight: 600 }}>
             {isHindi ? "बनाया:" : "Created:"} {formatDate(item.createdAt)}
           </span>
@@ -96,15 +105,15 @@ const PdfItem = ({ item, onPreview, isHindi }) => {
       </div>
       <div className="hs-item-right">
         <button
-          className="btn btn-sm hs-btn-primary w-100"
+          className="btn btn-sm hs-btn-primary tw:w-full!"
           onClick={() => onPreview(fullPdfUrl, item.title)}
         >
           <FaEye size={12} aria-hidden="true" />
           {isHindi ? "देखें" : "Preview"}
         </button>
-        <a href={fullPdfUrl} target="_blank" rel="noreferrer" className="w-100 text-decoration-none">
+        <a href={fullPdfUrl} target="_blank" rel="noreferrer" className="tw:w-full! tw:no-underline!">
           <button
-            className="btn btn-sm hs-btn-video w-100"
+            className="btn btn-sm hs-btn-video tw:w-full!"
           >
             <FaDownload size={12} aria-hidden="true" />
             {isHindi ? "डाउनलोड" : "Download"}
@@ -122,7 +131,7 @@ const VideoItem = ({ item, onPreview, isHindi }) => {
   return (
     <div className="hs-item">
       <div className="hs-item-left">
-        <div className="d-flex align-items-start gap-2 mb-1">
+        <div className="tw:flex! tw:items-start! tw:gap-2! tw:mb-1!">
           {thumbUrl ? (
             <img src={thumbUrl} alt={item.title} className="hs-yt-thumb" loading="lazy"
               onError={e => { e.target.style.display = "none"; }} />
@@ -131,18 +140,18 @@ const VideoItem = ({ item, onPreview, isHindi }) => {
               <FaYoutube size={22} color="#fff" />
             </div>
           )}
-          <div className="min-w-0">
-            <p className="fw-semibold mb-0" style={{ fontSize: ".88rem", lineHeight: 1.4, color: 'var(--pub-default)' }}>
+          <div className="tw:min-w-0!">
+            <p className="tw:font-semibold! tw:mb-0!" style={{ fontSize: ".88rem", lineHeight: 1.4, color: 'var(--pub-default)' }}>
               {item.title}
             </p>
             {item.description && (
-              <p className="text-muted mb-0" style={{ fontSize: ".76rem" }}>
+              <p className="text-muted tw:mb-0!" style={{ fontSize: ".76rem" }}>
                 {item.description}
               </p>
             )}
           </div>
         </div>
-        <div className="d-flex flex-wrap gap-2 mt-1">
+        <div className="tw:flex! tw:flex-wrap! tw:gap-2! tw:mt-1!">
           <span className="hs-date-badge">
             {isHindi ? "बनाया:" : "Created:"} {formatDate(item.createdAt)}
           </span>
@@ -150,15 +159,15 @@ const VideoItem = ({ item, onPreview, isHindi }) => {
       </div>
       <div className="hs-item-right">
         <button
-          className="btn btn-sm hs-btn-video w-100"
+          className="btn btn-sm hs-btn-video tw:w-full!"
           onClick={() => embedUrl ? onPreview(embedUrl, item.title) : window.open(item.videoUrl, "_blank")}
         >
           <FaPlayCircle size={12} aria-hidden="true" />
           {isHindi ? "देखें" : "Play"}
         </button>
-        <a href={item.videoUrl} target="_blank" rel="noreferrer" className="w-100 text-decoration-none">
+        <a href={item.videoUrl} target="_blank" rel="noreferrer" className="tw:w-full! tw:no-underline!">
           <button
-            className="btn btn-sm btn-outline-danger w-100 d-inline-flex align-items-center justify-content-center gap-1"
+            className="btn btn-sm btn-outline-danger tw:w-full! tw:inline-flex! tw:items-center! tw:justify-center! tw:gap-1!"
           >
             <FaExternalLinkAlt size={11} aria-hidden="true" />
             YouTube
@@ -178,7 +187,7 @@ const Section = ({ type, arr, page, setPage, onPreview, isHindi }) => {
     <div className="hs-card">
       {/* Header */}
       <div className={isPdf ? "hs-section-header-pdf" : "hs-section-header-video"}>
-        <div className="d-flex align-items-center gap-2 flex-grow-1" style={{ position: 'relative', zIndex: 1 }}>
+        <div className="tw:flex! tw:items-center! tw:gap-2! tw:grow!" style={{ position: 'relative', zIndex: 1 }}>
           <div
             style={{ width: 34, height: 34, borderRadius: 9, background: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(255,255,255,0.2)' }}
           >
@@ -186,7 +195,7 @@ const Section = ({ type, arr, page, setPage, onPreview, isHindi }) => {
               ? <FaFilePdf size={15} color="#fff" />
               : <FaPlayCircle size={15} color="#fff" />}
           </div>
-          <span className="fw-bold text-white" style={{ fontSize: "1rem", letterSpacing: '-0.2px' }}>
+          <span className="tw:font-bold! text-white" style={{ fontSize: "1rem", letterSpacing: '-0.2px' }}>
             {isPdf
               ? (isHindi ? "PDF दस्तावेज़" : "PDF Documents")
               : (isHindi ? "वीडियो ट्यूटोरियल" : "Video Tutorials")}
@@ -202,11 +211,11 @@ const Section = ({ type, arr, page, setPage, onPreview, isHindi }) => {
       {/* Body */}
       <div className="hs-body">
         {items.length === 0 ? (
-          <div className="text-center text-muted py-5 d-flex flex-column align-items-center gap-3">
+          <div className="tw:text-center! text-muted tw:py-12! tw:flex! tw:flex-col! tw:items-center! tw:gap-4!">
             {isPdf
               ? <FaFolderOpen size={38} style={{ color: '#8f6500', opacity: 0.55 }} aria-hidden="true" />
               : <FaVideoSlash size={38} style={{ color: '#dc2626', opacity: 0.4 }} aria-hidden="true" />}
-            <span className="small fw-semibold">
+            <span className="small tw:font-semibold!">
               {isHindi ? "कोई सामग्री उपलब्ध नहीं है" : "No items available"}
             </span>
           </div>
@@ -215,7 +224,7 @@ const Section = ({ type, arr, page, setPage, onPreview, isHindi }) => {
             ? <PdfItem key={item._id} item={item} onPreview={onPreview} isHindi={isHindi} />
             : <VideoItem key={item._id} item={item} onPreview={onPreview} isHindi={isHindi} />
         )}
-        <div className="px-3 pb-2">
+        <div className="tw:px-4! tw:pb-2!">
           <Pager page={page} setPage={setPage} total={arr.length} />
         </div>
       </div>
@@ -267,7 +276,7 @@ const HelpSupport = () => {
         descriptionHi="बियॉन्डसेंड प्लेटफॉर्म हेतु सहायता, मार्गदर्शिका, उपयोगकर्ता नियमावली एवं वीडियो ट्यूटोरियल।"
         showBreadcrumb
       >
-        <Row className="g-4">
+        <Row className="grid-space-6">
           <Col xs={12} lg={6}>
             <Section
               type="pdf" arr={pdfData}
@@ -290,9 +299,9 @@ const HelpSupport = () => {
             toggle={() => setModal(false)}
             style={{ background: 'linear-gradient(135deg, #171717, #353535 65%, #906600)', border: 'none' }}
           >
-            <span className="fw-semibold text-white" style={{ fontSize: ".95rem" }}>{previewTitle}</span>
+            <span className="tw:font-semibold! text-white" style={{ fontSize: ".95rem" }}>{previewTitle}</span>
           </ModalHeader>
-          <ModalBody className="p-0" style={{ height: "72vh" }}>
+          <ModalBody className="tw:p-0!" style={{ height: "72vh" }}>
             <iframe
               src={previewUrl}
               width="100%" height="100%"

@@ -1,18 +1,21 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Container, Row, Col, Card, CardBody } from "reactstrap";
+import { Container, Row, Col } from "@/components/ui/grid";
+import { Card, CardBody } from "@/components/ui/card";
 import apiClient from "@apiService";
 import {
-  FaCommentDots,
-  FaWhatsapp,
-  FaEnvelope,
-  FaHeadset,
-  FaCode,
-  FaQuestionCircle,
-  FaThLarge,
-  FaLink,
-  FaExternalLinkAlt
-} from "react-icons/fa";
+  MessageCircleMore as FaCommentDots,
+  Mail as FaEnvelope,
+  Headset as FaHeadset,
+  Code as FaCode,
+  CircleHelp as FaQuestionCircle,
+  LayoutGrid as FaThLarge,
+  Link as FaLink,
+  ExternalLink as FaExternalLinkAlt
+} from "lucide-react";
+import {
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import { ICONS } from "@/utilities/icons";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -66,19 +69,19 @@ const QuickAccess = ({ isHindi: propIsHindi }) => {
   }, []);
 
   return (
-    <Container className="my-3">
+    <Container className="tw:my-4!">
       {/* Unified Card Container Matching Portal Theme */}
-      <Card className="quick-access-card border-0 rounded-4 overflow-hidden">
+      <Card className="quick-access-card border-0 tw:rounded-2xl! tw:overflow-hidden!">
         {/* Unified Command-Center Header */}
-        <div className="gov-card-header d-flex align-items-center gap-3">
+        <div className="gov-card-header tw:flex! tw:items-center! tw:gap-4!">
           <div className="gov-card-header-icon">
             <FaThLarge size={18} color="#fff" />
           </div>
           <div>
-            <h4 className="fw-bold mb-0 text-white fs-6">
+            <h4 className="tw:font-bold! tw:mb-0! text-white fs-6">
               {isHindi ? "त्वरित पहुंच" : "Quick Access"}
             </h4>
-            <p className="text-white-50 mb-0 small">
+            <p className="text-white-50 tw:mb-0! small">
               {isHindi
                 ? "प्लेटफ़ॉर्म सेवाओं, मैसेजिंग एपीआई और टेलीकॉम चैनलों तक त्वरित पहुंच"
                 : "Instant access to messaging channels, telecom APIs, and customer support"}
@@ -87,8 +90,8 @@ const QuickAccess = ({ isHindi: propIsHindi }) => {
         </div>
 
         {/* Cards Grid */}
-        <CardBody className="p-3 p-md-3.5">
-          <Row className="g-3 justify-content-center">
+        <CardBody className="tw:p-4! tw:min-[768px]:p-3.5!">
+          <Row className="grid-space-4 tw:justify-center!">
             {links.map((item, index) => {
               const colorInfo = COLOR_PALETTE[index % COLOR_PALETTE.length];
               const color = colorInfo.color;
@@ -113,7 +116,7 @@ const QuickAccess = ({ isHindi: propIsHindi }) => {
 
               const CardContent = (
                 <div
-                  className="h-100 gov-interactive-card text-center p-2 d-flex flex-column align-items-center position-relative"
+                  className="tw:h-full! gov-interactive-card tw:text-center! tw:p-2! tw:flex! tw:flex-col! tw:items-center! tw:relative!"
                   style={{
                     borderTop: `4px solid ${color}`,
                     minHeight: "142px"
@@ -121,7 +124,7 @@ const QuickAccess = ({ isHindi: propIsHindi }) => {
                 >
                   {isExternal && (
                     <FaExternalLinkAlt
-                      className="position-absolute top-0 end-0 m-2 text-muted"
+                      className="tw:absolute! tw:top-0! tw:end-0! tw:m-2! text-muted"
                       size={10}
                       title="Opens in new tab"
                     />
@@ -129,7 +132,7 @@ const QuickAccess = ({ isHindi: propIsHindi }) => {
 
                   {/* Icon Circle */}
                   <div
-                    className="mx-auto mb-2 d-flex align-items-center justify-content-center rounded-circle"
+                    className="tw:mx-auto! tw:mb-2! tw:flex! tw:items-center! tw:justify-center! tw:rounded-full!"
                     style={{
                       width: "42px",
                       height: "42px",
@@ -143,7 +146,7 @@ const QuickAccess = ({ isHindi: propIsHindi }) => {
 
                   {/* Primary Label */}
                   <p
-                    className="quick-access-title mb-0 fw-bold text-dark lh-sm w-100"
+                    className="quick-access-title tw:mb-0! tw:font-bold! text-dark tw:leading-tight! tw:w-full!"
                     style={{
                       fontSize: "13.5px",
                       transition: "color 0.2s ease"
@@ -155,7 +158,7 @@ const QuickAccess = ({ isHindi: propIsHindi }) => {
 
                   {/* Secondary Label */}
                   <p
-                    className="quick-access-subtitle mb-0 text-muted mt-1 w-100"
+                    className="quick-access-subtitle tw:mb-0! text-muted tw:mt-1! tw:w-full!"
                     style={{ fontSize: "11px" }}
                     title={isHindi ? titleEn : titleHi}
                   >
@@ -171,12 +174,12 @@ const QuickAccess = ({ isHindi: propIsHindi }) => {
                       href={targetUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-decoration-none d-block h-100"
+                      className="tw:no-underline! tw:block! tw:h-full!"
                     >
                       {CardContent}
                     </a>
                   ) : (
-                    <Link to={targetUrl} className="text-decoration-none d-block h-100">
+                    <Link to={targetUrl} className="tw:no-underline! tw:block! tw:h-full!">
                       {CardContent}
                     </Link>
                   )}

@@ -1,13 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Badge, Button, Card, CardBody, CardHeader, Alert, Spinner, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
-import { FaCheckCircle, FaCog, FaPlug, FaStar, FaSyncAlt, FaTrashAlt, FaWhatsapp, FaAddressCard, FaPowerOff } from "react-icons/fa";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Alert, Spinner } from "@/components/ui/feedback";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import {
+  CircleCheck as FaCheckCircle,
+  Cog as FaCog,
+  Plug as FaPlug,
+  Star as FaStar,
+  RefreshCw as FaSyncAlt,
+  Trash2 as FaTrashAlt,
+  ContactRound as FaAddressCard,
+  PowerOff as FaPowerOff
+} from "lucide-react";
+import {
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import apiClient, { getApiResponseData } from "@apiService";
 import { isAdminOrDevOps } from "../../utilities/authRole";
 import { encryptUserId } from "../../utilities/secureId";
 import WhatsappProviderTools, { WhatsappProfileActions } from "./WhatsappProviderTools";
-import "./ChannelAccountsSwitcher.scss";
 
 const accountName = a => a.verifiedName || a.displayName || a.accountLabel || a.userId || "WhatsApp account";
 const phone = n => n ? "+" + String(n).replace(/^\+/, "") : "";
@@ -42,7 +57,7 @@ function FieldGroup({title, fields}) {
   return <section className="wa-field-group">
     <h6>{title}</h6>
     {rows.length ? <dl>{rows.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-      : <p className="text-muted mb-0 small">No business profile details supplied by the provider.</p>}
+      : <p className="text-muted tw:mb-0! small">No business profile details supplied by the provider.</p>}
   </section>;
 }
 
@@ -276,9 +291,9 @@ const ChannelAccountsSwitcher = ({
   }
 
   return <>
-    {!detailId && <Card className="wa-accounts border shadow-none mb-0">
-    <CardHeader className="bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 px-3">
-      <div className="d-flex align-items-center gap-2">
+    {!detailId && <Card className="wa-accounts border tw:shadow-none! tw:mb-0!">
+    <CardHeader className="bg-white tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:py-2! tw:px-4!">
+      <div className="tw:flex! tw:items-center! tw:gap-2!">
         <FaWhatsapp size={19} className="text-success"/>
         <strong>{title}</strong>
         <Badge color="light" className="text-dark border" pill>{accounts.length}</Badge>
@@ -290,9 +305,9 @@ const ChannelAccountsSwitcher = ({
         </Button>
       </div>
     </CardHeader>
-    <CardBody className="p-0" aria-busy={loading}>
-      {loadError ? <Alert fade={false} color="danger" className="m-2">{loadError}</Alert>
-      : accounts.length === 0 ? <div className="p-3 text-center text-muted small">
+    <CardBody className="tw:p-0!" aria-busy={loading}>
+      {loadError ? <Alert fade={false} color="danger" className="tw:m-2!">{loadError}</Alert>
+      : accounts.length === 0 ? <div className="tw:p-4! tw:text-center! text-muted small">
         {loading ? "Loading accounts…" : isSuper ? "No accounts configured for this profile." : "Ask your administrator to connect a WhatsApp account."}
       </div>
       : accounts.map(a => {
@@ -303,7 +318,7 @@ const ChannelAccountsSwitcher = ({
               {accountName(a).trim().slice(0,1).toUpperCase()}
               {a.profile?.photoUrl && <img src={a.profile.photoUrl} alt="" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true;}}/>}
             </span>
-            <div><div className="d-flex align-items-center gap-2 flex-wrap">
+            <div><div className="tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap!">
               <strong>{accountName(a)}</strong>
               {a.isPrimary && <span className="wa-primary"><FaCheckCircle/> Primary</span>}
             </div>
@@ -330,15 +345,15 @@ const ChannelAccountsSwitcher = ({
       toggle={busy ? undefined : closeDetails} aria-labelledby="wa-account-title">
       <ModalHeader toggle={busy ? undefined : closeDetails}>
         <span id="wa-account-title">{accountName(selected)}</span>
-        {selected.isPrimary && <span className="wa-primary ms-2"><FaCheckCircle/> Primary</span>}
+        {selected.isPrimary && <span className="wa-primary tw:ms-2!"><FaCheckCircle/> Primary</span>}
       </ModalHeader>
       <ModalBody>
-        {!selected.canSetPrimary && <Alert fade={false} color="warning" className="py-2 small">
+        {!selected.canSetPrimary && <Alert fade={false} color="warning" className="tw:py-2! small">
           {accountStatusMessage(selected,isSuper)}
         </Alert>}
         <AccountDetails key={selected.configId} busy={profileAction || busy} setBusy={setProfileAction} account={selected} isSuper={isSuper} userId={userId} onRefresh={refreshAll} readOnly={readOnly}/>
       </ModalBody>
-      <ModalFooter className="justify-content-between gap-2">
+      <ModalFooter className="tw:justify-between! tw:gap-2!">
         <Button type="button" color="light" size="sm" disabled={busy} onClick={closeDetails}>Close</Button>
         {actions(selected,true)}
       </ModalFooter>

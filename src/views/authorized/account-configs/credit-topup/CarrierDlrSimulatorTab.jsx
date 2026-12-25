@@ -1,8 +1,15 @@
 import React from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Badge, Row, Col, Form, FormGroup, Label, Input, Spinner
-} from "reactstrap";
-import { FaExchangeAlt, FaPaperPlane } from "react-icons/fa";
+  ArrowLeftRight as FaExchangeAlt,
+  Send as FaPaperPlane
+} from "lucide-react";
 import { CHANNELS_LIST, CHANNEL_CATEGORIES_BY_CHANNEL, CHANNEL_META } from "../creditConstants";
 
 const CarrierDlrSimulatorTab = ({
@@ -15,26 +22,26 @@ const CarrierDlrSimulatorTab = ({
   onSimulateDlr,
 }) => {
   return (
-    <div className="p-2">
-      <Row className="g-3">
+    <div className="tw:p-2!">
+      <Row className="grid-space-4">
         <Col lg={6}>
-          <Card className="border shadow-sm">
-            <CardHeader className="bg-light py-2 px-3 fw-bold small text-dark d-flex align-items-center justify-content-between">
+          <Card className="border tw:shadow-sm!">
+            <CardHeader className="bg-light tw:py-2! tw:px-4! tw:font-bold! small text-dark tw:flex! tw:items-center! tw:justify-between!">
               <span>
-                <FaExchangeAlt className="me-1.5 text-danger" /> Inbound Carrier DLR Webhook Tester
+                <FaExchangeAlt className="tw:me-1.5! text-danger" /> Inbound Carrier DLR Webhook Tester
               </span>
               <Badge color="info">POST /webhooks/delivery-report</Badge>
             </CardHeader>
-            <CardBody className="p-3">
-              <p className="small text-muted mb-3">
+            <CardBody className="tw:p-4!">
+              <p className="small text-muted tw:mb-4!">
                 Simulate a live carrier delivery receipt (Airtel, Jio, Meta WhatsApp Graph API, Google RBM, OBD Gateway). 
                 Successful statuses (<code>DELIVERED</code>, <code>SENT</code>, <code>ANSWERED</code>) settle campaign delivery units. 
                 Failed statuses (<code>FAILED</code>, <code>REJECTED</code>, <code>DND_BLOCKED</code>, <code>UNDELIVERED</code>, <code>BUSY</code>) 
                 <strong>immediately auto-refund 100% of the credits back</strong> to the user's specific channel/category wallet.
               </p>
               <Form onSubmit={onSimulateDlr}>
-                <FormGroup className="mb-2">
-                  <Label className="small fw-semibold mb-1">Target User Account</Label>
+                <FormGroup className="tw:mb-2!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Target User Account</Label>
                   <Input
                     type="select"
                     size="sm"
@@ -51,10 +58,10 @@ const CarrierDlrSimulatorTab = ({
                   </Input>
                 </FormGroup>
 
-                <Row className="g-2 mb-2">
+                <Row className="grid-space-2 tw:mb-2!">
                   <Col xs={12} sm={6}>
-                    <FormGroup className="mb-0">
-                      <Label className="small fw-semibold mb-1">Channel</Label>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="small tw:font-semibold! tw:mb-1!">Channel</Label>
                       <Input
                         type="select"
                         size="sm"
@@ -75,8 +82,8 @@ const CarrierDlrSimulatorTab = ({
                     </FormGroup>
                   </Col>
                   <Col xs={12} sm={6}>
-                    <FormGroup className="mb-0">
-                      <Label className="small fw-semibold mb-1">Category Route</Label>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="small tw:font-semibold! tw:mb-1!">Category Route</Label>
                       <Input
                         type="select"
                         size="sm"
@@ -100,10 +107,10 @@ const CarrierDlrSimulatorTab = ({
                   </Col>
                 </Row>
 
-                <Row className="g-2 mb-2">
+                <Row className="grid-space-2 tw:mb-2!">
                   <Col sm={6}>
-                    <FormGroup className="mb-0">
-                      <Label className="small fw-semibold mb-1">Carrier Status</Label>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="small tw:font-semibold! tw:mb-1!">Carrier Status</Label>
                       <Input
                         type="select"
                         size="sm"
@@ -126,8 +133,8 @@ const CarrierDlrSimulatorTab = ({
                     </FormGroup>
                   </Col>
                   <Col sm={6}>
-                    <FormGroup className="mb-0">
-                      <Label className="small fw-semibold mb-1">Campaign ID</Label>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="small tw:font-semibold! tw:mb-1!">Campaign ID</Label>
                       <Input
                         size="sm"
                         value={dlrForm.campaignId}
@@ -138,7 +145,7 @@ const CarrierDlrSimulatorTab = ({
                   </Col>
                 </Row>
 
-                <div className="d-flex justify-content-end gap-2 mt-3">
+                <div className="tw:flex! tw:justify-end! tw:gap-2! tw:mt-4!">
                   <Button
                     type="button"
                     color="light"
@@ -158,9 +165,9 @@ const CarrierDlrSimulatorTab = ({
                     color={["DELIVERED", "SENT", "ANSWERED"].includes(dlrForm.status) ? "success" : "danger"}
                     size="sm"
                     disabled={dlrLoading || !dlrForm.userId}
-                    className="fw-bold px-3"
+                    className="tw:font-bold! tw:px-4!"
                   >
-                    {dlrLoading ? <Spinner size="sm" className="me-1" /> : <FaPaperPlane className="me-1" />}
+                    {dlrLoading ? <Spinner size="sm" className="tw:me-1!" /> : <FaPaperPlane className="tw:me-1!" />}
                     Simulate Carrier Webhook
                   </Button>
                 </div>
@@ -170,27 +177,27 @@ const CarrierDlrSimulatorTab = ({
         </Col>
 
         <Col lg={6}>
-          <Card className="border shadow-sm h-100">
-            <CardHeader className="bg-light py-2 px-3 fw-bold small text-dark">
+          <Card className="border tw:shadow-sm! tw:h-full!">
+            <CardHeader className="bg-light tw:py-2! tw:px-4! tw:font-bold! small text-dark">
               Simulation Result &amp; Audit Response
             </CardHeader>
-            <CardBody className="p-3">
+            <CardBody className="tw:p-4!">
               {dlrResult ? (
                 <div>
-                  <div className={`alert ${dlrResult.autoRefundTriggered ? "alert-warning" : "alert-success"} py-2 px-3 mb-3 small`}>
+                  <div className={`alert ${dlrResult.autoRefundTriggered ? "alert-warning" : "alert-success"} tw:py-2! tw:px-4! tw:mb-4! small`}>
                     <strong>Action Taken: </strong>
                     {dlrResult.autoRefundTriggered
                       ? `Refunded ${dlrResult.refundedCredits || 1} unit(s) back to key "${dlrResult.creditKey}" for user ${dlrResult.userId}.`
                       : `Finalized ${dlrResult.settledCredits || 1} delivered unit(s) for key "${dlrResult.creditKey}".`}
                   </div>
-                  <pre className="bg-dark text-light p-3 rounded small mb-0" style={{ maxHeight: 300, overflow: "auto" }}>
+                  <pre className="bg-dark text-light tw:p-4! tw:rounded-md! small tw:mb-0!" style={{ maxHeight: 300, overflow: "auto" }}>
                     {JSON.stringify(dlrResult, null, 2)}
                   </pre>
                 </div>
               ) : (
-                <div className="text-center text-muted py-5">
-                  <FaExchangeAlt size={36} className="text-muted opacity-25 mb-2 d-block mx-auto" />
-                  <p className="mb-0 small">No simulation run yet.</p>
+                <div className="tw:text-center! text-muted tw:py-12!">
+                  <FaExchangeAlt size={36} className="text-muted tw:opacity-25! tw:mb-2! tw:block! tw:mx-auto!" />
+                  <p className="tw:mb-0! small">No simulation run yet.</p>
                   <span className="small text-muted">Select an account, choose status, and trigger simulation.</span>
                 </div>
               )}

@@ -1,6 +1,14 @@
 import React from "react";
-import { Modal, ModalHeader, ModalBody, ModalFooter, Form, FormGroup, Label, Input, Button, Badge, Spinner } from "reactstrap";
-import { FaTag, FaCheck } from "react-icons/fa";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Spinner } from "@/components/ui/feedback";
+import {
+  Tag as FaTag,
+  Check as FaCheck
+} from "lucide-react";
 
 const AssignPricingPlanModal = ({
   isOpen,
@@ -16,20 +24,20 @@ const AssignPricingPlanModal = ({
     <Modal isOpen={isOpen} toggle={toggle} backdrop="static" size="md">
       <Form onSubmit={onSubmit}>
         <ModalHeader toggle={toggle}>
-          <span className="text-primary d-flex align-items-center gap-2">
+          <span className="text-primary tw:flex! tw:items-center! tw:gap-2!">
             <FaTag /> Assign Credit Pricing Plan
           </span>
         </ModalHeader>
         <ModalBody>
-          <div className="p-2.5 bg-light rounded-3 mb-3 border">
-            <div className="fw-bold text-dark">{selectedUser?.name || "User Account"}</div>
+          <div className="tw:p-2.5! bg-light tw:rounded-lg! tw:mb-4! border">
+            <div className="tw:font-bold! text-dark">{selectedUser?.name || "User Account"}</div>
             <div className="text-muted small">
               {selectedUser?.email} • Role: <Badge color="info">{selectedUser?.role}</Badge>
             </div>
           </div>
 
-          <FormGroup className="mb-3">
-            <Label className="small fw-semibold">Select Pricing Plan (CreditPlanChartList)</Label>
+          <FormGroup className="tw:mb-4!">
+            <Label className="small tw:font-semibold!">Select Pricing Plan (CreditPlanChartList)</Label>
             <Input
               type="select"
               size="sm"
@@ -52,14 +60,14 @@ const AssignPricingPlanModal = ({
                 </option>
               ))}
             </Input>
-            <small className="text-muted d-block mt-1">
+            <small className="text-muted tw:block! tw:mt-1!">
               When assigned and active, credit requests will calculate amount using this plan&apos;s rates.
             </small>
           </FormGroup>
 
-          <div className="border rounded-3 p-3 bg-white">
-            <div className="fw-semibold text-dark small mb-2">Plan Behavior &amp; Flags:</div>
-            <div className="d-flex flex-column gap-2">
+          <div className="border tw:rounded-lg! tw:p-4! bg-white">
+            <div className="tw:font-semibold! text-dark small tw:mb-2!">Plan Behavior &amp; Flags:</div>
+            <div className="tw:flex! tw:flex-col! tw:gap-2!">
               <div className="form-check form-switch">
                 <input
                   className="form-check-input"
@@ -101,12 +109,12 @@ const AssignPricingPlanModal = ({
             </div>
           </div>
         </ModalBody>
-        <ModalFooter className="py-2">
+        <ModalFooter className="tw:py-2!">
           <Button color="light" size="sm" onClick={toggle} disabled={actionLoading}>
             Cancel
           </Button>
           <Button color="primary" size="sm" type="submit" disabled={actionLoading}>
-            {actionLoading ? <Spinner size="sm" className="me-1" /> : <FaCheck className="me-1" />}
+            {actionLoading ? <Spinner size="sm" className="tw:me-1!" /> : <FaCheck className="tw:me-1!" />}
             Save Plan Mapping
           </Button>
         </ModalFooter>

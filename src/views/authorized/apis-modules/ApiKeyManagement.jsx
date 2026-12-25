@@ -1,13 +1,23 @@
 import { useState, useEffect } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, Spinner
-} from "reactstrap";
-import {
-  FaKey, FaPlus, FaCopy, FaTrash, FaEye, FaEyeSlash,
-  FaShieldAlt, FaSyncAlt
-} from "react-icons/fa";
+  Key as FaKey,
+  Plus as FaPlus,
+  Copy as FaCopy,
+  Trash as FaTrash,
+  Eye as FaEye,
+  EyeOff as FaEyeSlash,
+  ShieldCheck as FaShieldAlt,
+  RefreshCw as FaSyncAlt
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { PageLoader } from "@/components";
@@ -113,18 +123,18 @@ const ApiKeyManagement = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* ── HEADER ── */}
-      <Card className="adm-card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardHeader className="adm-card-header d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 p-md-4">
-          <div className="d-flex align-items-center gap-3">
+      <Card className="adm-card border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4! tw:p-4! tw:min-[768px]:p-6!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-3 d-flex align-items-center justify-content-center text-white shadow-sm"
+              className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! text-white tw:shadow-sm!"
               style={{ width: "46px", height: "46px", background: "rgba(255, 255, 255, 0.15)", fontSize: "1.25rem", flexShrink: 0 }}
             >
               <FaKey size={20} className="text-white" />
             </div>
             <div>
-              <h4 className="adm-page-title mb-1 text-white fw-bold">API Keys & Authentication</h4>
-              <p className="adm-page-subtitle mb-0 text-white-50 small">
+              <h4 className="adm-page-title tw:mb-1! text-white tw:font-bold!">API Keys & Authentication</h4>
+              <p className="adm-page-subtitle tw:mb-0! text-white-50 small">
                 Generate Bearer authorization credentials, configure rate controls and programmatically dispatch SMS & WhatsApp
               </p>
             </div>
@@ -132,7 +142,7 @@ const ApiKeyManagement = () => {
           {!keyInfo || keyInfo.status !== "ACTIVE" ? (
             <Button
               color="primary"
-              className="fw-bold shadow-sm px-3.5 d-flex align-items-center gap-1.5"
+              className="tw:font-bold! tw:shadow-sm! tw:px-3.5! tw:flex! tw:items-center! tw:gap-1.5!"
               onClick={() => setModal(true)}
             >
               <FaPlus size={12} /> Generate API Key
@@ -140,7 +150,7 @@ const ApiKeyManagement = () => {
           ) : (
             <Button
               color="warning"
-              className="fw-bold shadow-sm px-3.5 d-flex align-items-center gap-1.5"
+              className="tw:font-bold! tw:shadow-sm! tw:px-3.5! tw:flex! tw:items-center! tw:gap-1.5!"
               onClick={handleRegenerate}
               disabled={btnLoading}
             >
@@ -151,24 +161,24 @@ const ApiKeyManagement = () => {
       </Card>
 
       {/* ── ACTIVE CREDENTIALS TABLE ── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardBody className="p-0">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+        <CardBody className="tw:p-0!">
           {loading ? (
             <PageLoader inline={true} />
           ) : !keyInfo || keyInfo.status !== "ACTIVE" ? (
-            <div className="text-center py-5">
-              <FaShieldAlt size={36} className="text-muted opacity-50 mb-3" />
+            <div className="tw:text-center! tw:py-12!">
+              <FaShieldAlt size={36} className="text-muted tw:opacity-50! tw:mb-4!" />
               <h5>No Active API Key Found</h5>
-              <p className="text-muted small mb-3">
+              <p className="text-muted small tw:mb-4!">
                 Generate an API key to dispatch messages programmatically via our REST API.
               </p>
               <Button color="primary" onClick={() => setModal(true)}>
-                <FaPlus className="me-1" /> Generate New Key
+                <FaPlus className="tw:me-1!" /> Generate New Key
               </Button>
             </div>
           ) : (
             <div className="table-responsive">
-              <Table hover striped className="mb-0 align-middle">
+              <Table hover striped className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                   <tr>
                     <th>Client Identifier</th>
@@ -177,19 +187,19 @@ const ApiKeyManagement = () => {
                     <th>Rate Limit</th>
                     <th>Status</th>
                     <th>Generated / Expires</th>
-                    <th className="text-center" style={{ width: "120px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "120px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody style={{ fontSize: "13px" }}>
                   <tr>
                     <td>
-                      <span className="font-monospace fw-bold text-dark px-2 py-1 bg-light border rounded">
+                      <span className="tw:font-mono! tw:font-bold! text-dark tw:px-2! tw:py-1! bg-light border tw:rounded-md!">
                         {keyInfo.clientId}
                       </span>
                     </td>
                     <td>
-                      <div className="d-flex align-items-center gap-2">
-                        <code className="p-1 px-2 rounded bg-light border font-monospace text-dark" style={{ fontSize: "12px" }}>
+                      <div className="tw:flex! tw:items-center! tw:gap-2!">
+                        <code className="tw:p-1! tw:px-2! tw:rounded-md! bg-light border tw:font-mono! text-dark" style={{ fontSize: "12px" }}>
                           {showToken ? keyInfo.apiKey : keyInfo.apiKeyPrefix || (keyInfo.apiKey ? `${keyInfo.apiKey.substring(0, 12)}••••••••••••` : "••••••••••••")}
                         </code>
                         <Button
@@ -213,21 +223,21 @@ const ApiKeyManagement = () => {
                       </div>
                     </td>
                     <td>
-                      <div className="d-flex gap-1 flex-wrap">
+                      <div className="tw:flex! tw:gap-1! tw:flex-wrap!">
                         {(keyInfo.permissions || ["READ", "WRITE"]).map((perm) => (
-                          <Badge key={perm} color="info" pill className="px-2 py-0.5">
+                          <Badge key={perm} color="info" pill className="tw:px-2! tw:py-0.5!">
                             {perm}
                           </Badge>
                         ))}
                       </div>
                     </td>
                     <td>
-                      <span className="badge bg-light border text-dark fw-bold">
+                      <span className="badge bg-light border text-dark tw:font-bold!">
                         {keyInfo.rateLimit || 1000} req/sec
                       </span>
                     </td>
                     <td>
-                      <Badge color="success" pill className="px-2.5 py-1">
+                      <Badge color="success" pill className="tw:px-2.5! tw:py-1!">
                         {keyInfo.status}
                       </Badge>
                     </td>
@@ -235,15 +245,15 @@ const ApiKeyManagement = () => {
                       <div>Gen: {keyInfo.generatedAt ? new Date(keyInfo.generatedAt).toLocaleDateString() : "Active"}</div>
                       <div>Exp: {keyInfo.expiresAt ? new Date(keyInfo.expiresAt).toLocaleDateString() : "365 days"}</div>
                     </td>
-                    <td className="text-center">
+                    <td className="tw:text-center!">
                       <Button
                         size="sm"
                         color="light"
-                        className="border px-2.5 py-1 fw-semibold text-danger"
+                        className="border tw:px-2.5! tw:py-1! tw:font-semibold! text-danger"
                         data-tt="Revoke Key"
                         onClick={handleRevoke}
                       >
-                        <FaTrash size={11} className="me-1" /> Revoke
+                        <FaTrash size={11} className="tw:me-1!" /> Revoke
                       </Button>
                     </td>
                   </tr>
@@ -263,9 +273,9 @@ const ApiKeyManagement = () => {
           Generate API Access Key
         </ModalHeader>
         <Form onSubmit={handleGenerate}>
-          <ModalBody className="p-4 bg-light">
+          <ModalBody className="tw:p-6! bg-light">
             <FormGroup>
-              <Label className="fw-bold small text-dark">Friendly Description</Label>
+              <Label className="tw:font-bold! small text-dark">Friendly Description</Label>
               <Input
                 placeholder="e.g. ERP Transactional Gateway Key"
                 value={form.name}
@@ -274,7 +284,7 @@ const ApiKeyManagement = () => {
               />
             </FormGroup>
             <FormGroup>
-              <Label className="fw-bold small text-dark">Key Validity Period</Label>
+              <Label className="tw:font-bold! small text-dark">Key Validity Period</Label>
               <Input
                 type="select"
                 value={form.expiresInDays}
@@ -287,9 +297,9 @@ const ApiKeyManagement = () => {
               </Input>
             </FormGroup>
             <FormGroup>
-              <Label className="fw-bold small text-dark">Default Scopes</Label>
-              <div className="p-2.5 bg-white rounded border small text-muted">
-                ✅ sms.dispatch · whatsapp.dispatch · email.send · logs.read · balance.read
+              <Label className="tw:font-bold! small text-dark">Default Scopes</Label>
+              <div className="tw:p-2.5! bg-white tw:rounded-md! border small text-muted">
+                sms.dispatch · whatsapp.dispatch · email.send · logs.read · balance.read
               </div>
             </FormGroup>
           </ModalBody>

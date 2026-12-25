@@ -1,6 +1,14 @@
+import { X as XGlyph } from "lucide-react";
 import React from "react";
-import { Table, Button, Badge, Row, Col, Input, InputGroup } from "reactstrap";
-import { FaArrowUp, FaArrowDown } from "react-icons/fa";
+import { Table } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Input, InputGroup } from "@/components/ui/input";
+import {
+  ArrowUp as FaArrowUp,
+  ArrowDown as FaArrowDown
+} from "lucide-react";
 import { CREDIT_KEYS, CHANNEL_META } from "../creditConstants";
 
 const UsersHistoryTab = ({
@@ -17,7 +25,7 @@ const UsersHistoryTab = ({
 }) => {
   return (
     <>
-      <Row className="g-2 mb-3 align-items-center">
+      <Row className="grid-space-2 tw:mb-4! tw:items-center!">
         <Col xs={12} sm={6} lg={4}>
           <InputGroup size="sm">
             <Input
@@ -27,7 +35,7 @@ const UsersHistoryTab = ({
             />
             {historySearch && (
               <Button color="light" className="border" onClick={() => setHistorySearch("")}>
-                ✕
+                <XGlyph size="1em" aria-label="Clear" role="img" />
               </Button>
             )}
           </InputGroup>
@@ -62,7 +70,7 @@ const UsersHistoryTab = ({
             ))}
           </Input>
         </Col>
-        <Col xs={12} sm={6} lg={3} className="d-flex align-items-center justify-content-sm-end gap-2 flex-wrap">
+        <Col xs={12} sm={6} lg={3} className="tw:flex! tw:items-center! tw:min-[576px]:justify-end! tw:gap-2! tw:flex-wrap!">
           <Button
             color="light"
             size="sm"
@@ -72,7 +80,7 @@ const UsersHistoryTab = ({
           >
             Prev
           </Button>
-          <span className="small text-muted text-nowrap">
+          <span className="small text-muted tw:whitespace-nowrap!">
             Page {historyMeta.page} / {historyMeta.totalPages || 1} ({historyMeta.totalRecords})
           </span>
           <Button
@@ -88,15 +96,15 @@ const UsersHistoryTab = ({
       </Row>
 
       <div className="table-responsive">
-        <Table hover bordered size="sm" className="align-middle small">
-          <thead className="table-light text-nowrap">
+        <Table hover bordered size="sm" className="tw:align-middle! small">
+          <thead className="table-light tw:whitespace-nowrap!">
             <tr>
               <th>Date &amp; Time</th>
               <th>Account</th>
               <th>Type</th>
               <th>Credits Delta</th>
-              <th className="text-end">Units</th>
-              <th className="text-end">Amount (₹)</th>
+              <th className="tw:text-end!">Units</th>
+              <th className="tw:text-end!">Amount (₹)</th>
               <th>Payment Mode</th>
               <th>Reference / Remarks</th>
               <th>Executed By</th>
@@ -105,7 +113,7 @@ const UsersHistoryTab = ({
           <tbody>
             {history.length === 0 ? (
               <tr>
-                <td colSpan={9} className="text-center text-muted py-4">
+                <td colSpan={9} className="tw:text-center! text-muted tw:py-6!">
                   No transactions or deductions found matching this filter.
                 </td>
               </tr>
@@ -114,11 +122,11 @@ const UsersHistoryTab = ({
                 const isPlus = ["topup", "refund", "bonus"].includes(row.creditType);
                 return (
                   <tr key={row._id}>
-                    <td className="text-nowrap">
+                    <td className="tw:whitespace-nowrap!">
                       {row.createdAt ? new Date(row.createdAt).toLocaleString() : "—"}
                     </td>
                     <td>
-                      <div className="fw-semibold text-dark">{row.user?.name || "User"}</div>
+                      <div className="tw:font-semibold! text-dark">{row.user?.name || "User"}</div>
                       <div className="text-muted small">
                         {row.user?.email} {row.user?.role ? `[${row.user.role}]` : ""}
                       </div>
@@ -126,12 +134,12 @@ const UsersHistoryTab = ({
                     <td>
                       {row.creditType === "topup" && (
                         <Badge color="success" pill>
-                          <FaArrowUp className="me-1" /> Topup
+                          <FaArrowUp className="tw:me-1!" /> Topup
                         </Badge>
                       )}
                       {row.creditType === "deduct" && (
                         <Badge color="danger" pill>
-                          <FaArrowDown className="me-1" /> Deduct
+                          <FaArrowDown className="tw:me-1!" /> Deduct
                         </Badge>
                       )}
                       {row.creditType === "refund" && (
@@ -145,7 +153,7 @@ const UsersHistoryTab = ({
                       )}
                     </td>
                     <td>
-                      <div className="d-flex flex-wrap gap-1">
+                      <div className="tw:flex! tw:flex-wrap! tw:gap-1!">
                         {CREDIT_KEYS.map((k) => {
                           const val = row[k] || row.creditsDelta?.[k];
                           if (!val) return null;
@@ -162,23 +170,23 @@ const UsersHistoryTab = ({
                         })}
                       </div>
                     </td>
-                    <td className="text-end fw-bold">
+                    <td className="tw:text-end! tw:font-bold!">
                       <span className={isPlus ? "text-success" : "text-danger"}>
                         {isPlus ? "+" : "-"}{(row.units || 0).toLocaleString()}
                       </span>
                     </td>
-                    <td className="text-end fw-semibold">
+                    <td className="tw:text-end! tw:font-semibold!">
                       {row.amount ? `₹${Number(row.amount).toLocaleString()}` : "—"}
                     </td>
-                    <td className="text-uppercase">{row.paymentMode || "—"}</td>
+                    <td className="tw:uppercase!">{row.paymentMode || "—"}</td>
                     <td>
                       <div
-                        className="text-truncate"
+                        className="tw:truncate!"
                         style={{ maxWidth: 220 }}
                         title={row.description || row.remarks || row.paymentReference}
                       >
                         {row.paymentReference && (
-                          <span className="fw-semibold me-1">[{row.paymentReference}]</span>
+                          <span className="tw:font-semibold! tw:me-1!">[{row.paymentReference}]</span>
                         )}
                         {row.remarks || row.description || "—"}
                       </div>

@@ -1,40 +1,31 @@
 import { useEffect, useState } from 'react';
-import {
-  Button,
-  Card,
-  CardHeader,
-  CardBody,
-  Form,
-  FormGroup,
-  Label,
-  Input,
-  Modal,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Spinner,
-  Table,
-  Badge
-} from 'reactstrap';
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardBody } from "@/components/ui/card";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/feedback";
+import { Table } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
 import apiClient from "@apiService";
 import Swal from 'sweetalert2';
 import { PageLoader, IconPicker } from "@/components";
 import { ICONS } from '../../../utilities/icons';
 import {
-  FaEdit,
-  FaTrash,
-  FaPlus,
-  FaGlobe,
-  FaToggleOn,
-  FaToggleOff,
-  FaThLarge,
-  FaExternalLinkAlt,
-  FaImage,
-  FaUserGraduate,
-  FaBolt,
-  FaPalette,
-  FaCheck
-} from 'react-icons/fa';
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Plus as FaPlus,
+  Globe as FaGlobe,
+  ToggleRight as FaToggleOn,
+  ToggleLeft as FaToggleOff,
+  LayoutGrid as FaThLarge,
+  ExternalLink as FaExternalLinkAlt,
+  Image as FaImage,
+  GraduationCap as FaUserGraduate,
+  Bolt as FaBolt,
+  Palette as FaPalette,
+  Check as FaCheck
+} from "lucide-react";
 import { useLanguage } from '../../../contexts/LanguageContext';
 
 const COLOR_PRESETS = [
@@ -330,20 +321,20 @@ const QuickAccessManagement = () => {
   return (
     <>
       {/* ── Main Data Card with Integrated Header ─────────────────── */}
-      <Card className="adm-card border-0 shadow-sm overflow-hidden mb-4">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div className="d-flex align-items-center gap-2.5">
+      <Card className="adm-card border-0 tw:shadow-sm! tw:overflow-hidden! tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
+          <div className="tw:flex! tw:items-center! tw:gap-2.5!">
             <div
-              className="rounded-3 d-flex align-items-center justify-content-center text-white shadow-xs flex-shrink-0"
+              className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! text-white tw:shadow-xs! tw:shrink-0!"
               style={{ width: "38px", height: "38px", background: "rgba(255, 255, 255, 0.15)", fontSize: "1.1rem" }}
             >
               <FaThLarge />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white fw-bold d-flex align-items-center gap-2" style={{ fontSize: "1.1rem" }}>
+              <h4 className="adm-page-title tw:mb-0! text-white tw:font-bold! tw:flex! tw:items-center! tw:gap-2!" style={{ fontSize: "1.1rem" }}>
                 <span>{isHindi ? 'त्वरित पहुंच प्रबंधन' : 'Quick Access Management'}</span>
               </h4>
-              <p className="adm-page-subtitle mb-0 text-white-50 small d-flex align-items-center gap-1">
+              <p className="adm-page-subtitle tw:mb-0! text-white-50 small tw:flex! tw:items-center! tw:gap-1!">
                 <FaExternalLinkAlt style={{ fontSize: "9px" }} />
                 <span>
                   {isHindi
@@ -356,7 +347,7 @@ const QuickAccessManagement = () => {
           <Button
             color="light"
             size="sm"
-            className="text-primary fw-bold shadow-sm d-flex align-items-center gap-1.5 px-3 py-1.5 border-0"
+            className="text-primary tw:font-bold! tw:shadow-sm! tw:flex! tw:items-center! tw:gap-1.5! tw:px-4! tw:py-1.5! border-0"
             onClick={openAddForm}
             disabled={saving}
           >
@@ -365,11 +356,11 @@ const QuickAccessManagement = () => {
           </Button>
         </CardHeader>
 
-        <div className="bg-light border-bottom py-2.5 px-3 px-md-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div className="fw-semibold text-dark small d-flex align-items-center gap-2">
+        <div className="bg-light border-bottom tw:py-2.5! tw:px-4! tw:min-[768px]:px-6! tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
+          <div className="tw:font-semibold! text-dark small tw:flex! tw:items-center! tw:gap-2!">
             <FaBolt className="text-warning" />
             <span>{isHindi ? 'त्वरित पहुंच कार्ड सूची' : 'Quick Access Cards List'}</span>
-            <Badge color="primary" pill className="ms-1 px-2 py-0.5">
+            <Badge color="primary" pill className="tw:ms-1! tw:px-2! tw:py-0.5!">
               {items.length} {items.length === 1 ? (isHindi ? 'कार्ड' : 'Card') : (isHindi ? 'कार्ड' : 'Cards')}
             </Badge>
           </div>
@@ -377,7 +368,7 @@ const QuickAccessManagement = () => {
             <Button
               color="primary"
               size="sm"
-              className="d-flex align-items-center gap-1 shadow-sm fw-semibold px-2.5 py-1"
+              className="tw:flex! tw:items-center! tw:gap-1! tw:shadow-sm! tw:font-semibold! tw:px-2.5! tw:py-1!"
               onClick={openAddForm}
             >
               <FaPlus size={10} />
@@ -386,26 +377,26 @@ const QuickAccessManagement = () => {
           )}
         </div>
 
-        <CardBody className="p-0">
+        <CardBody className="tw:p-0!">
           {items.length === 0 ? (
-            <div className="text-center py-5 px-3">
+            <div className="tw:text-center! tw:py-12! tw:px-4!">
               <div
-                className="rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm"
+                className="tw:rounded-full! tw:inline-flex! tw:items-center! tw:justify-center! tw:mb-4! tw:shadow-sm!"
                 style={{ width: "72px", height: "72px", background: "#f0f4ff", color: "#4f6ef7", fontSize: "1.85rem" }}
               >
                 <FaThLarge />
               </div>
-              <h5 className="fw-bold text-dark mb-1">
+              <h5 className="tw:font-bold! text-dark tw:mb-1!">
                 {isHindi ? 'कोई त्वरित पहुंच कार्ड नहीं मिला' : 'No Quick Access Cards Found'}
               </h5>
-              <p className="text-muted small mb-4 mx-auto" style={{ maxWidth: "440px" }}>
+              <p className="text-muted small tw:mb-6! tw:mx-auto!" style={{ maxWidth: "440px" }}>
                 {isHindi
                   ? 'आप यहां होमपेज पर दिखाई देने वाले त्वरित पहुंच कार्ड जोड़ या संपादित कर सकते हैं.'
                   : 'Create quick access shortcuts to give users instant access to key pages, services, and telecom features on the homepage.'}
               </p>
               <Button
                 color="primary"
-                className="px-4 py-2 shadow-sm fw-semibold d-inline-flex align-items-center gap-2"
+                className="tw:px-6! tw:py-2! tw:shadow-sm! tw:font-semibold! tw:inline-flex! tw:items-center! tw:gap-2!"
                 onClick={openAddForm}
               >
                 <FaPlus />
@@ -413,7 +404,7 @@ const QuickAccessManagement = () => {
               </Button>
             </div>
           ) : (
-            <Table responsive hover className="align-middle mb-0">
+            <Table responsive hover className="tw:align-middle! tw:mb-0!">
               <thead className="table-light">
                 <tr>
                   <th style={{ width: "70px", textAlign: "center" }}># {isHindi ? 'क्रम' : 'Order'}</th>
@@ -439,15 +430,15 @@ const QuickAccessManagement = () => {
 
                     return (
                       <tr key={item.id || item._id || idx}>
-                        <td className="text-center">
-                          <span className="badge bg-light text-dark border px-2 py-1 fw-bold">
+                        <td className="tw:text-center!">
+                          <span className="badge bg-light text-dark border tw:px-2! tw:py-1! tw:font-bold!">
                             #{itemOrder}
                           </span>
                         </td>
                         <td>
-                          <div className="d-flex align-items-center gap-3">
+                          <div className="tw:flex! tw:items-center! tw:gap-4!">
                             <div
-                              className="rounded-3 d-flex align-items-center justify-content-center shadow-sm"
+                              className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! tw:shadow-sm!"
                               style={{
                                 width: '42px',
                                 height: '42px',
@@ -460,7 +451,7 @@ const QuickAccessManagement = () => {
                               <ItemIcon />
                             </div>
                             <div>
-                              <div className="fw-bold text-dark" style={{ fontSize: '0.92rem' }}>
+                              <div className="tw:font-bold! text-dark" style={{ fontSize: '0.92rem' }}>
                                 {itemTitleEn}
                               </div>
                               <div className="text-muted small" style={{ fontSize: '0.8rem' }}>
@@ -471,51 +462,51 @@ const QuickAccessManagement = () => {
                         </td>
                         <td>
                           <code
-                            className="px-2 py-1 rounded bg-light text-dark border text-truncate d-inline-block"
+                            className="tw:px-2! tw:py-1! tw:rounded-md! bg-light text-dark border tw:truncate! tw:inline-block!"
                             style={{ maxWidth: '260px', fontSize: '0.82rem' }}
                           >
                             {itemLink}
                           </code>
                         </td>
-                        <td className="text-center">
+                        <td className="tw:text-center!">
                           {item.isExternal ? (
-                            <span className="badge bg-light text-secondary border px-2.5 py-1.5 d-inline-flex align-items-center gap-1">
+                            <span className="badge bg-light text-secondary border tw:px-2.5! tw:py-1.5! tw:inline-flex! tw:items-center! tw:gap-1!">
                               <FaExternalLinkAlt size={10} />
                               <span>{isHindi ? 'बाहरी' : 'External'}</span>
                             </span>
                           ) : (
-                            <span className="badge bg-light text-primary border px-2.5 py-1.5 d-inline-flex align-items-center gap-1">
+                            <span className="badge bg-light text-primary border tw:px-2.5! tw:py-1.5! tw:inline-flex! tw:items-center! tw:gap-1!">
                               <FaGlobe size={11} />
                               <span>{isHindi ? 'आंतरिक' : 'Internal'}</span>
                             </span>
                           )}
                         </td>
-                        <td className="text-center">
+                        <td className="tw:text-center!">
                           <button
                             type="button"
-                            className="btn btn-sm border-0 p-0 shadow-none bg-transparent"
+                            className="btn btn-sm border-0 tw:p-0! tw:shadow-none! bg-transparent"
                             onClick={() => handleToggle(item)}
                             data-tt={item.isActive ? "Click to Deactivate" : "Click to Activate"}
                           >
                             {item.isActive ? (
-                              <span className="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5 d-inline-flex align-items-center gap-1 fw-bold">
+                              <span className="badge bg-success-subtle text-success border border-success-subtle tw:px-2.5! tw:py-1.5! tw:inline-flex! tw:items-center! tw:gap-1! tw:font-bold!">
                                 <FaToggleOn size={13} />
                                 <span>{isHindi ? 'सक्रिय' : 'Active'}</span>
                               </span>
                             ) : (
-                              <span className="badge bg-secondary-subtle text-secondary border px-2.5 py-1.5 d-inline-flex align-items-center gap-1 fw-bold">
+                              <span className="badge bg-secondary-subtle text-secondary border tw:px-2.5! tw:py-1.5! tw:inline-flex! tw:items-center! tw:gap-1! tw:font-bold!">
                                 <FaToggleOff size={13} />
                                 <span>{isHindi ? 'निष्क्रिय' : 'Inactive'}</span>
                               </span>
                             )}
                           </button>
                         </td>
-                        <td className="text-center">
-                          <div className="d-flex align-items-center justify-content-center gap-1.5">
+                        <td className="tw:text-center!">
+                          <div className="tw:flex! tw:items-center! tw:justify-center! tw:gap-1.5!">
                             <Button
                               size="sm"
                               color="light"
-                              className="border text-primary fw-semibold px-2.5 py-1 d-inline-flex align-items-center gap-1"
+                              className="border text-primary tw:font-semibold! tw:px-2.5! tw:py-1! tw:inline-flex! tw:items-center! tw:gap-1!"
                               onClick={() => openEditForm(item)}
                             >
                               <FaEdit size={11} />
@@ -524,7 +515,7 @@ const QuickAccessManagement = () => {
                             <Button
                               size="sm"
                               color="light"
-                              className="border text-danger fw-semibold px-2.5 py-1 d-inline-flex align-items-center gap-1"
+                              className="border text-danger tw:font-semibold! tw:px-2.5! tw:py-1! tw:inline-flex! tw:items-center! tw:gap-1!"
                               onClick={(e) => handleDelete(item, e)}
                             >
                               <FaTrash size={10} />
@@ -553,7 +544,7 @@ const QuickAccessManagement = () => {
           toggle={() => setModal(false)}
           className="bg-primary text-white border-0"
         >
-          <div className="d-flex align-items-center gap-2 text-white fw-bold">
+          <div className="tw:flex! tw:items-center! tw:gap-2! text-white tw:font-bold!">
             <FaThLarge />
             <span>
               {editId
@@ -562,22 +553,22 @@ const QuickAccessManagement = () => {
             </span>
           </div>
         </ModalHeader>
-        <ModalBody className="p-4 bg-light">
+        <ModalBody className="tw:p-6! bg-light">
           <Form onSubmit={handleSubmit}>
             {/* Title Section */}
-            <div className="card border-0 shadow-sm p-3 mb-3 bg-white rounded-3">
-              <h6 className="fw-bold text-dark mb-3 pb-2 border-bottom d-flex align-items-center gap-2">
+            <div className="card border-0 tw:shadow-sm! tw:p-4! tw:mb-4! bg-white tw:rounded-lg!">
+              <h6 className="tw:font-bold! text-dark tw:mb-4! tw:pb-2! border-bottom tw:flex! tw:items-center! tw:gap-2!">
                 <span>{isHindi ? 'कार्ड शीर्षक' : 'Card Titles'}</span>
               </h6>
-              <div className="row g-3">
-                <div className="col-12 col-md-6">
-                  <FormGroup className="mb-0">
-                    <Label className="fw-semibold text-secondary small" for="quickTitleEn">
+              <div className="layout-grid tw:flex tw:flex-wrap grid-space-4">
+                <div className="tw:w-12/12! tw:panel-md:w-6/12!">
+                  <FormGroup className="tw:mb-0!">
+                    <Label className="tw:font-semibold! text-secondary small" for="quickTitleEn">
                       {isHindi ? 'अंग्रेजी शीर्षक (Display)' : 'English Title (Display)'} <span className="text-danger">*</span>
                     </Label>
                     <Input
                       id="quickTitleEn"
-                      className="shadow-sm"
+                      className="tw:shadow-sm!"
                       type="text"
                       placeholder={isHindi ? 'जैसे: शिक्षा सूचना' : 'e.g. Bulk SMS Service'}
                       value={form.titleEn}
@@ -586,14 +577,14 @@ const QuickAccessManagement = () => {
                     />
                   </FormGroup>
                 </div>
-                <div className="col-12 col-md-6">
-                  <FormGroup className="mb-0">
-                    <Label className="fw-semibold text-secondary small" for="quickTitleHi">
+                <div className="tw:w-12/12! tw:panel-md:w-6/12!">
+                  <FormGroup className="tw:mb-0!">
+                    <Label className="tw:font-semibold! text-secondary small" for="quickTitleHi">
                       {isHindi ? 'हिंदी शीर्षक (Display)' : 'Hindi Title (Display)'} <span className="text-danger">*</span>
                     </Label>
                     <Input
                       id="quickTitleHi"
-                      className="shadow-sm"
+                      className="tw:shadow-sm!"
                       type="text"
                       placeholder={isHindi ? 'जैसे: शिक्षा सूचना' : 'जैसे: बल्क एसएमएस सेवा'}
                       value={form.titleHi}
@@ -606,19 +597,19 @@ const QuickAccessManagement = () => {
             </div>
 
             {/* Link Section */}
-            <div className="card border-0 shadow-sm p-3 mb-3 bg-white rounded-3">
-              <h6 className="fw-bold text-dark mb-3 pb-2 border-bottom d-flex align-items-center gap-2">
+            <div className="card border-0 tw:shadow-sm! tw:p-4! tw:mb-4! bg-white tw:rounded-lg!">
+              <h6 className="tw:font-bold! text-dark tw:mb-4! tw:pb-2! border-bottom tw:flex! tw:items-center! tw:gap-2!">
                 <span>{isHindi ? 'लक्ष्य लिंक' : 'Target Link & URL'}</span>
               </h6>
-              <div className="row g-3 align-items-end">
-                <div className="col-12 col-md-8">
-                  <FormGroup className="mb-0">
-                    <Label className="fw-semibold text-secondary small" for="quickLink">
+              <div className="layout-grid tw:flex tw:flex-wrap grid-space-4 tw:items-end!">
+                <div className="tw:w-12/12! tw:panel-md:w-8/12!">
+                  <FormGroup className="tw:mb-0!">
+                    <Label className="tw:font-semibold! text-secondary small" for="quickLink">
                       {isHindi ? 'लक्ष्य URL' : 'Target URL'} <span className="text-danger">*</span>
                     </Label>
                     <Input
                       id="quickLink"
-                      className="shadow-sm"
+                      className="tw:shadow-sm!"
                       type="text"
                       placeholder="https://example.com/page or /services"
                       value={form.link}
@@ -627,15 +618,15 @@ const QuickAccessManagement = () => {
                     />
                   </FormGroup>
                 </div>
-                <div className="col-12 col-md-4">
-                  <FormGroup switch className="mb-0 pt-2">
+                <div className="tw:w-12/12! tw:panel-md:w-4/12!">
+                  <FormGroup switch className="tw:mb-0! tw:pt-2!">
                     <Input
                       type="switch"
                       id="quickIsExternal"
                       checked={form.isExternal}
                       onChange={e => setForm({ ...form, isExternal: e.target.checked })}
                     />
-                    <Label check for="quickIsExternal" className="fw-semibold small ms-2">
+                    <Label check for="quickIsExternal" className="tw:font-semibold! small tw:ms-2!">
                       <FaExternalLinkAlt style={{ fontSize: '11px', marginRight: '4px' }} />
                       {isHindi ? 'नई टैब में खोलें' : 'Open in New Tab'}
                     </Label>
@@ -645,25 +636,25 @@ const QuickAccessManagement = () => {
             </div>
 
             {/* Icon & Color Selection */}
-            <div className="card border-0 shadow-sm p-3 mb-3 bg-white rounded-3">
-              <h6 className="fw-bold text-dark mb-3 pb-2 border-bottom d-flex align-items-center gap-2">
+            <div className="card border-0 tw:shadow-sm! tw:p-4! tw:mb-4! bg-white tw:rounded-lg!">
+              <h6 className="tw:font-bold! text-dark tw:mb-4! tw:pb-2! border-bottom tw:flex! tw:items-center! tw:gap-2!">
                 <FaPalette className="text-primary" />
                 <span>{isHindi ? 'आइकन एवं रंग शैली' : 'Icon & Color Styling'}</span>
               </h6>
-              <div className="row g-3 align-items-center">
-                <div className="col-12 col-md-4">
-                  <Label className="fw-semibold text-secondary small d-block mb-2">
+              <div className="layout-grid tw:flex tw:flex-wrap grid-space-4 tw:items-center!">
+                <div className="tw:w-12/12! tw:panel-md:w-4/12!">
+                  <Label className="tw:font-semibold! text-secondary small tw:block! tw:mb-2!">
                     {isHindi ? 'चयनित आइकन' : 'Selected Icon'}
                   </Label>
                   <Button
                     type="button"
                     color="light"
-                    className="border w-100 d-flex align-items-center justify-content-center gap-2 py-2 fw-semibold shadow-xs"
+                    className="border tw:w-full! tw:flex! tw:items-center! tw:justify-center! tw:gap-2! tw:py-2! tw:font-semibold! tw:shadow-xs!"
                     onClick={() => setIconModal(true)}
                     style={{ background: "#f8fafc" }}
                   >
                     <span
-                      className="d-inline-flex align-items-center justify-content-center rounded-2 shadow-xs"
+                      className="tw:inline-flex! tw:items-center! tw:justify-center! tw:rounded-md! tw:shadow-xs!"
                       style={{
                         width: '28px',
                         height: '28px',
@@ -675,16 +666,16 @@ const QuickAccessManagement = () => {
                     >
                       <PreviewIcon />
                     </span>
-                    <span className="text-truncate">
+                    <span className="tw:truncate!">
                       {isHindi ? 'आइकन चुनें' : 'Choose Icon'} {form.icon ? `(${form.icon})` : ''}
                     </span>
                   </Button>
                 </div>
-                <div className="col-12 col-md-8">
-                  <Label className="fw-semibold text-secondary small d-block mb-2">
+                <div className="tw:w-12/12! tw:panel-md:w-8/12!">
+                  <Label className="tw:font-semibold! text-secondary small tw:block! tw:mb-2!">
                     {isHindi ? 'रंग पैलेट चुनें' : 'Choose Color Palette'}
                   </Label>
-                  <div className="d-flex align-items-center gap-2 flex-wrap">
+                  <div className="tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap!">
                     {COLOR_PRESETS.map(preset => {
                       const isActive = form.color.toLowerCase() === preset.color.toLowerCase();
                       return (
@@ -712,7 +703,7 @@ const QuickAccessManagement = () => {
                         </div>
                       );
                     })}
-                    <div className="d-flex align-items-center gap-2 ms-2">
+                    <div className="tw:flex! tw:items-center! tw:gap-2! tw:ms-2!">
                       <Input
                         id="quickColorInput"
                         type="color"
@@ -735,11 +726,11 @@ const QuickAccessManagement = () => {
             </div>
 
             {/* Display Order & Active Status */}
-            <div className="card border-0 shadow-sm p-3 mb-3 bg-white rounded-3">
-              <div className="row g-3 align-items-center">
-                <div className="col-12 col-md-6">
-                  <FormGroup className="mb-0">
-                    <Label className="fw-semibold text-secondary small" for="quickOrder">
+            <div className="card border-0 tw:shadow-sm! tw:p-4! tw:mb-4! bg-white tw:rounded-lg!">
+              <div className="layout-grid tw:flex tw:flex-wrap grid-space-4 tw:items-center!">
+                <div className="tw:w-12/12! tw:panel-md:w-6/12!">
+                  <FormGroup className="tw:mb-0!">
+                    <Label className="tw:font-semibold! text-secondary small" for="quickOrder">
                       {isHindi ? 'प्रदर्शन क्रम (Order Number)' : 'Display Order'}
                     </Label>
                     <Input
@@ -751,15 +742,15 @@ const QuickAccessManagement = () => {
                     />
                   </FormGroup>
                 </div>
-                <div className="col-12 col-md-6">
-                  <FormGroup switch className="mb-0 pt-3">
+                <div className="tw:w-12/12! tw:panel-md:w-6/12!">
+                  <FormGroup switch className="tw:mb-0! tw:pt-4!">
                     <Input
                       type="switch"
                       id="quickStatus"
                       checked={form.isActive}
                       onChange={e => setForm({ ...form, isActive: e.target.checked })}
                     />
-                    <Label check for="quickStatus" className="fw-semibold small ms-2">
+                    <Label check for="quickStatus" className="tw:font-semibold! small tw:ms-2!">
                       <FaToggleOn style={{ fontSize: '13px', marginRight: '4px' }} className="text-success" />
                       {isHindi ? 'होमपेज पर सक्रिय (Active)' : 'Active on Homepage'}
                     </Label>
@@ -769,17 +760,17 @@ const QuickAccessManagement = () => {
             </div>
 
             {/* Live Preview Card */}
-            <div className="card border-0 shadow-sm p-3 bg-white rounded-3">
-              <h6 className="fw-bold text-dark mb-2 small text-uppercase tracking-wider">
+            <div className="card border-0 tw:shadow-sm! tw:p-4! bg-white tw:rounded-lg!">
+              <h6 className="tw:font-bold! text-dark tw:mb-2! small tw:uppercase! tracking-wider">
                 {isHindi ? 'लाइव पूर्वावलोकन (Homepage Card Preview)' : 'Live Homepage Card Preview'}
               </h6>
-              <div className="p-3 rounded-3" style={{ background: '#f8fafc', border: '1px dashed #cbd5e1' }}>
+              <div className="tw:p-4! tw:rounded-lg!" style={{ background: '#f8fafc', border: '1px dashed #cbd5e1' }}>
                 <div
-                  className="rounded-3 p-3 shadow-sm d-flex align-items-center gap-3 bg-white border"
+                  className="tw:rounded-lg! tw:p-4! tw:shadow-sm! tw:flex! tw:items-center! tw:gap-4! bg-white border"
                   style={{ maxWidth: '340px' }}
                 >
                   <div
-                    className="rounded-3 d-flex align-items-center justify-content-center"
+                    className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center!"
                     style={{
                       width: '46px',
                       height: '46px',
@@ -792,10 +783,10 @@ const QuickAccessManagement = () => {
                     <PreviewIcon />
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <div className="fw-bold text-dark text-truncate" style={{ fontSize: '0.95rem' }}>
+                    <div className="tw:font-bold! text-dark tw:truncate!" style={{ fontSize: '0.95rem' }}>
                       {form.titleEn || 'Shortcut Title'}
                     </div>
-                    <div className="text-muted small text-truncate" style={{ fontSize: '0.82rem' }}>
+                    <div className="text-muted small tw:truncate!" style={{ fontSize: '0.82rem' }}>
                       {form.titleHi || 'शीर्षक पूर्वावलोकन'}
                     </div>
                   </div>
@@ -803,10 +794,10 @@ const QuickAccessManagement = () => {
               </div>
             </div>
 
-            <ModalFooter className="px-0 pb-0 pt-3 border-0 bg-transparent">
+            <ModalFooter className="tw:px-0! tw:pb-0! tw:pt-4! border-0 bg-transparent">
               <Button
                 color="light"
-                className="border px-4"
+                className="border tw:px-6!"
                 onClick={() => setModal(false)}
                 disabled={saving}
               >
@@ -816,7 +807,7 @@ const QuickAccessManagement = () => {
                 type="submit"
                 color="primary"
                 disabled={saving}
-                className="px-4 fw-bold shadow-sm d-flex align-items-center gap-2"
+                className="tw:px-6! tw:font-bold! tw:shadow-sm! tw:flex! tw:items-center! tw:gap-2!"
               >
                 {saving && <Spinner size="sm" />}
                 <span>

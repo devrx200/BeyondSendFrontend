@@ -1,15 +1,32 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Progress, Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, Progress, InputGroup, InputGroupText, Spinner
-} from "reactstrap";
+  Send as FaPaperPlane,
+  Plus as FaPlus,
+  Search as FaSearch,
+  Play as FaPlay,
+  Pause as FaPause,
+  CircleCheck as FaCheckCircle,
+  Clock as FaClock,
+  ChartColumn as FaChartBar,
+  Mail as FaEnvelope,
+  MessageSquare as FaCommentAlt,
+  MessagesSquare as FaComments,
+  PhoneCall as FaPhoneAlt,
+  Trash as FaTrash
+} from "lucide-react";
 import {
-  FaPaperPlane, FaPlus, FaSearch, FaPlay, FaPause,
-  FaCheckCircle, FaClock, FaChartBar, FaWhatsapp, FaEnvelope,
-  FaCommentAlt, FaComments, FaPhoneAlt, FaTrash
-} from "react-icons/fa";
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { PageLoader } from "@/components";
@@ -97,15 +114,15 @@ const CampaignsManagement = () => {
   const getChannelBadge = (ch) => {
     switch (ch) {
       case "WHATSAPP":
-        return <span className="badge text-white px-2 py-1" style={{ background: "#25D366" }}><FaWhatsapp className="me-1" /> WhatsApp</span>;
+        return <span className="badge text-white tw:px-2! tw:py-1!" style={{ background: "#25D366" }}><FaWhatsapp className="tw:me-1!" /> WhatsApp</span>;
       case "EMAIL":
-        return <span className="badge text-white px-2 py-1" style={{ background: "#4f6ef7" }}><FaEnvelope className="me-1" /> Email</span>;
+        return <span className="badge text-white tw:px-2! tw:py-1!" style={{ background: "#4f6ef7" }}><FaEnvelope className="tw:me-1!" /> Email</span>;
       case "SMS":
-        return <span className="badge text-white px-2 py-1" style={{ background: "#0ca678" }}><FaCommentAlt className="me-1" /> SMS</span>;
+        return <span className="badge text-white tw:px-2! tw:py-1!" style={{ background: "#0ca678" }}><FaCommentAlt className="tw:me-1!" /> SMS</span>;
       case "RCS":
-        return <span className="badge text-white px-2 py-1" style={{ background: "#7950f2" }}><FaComments className="me-1" /> RCS</span>;
+        return <span className="badge text-white tw:px-2! tw:py-1!" style={{ background: "#7950f2" }}><FaComments className="tw:me-1!" /> RCS</span>;
       case "VOICE":
-        return <span className="badge text-white px-2 py-1" style={{ background: "#e8590c" }}><FaPhoneAlt className="me-1" /> Voice</span>;
+        return <span className="badge text-white tw:px-2! tw:py-1!" style={{ background: "#e8590c" }}><FaPhoneAlt className="tw:me-1!" /> Voice</span>;
       default:
         return <Badge color="secondary">{ch}</Badge>;
     }
@@ -192,18 +209,18 @@ const CampaignsManagement = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* ── HEADER ── */}
-      <Card className="adm-card mb-3 border-0 shadow-sm" style={{ background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)" }}>
-        <CardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2.5 px-3 border-0 bg-transparent">
-          <div className="d-flex align-items-center gap-2.5">
+      <Card className="adm-card tw:mb-4! border-0 tw:shadow-sm!">
+        <CardHeader className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:py-2.5! tw:px-4! border-0 bg-transparent">
+          <div className="tw:flex! tw:items-center! tw:gap-2.5!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-primary bg-opacity-25 border border-primary border-opacity-50"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-primary bg-opacity-25 border border-primary border-opacity-50"
               style={{ width: "38px", height: "38px" }}
             >
               <FaPaperPlane size={18} className="text-primary" />
             </div>
             <div>
-              <h5 className="mb-0 text-white fw-bold" style={{ fontSize: "16px" }}>All Campaigns (Omnichannel Overview)</h5>
-              <p className="mb-0 text-white-50" style={{ fontSize: "12px" }}>
+              <h5 className="tw:mb-0! text-white tw:font-bold!" style={{ fontSize: "16px" }}>All Campaigns (Omnichannel Overview)</h5>
+              <p className="tw:mb-0! text-white-50" style={{ fontSize: "12px" }}>
                 Multi-channel blast overview (WhatsApp, SMS, Email, RCS, Voice) with aggregated delivery tracking
               </p>
             </div>
@@ -211,7 +228,7 @@ const CampaignsManagement = () => {
           <Button
             color="primary"
             size="sm"
-            className="fw-bold shadow-sm px-3 d-flex align-items-center gap-1.5"
+            className="tw:font-bold! tw:shadow-sm! tw:px-4! tw:flex! tw:items-center! tw:gap-1.5!"
             onClick={handleOpenModal}
           >
             <FaPlus size={11} /> Launch New Campaign
@@ -220,10 +237,10 @@ const CampaignsManagement = () => {
       </Card>
 
       {/* ── MAIN TABLE CARD ── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardBody className="p-0">
-          <div className="p-3 bg-light border-bottom">
-            <Row className="g-2 align-items-center">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+        <CardBody className="tw:p-0!">
+          <div className="tw:p-4! bg-light border-bottom">
+            <Row className="grid-space-2 tw:items-center!">
               <Col xs={12} md={4}>
                 <InputGroup size="sm">
                   <InputGroupText className="bg-white border-end-0 text-muted">
@@ -243,7 +260,7 @@ const CampaignsManagement = () => {
                   size="sm"
                   value={channelFilter}
                   onChange={(e) => setChannelFilter(e.target.value)}
-                  className="bg-white fw-semibold"
+                  className="bg-white tw:font-semibold!"
                 >
                   <option value="ALL">All Channels</option>
                   <option value="WHATSAPP">WhatsApp</option>
@@ -253,14 +270,14 @@ const CampaignsManagement = () => {
                   <option value="VOICE">Voice</option>
                 </Input>
               </Col>
-              <Col xs={12} md={5} className="d-flex justify-content-md-end gap-2 flex-wrap">
-                <Badge color="primary" className="py-1.5 px-2.5 rounded-pill shadow-xs">
+              <Col xs={12} md={5} className="tw:flex! tw:min-[768px]:justify-end! tw:gap-2! tw:flex-wrap!">
+                <Badge color="primary" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   Total: {campaigns.length}
                 </Badge>
-                <Badge color="success" className="py-1.5 px-2.5 rounded-pill shadow-xs">
+                <Badge color="success" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   Completed: {campaigns.filter((c) => c.status === "COMPLETED").length}
                 </Badge>
-                <Badge color="info" className="py-1.5 px-2.5 rounded-pill shadow-xs">
+                <Badge color="info" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   Scheduled / Running: {campaigns.filter((c) => ["SCHEDULED", "PROCESSING"].includes(c.status)).length}
                 </Badge>
               </Col>
@@ -271,7 +288,7 @@ const CampaignsManagement = () => {
             {loading ? (
               <PageLoader inline={true} />
             ) : (
-              <Table hover striped className="mb-0 align-middle">
+              <Table hover striped className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                   <tr>
                     <th style={{ width: "40px" }}>#</th>
@@ -281,13 +298,13 @@ const CampaignsManagement = () => {
                     <th>Delivery Rate</th>
                     <th>Status</th>
                     <th>Created / Scheduled</th>
-                    <th className="text-center" style={{ width: "130px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "130px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody style={{ fontSize: "13px" }}>
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan="8" className="text-center py-5 text-muted">
+                      <td colSpan="8" className="tw:text-center! tw:py-12! text-muted">
                         No campaigns found. Click <strong>Launch New Campaign</strong> to start a blast.
                       </td>
                     </tr>
@@ -301,13 +318,13 @@ const CampaignsManagement = () => {
                         <tr key={c._id || idx}>
                           <td className="text-muted small">{idx + 1}</td>
                           <td>
-                            <div className="fw-bold text-dark">{c.name}</div>
-                            <small className="text-muted font-monospace">{c.senderId}</small>
+                            <div className="tw:font-bold! text-dark">{c.name}</div>
+                            <small className="text-muted tw:font-mono!">{c.senderId}</small>
                           </td>
                           <td>{getChannelBadge(c.channel)}</td>
                           <td className="small text-muted">{c.audienceName || "All Subscribers"}</td>
                           <td style={{ minWidth: "140px" }}>
-                            <div className="d-flex justify-content-between small fw-bold mb-1">
+                            <div className="tw:flex! tw:justify-between! small tw:font-bold! tw:mb-1!">
                               <span>{delivered.toLocaleString()} / {total.toLocaleString()}</span>
                               <span className="text-success">{delivPct}%</span>
                             </div>
@@ -329,7 +346,7 @@ const CampaignsManagement = () => {
                                   : "secondary"
                               }
                               pill
-                              className="fw-semibold px-2 py-1"
+                              className="tw:font-semibold! tw:px-2! tw:py-1!"
                             >
                               {c.status}
                             </Badge>
@@ -337,8 +354,8 @@ const CampaignsManagement = () => {
                           <td className="small text-muted">
                             {c.scheduledFor ? new Date(c.scheduledFor).toLocaleString() : c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "Immediate"}
                           </td>
-                          <td className="text-center">
-                            <div className="d-inline-flex gap-1.5 align-items-center">
+                          <td className="tw:text-center!">
+                            <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                               {["PROCESSING", "PAUSED"].includes(c.status) && (
                                 <Button
                                   size="sm"
@@ -395,11 +412,11 @@ const CampaignsManagement = () => {
           Launch Multi-Channel Campaign
         </ModalHeader>
         <Form onSubmit={handleCreate}>
-          <ModalBody className="p-4 bg-light">
-            <Row className="g-3">
+          <ModalBody className="tw:p-6! bg-light">
+            <Row className="grid-space-4">
               <Col md={7}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Campaign Name *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Campaign Name *</Label>
                   <Input
                     placeholder="e.g. Festive Weekend Blast"
                     value={form.name}
@@ -409,8 +426,8 @@ const CampaignsManagement = () => {
                 </FormGroup>
               </Col>
               <Col md={5}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Dispatch Channel *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Dispatch Channel *</Label>
                   <Input
                     type="select"
                     value={form.channel}
@@ -425,8 +442,8 @@ const CampaignsManagement = () => {
                 </FormGroup>
               </Col>
               <Col md={6}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Sender Identifier / Header *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Sender Identifier / Header *</Label>
                   <Input
                     placeholder={form.channel === "SMS" ? "BYDSND" : "support@beyondsend.in"}
                     value={form.senderId}
@@ -436,8 +453,8 @@ const CampaignsManagement = () => {
                 </FormGroup>
               </Col>
               <Col md={6}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Target Audience List</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Target Audience List</Label>
                   <Input
                     type="select"
                     value={form.listId}
@@ -464,8 +481,8 @@ const CampaignsManagement = () => {
                 </FormGroup>
               </Col>
               <Col md={6}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Schedule Type</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Schedule Type</Label>
                   <Input
                     type="select"
                     value={form.scheduleType}
@@ -478,8 +495,8 @@ const CampaignsManagement = () => {
               </Col>
               {form.scheduleType === "SCHEDULED" && (
                 <Col md={6}>
-                  <FormGroup className="mb-0">
-                    <Label className="fw-bold small text-dark">Schedule Time</Label>
+                  <FormGroup className="tw:mb-0!">
+                    <Label className="tw:font-bold! small text-dark">Schedule Time</Label>
                     <Input
                       type="datetime-local"
                       value={form.scheduledFor}
@@ -499,7 +516,7 @@ const CampaignsManagement = () => {
               type="submit"
               disabled={btnLoading}
             >
-              {btnLoading ? <Spinner size="sm" /> : "🚀 Queue & Dispatch Campaign"}
+              {btnLoading ? <Spinner size="sm" /> : "Queue & Dispatch Campaign"}
             </Button>
           </ModalFooter>
         </Form>

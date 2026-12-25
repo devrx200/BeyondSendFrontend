@@ -1,49 +1,61 @@
 import { useState, useEffect } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, InputGroup, InputGroupText, Spinner
-} from "reactstrap";
-import {
-  FaEnvelope, FaPlus, FaSearch, FaEdit, FaTrash,
-  FaCopy, FaEye, FaPaperPlane, FaCode, FaServer
-} from "react-icons/fa";
+  Mail as FaEnvelope,
+  Plus as FaPlus,
+  Search as FaSearch,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Copy as FaCopy,
+  Eye as FaEye,
+  Send as FaPaperPlane,
+  Code as FaCode,
+  Server as FaServer
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { PageLoader } from "@/components";
-// Pure Bootstrap 5 Status & Provider badge helpers
+// Status & Provider badge helpers
 const renderStatusBadge = (status) => {
   const s = String(status || "APPROVED").toUpperCase();
   if (s === "APPROVED" || s === "ACTIVE") {
     return (
-      <span className="badge rounded-pill bg-success text-white fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-success text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         APPROVED
       </span>
     );
   }
   if (s === "REJECTED" || s === "FAILED") {
     return (
-      <span className="badge rounded-pill bg-danger text-white fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-danger text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         REJECTED
       </span>
     );
   }
   if (s === "PENDING" || s === "PENDING_APPROVAL" || s === "SUBMITTED" || s === "UNDER_REVIEW") {
     return (
-      <span className="badge rounded-pill bg-warning text-dark fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-warning text-dark tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         {s === "PENDING_APPROVAL" ? "PENDING" : s}
       </span>
     );
   }
   if (s === "DRAFT") {
     return (
-      <span className="badge rounded-pill bg-secondary text-white fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-secondary text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         DRAFT
       </span>
     );
   }
   return (
-    <span className="badge rounded-pill bg-secondary text-white fw-semibold px-2.5 py-1 text-uppercase">
+    <span className="badge tw:rounded-full! bg-secondary text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
       {s}
     </span>
   );
@@ -59,12 +71,12 @@ const renderProviderBadge = (providerCode, status) => {
 
   return (
     <span
-      className={`badge rounded-pill font-monospace px-2 py-1 text-uppercase d-inline-flex align-items-center gap-1 ${bgClass}`}
+      className={`badge tw:rounded-full! tw:font-mono! tw:px-2! tw:py-1! tw:uppercase! tw:inline-flex! tw:items-center! tw:gap-1! ${bgClass}`}
       style={{ fontSize: "10px" }}
     >
       <FaServer size={8} />
       <span>{providerCode}</span>
-      {status ? <span className="fw-bold">({status})</span> : null}
+      {status ? <span className="tw:font-bold!">({status})</span> : null}
     </span>
   );
 };
@@ -232,25 +244,25 @@ const EmailTemplates = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* ── HEADER ── */}
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div className="d-flex align-items-center gap-3">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20"
               style={{ width: "44px", height: "44px" }}
             >
               <FaEnvelope size={20} className="text-white" />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white">Email Templates (HTML & Multi-Gateway Relays)</h4>
-              <p className="adm-page-subtitle mb-0 text-white-50">
+              <h4 className="adm-page-title tw:mb-0! text-white">Email Templates (HTML & Multi-Gateway Relays)</h4>
+              <p className="adm-page-subtitle tw:mb-0! text-white-50">
                 Responsive HTML email templates with dynamic merge variables and multi-provider relay routing (SendGrid, SES, SMTP, Mailgun)
               </p>
             </div>
           </div>
           <Button
             color="primary"
-            className="fw-bold shadow-sm px-3.5 d-flex align-items-center gap-1.5"
+            className="tw:font-bold! tw:shadow-sm! tw:px-3.5! tw:flex! tw:items-center! tw:gap-1.5!"
             onClick={() => handleOpenModal()}
           >
             <FaPlus size={12} /> Create Email Template
@@ -259,11 +271,11 @@ const EmailTemplates = () => {
       </Card>
 
       {/* ── MAIN TABLE CARD ── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardBody className="p-0">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+        <CardBody className="tw:p-0!">
           {/* SEARCH & FILTERS */}
-          <div className="p-3 bg-light border-bottom">
-            <Row className="g-2 align-items-center">
+          <div className="tw:p-4! bg-light border-bottom">
+            <Row className="grid-space-2 tw:items-center!">
               <Col lg={4} md={6}>
                 <InputGroup size="sm">
                   <InputGroupText className="bg-white border-end-0">
@@ -306,8 +318,8 @@ const EmailTemplates = () => {
                   ))}
                 </Input>
               </Col>
-              <Col lg={2} md={6} className="text-end">
-                <span className="badge bg-white border text-dark fw-bold px-2 py-1.5">
+              <Col lg={2} md={6} className="tw:text-end!">
+                <span className="badge bg-white border text-dark tw:font-bold! tw:px-2! tw:py-1.5!">
                   Total: {templates.length}
                 </span>
               </Col>
@@ -317,11 +329,11 @@ const EmailTemplates = () => {
           {/* TABLE */}
           <div className="table-responsive">
             {loading ? (
-              <div className="p-5 text-center">
+              <div className="tw:p-12! tw:text-center!">
                 <PageLoader />
               </div>
             ) : (
-              <Table hover striped className="mb-0 align-middle">
+              <Table hover striped className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                   <tr>
                     <th style={{ width: "40px" }}>#</th>
@@ -331,13 +343,13 @@ const EmailTemplates = () => {
                     <th>Sender From</th>
                     <th>Status</th>
                     <th>Last Modified</th>
-                    <th className="text-center" style={{ width: "160px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "160px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody style={{ fontSize: "13px" }}>
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan="8" className="text-center py-5 text-muted">
+                      <td colSpan="8" className="tw:text-center! tw:py-12! text-muted">
                         No email templates found matching your criteria.
                       </td>
                     </tr>
@@ -346,14 +358,14 @@ const EmailTemplates = () => {
                       <tr key={t._id || idx}>
                         <td className="text-muted small">{idx + 1}</td>
                         <td>
-                          <div className="fw-bold text-dark">{t.name}</div>
-                          <small className="text-muted text-truncate d-block" style={{ maxWidth: "300px" }}>
+                          <div className="tw:font-bold! text-dark">{t.name}</div>
+                          <small className="text-muted tw:truncate! tw:block!" style={{ maxWidth: "300px" }}>
                             {t.subject}
                           </small>
                         </td>
                         <td>
                           <span
-                            className="px-2.5 py-1 rounded-pill fw-semibold"
+                            className="tw:px-2.5! tw:py-1! tw:rounded-full! tw:font-semibold!"
                             style={{
                               fontSize: "11px",
                               background:
@@ -375,7 +387,7 @@ const EmailTemplates = () => {
                         </td>
                         <td>
                           {t.providerTemplates && t.providerTemplates.length > 0 ? (
-                            <div className="d-flex flex-wrap gap-1">
+                            <div className="tw:flex! tw:flex-wrap! tw:gap-1!">
                               {t.providerTemplates.map((p, pIdx) => (
                                 <span key={pIdx}>
                                   {renderProviderBadge(p.providerCode, p.status)}
@@ -386,7 +398,7 @@ const EmailTemplates = () => {
                             renderProviderBadge(t.provider || "SENDGRID", t.status)
                           )}
                         </td>
-                        <td className="small text-muted font-monospace">
+                        <td className="small text-muted tw:font-mono!">
                           {t.fromEmail || "notifications@beyondsend.in"}
                         </td>
                         <td>
@@ -395,8 +407,8 @@ const EmailTemplates = () => {
                         <td className="text-muted small">
                           {t.updatedAt ? new Date(t.updatedAt).toLocaleDateString() : "—"}
                         </td>
-                        <td className="text-center">
-                          <div className="d-inline-flex gap-1.5 align-items-center">
+                        <td className="tw:text-center!">
+                          <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                             <Button
                               size="sm"
                               color="light"
@@ -445,11 +457,11 @@ const EmailTemplates = () => {
           {editingId ? "Edit Email Template" : "New Email Template"}
         </ModalHeader>
         <Form onSubmit={handleSave}>
-          <ModalBody className="p-4 bg-light">
-            <Row className="g-3">
+          <ModalBody className="tw:p-6! bg-light">
+            <Row className="grid-space-4">
               <Col md={7}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Template Name *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Template Name *</Label>
                   <Input
                     placeholder="e.g. Monthly Invoicing Receipt"
                     value={form.name}
@@ -459,8 +471,8 @@ const EmailTemplates = () => {
                 </FormGroup>
               </Col>
               <Col md={5}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Email Relay Gateway</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Email Relay Gateway</Label>
                   <Input
                     type="select"
                     value={form.provider}
@@ -477,8 +489,8 @@ const EmailTemplates = () => {
               </Col>
 
               <Col md={12}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Email Subject Line *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Email Subject Line *</Label>
                   <Input
                     placeholder="e.g. Your Monthly BeyondSend Bill is Ready (#{{invoiceId}})"
                     value={form.subject}
@@ -489,8 +501,8 @@ const EmailTemplates = () => {
               </Col>
 
               <Col md={6}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">From Email Address</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">From Email Address</Label>
                   <Input
                     type="select"
                     value={form.fromEmail}
@@ -505,8 +517,8 @@ const EmailTemplates = () => {
                 </FormGroup>
               </Col>
               <Col md={6}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Category</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Category</Label>
                   <Input
                     type="select"
                     value={form.category}
@@ -521,15 +533,15 @@ const EmailTemplates = () => {
               </Col>
 
               <Col md={12}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">HTML Content Body *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">HTML Content Body *</Label>
                   <Input
                     type="textarea"
                     rows={8}
                     placeholder="<html>... Use {{name}}, {{amount}} for dynamic variables"
                     value={form.htmlContent}
                     onChange={(e) => setForm({ ...form, htmlContent: e.target.value })}
-                    className="font-monospace small"
+                    className="tw:font-mono! small"
                     required
                   />
                 </FormGroup>
@@ -552,14 +564,14 @@ const EmailTemplates = () => {
         <ModalHeader toggle={() => setPreviewModal(false)} className="bg-light">
           Preview: {selectedTemplate?.name}
         </ModalHeader>
-        <ModalBody className="p-4">
-          <div className="p-3 bg-light rounded-3 border mb-3">
+        <ModalBody className="tw:p-6!">
+          <div className="tw:p-4! bg-light tw:rounded-lg! border tw:mb-4!">
             <div className="small"><strong>Subject:</strong> {selectedTemplate?.subject}</div>
             <div className="small"><strong>From:</strong> {selectedTemplate?.fromEmail}</div>
             <div className="small"><strong>Gateway Provider:</strong> <Badge color="info">{selectedTemplate?.provider || "SENDGRID"}</Badge></div>
           </div>
           <div
-            className="p-4 bg-white border rounded-3 shadow-xs"
+            className="tw:p-6! bg-white border tw:rounded-lg! tw:shadow-xs!"
             dangerouslySetInnerHTML={{ __html: selectedTemplate?.htmlContent || "" }}
             style={{ minHeight: "220px" }}
           />

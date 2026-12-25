@@ -1,12 +1,21 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Container, Row, Col, Button, Card, CardBody, Modal, ModalHeader, ModalBody } from "reactstrap";
+import { Container, Row, Col } from "@/components/ui/grid";
+import { Button } from "@/components/ui/button";
+import { Card, CardBody } from "@/components/ui/card";
+import { Modal, ModalHeader, ModalBody } from "@/components/ui/dialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 import apiClient, { BASE_HOST } from "@apiService";
 import {
-  FaArrowRight, FaPaperPlane, FaBullhorn, FaChartLine, FaHeadset,
-  FaLandmark, FaUserTie, FaChevronRight
-} from "react-icons/fa";
+  ArrowRight as FaArrowRight,
+  Send as FaPaperPlane,
+  Megaphone as FaBullhorn,
+  ChartLine as FaChartLine,
+  Headset as FaHeadset,
+  Landmark as FaLandmark,
+  UserRound as FaUserTie,
+  ChevronRight as FaChevronRight
+} from "lucide-react";
 
 const AboutSection = () => {
   const [profiles, setProfiles] = useState([]);
@@ -66,20 +75,20 @@ const AboutSection = () => {
     : cleanDescription.split("\n").map(line => line.trim()).filter(Boolean);
 
   return (
-    <Container fluid className="px-0 py-2 py-md-3">
+    <Container fluid className="tw:px-0! tw:py-2! tw:min-[768px]:py-4!">
       <section>
         <Container>
           <Card className="about-main-card border-0">
-            <CardBody className="p-3 p-md-4">
-              <Row className="gy-3 align-items-start">
+            <CardBody className="tw:p-4! tw:min-[768px]:p-6!">
+              <Row className="grid-y-4 tw:items-start!">
 
                 {/* ================= LEFT CONTENT ================= */}
                 <Col lg="7" xl="7" md="12">
-                  <div className="pe-lg-2">
+                  <div className="tw:min-[992px]:pe-2!">
                     {/* Top Platform Badge */}
-                    <div className="d-flex align-items-center gap-2 mb-2">
+                    <div className="tw:flex! tw:items-center! tw:gap-2! tw:mb-2!">
                       <span
-                        className="d-inline-flex align-items-center gap-1.5 rounded-pill fw-bold"
+                        className="tw:inline-flex! tw:items-center! tw:gap-1.5! tw:rounded-full! tw:font-bold!"
                         style={{
                           background: "var(--pub-primary-50)",
                           color: "var(--pub-primary)",
@@ -89,22 +98,22 @@ const AboutSection = () => {
                           padding: "5px 14px"
                         }}
                       >
-                        <FaPaperPlane className="me-1 text-primary" size={12} />
+                        <FaPaperPlane className="tw:me-1! text-primary" size={12} />
                         {isHindi ? "बियॉन्डसेंड ओमनीचैनल प्लेटफॉर्म" : "BeyondSend Omnichannel Platform"}
                       </span>
                     </div>
 
                     {/* Section Title */}
-                    <h2 className="about-heading-accent mb-3 fs-4">
+                    <h2 className="about-heading-accent tw:mb-4! fs-4">
                       {sectionTitle}
                     </h2>
 
                     {/* Paragraph Text */}
-                    <div className="about-text-content my-2">
+                    <div className="about-text-content tw:my-2!">
                       {descriptionParagraphs.map((text, i) => (
                         <p
                           key={i}
-                          className="mb-2"
+                          className="tw:mb-2!"
                           style={{
                             textAlign: "justify",
                             fontSize: "14.5px",
@@ -118,14 +127,14 @@ const AboutSection = () => {
                     </div>
 
                     {/* Quick Stats Highlights */}
-                    <div className="row g-2 my-2">
-                      <div className="col-6 col-sm-3">
+                    <div className="layout-grid tw:flex tw:flex-wrap grid-space-2 tw:my-2!">
+                      <div className="tw:w-6/12! tw:panel-sm:w-3/12!">
                         <div className="stat-chip">
                           <div style={{ color: "var(--pub-primary)" }}>
                             <FaPaperPlane size={16} />
                           </div>
                           <div>
-                            <div className="fw-bold text-dark lh-1" style={{ fontSize: 14 }}>Multi</div>
+                            <div className="tw:font-bold! text-dark tw:leading-none!" style={{ fontSize: 14 }}>Multi</div>
                             <small className="text-muted" style={{ fontSize: 11 }}>
                               {isHindi ? "चैनल" : "Channel"}
                             </small>
@@ -133,13 +142,13 @@ const AboutSection = () => {
                         </div>
                       </div>
 
-                      <div className="col-6 col-sm-3">
+                      <div className="tw:w-6/12! tw:panel-sm:w-3/12!">
                         <div className="stat-chip">
                           <div style={{ color: "var(--pub-warning)" }}>
                             <FaBullhorn size={16} />
                           </div>
                           <div>
-                            <div className="fw-bold text-dark lh-1" style={{ fontSize: 14 }}>Smart</div>
+                            <div className="tw:font-bold! text-dark tw:leading-none!" style={{ fontSize: 14 }}>Smart</div>
                             <small className="text-muted" style={{ fontSize: 11 }}>
                               {isHindi ? "कैंपेन" : "Campaigns"}
                             </small>
@@ -147,11 +156,11 @@ const AboutSection = () => {
                         </div>
                       </div>
 
-                      <div className="col-6 col-sm-3">
+                      <div className="tw:w-6/12! tw:panel-sm:w-3/12!">
                         <div style={{ color: "var(--pub-accent)" }} className="stat-chip">
                           <FaChartLine size={16} />
                           <div>
-                            <div className="fw-bold text-dark lh-1" style={{ fontSize: 14 }}>Live</div>
+                            <div className="tw:font-bold! text-dark tw:leading-none!" style={{ fontSize: 14 }}>Live</div>
                             <small className="text-muted" style={{ fontSize: 11 }}>
                               {isHindi ? "एनालिटिक्स" : "Analytics"}
                             </small>
@@ -159,11 +168,11 @@ const AboutSection = () => {
                         </div>
                       </div>
 
-                      <div className="col-6 col-sm-3">
+                      <div className="tw:w-6/12! tw:panel-sm:w-3/12!">
                         <div style={{ color: "var(--pub-success)" }} className="stat-chip">
                           <FaHeadset size={16} />
                           <div>
-                            <div className="fw-bold text-dark lh-1" style={{ fontSize: 14 }}>24×7</div>
+                            <div className="tw:font-bold! text-dark tw:leading-none!" style={{ fontSize: 14 }}>24×7</div>
                             <small className="text-muted" style={{ fontSize: 11 }}>
                               {isHindi ? "सहायता" : "Support"}
                             </small>
@@ -173,11 +182,11 @@ const AboutSection = () => {
                     </div>
 
                     {/* Read More Button */}
-                    <div className="mt-3">
+                    <div className="tw:mt-4!">
                       <Button
                         tag={Link}
                         to="/about-us"
-                        className="rounded-pill px-4 py-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-2 border-0"
+                        className="tw:rounded-full! tw:px-6! tw:py-2! tw:font-semibold! tw:shadow-sm! tw:inline-flex! tw:items-center! tw:gap-2! border-0"
                         style={{
                           background: "linear-gradient(135deg, var(--pub-primary) 0%, var(--pub-primary-hover) 100%)",
                           color: "#ffffff",
@@ -196,15 +205,15 @@ const AboutSection = () => {
                 {/* ================= RIGHT LEADERSHIP PANEL ================= */}
                 <Col lg="5" xl="5" md="12">
                   <div className="leadership-box">
-                    <div className="leadership-header d-flex align-items-center justify-content-between">
-                      <div className="d-flex align-items-center gap-2">
+                    <div className="leadership-header tw:flex! tw:items-center! tw:justify-between!">
+                      <div className="tw:flex! tw:items-center! tw:gap-2!">
                         <div
-                          className="rounded-circle d-flex align-items-center justify-content-center text-white"
+                          className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! text-white"
                           style={{ width: 28, height: 28, background: "linear-gradient(135deg, #191919, #3a3a3a)", color: "#f5bd1f" }}
                         >
                           <FaUserTie size={12} />
                         </div>
-                        <h4 className="fw-bold mb-0 text-dark" style={{ fontSize: "0.98rem" }}>
+                        <h4 className="tw:font-bold! tw:mb-0! text-dark" style={{ fontSize: "0.98rem" }}>
                           {isHindi ? "नेतृत्व" : "Leadership"}
                         </h4>
                       </div>
@@ -214,7 +223,7 @@ const AboutSection = () => {
                     </div>
 
                     {/* Dignitary Profile Cards (Interactive) */}
-                    <div className="d-flex flex-column gap-2">
+                    <div className="tw:flex! tw:flex-col! tw:gap-2!">
                       {profiles.map((profile) => {
                         const name = isHindi ? profile.imgNameHin || profile.imgNameEng : profile.imgNameEng || profile.imgNameHin;
                         const designation = isHindi ? profile.designationHin || profile.designationEng : profile.designationEng || profile.designationHin;
@@ -232,8 +241,8 @@ const AboutSection = () => {
                             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setSelectedLeader(profile); }}
                             title={isHindi ? `${name} का विवरण देखें` : `View details for ${name}`}
                           >
-                            <div className="d-flex align-items-center justify-content-between gap-3">
-                              <div className="d-flex align-items-center gap-3 min-w-0">
+                            <div className="tw:flex! tw:items-center! tw:justify-between! tw:gap-4!">
+                              <div className="tw:flex! tw:items-center! tw:gap-4! tw:min-w-0!">
                                 {/* Profile Image */}
                                 <div className="leader-avatar-wrapper">
                                   <img
@@ -249,9 +258,9 @@ const AboutSection = () => {
                                 </div>
 
                                 {/* Details: Full Name and Clean Designation */}
-                                <div className="flex-grow-1 min-w-0">
+                                <div className="tw:grow! tw:min-w-0!">
                                   <h5
-                                    className="fw-bold mb-1 text-dark"
+                                    className="tw:font-bold! tw:mb-1! text-dark"
                                     style={{
                                       fontSize: "clamp(0.98rem, 1.7vw, 1.1rem)",
                                       letterSpacing: "-0.2px",
@@ -263,7 +272,7 @@ const AboutSection = () => {
                                   </h5>
 
                                   <div
-                                    className="text-muted fw-semibold"
+                                    className="text-muted tw:font-semibold!"
                                     style={{
                                       fontSize: "clamp(0.82rem, 1.3vw, 0.88rem)",
                                       lineHeight: 1.35,
@@ -277,7 +286,7 @@ const AboutSection = () => {
                               </div>
 
                               {/* Subtle Right Arrow Indicator */}
-                              <div className="text-primary opacity-50 pe-1">
+                              <div className="text-primary tw:opacity-50! tw:pe-1!">
                                 <FaChevronRight size={12} />
                               </div>
                             </div>
@@ -286,7 +295,7 @@ const AboutSection = () => {
                       })}
 
                       {loading && profiles.length === 0 && (
-                        <div className="text-center py-3 text-muted">
+                        <div className="tw:text-center! tw:py-4! text-muted">
                           <small>{isHindi ? "लोड हो रहा है..." : "Loading..."}</small>
                         </div>
                       )}
@@ -312,29 +321,29 @@ const AboutSection = () => {
           <>
             <ModalHeader
               toggle={() => setSelectedLeader(null)}
-              className="text-white border-0 px-4 py-3"
+              className="text-white border-0 tw:px-6! tw:py-4!"
               style={{
                 background: "linear-gradient(135deg, #171717 0%, #303030 60%, #906600 100%)",
                 borderBottom: "3px solid #f59e0b"
               }}
             >
-              <div className="d-flex align-items-center gap-2">
+              <div className="tw:flex! tw:items-center! tw:gap-2!">
                 <img
                   src="/beyondsend-logo.svg"
                   alt="BeyondSend"
                   style={{ width: 28, height: 28, objectFit: "contain" }}
                   onError={(e) => { e.currentTarget.src = "/beyondsend-logo.svg"; }}
                 />
-                <span className="fw-bold fs-6">
+                <span className="tw:font-bold! fs-6">
                   {isHindi ? "नेतृत्व परिचय" : "Leadership Profile"}
                 </span>
               </div>
             </ModalHeader>
 
-            <ModalBody className="p-4">
-              <Row className="g-4 align-items-center">
-                <Col md="4" className="text-center">
-                  <div className="leader-modal-avatar-wrapper mx-auto">
+            <ModalBody className="tw:p-6!">
+              <Row className="grid-space-6 tw:items-center!">
+                <Col md="4" className="tw:text-center!">
+                  <div className="leader-modal-avatar-wrapper tw:mx-auto!">
                     <img
                       src={
                         selectedLeader.profileUrl
@@ -344,48 +353,48 @@ const AboutSection = () => {
                           : `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedLeader.imgNameEng || selectedLeader.imgNameHin || "Leader")}&background=906600&color=fff&bold=true`
                       }
                       alt={isHindi ? selectedLeader.imgNameHin || selectedLeader.imgNameEng : selectedLeader.imgNameEng}
-                      className="leader-modal-avatar-img shadow-sm"
+                      className="leader-modal-avatar-img tw:shadow-sm!"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedLeader.imgNameEng || selectedLeader.imgNameHin || "Leader")}&background=906600&color=fff&bold=true`;
                       }}
                     />
                   </div>
-                  <div className="mt-2.5 pt-1">
-                    <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-1 fw-bold">
+                  <div className="tw:mt-2.5! tw:pt-1!">
+                    <span className="badge tw:rounded-full! bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 tw:px-4! tw:py-1! tw:font-bold!">
                       {isHindi ? "बियॉन्डसेंड" : "BeyondSend"}
                     </span>
                   </div>
                 </Col>
 
                 <Col md="8">
-                  <div className="pe-md-2">
-                    <h4 className="fw-bold text-dark mb-1" style={{ color: "#292929" }}>
+                  <div className="tw:min-[768px]:pe-2!">
+                    <h4 className="tw:font-bold! text-dark tw:mb-1!" style={{ color: "#292929" }}>
                       {isHindi
                         ? selectedLeader.imgNameHin || selectedLeader.imgNameEng
                         : selectedLeader.imgNameEng || selectedLeader.imgNameHin}
                     </h4>
 
                     {(selectedLeader.imgNameHin && selectedLeader.imgNameEng && (
-                      <div className="text-muted fw-semibold mb-2" style={{ fontSize: "14px" }}>
+                      <div className="text-muted tw:font-semibold! tw:mb-2!" style={{ fontSize: "14px" }}>
                         {isHindi ? selectedLeader.imgNameEng : selectedLeader.imgNameHin}
                       </div>
                     ))}
 
-                    <div className="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-3 mb-3" style={{ background: "#fff8e4", border: "1px solid #f0dc9a" }}>
+                    <div className="tw:inline-flex! tw:items-center! tw:gap-2! tw:px-4! tw:py-1.5! tw:rounded-lg! tw:mb-4!" style={{ background: "#fff8e4", border: "1px solid #f0dc9a" }}>
                       <FaUserTie className="text-primary" />
-                      <span className="fw-bold text-primary" style={{ fontSize: "13.5px" }}>
+                      <span className="tw:font-bold! text-primary" style={{ fontSize: "13.5px" }}>
                         {isHindi
                           ? selectedLeader.designationHin || selectedLeader.designationEng
                           : selectedLeader.designationEng || selectedLeader.designationHin}
                       </span>
                     </div>
 
-                    <div className="leader-modal-details p-3 rounded-3" style={{ background: "#fffdf7", border: "1px solid #eee9dd" }}>
-                      <div className="d-flex align-items-center gap-2 mb-2 text-secondary fw-bold" style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                    <div className="leader-modal-details tw:p-4! tw:rounded-lg!" style={{ background: "#fffdf7", border: "1px solid #eee9dd" }}>
+                      <div className="tw:flex! tw:items-center! tw:gap-2! tw:mb-2! text-secondary tw:font-bold!" style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                         <FaLandmark /> {isHindi ? "भूमिका एवं दायित्व" : "Role & Responsibilities"}
                       </div>
-                      <p className="mb-0 text-slate-700" style={{ fontSize: "14px", lineHeight: "1.6" }}>
+                      <p className="tw:mb-0! text-slate-700" style={{ fontSize: "14px", lineHeight: "1.6" }}>
                         {isHindi
                           ? `बियॉन्डसेंड में ${selectedLeader.designationHin || selectedLeader.designationEng} के रूप में ग्राहक संचार, अभियान प्रबंधन एवं प्लेटफॉर्म विकास की दिशा में योगदान।`
                           : `Contributing to customer communication, campaign management and platform growth at BeyondSend as ${selectedLeader.designationEng || selectedLeader.designationHin}.`}

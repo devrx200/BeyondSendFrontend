@@ -1,13 +1,19 @@
 import { useState } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { InputGroup, InputGroupText, Input } from "@/components/ui/input";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Badge, Row, Col,
-  InputGroup, InputGroupText, Input
-} from "reactstrap";
-import {
-  FaHistory, FaSearch, FaRedoAlt, FaEye, FaCheckCircle,
-  FaExclamationTriangle
-} from "react-icons/fa";
+  History as FaHistory,
+  Search as FaSearch,
+  Redo as FaRedoAlt,
+  Eye as FaEye,
+  CircleCheck as FaCheckCircle,
+  TriangleAlert as FaExclamationTriangle
+} from "lucide-react";
 import Swal from "sweetalert2";
 
 const initialLogs = [
@@ -94,33 +100,32 @@ const WebhookLogs = () => {
   return (
     <div className="telecom-module-wrapper">
       {/* ── HEADER ── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
         <CardHeader
-          className="border-0 py-3.5 px-4 text-white d-flex flex-wrap justify-content-between align-items-center gap-3"
-          style={{ background: "linear-gradient(135deg, #1e293b 0%, #334155 100%)" }}
+          className="border-0 tw:py-3.5! tw:px-6! text-white tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4!"
         >
-          <div className="d-flex align-items-center gap-3">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20"
               style={{ width: "44px", height: "44px" }}
             >
               <FaHistory size={20} className="text-white" />
             </div>
             <div>
-              <h5 className="fw-bold mb-0 text-white">Webhook Delivery Logs</h5>
+              <h5 className="tw:font-bold! tw:mb-0! text-white">Webhook Delivery Logs</h5>
               <small className="text-white-50" style={{ fontSize: "12px" }}>
                 Outbound HTTP webhook dispatch attempts, response latency, and automatic retry execution
               </small>
             </div>
           </div>
-          <Badge color="light" className="text-dark py-1.5 px-3 rounded-pill fw-semibold">
+          <Badge color="light" className="text-dark tw:py-1.5! tw:px-4! tw:rounded-full! tw:font-semibold!">
             Auto-Retry: Exponential Backoff
           </Badge>
         </CardHeader>
 
-        <CardBody className="p-0">
-          <div className="p-3 bg-light border-bottom">
-            <Row className="g-2 align-items-center">
+        <CardBody className="tw:p-0!">
+          <div className="tw:p-4! bg-light border-bottom">
+            <Row className="grid-space-2 tw:items-center!">
               <Col xs={12} md={5}>
                 <InputGroup size="sm">
                   <InputGroupText className="bg-white border-end-0 text-muted">
@@ -134,11 +139,11 @@ const WebhookLogs = () => {
                   />
                 </InputGroup>
               </Col>
-              <Col xs={12} md={7} className="d-flex justify-content-md-end gap-2 flex-wrap">
-                <Badge color="primary" className="py-1.5 px-2.5 rounded-pill shadow-xs">
+              <Col xs={12} md={7} className="tw:flex! tw:min-[768px]:justify-end! tw:gap-2! tw:flex-wrap!">
+                <Badge color="primary" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   Logged: {logs.length}
                 </Badge>
-                <Badge color="success" className="py-1.5 px-2.5 rounded-pill shadow-xs">
+                <Badge color="success" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   Success Rate: 99.1%
                 </Badge>
               </Col>
@@ -146,7 +151,7 @@ const WebhookLogs = () => {
           </div>
 
           <div className="table-responsive">
-            <Table hover striped className="mb-0 align-middle">
+            <Table hover striped className="tw:mb-0! tw:align-middle!">
               <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                 <tr>
                   <th style={{ width: "95px" }}>ID</th>
@@ -156,39 +161,39 @@ const WebhookLogs = () => {
                   <th>Response Time</th>
                   <th>Attempts</th>
                   <th>Timestamp</th>
-                  <th className="text-center" style={{ width: "120px" }}>Actions</th>
+                  <th className="tw:text-center!" style={{ width: "120px" }}>Actions</th>
                 </tr>
               </thead>
               <tbody style={{ fontSize: "13px" }}>
                 {filtered.map((l) => (
                   <tr key={l.id}>
-                    <td className="fw-bold text-primary font-monospace">{l.id}</td>
+                    <td className="tw:font-bold! text-primary tw:font-mono!">{l.id}</td>
                     <td>
-                      <code className="text-dark bg-light px-2 py-0.5 rounded border font-monospace">
+                      <code className="text-dark bg-light tw:px-2! tw:py-0.5! tw:rounded-md! border tw:font-mono!">
                         {l.event}
                       </code>
                     </td>
                     <td>
-                      <small className="font-monospace text-muted text-truncate d-block" style={{ maxWidth: "280px" }}>
+                      <small className="tw:font-mono! text-muted tw:truncate! tw:block!" style={{ maxWidth: "280px" }}>
                         {l.endpoint}
                       </small>
                     </td>
                     <td>
                       <span
-                        className={`badge ${l.httpStatus === 200 ? "bg-success" : "bg-danger"} font-monospace`}
+                        className={`badge ${l.httpStatus === 200 ? "bg-success" : "bg-danger"} tw:font-mono!`}
                       >
                         {l.httpStatus} {l.httpStatus === 200 ? "OK" : "ERROR"}
                       </span>
                     </td>
-                    <td className="small text-muted font-monospace">{l.durationMs}ms</td>
+                    <td className="small text-muted tw:font-mono!">{l.durationMs}ms</td>
                     <td>
                       <Badge color={l.attempts > 1 ? "warning" : "light"} className="text-dark">
                         {l.attempts}x
                       </Badge>
                     </td>
                     <td className="small text-muted">{l.timestamp}</td>
-                    <td className="text-center">
-                        <div className="d-inline-flex gap-1.5 align-items-center">
+                    <td className="tw:text-center!">
+                        <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                           <Button
                             size="sm"
                             color="light"
@@ -222,13 +227,13 @@ const WebhookLogs = () => {
         <ModalHeader toggle={() => setSelectedLog(null)} className="bg-light">
           Webhook Dispatch Audit: {selectedLog?.id}
         </ModalHeader>
-        <ModalBody className="p-3 bg-dark">
-          <small className="text-muted d-block mb-1">Outbound HTTP Request Body:</small>
-          <pre className="text-white mb-3 font-monospace p-2 rounded bg-black" style={{ fontSize: "11.5px" }}>
+        <ModalBody className="tw:p-4! bg-dark">
+          <small className="text-muted tw:block! tw:mb-1!">Outbound HTTP Request Body:</small>
+          <pre className="text-white tw:mb-4! tw:font-mono! tw:p-2! tw:rounded-md! bg-black" style={{ fontSize: "11.5px" }}>
             {JSON.stringify(selectedLog?.requestBody, null, 2)}
           </pre>
-          <small className="text-muted d-block mb-1">Server Response Body:</small>
-          <pre className="text-success mb-0 font-monospace p-2 rounded bg-black" style={{ fontSize: "11.5px" }}>
+          <small className="text-muted tw:block! tw:mb-1!">Server Response Body:</small>
+          <pre className="text-success tw:mb-0! tw:font-mono! tw:p-2! tw:rounded-md! bg-black" style={{ fontSize: "11.5px" }}>
             {selectedLog?.responseBody}
           </pre>
         </ModalBody>

@@ -1,4 +1,6 @@
-import { FaShieldAlt } from "react-icons/fa";
+import {
+  ShieldCheck as FaShieldAlt
+} from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const PORTAL_VERSION = import.meta.env.VITE_PORTAL_VERSION;

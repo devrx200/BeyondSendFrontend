@@ -1,25 +1,41 @@
+import { Mail as MailGlyph, MessageCircle as MessageCircleGlyph, MessageSquareText as MessageSquareTextGlyph, Phone as PhoneGlyph, RadioTower as RadioTowerGlyph, Zap as ZapGlyph } from "lucide-react";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button, ButtonGroup } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner, Alert } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, Spinner, InputGroup, ButtonGroup, Alert
-} from "reactstrap";
-import {
-  FaSlidersH, FaPlus, FaSearch, FaSyncAlt, FaEdit, FaTrash,
-  FaCheck, FaTimes, FaToggleOn, FaToggleOff, FaLayerGroup,
-  FaShieldAlt, FaCoins, FaInfoCircle
-} from "react-icons/fa";
+  SlidersHorizontal as FaSlidersH,
+  Plus as FaPlus,
+  Search as FaSearch,
+  RefreshCw as FaSyncAlt,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Check as FaCheck,
+  X as FaTimes,
+  ToggleRight as FaToggleOn,
+  ToggleLeft as FaToggleOff,
+  Layers as FaLayerGroup,
+  ShieldCheck as FaShieldAlt,
+  Coins as FaCoins,
+  Info as FaInfoCircle
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "@/utilities/WPToast";
 import { PageLoader } from "@/components";
 
 export const CHANNELS = [
   { id: "ALL", label: "All Channels" },
-  { id: "SMS", label: "SMS", color: "#0ca678", icon: "✆" },
-  { id: "WHATSAPP", label: "WhatsApp", color: "#25D366", icon: "💬" },
-  { id: "RCS", label: "RCS", color: "#7950f2", icon: "◈" },
-  { id: "VOICE", label: "Voice / OBD", color: "#fd7e14", icon: "☎" },
-  { id: "EMAIL", label: "Email", color: "#228be6", icon: "✉" },
+  { id: "SMS", label: "SMS", color: "#0ca678", icon: <MessageSquareTextGlyph size="1em" /> },
+  { id: "WHATSAPP", label: "WhatsApp", color: "#25D366", icon: <MessageCircleGlyph size="1em" /> },
+  { id: "RCS", label: "RCS", color: "#7950f2", icon: <RadioTowerGlyph size="1em" /> },
+  { id: "VOICE", label: "Voice / OBD", color: "#fd7e14", icon: <PhoneGlyph size="1em" /> },
+  { id: "EMAIL", label: "Email", color: "#228be6", icon: <MailGlyph size="1em" /> },
 ];
 
 const emptyCategory = {
@@ -72,7 +88,7 @@ const ChannelCategoryMaster = () => {
               id: c.code,
               label: c.name || c.code,
               color: c.code === "WHATSAPP" ? "#25D366" : c.code === "SMS" ? "#0ca678" : c.code === "RCS" ? "#7950f2" : c.code === "VOICE" ? "#fd7e14" : c.code === "EMAIL" ? "#228be6" : "#4f46e5",
-              icon: c.code === "WHATSAPP" ? "💬" : c.code === "SMS" ? "✆" : c.code === "RCS" ? "◈" : c.code === "VOICE" ? "☎" : c.code === "EMAIL" ? "✉" : "⚡",
+              icon: c.code === "WHATSAPP" ? <MessageCircleGlyph size="1em" /> : c.code === "SMS" ? <MessageSquareTextGlyph size="1em" /> : c.code === "RCS" ? <RadioTowerGlyph size="1em" /> : c.code === "VOICE" ? <PhoneGlyph size="1em" /> : c.code === "EMAIL" ? <MailGlyph size="1em" /> : <ZapGlyph size="1em" />,
             })),
           ];
           setChannelsList(dynamicList);
@@ -243,8 +259,8 @@ const ChannelCategoryMaster = () => {
 
   if (!isAdminOrDevops) {
     return (
-      <div className="telecom-module-wrapper p-4">
-        <Alert color="danger" className="d-flex align-items-center gap-2">
+      <div className="telecom-module-wrapper tw:p-6!">
+        <Alert color="danger" className="tw:flex! tw:items-center! tw:gap-2!">
           <FaShieldAlt size={20} />
           <div>
             <strong>Access Denied:</strong> Channel &amp; Category Master configuration is restricted to System Administrators and DevOps only.
@@ -255,59 +271,59 @@ const ChannelCategoryMaster = () => {
   }
 
   return (
-    <div className="channel-category-master-page p-3">
+    <div className="channel-category-master-page tw:p-4!">
       <ToastContainer toasts={toasts} />
 
       {/* ── Page Header ── */}
-      <Card className="shadow-sm border-0 mb-3 bg-gradient-primary text-white">
-        <CardHeader className="bg-transparent border-0 d-flex flex-wrap align-items-center justify-content-between p-3 gap-2">
-          <div className="d-flex align-items-center gap-3">
-            <div className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20 p-2.5">
+      <Card className="tw:shadow-sm! border-0 tw:mb-4! bg-gradient-primary text-white">
+        <CardHeader className="bg-transparent border-0 tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:p-4! tw:gap-2!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
+            <div className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20 tw:p-2.5!">
               <FaLayerGroup size={22} className="text-white" />
             </div>
             <div>
-              <h4 className="mb-0 text-white fw-bold">Channel &amp; Category Master Table</h4>
-              <p className="mb-0 text-white-50 small">
+              <h4 className="tw:mb-0! text-white tw:font-bold!">Channel &amp; Category Master Table</h4>
+              <p className="tw:mb-0! text-white-50 small">
                 DevOps &amp; Admin master registry for SMS, WhatsApp, RCS, Voice, and Email routing categories
               </p>
             </div>
           </div>
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <Button
               color="light"
               size="sm"
-              className="fw-semibold bg-white bg-opacity-10 text-white border-0"
+              className="tw:font-semibold! bg-white bg-opacity-10 text-white border-0"
               onClick={loadCategories}
               disabled={loading}
             >
-              <FaSyncAlt size={11} className={loading ? "fa-spin me-1" : "me-1"} /> Refresh
+              <FaSyncAlt size={11} className={loading ? "tw:animate-spin tw:me-1!" : "tw:me-1!"} /> Refresh
             </Button>
             <Button
               color="success"
               size="sm"
-              className="fw-bold shadow-sm px-3"
+              className="tw:font-bold! tw:shadow-sm! tw:px-4!"
               onClick={openCreateModal}
             >
-              <FaPlus size={11} className="me-1" /> Add Category
+              <FaPlus size={11} className="tw:me-1!" /> Add Category
             </Button>
           </div>
         </CardHeader>
       </Card>
 
       {/* ── Channel Filter Tabs ── */}
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <ButtonGroup size="sm" className="shadow-sm">
+      <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-2! tw:mb-4!">
+        <ButtonGroup size="sm" className="tw:shadow-sm!">
           {channelsList.map((c) => (
             <Button
               key={c.id}
               color={selectedChannel === c.id ? "primary" : "white"}
-              className={`fw-semibold px-3 ${selectedChannel === c.id ? "text-white" : "text-dark border"}`}
+              className={`tw:font-semibold! tw:px-4! ${selectedChannel === c.id ? "text-white" : "text-dark border"}`}
               onClick={() => setSelectedChannel(c.id)}
             >
-              {c.icon && <span className="me-1.5">{c.icon}</span>}
+              {c.icon && <span className="tw:me-1.5!">{c.icon}</span>}
               {c.label}
               {c.id !== "ALL" && (
-                <span className="badge rounded-pill bg-light text-dark ms-1.5 small border">
+                <span className="badge tw:rounded-full! bg-light text-dark tw:ms-1.5! small border">
                   {items.filter((i) => i.channel === c.id).length}
                 </span>
               )}
@@ -315,7 +331,7 @@ const ChannelCategoryMaster = () => {
           ))}
         </ButtonGroup>
 
-        <div className="d-flex align-items-center gap-2">
+        <div className="tw:flex! tw:items-center! tw:gap-2!">
           <Input
             type="select"
             size="sm"
@@ -344,21 +360,21 @@ const ChannelCategoryMaster = () => {
       </div>
 
       {/* ── Master Table ── */}
-      <Card className="shadow-sm border-0">
-        <CardBody className="p-0">
+      <Card className="tw:shadow-sm! border-0">
+        <CardBody className="tw:p-0!">
           {loading ? (
-            <div className="py-5 text-center">
+            <div className="tw:py-12! tw:text-center!">
               <Spinner color="primary" />
-              <p className="text-muted small mt-2">Loading master categories...</p>
+              <p className="text-muted small tw:mt-2!">Loading master categories...</p>
             </div>
           ) : items.length === 0 ? (
-            <div className="py-5 text-center text-muted">
-              <FaInfoCircle size={32} className="text-muted mb-2 opacity-50" />
+            <div className="tw:py-12! tw:text-center! text-muted">
+              <FaInfoCircle size={32} className="text-muted tw:mb-2! tw:opacity-50!" />
               <h6>No channel categories found</h6>
             </div>
           ) : (
             <div className="table-responsive">
-              <Table hover className="align-middle mb-0 small">
+              <Table hover className="tw:align-middle! tw:mb-0! small">
                 <thead className="table-light text-muted">
                   <tr>
                     <th style={{ width: 50 }}>#</th>
@@ -369,8 +385,8 @@ const ChannelCategoryMaster = () => {
                     <th>Credit Key</th>
                     <th>Cost/Unit</th>
                     <th>Description</th>
-                    <th className="text-center">Status</th>
-                    <th className="text-end" style={{ width: 130 }}>Actions</th>
+                    <th className="tw:text-center!">Status</th>
+                    <th className="tw:text-end!" style={{ width: 130 }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -387,52 +403,52 @@ const ChannelCategoryMaster = () => {
                               border: `1px solid ${chColor}40`,
                               fontWeight: 700,
                             }}
-                            className="px-2 py-1"
+                            className="tw:px-2! tw:py-1!"
                           >
                             {item.channel}
                           </Badge>
                         </td>
                         <td>
-                          <div className="fw-bold text-dark">{item.category}</div>
+                          <div className="tw:font-bold! text-dark">{item.category}</div>
                           <code className="text-secondary small">{item.code}</code>
                         </td>
                         <td>
-                          <span className="badge bg-light text-dark border fw-semibold">
+                          <span className="badge bg-light text-dark border tw:font-semibold!">
                             {item.shortName || item.category}
                           </span>
                         </td>
-                        <td className="fw-semibold text-dark">{item.name}</td>
+                        <td className="tw:font-semibold! text-dark">{item.name}</td>
                         <td>
                           <code className="text-primary small">{item.creditKey}</code>
                         </td>
                         <td>
-                          <span className="fw-bold text-success">₹{item.costPerUnit || 1}</span>
+                          <span className="tw:font-bold! text-success">₹{item.costPerUnit || 1}</span>
                         </td>
                         <td className="text-muted" style={{ maxWidth: 260 }}>
-                          <span className="text-truncate d-inline-block" style={{ maxWidth: 250 }} title={item.description}>
+                          <span className="tw:truncate! tw:inline-block!" style={{ maxWidth: 250 }} title={item.description}>
                             {item.description || "—"}
                           </span>
                         </td>
-                        <td className="text-center">
+                        <td className="tw:text-center!">
                           <button
                             type="button"
-                            className="btn btn-link p-0 border-0 text-decoration-none"
+                            className="btn btn-link tw:p-0! border-0 tw:no-underline!"
                             onClick={() => handleToggle(item)}
                             title="Click to toggle status"
                           >
                             {item.isActive ? (
-                              <Badge color="success" pill className="px-2">Active</Badge>
+                              <Badge color="success" pill className="tw:px-2!">Active</Badge>
                             ) : (
-                              <Badge color="secondary" pill className="px-2">Inactive</Badge>
+                              <Badge color="secondary" pill className="tw:px-2!">Inactive</Badge>
                             )}
                           </button>
                         </td>
-                        <td className="text-end">
-                          <div className="d-flex justify-content-end gap-1">
+                        <td className="tw:text-end!">
+                          <div className="tw:flex! tw:justify-end! tw:gap-1!">
                             <Button
                               size="sm"
                               color="light"
-                              className="py-1 px-2 border"
+                              className="tw:py-1! tw:px-2! border"
                               onClick={() => openEditModal(item)}
                               title="Edit Category"
                             >
@@ -441,7 +457,7 @@ const ChannelCategoryMaster = () => {
                             <Button
                               size="sm"
                               color="light"
-                              className="py-1 px-2 border"
+                              className="tw:py-1! tw:px-2! border"
                               onClick={() => handleToggle(item)}
                               title={item.isActive ? "Deactivate" : "Activate"}
                             >
@@ -454,7 +470,7 @@ const ChannelCategoryMaster = () => {
                             <Button
                               size="sm"
                               color="light"
-                              className="py-1 px-2 border"
+                              className="tw:py-1! tw:px-2! border"
                               onClick={() => handleDelete(item)}
                               title="Delete Category"
                             >
@@ -475,17 +491,17 @@ const ChannelCategoryMaster = () => {
       {/* ── Add / Edit Modal ── */}
       <Modal isOpen={modalOpen} toggle={() => setModalOpen(false)} size="lg" centered backdrop="static">
         <Form onSubmit={handleSubmit}>
-          <ModalHeader toggle={() => setModalOpen(false)} className="py-2.5 px-3">
-            <span className="fw-bold d-flex align-items-center gap-2">
+          <ModalHeader toggle={() => setModalOpen(false)} className="tw:py-2.5! tw:px-4!">
+            <span className="tw:font-bold! tw:flex! tw:items-center! tw:gap-2!">
               <FaSlidersH className="text-primary" />
               {editingItem ? `Edit Channel Category: ${editingItem.code}` : "Register New Channel Category"}
             </span>
           </ModalHeader>
-          <ModalBody className="p-3">
-            <Row className="g-2.5">
+          <ModalBody className="tw:p-4!">
+            <Row className="grid-space-3">
               <Col md={6}>
-                <FormGroup className="mb-2">
-                  <Label className="small fw-semibold mb-1">Channel *</Label>
+                <FormGroup className="tw:mb-2!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Channel *</Label>
                   <Input
                     type="select"
                     size="sm"
@@ -504,8 +520,8 @@ const ChannelCategoryMaster = () => {
                 </FormGroup>
               </Col>
               <Col md={6}>
-                <FormGroup className="mb-2">
-                  <Label className="small fw-semibold mb-1">Category Code Identifier *</Label>
+                <FormGroup className="tw:mb-2!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Category Code Identifier *</Label>
                   <Input
                     size="sm"
                     placeholder="e.g. OTP, MARKETING, 30S"
@@ -518,8 +534,8 @@ const ChannelCategoryMaster = () => {
               </Col>
 
               <Col md={6}>
-                <FormGroup className="mb-2">
-                  <Label className="small fw-semibold mb-1">Unique Master Code *</Label>
+                <FormGroup className="tw:mb-2!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Unique Master Code *</Label>
                   <Input
                     size="sm"
                     placeholder="e.g. SMS_OTP, WHATSAPP_MARKETING"
@@ -530,8 +546,8 @@ const ChannelCategoryMaster = () => {
                 </FormGroup>
               </Col>
               <Col md={6}>
-                <FormGroup className="mb-2">
-                  <Label className="small fw-semibold mb-1">Short Name (Cards &amp; Badges) *</Label>
+                <FormGroup className="tw:mb-2!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Short Name (Cards &amp; Badges) *</Label>
                   <Input
                     size="sm"
                     placeholder="e.g. SMS OTP, WA Mktg"
@@ -543,8 +559,8 @@ const ChannelCategoryMaster = () => {
               </Col>
 
               <Col md={12}>
-                <FormGroup className="mb-2">
-                  <Label className="small fw-semibold mb-1">Display Name *</Label>
+                <FormGroup className="tw:mb-2!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Display Name *</Label>
                   <Input
                     size="sm"
                     placeholder="e.g. SMS OTP (24x7 Route)"
@@ -556,8 +572,8 @@ const ChannelCategoryMaster = () => {
               </Col>
 
               <Col md={8}>
-                <FormGroup className="mb-2">
-                  <Label className="small fw-semibold mb-1">Credit Wallet Key *</Label>
+                <FormGroup className="tw:mb-2!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Credit Wallet Key *</Label>
                   <Input
                     size="sm"
                     placeholder="e.g. sms_otp_credits"
@@ -569,8 +585,8 @@ const ChannelCategoryMaster = () => {
                 </FormGroup>
               </Col>
               <Col md={4}>
-                <FormGroup className="mb-2">
-                  <Label className="small fw-semibold mb-1">Cost Per Unit (₹)</Label>
+                <FormGroup className="tw:mb-2!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Cost Per Unit (₹)</Label>
                   <Input
                     type="number"
                     step="0.001"
@@ -583,8 +599,8 @@ const ChannelCategoryMaster = () => {
               </Col>
 
               <Col md={12}>
-                <FormGroup className="mb-2">
-                  <Label className="small fw-semibold mb-1">Description / Routing Policy</Label>
+                <FormGroup className="tw:mb-2!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Description / Routing Policy</Label>
                   <Input
                     type="textarea"
                     rows={2}
@@ -597,8 +613,8 @@ const ChannelCategoryMaster = () => {
               </Col>
 
               <Col md={6}>
-                <FormGroup className="mb-0">
-                  <Label className="small fw-semibold mb-1">Sort Order</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Sort Order</Label>
                   <Input
                     type="number"
                     size="sm"
@@ -608,7 +624,7 @@ const ChannelCategoryMaster = () => {
                 </FormGroup>
               </Col>
               <Col md={6}>
-                <FormGroup className="mb-0 pt-3">
+                <FormGroup className="tw:mb-0! tw:pt-4!">
                   <div className="form-check form-switch">
                     <input
                       className="form-check-input"
@@ -617,7 +633,7 @@ const ChannelCategoryMaster = () => {
                       checked={form.isActive}
                       onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
                     />
-                    <label className="form-check-label fw-semibold small" htmlFor="catActiveSwitch">
+                    <label className="form-check-label tw:font-semibold! small" htmlFor="catActiveSwitch">
                       Category Enabled &amp; Active
                     </label>
                   </div>
@@ -626,27 +642,27 @@ const ChannelCategoryMaster = () => {
             </Row>
 
             {/* Live Preview Card */}
-            <div className="mt-3 p-2.5 rounded bg-light border">
-              <div className="small fw-bold text-uppercase text-muted mb-1">Live Card Preview:</div>
-              <div className="d-flex align-items-center justify-content-between p-2 rounded bg-white border">
+            <div className="tw:mt-4! tw:p-2.5! tw:rounded-md! bg-light border">
+              <div className="small tw:font-bold! tw:uppercase! text-muted tw:mb-1!">Live Card Preview:</div>
+              <div className="tw:flex! tw:items-center! tw:justify-between! tw:p-2! tw:rounded-md! bg-white border">
                 <div>
-                  <Badge color="primary" className="me-2">{form.channel || "CHANNEL"}</Badge>
+                  <Badge color="primary" className="tw:me-2!">{form.channel || "CHANNEL"}</Badge>
                   <strong className="text-dark">{form.name || "Category Name"}</strong>
                   <div className="text-muted small">{form.description || "Routing notes..."}</div>
                 </div>
-                <div className="text-end">
-                  <span className="badge bg-secondary me-1">{form.shortName || form.category}</span>
-                  <span className="fw-bold text-success">₹{form.costPerUnit || 1}/unit</span>
+                <div className="tw:text-end!">
+                  <span className="badge bg-secondary tw:me-1!">{form.shortName || form.category}</span>
+                  <span className="tw:font-bold! text-success">₹{form.costPerUnit || 1}/unit</span>
                 </div>
               </div>
             </div>
           </ModalBody>
-          <ModalFooter className="py-2 px-3">
+          <ModalFooter className="tw:py-2! tw:px-4!">
             <Button color="light" size="sm" onClick={() => setModalOpen(false)} disabled={actionLoading}>
               Cancel
             </Button>
-            <Button color="primary" size="sm" type="submit" disabled={actionLoading} className="px-3 fw-semibold">
-              {actionLoading ? <Spinner size="sm" className="me-1" /> : <FaCheck className="me-1" />}
+            <Button color="primary" size="sm" type="submit" disabled={actionLoading} className="tw:px-4! tw:font-semibold!">
+              {actionLoading ? <Spinner size="sm" className="tw:me-1!" /> : <FaCheck className="tw:me-1!" />}
               {editingItem ? "Update Master Category" : "Save Category"}
             </Button>
           </ModalFooter>

@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, Spinner } from "reactstrap";
-import { FaCamera, FaSyncAlt, FaWhatsapp } from "react-icons/fa";
+import { Alert, Spinner } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
+import {
+  Camera as FaCamera,
+  RefreshCw as FaSyncAlt
+} from "lucide-react";
+import {
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import apiClient from "@apiService";
 
 const errorMessage = err => err?.response?.data?.message || err?.message || "Request failed. Please try again.";
@@ -56,7 +63,7 @@ function PhotoEditor({file,canvasRef,onReady}) {
     setOffset({x:clamp(x+dx,maxX),y:clamp(y+dy,maxY)});
   }
   const center = () => setOffset({x:0,y:0});
-  if (failed) return <p className="text-danger small mb-0">Choose a readable JPEG or PNG under 40 megapixels.</p>;
+  if (failed) return <p className="text-danger small tw:mb-0!">Choose a readable JPEG or PNG under 40 megapixels.</p>;
   return <div className="wa-image-editor">
     <canvas ref={canvasRef} width={size} height={size} tabIndex={0} role="img" aria-label="Selected photo preview"
       onPointerDown={e=>{ e.currentTarget.setPointerCapture(e.pointerId); drag.current={x:e.clientX,y:e.clientY}; }}
@@ -147,11 +154,11 @@ export function WhatsappProfileActions({ account, userId, readOnly, onRefresh, b
         {photo && failedPhoto !== photo ?
           <img className="wa-profile-image" src={photo} alt="WhatsApp business profile" referrerPolicy="no-referrer" onError={()=>setFailedPhoto(photo)}/> :
           <span className="wa-profile-image"><FaWhatsapp size={32}/></span>}
-        <div className="min-w-0">
+        <div className="tw:min-w-0!">
           <small>{lastUpload ? "Uploaded photo" : "Business profile"}</small>
           <strong>{name}</strong>
           <div>{account.senderNumber && "+" + account.senderNumber}</div>
-          {profile.about && <p className="mb-0 mt-1">{profile.about}</p>}
+          {profile.about && <p className="tw:mb-0! tw:mt-1!">{profile.about}</p>}
         </div>
       </div>
       {!readOnly && account.canReconnect && <div className="wa-account-actions">
@@ -168,7 +175,7 @@ export function WhatsappProfileActions({ account, userId, readOnly, onRefresh, b
     </div>
     {file && canEdit && <div className="wa-edit-panel">
       <PhotoEditor key={file.name+file.size+file.lastModified} file={file} canvasRef={canvasRef} onReady={setReady}/>
-      <p className="my-2 small">This will change the public photo for <strong>{name}</strong> in every workspace using this WhatsApp account.</p>
+      <p className="tw:my-2! small">This will change the public photo for <strong>{name}</strong> in every workspace using this WhatsApp account.</p>
       <div className="wa-account-actions">
         <Button type="button" color="success" disabled={!!busy || !ready} onClick={()=>sync(true)}>
           {busy === "upload" && <Spinner size="sm"/>} Upload photo
@@ -176,7 +183,7 @@ export function WhatsappProfileActions({ account, userId, readOnly, onRefresh, b
         <Button type="button" color="light" disabled={!!busy} onClick={()=>setFile(null)}>Cancel</Button>
       </div>
     </div>}
-    {notice && <Alert fade={false} color={notice[0]} className="mt-2 py-2 small mb-0">{notice[1]}</Alert>}
+    {notice && <Alert fade={false} color={notice[0]} className="tw:mt-2! tw:py-2! small tw:mb-0!">{notice[1]}</Alert>}
   </section>;
 }
 
@@ -191,10 +198,10 @@ function Result({value}) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(href),1000);
   }
-  return <div className="mt-2">
+  return <div className="tw:mt-2!">
     {typeof url === "string" && /^https:\/\//i.test(url) && <a href={url} target="_blank" rel="noreferrer">Download report</a>}
     {typeof value === "string" && value.includes("\n") && <Button type="button" color="link" size="sm" onClick={download}>Download CSV</Button>}
-    <pre className="bg-light rounded p-2 mb-0 small" style={{maxHeight:240,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{typeof value === "string" ? value : JSON.stringify(value,null,2)}</pre>
+    <pre className="bg-light tw:rounded-md! tw:p-2! tw:mb-0! small" style={{maxHeight:240,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{typeof value === "string" ? value : JSON.stringify(value,null,2)}</pre>
   </div>;
 }
 
@@ -226,9 +233,9 @@ export default function WhatsappProviderTools({account,userId,busy,setBusy}) {
     } catch (err) { setError(errorMessage(err)); }
     finally { setBusy(""); }
   }
-  return <details className="border-top mt-3 pt-3" onToggle={load}>
-    <summary className="fw-semibold">Provider tools</summary>
-    {catalog && <select aria-label="Provider operation" className="form-select my-2" disabled={!!busy} value={operation}
+  return <details className="border-top tw:mt-4! tw:pt-4!" onToggle={load}>
+    <summary className="tw:font-semibold!">Provider tools</summary>
+    {catalog && <select aria-label="Provider operation" className="form-select tw:my-2!" disabled={!!busy} value={operation}
       onChange={e => { setOperation(e.target.value); setError(""); setResult(null); }}>
       <option value="">Select an operation</option>
       {[...new Set(catalog.tools.map(t => t.group))].map(group => <optgroup key={group} label={group}>
@@ -236,12 +243,12 @@ export default function WhatsappProviderTools({account,userId,busy,setBusy}) {
       </optgroup>)}
     </select>}
     {selected && <form key={operation} onSubmit={run}>
-      <div className="row g-2">
+      <div className="layout-grid tw:flex tw:flex-wrap grid-space-2">
         {selected.fields.map(field => {
           const key = field.replace(/\?$/,"");
           const props = {name:key,required:key===field,disabled:!!busy,defaultValue:defaults[key],className:"form-control form-control-sm"};
           const json = ["components","targeting_spec"].includes(key);
-          return <label key={field} className={json ? "col-12 small" : "col-sm-6 small"}>
+          return <label key={field} className={json ? "tw:w-12/12! small" : "tw:panel-sm:w-6/12! small"}>
             {fieldName(key)}{props.required ? " *" : ""}
             {key === "optin_channel" ? <select {...props} className="form-select form-select-sm">
               <option value="">Select channel</option>{catalog.channels.map(c => <option key={c}>{c}</option>)}</select>
@@ -251,11 +258,11 @@ export default function WhatsappProviderTools({account,userId,busy,setBusy}) {
           </label>;
         })}
       </div>
-      <Button className="mt-2" size="sm" color="primary" type="submit" disabled={!!busy}>
+      <Button className="tw:mt-2!" size="sm" color="primary" type="submit" disabled={!!busy}>
         {busy === "tool" && <Spinner size="sm"/>} {selected.name}
       </Button>
     </form>}
-    {error && <Alert fade={false} className="my-2 small" color="danger">{error}</Alert>}
+    {error && <Alert fade={false} className="tw:my-2! small" color="danger">{error}</Alert>}
     <Result value={result}/>
   </details>;
 }

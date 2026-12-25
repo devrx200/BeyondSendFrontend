@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
+import { Row, Col, Container } from "@/components/ui/grid";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Spinner } from "@/components/ui/feedback";
+import { Table } from "@/components/ui/table";
 import {
-  Row, Col, Card, CardBody, CardHeader,
-  Button, Badge, Spinner, Container, Table
-} from "reactstrap";
-import {
-  FaPlayCircle, FaDownload, FaChevronLeft,
-  FaChevronRight, FaFolderOpen, FaDatabase, FaHdd
-} from "react-icons/fa";
+  CirclePlay as FaPlayCircle,
+  Download as FaDownload,
+  ChevronLeft as FaChevronLeft,
+  ChevronRight as FaChevronRight,
+  FolderOpen as FaFolderOpen,
+  Database as FaDatabase,
+  HardDrive as FaHdd
+} from "lucide-react";
 import apiClient from "@apiService";
 import Swal from "sweetalert2";
 import { PageLoader } from "@/components";
@@ -74,26 +81,26 @@ const DbBackupManagement = () => {
     try {
       setActionLoading(true);
 
-      // 1. Pro-grade loading layout built exclusively with Bootstrap structures
+      // 1. Loading layout
       Swal.fire({
         title: t("Executing Live Backup...", "लाइव बैकअप निष्पादित किया जा रहा है..."),
         html: `
-          <div class="d-flex align-items-center justify-content-center my-4 gap-3">
-            <div class="p-3 bg-light rounded-3 border">
-              <span class="fs-4 text-primary fw-bold">💾 SRV</span>
+          <div class="tw:flex! tw:items-center! tw:justify-center! tw:my-6! tw:gap-4!">
+            <div class="tw:p-4! bg-light tw:rounded-lg! border">
+              <span class="fs-4 text-primary tw:font-bold!">SRV</span>
             </div>
             
-            <div class="d-flex align-items-center gap-1 mx-2">
+            <div class="tw:flex! tw:items-center! tw:gap-1! tw:mx-2!">
               <div class="spinner-grow spinner-grow-sm text-success" style="animation-delay: 0s" role="status"></div>
               <div class="spinner-grow spinner-grow-sm text-success" style="animation-delay: 0.2s" role="status"></div>
               <div class="spinner-grow spinner-grow-sm text-success" style="animation-delay: 0.4s" role="status"></div>
             </div>
             
-            <div class="p-3 bg-success bg-opacity-10 rounded-3 border border-success">
-              <span class="fs-4 text-success fw-bold">🗄️ DB</span>
+            <div class="tw:p-4! bg-success bg-opacity-10 tw:rounded-lg! border border-success">
+              <span class="fs-4 text-success tw:font-bold!">DB</span>
             </div>
           </div>
-          <p class="text-muted small mb-0">
+          <p class="text-muted small tw:mb-0!">
             ${t("Connecting to cloud server and capturing active data snapshots.", "क्लाउड सर्वर से कनेक्ट किया जा रहा है और सक्रिय डेटा स्नैपशॉट लिया जा रहा है।")}
           </p>
         `,
@@ -210,21 +217,21 @@ const DbBackupManagement = () => {
     const pages = totalPages(arr);
     if (pages <= 1) return null;
     return (
-      <div className="d-flex justify-content-center align-items-center gap-2 mt-3">
-        <Button size="sm" color="light" className="border rounded-3 px-2"
+      <div className="tw:flex! tw:justify-center! tw:items-center! tw:gap-2! tw:mt-4!">
+        <Button size="sm" color="light" className="border tw:rounded-lg! tw:px-2!"
           disabled={page === 1} onClick={() => setPage(p => p - 1)}>
           <FaChevronLeft size={10} />
         </Button>
         {Array.from({ length: pages }, (_, i) => (
           <Button key={i} size="sm"
             color={page === i + 1 ? "primary" : "light"}
-            className="rounded-3 border fw-semibold"
+            className="tw:rounded-lg! border tw:font-semibold!"
             style={{ minWidth: 32 }}
             onClick={() => setPage(i + 1)}>
             {i + 1}
           </Button>
         ))}
-        <Button size="sm" color="light" className="border rounded-3 px-2"
+        <Button size="sm" color="light" className="border tw:rounded-lg! tw:px-2!"
           disabled={page === pages} onClick={() => setPage(p => p + 1)}>
           <FaChevronRight size={10} />
         </Button>
@@ -235,18 +242,18 @@ const DbBackupManagement = () => {
   const paginatedBackups = paginate(data, currentPage);
 
   return (
-    <Container fluid className="py-4 bg-light min-vh-100">
-      <div className="px-3 px-md-4">
+    <Container fluid className="tw:py-6! bg-light tw:min-h-screen!">
+      <div className="tw:px-4! tw:min-[768px]:px-6!">
 
         {/* Top Header Panel */}
-        <div className="bg-white rounded-4 shadow-sm p-3 mb-4 d-flex flex-column flex-sm-row align-items-sm-center gap-3">
-          <div className="d-flex align-items-center gap-3">
-            <div className="bg-primary bg-opacity-10 rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+        <div className="bg-white tw:rounded-2xl! tw:shadow-sm! tw:p-4! tw:mb-6! tw:flex! tw:flex-col! tw:min-[576px]:flex-row! tw:min-[576px]:items-center! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
+            <div className="bg-primary bg-opacity-10 tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! tw:shrink-0!"
               style={{ width: 46, height: 46 }}>
               <FaDatabase className="text-primary" size={22} />
             </div>
             <div>
-              <h5 className="fw-bold mb-0">
+              <h5 className="tw:font-bold! tw:mb-0!">
                 {t("Database Backup Panel", "डेटाबेस बैकअप पैनल")}
               </h5>
               <small className="text-muted">
@@ -254,13 +261,13 @@ const DbBackupManagement = () => {
               </small>
             </div>
           </div>
-          <div className="ms-sm-auto d-flex align-items-center gap-2">
-            <Badge color="secondary" pill className="px-3 py-2 d-flex align-items-center gap-1">
+          <div className="tw:min-[576px]:ms-auto! tw:flex! tw:items-center! tw:gap-2!">
+            <Badge color="secondary" pill className="tw:px-4! tw:py-2! tw:flex! tw:items-center! tw:gap-1!">
               <FaHdd size={11} /> {data.length} {t("Total Dumps", "कुल बैकअप")}
             </Badge>
             <Button
               color="success"
-              className="rounded-3 px-3 d-flex align-items-center gap-2 fw-semibold shadow-sm"
+              className="tw:rounded-lg! tw:px-4! tw:flex! tw:items-center! tw:gap-2! tw:font-semibold! tw:shadow-sm!"
               disabled={actionLoading}
               onClick={runLiveBackup}
             >
@@ -277,55 +284,55 @@ const DbBackupManagement = () => {
         {/* Main Content Card Container */}
         <Row>
           <Col xs={12}>
-            <Card className="border-0 shadow rounded-4 position-relative">
-              <CardHeader className="bg-white border-0 rounded-top-4 pb-0 pt-3 px-3">
-                <div className="d-flex align-items-center gap-2 border-bottom pb-2 border-primary">
-                  <span className="fw-bold text-dark">
+            <Card className="border-0 tw:shadow! tw:rounded-2xl! tw:relative!">
+              <CardHeader className="bg-white border-0 rounded-top-4 tw:pb-0! tw:pt-4! tw:px-4!">
+                <div className="tw:flex! tw:items-center! tw:gap-2! border-bottom tw:pb-2! border-primary">
+                  <span className="tw:font-bold! text-dark">
                     {t("Available Archives", "उपलब्ध पुरालेख फ़ाइलें")}
                   </span>
                 </div>
               </CardHeader>
-              <CardBody className="p-3" style={{ minHeight: "200px" }}>
+              <CardBody className="tw:p-4!" style={{ minHeight: "200px" }}>
 
                 {loading ? (
                   <PageLoader inline={true} />
                 ) : paginatedBackups.length === 0 ? (
-                  <div className="text-center text-muted py-5">
-                    <FaFolderOpen size={42} className="mb-2 text-secondary opacity-50" />
-                    <div className="small fw-semibold">
+                  <div className="tw:text-center! text-muted tw:py-12!">
+                    <FaFolderOpen size={42} className="tw:mb-2! text-secondary tw:opacity-50!" />
+                    <div className="small tw:font-semibold!">
                       {t("No snapshot records found", "कोई बैकअप रिकॉर्ड नहीं मिला")}
                     </div>
                   </div>
                 ) : (
                   <>
                     <div className="table-responsive">
-                      <Table hover className="align-middle border-0 mb-0">
+                      <Table hover className="tw:align-middle! border-0 tw:mb-0!">
                         <thead className="table-light text-secondary small">
                           <tr>
                             <th className="border-0">{t("Backup Target Folder", "बैकअप लक्ष्य फ़ोल्डर")}</th>
                             <th className="border-0">{t("Creation Timestamp", "निर्माण समय")}</th>
-                            <th className="border-0 text-end">{t("Actions", "कार्रवाई")}</th>
+                            <th className="border-0 tw:text-end!">{t("Actions", "कार्रवाई")}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {paginatedBackups.map((item, index) => (
                             <tr key={index} className="border-bottom">
-                              <td className="fw-semibold text-dark font-monospace" style={{ fontSize: "0.85rem" }}>
-                                📁 {item.folderName}
+                              <td className="tw:font-semibold! text-dark tw:font-mono!" style={{ fontSize: "0.85rem" }}>
+                                {item.folderName}
                               </td>
                               <td className="text-muted small">
                                 {formatDate(item.createdAt)}
                               </td>
-                              <td className="text-end">
+                              <td className="tw:text-end!">
                                 <Button
                                   size="sm"
                                   color="primary"
-                                  className="rounded-3 px-3 d-inline-flex align-items-center gap-1"
+                                  className="tw:rounded-lg! tw:px-4! tw:inline-flex! tw:items-center! tw:gap-1!"
                                   data-tt={t("Download ZIP", "जिप डाउनलोड करें")}
                                   onClick={() => downloadBackupFile(item.folderName)}
                                 >
                                   <FaDownload size={11} />
-                                  <span className="d-none d-md-inline small ms-1">{t("Download", "डाउनलोड")}</span>
+                                  <span className="tw:hidden! tw:min-[768px]:inline! small tw:ms-1!">{t("Download", "डाउनलोड")}</span>
                                 </Button>
                               </td>
                             </tr>

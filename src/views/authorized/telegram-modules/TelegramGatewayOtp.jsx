@@ -1,13 +1,26 @@
 import { useState, useEffect, useCallback } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner, Alert } from "@/components/ui/feedback";
+import { Badge } from "@/components/ui/badge";
+import { Table } from "@/components/ui/table";
 import {
-  Card, CardBody, CardHeader, Button, Form, FormGroup,
-  Label, Input, Row, Col, Spinner, Badge, Table, Alert,
-  InputGroup, InputGroupText
-} from "reactstrap";
+  ShieldCheck as FaShieldAlt,
+  Send as FaPaperPlane,
+  CircleCheck as FaCheckCircle,
+  X as FaTimes,
+  Undo as FaUndo,
+  ExternalLink as FaExternalLinkAlt,
+  Smartphone as FaMobileAlt,
+  Key as FaKey,
+  History as FaHistory
+} from "lucide-react";
 import {
-  FaTelegramPlane, FaShieldAlt, FaPaperPlane, FaCheckCircle,
-  FaTimes, FaUndo, FaExternalLinkAlt, FaMobileAlt, FaKey, FaHistory
-} from "react-icons/fa";
+  TelegramPlaneMark as FaTelegramPlane
+} from "@/components/common/BrandMarks";
 import apiClient from "@apiService";
 import { useToast, ToastContainer } from "@/utilities/WPToast";
 
@@ -169,26 +182,26 @@ const TelegramGatewayOtp = () => {
   };
 
   return (
-    <div className="container-fluid py-3 px-md-4">
+    <div className="container-fluid tw:py-4! tw:min-[768px]:px-6!">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* Header */}
-      <div className="bg-white border rounded-3 p-4 shadow-sm mb-4">
-        <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div className="d-flex align-items-center gap-2">
-            <span className="p-2.5 rounded-3 text-white shadow-sm" style={{ backgroundColor: "#0088cc" }}>
+      <div className="bg-white border tw:rounded-lg! tw:p-6! tw:shadow-sm! tw:mb-6!">
+        <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
+            <span className="tw:p-2.5! tw:rounded-lg! text-white tw:shadow-sm!" style={{ backgroundColor: "#0088cc" }}>
               <FaShieldAlt size={24} />
             </span>
             <div>
-              <h4 className="fw-bold mb-0 text-dark">Official Telegram Gateway OTP &amp; Verification</h4>
-              <p className="text-muted small mb-0 mt-1">
+              <h4 className="tw:font-bold! tw:mb-0! text-dark">Official Telegram Gateway OTP &amp; Verification</h4>
+              <p className="text-muted small tw:mb-0! tw:mt-1!">
                 Direct mobile verification passcodes without bots or 3rd-party aggregators. Testing on your personal phone number is 100% free!
               </p>
             </div>
           </div>
-          <div className="d-flex align-items-center gap-2">
-            <div className="p-2 px-3 rounded-2 bg-light border text-end">
-              <span className="text-muted small d-block">Available Gateway OTP Credits</span>
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
+            <div className="tw:p-2! tw:px-4! tw:rounded-md! bg-light border tw:text-end!">
+              <span className="text-muted small tw:block!">Available Gateway OTP Credits</span>
               <strong className="fs-5 text-success">
                 {wallet?.telegram_gateway_otp_credits ?? 0}
               </strong>
@@ -201,9 +214,9 @@ const TelegramGatewayOtp = () => {
       </div>
 
       {/* Info Alert */}
-      <Alert color="info" className="d-flex align-items-center justify-content-between py-2 px-3 small border-0 shadow-sm mb-4">
-        <div className="d-flex align-items-center gap-2">
-          <FaTelegramPlane size={18} className="text-primary flex-shrink-0" />
+      <Alert color="info" className="tw:flex! tw:items-center! tw:justify-between! tw:py-2! tw:px-4! small border-0 tw:shadow-sm! tw:mb-6!">
+        <div className="tw:flex! tw:items-center! tw:gap-2!">
+          <FaTelegramPlane size={18} className="text-primary tw:shrink-0!" />
           <span>
             Powered by <strong>gatewayapi.telegram.org</strong>. Recipient receives a secure official Telegram security code directly in their app.
           </span>
@@ -212,26 +225,26 @@ const TelegramGatewayOtp = () => {
           href="https://core.telegram.org/gateway/verification-tutorial"
           target="_blank"
           rel="noreferrer"
-          className="fw-bold text-decoration-none text-primary"
+          className="tw:font-bold! tw:no-underline! text-primary"
         >
           View Verification Docs <FaExternalLinkAlt size={10} />
         </a>
       </Alert>
 
-      <Row className="g-4">
+      <Row className="grid-space-6">
         {/* Left Column: Send OTP */}
         <Col lg={7}>
-          <Card className="border shadow-sm mb-4">
-            <CardHeader className="bg-white py-3 border-bottom">
-              <h6 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+          <Card className="border tw:shadow-sm! tw:mb-6!">
+            <CardHeader className="bg-white tw:py-4! border-bottom">
+              <h6 className="tw:font-bold! text-dark tw:mb-0! tw:flex! tw:items-center! tw:gap-2!">
                 <FaPaperPlane className="text-primary" /> Step 1: Send Verification Passcode
               </h6>
             </CardHeader>
-            <CardBody className="p-4">
+            <CardBody className="tw:p-6!">
               <Form onSubmit={handleSendVerification}>
                 {/* Phone Number */}
-                <FormGroup className="mb-3">
-                  <Label className="small fw-semibold text-secondary">
+                <FormGroup className="tw:mb-4!">
+                  <Label className="small tw:font-semibold! text-secondary">
                     Recipient Phone Number (E.164 with Country Code) *
                   </Label>
                   <InputGroup>
@@ -247,16 +260,16 @@ const TelegramGatewayOtp = () => {
                       disabled={checkingAbility || !phoneNumber.trim()}
                       onClick={handleCheckAbility}
                     >
-                      {checkingAbility ? <Spinner size="sm" /> : <FaCheckCircle className="me-1" />} Check Ability
+                      {checkingAbility ? <Spinner size="sm" /> : <FaCheckCircle className="tw:me-1!" />} Check Ability
                     </Button>
                   </InputGroup>
-                  <small className="text-muted d-block mt-1">
+                  <small className="text-muted tw:block! tw:mt-1!">
                     Free testing when sent to the Telegram number of your own Gateway account.
                   </small>
                 </FormGroup>
 
                 {abilityResult && (
-                  <div className="p-2 mb-3 rounded bg-light border small d-flex align-items-center justify-content-between">
+                  <div className="tw:p-2! tw:mb-4! tw:rounded-md! bg-light border small tw:flex! tw:items-center! tw:justify-between!">
                     <div>
                       Ability Status:{" "}
                       <Badge color={abilityResult.can_send ? "success" : "danger"}>
@@ -269,10 +282,10 @@ const TelegramGatewayOtp = () => {
                   </div>
                 )}
 
-                <Row className="g-3 mb-3">
+                <Row className="grid-space-4 tw:mb-4!">
                   <Col md={6}>
-                    <FormGroup className="mb-0">
-                      <Label className="small fw-semibold text-secondary">
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="small tw:font-semibold! text-secondary">
                         Custom Code (Leave blank for Telegram 6-digit auto-gen)
                       </Label>
                       <Input
@@ -284,8 +297,8 @@ const TelegramGatewayOtp = () => {
                     </FormGroup>
                   </Col>
                   <Col md={6}>
-                    <FormGroup className="mb-0">
-                      <Label className="small fw-semibold text-secondary">
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="small tw:font-semibold! text-secondary">
                         Validity TTL (Seconds)
                       </Label>
                       <Input
@@ -302,25 +315,25 @@ const TelegramGatewayOtp = () => {
                 <Button
                   color="success"
                   size="lg"
-                  className="w-100 text-white fw-semibold shadow-sm"
+                  className="tw:w-full! text-white tw:font-semibold! tw:shadow-sm!"
                   disabled={sendingOtp || !phoneNumber.trim()}
                   type="submit"
                 >
                   {sendingOtp ? (
                     <>
-                      <Spinner size="sm" className="me-2" /> Dispatching Gateway Verification...
+                      <Spinner size="sm" className="tw:me-2!" /> Dispatching Gateway Verification...
                     </>
                   ) : (
                     <>
-                      <FaPaperPlane className="me-2" /> Send Verification OTP Code
+                      <FaPaperPlane className="tw:me-2!" /> Send Verification OTP Code
                     </>
                   )}
                 </Button>
               </Form>
 
               {lastOtpResult && (
-                <div className="p-3 mt-3 rounded bg-light border small">
-                  <h6 className="fw-bold text-success mb-2 d-flex align-items-center gap-1">
+                <div className="tw:p-4! tw:mt-4! tw:rounded-md! bg-light border small">
+                  <h6 className="tw:font-bold! text-success tw:mb-2! tw:flex! tw:items-center! tw:gap-1!">
                     <FaCheckCircle /> Dispatched Successfully
                   </h6>
                   <div>Request ID: <code>{lastOtpResult.request_id}</code></div>
@@ -335,15 +348,15 @@ const TelegramGatewayOtp = () => {
         {/* Right Column: Verify Code & Logs */}
         <Col lg={5}>
           {/* Verify Code Box */}
-          <Card className="border shadow-sm mb-4">
-            <CardHeader className="bg-white py-3 border-bottom">
-              <h6 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+          <Card className="border tw:shadow-sm! tw:mb-6!">
+            <CardHeader className="bg-white tw:py-4! border-bottom">
+              <h6 className="tw:font-bold! text-dark tw:mb-0! tw:flex! tw:items-center! tw:gap-2!">
                 <FaKey className="text-warning" /> Step 2: Validate User OTP Code
               </h6>
             </CardHeader>
-            <CardBody className="p-3">
-              <FormGroup className="mb-2">
-                <Label className="small fw-semibold text-secondary">Telegram Request ID *</Label>
+            <CardBody className="tw:p-4!">
+              <FormGroup className="tw:mb-2!">
+                <Label className="small tw:font-semibold! text-secondary">Telegram Request ID *</Label>
                 <Input
                   type="text"
                   placeholder="req_..."
@@ -352,8 +365,8 @@ const TelegramGatewayOtp = () => {
                 />
               </FormGroup>
 
-              <FormGroup className="mb-3">
-                <Label className="small fw-semibold text-secondary">Enter Received OTP Code *</Label>
+              <FormGroup className="tw:mb-4!">
+                <Label className="small tw:font-semibold! text-secondary">Enter Received OTP Code *</Label>
                 <Input
                   type="text"
                   placeholder="e.g. 842109"
@@ -362,14 +375,14 @@ const TelegramGatewayOtp = () => {
                 />
               </FormGroup>
 
-              <div className="d-flex gap-2">
+              <div className="tw:flex! tw:gap-2!">
                 <Button
                   color="primary"
-                  className="flex-fill"
+                  className="tw:flex-auto!"
                   disabled={verifying || !verifyRequestId || !verifyCode}
                   onClick={handleVerifyCode}
                 >
-                  {verifying ? <Spinner size="sm" /> : <FaCheckCircle className="me-1" />} Verify Code
+                  {verifying ? <Spinner size="sm" /> : <FaCheckCircle className="tw:me-1!" />} Verify Code
                 </Button>
                 <Button
                   color="outline-danger"
@@ -377,12 +390,12 @@ const TelegramGatewayOtp = () => {
                   onClick={handleRevoke}
                   title="Revoke Verification Message"
                 >
-                  {revoking ? <Spinner size="sm" /> : <FaTimes className="me-1" />} Revoke
+                  {revoking ? <Spinner size="sm" /> : <FaTimes className="tw:me-1!" />} Revoke
                 </Button>
               </div>
 
               {verifyResult && (
-                <div className="p-2 mt-3 rounded bg-light border small">
+                <div className="tw:p-2! tw:mt-4! tw:rounded-md! bg-light border small">
                   <div>
                     Verification Result:{" "}
                     <Badge color={verifyResult.verification_status?.status === "code_valid" ? "success" : "danger"}>
@@ -396,19 +409,19 @@ const TelegramGatewayOtp = () => {
           </Card>
 
           {/* Recent Gateway Logs */}
-          <Card className="border shadow-sm">
-            <CardHeader className="bg-white py-3 border-bottom">
-              <h6 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+          <Card className="border tw:shadow-sm!">
+            <CardHeader className="bg-white tw:py-4! border-bottom">
+              <h6 className="tw:font-bold! text-dark tw:mb-0! tw:flex! tw:items-center! tw:gap-2!">
                 <FaHistory className="text-secondary" /> Recent Dispatch Logs
               </h6>
             </CardHeader>
-            <CardBody className="p-0">
+            <CardBody className="tw:p-0!">
               {logs.length === 0 ? (
-                <div className="p-4 text-center text-muted small">
+                <div className="tw:p-6! tw:text-center! text-muted small">
                   No verification codes dispatched in this session yet.
                 </div>
               ) : (
-                <Table responsive hover className="mb-0 small align-middle">
+                <Table responsive hover className="tw:mb-0! small tw:align-middle!">
                   <thead>
                     <tr>
                       <th>Time</th>

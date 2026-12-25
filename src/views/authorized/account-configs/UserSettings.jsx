@@ -1,14 +1,42 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Row, Col } from "@/components/ui/grid";
+import { Nav, NavItem, NavLink } from "@/components/ui/navigation";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Spinner, Alert } from "@/components/ui/feedback";
+import { Badge } from "@/components/ui/badge";
 import {
-  Card, CardBody, CardHeader, Button, Row, Col, Nav, NavItem, NavLink,
-  Form, FormGroup, Label, Input, Spinner, Alert, Badge, InputGroup, InputGroupText,
-} from "reactstrap";
+  SlidersHorizontal as FaSlidersH,
+  Save as FaSave,
+  Undo as FaUndo,
+  RefreshCw as FaSyncAlt,
+  Bell as FaBell,
+  Palette as FaPalette,
+  Building as FaBuilding,
+  ShieldCheck as FaShieldAlt,
+  Globe as FaGlobe,
+  User as FaUser,
+  IdCard as FaIdBadge,
+  LockKeyhole as FaLock,
+  LockKeyholeOpen as FaUnlock,
+  CircleCheck as FaCheckCircle,
+  Briefcase as FaBriefcase,
+  Mail as FaEnvelope,
+  PhoneCall as FaPhoneAlt,
+  Key as FaKey,
+  Settings as FaCogs,
+  Search as FaSearch,
+  UserRound as FaUserTie,
+  X as FaTimes,
+  ExternalLink as FaExternalLinkAlt,
+  Check as FaCheck,
+  TriangleAlert as FaExclamationTriangle
+} from "lucide-react";
 import {
-  FaSlidersH, FaSave, FaUndo, FaSyncAlt, FaBell, FaPalette, FaBuilding,
-  FaShieldAlt, FaGlobe, FaUser, FaIdBadge, FaLock, FaUnlock, FaCheckCircle,
-  FaBriefcase, FaEnvelope, FaPhoneAlt, FaKey, FaCogs, FaSearch, FaUserTie,
-  FaTimes, FaWhatsapp, FaExternalLinkAlt, FaCheck, FaExclamationTriangle
-} from "react-icons/fa";
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import { useParams, useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import apiClient, { BASE_HOST } from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "@/utilities/WPToast";
@@ -456,29 +484,29 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
     <div className="telecom-module-wrapper">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
       {/* ── UNIFIED COMMAND CARD HEADER ── */}
-      <Card className="adm-card mb-3">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div className="d-flex align-items-center gap-3">
-            <div className="rounded-circle d-flex align-items-center justify-content-center bg-info bg-opacity-20 flex-shrink-0 adm-header-icon-box">
+      <Card className="adm-card tw:mb-4!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
+            <div className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-info bg-opacity-20 tw:shrink-0! adm-header-icon-box">
               <FaIdBadge size={20} className="text-white" />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white">
+              <h4 className="adm-page-title tw:mb-0! text-white">
                 {isHindi ? "उपयोगकर्ता प्रोफ़ाइल और सेटिंग्स" : "User Profile & Account Settings"}
               </h4>
-              <p className="adm-page-subtitle mb-0 text-white-50">
+              <p className="adm-page-subtitle tw:mb-0! text-white-50">
                 {user ? `${user.name} (${user.email}) · ${user.role}` : "Manage identity, verified credentials, and preferences"}
               </p>
             </div>
           </div>
 
-          <div className="d-flex align-items-center gap-2 flex-wrap">
+          <div className="tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap!">
             {/* Superuser Switcher Return Button */}
             {isViewerSuper && effectiveUserId && (
               <Button
                 color="warning"
                 size="sm"
-                className="fw-bold shadow-sm d-flex align-items-center gap-1.5"
+                className="tw:font-bold! tw:shadow-sm! tw:flex! tw:items-center! tw:gap-1.5!"
                 onClick={returnToMyProfile}
                 title="Return to your own profile"
               >
@@ -489,7 +517,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
             <Button
               size="sm"
-              className="btn-outline-secondary d-flex align-items-center gap-1.5"
+              className="btn-outline-secondary tw:flex! tw:items-center! tw:gap-1.5!"
               onClick={load}
               disabled={loading}
               title="Refresh profile details"
@@ -503,7 +531,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                 size="sm"
                 onClick={reset}
                 disabled={saving || isReadOnly}
-                className="btn-ghost-danger d-flex align-items-center gap-1.5"
+                className="btn-ghost-danger tw:flex! tw:items-center! tw:gap-1.5!"
               >
                 <FaUndo size={11} />
                 <span>{isHindi ? "रीसेट" : "Reset"}</span>
@@ -512,12 +540,12 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
             {tab !== "whatsapp" && <Button
               size="sm"
-              className="btn-emerald d-flex align-items-center gap-1.5 px-3.5"
+              className="btn-emerald tw:flex! tw:items-center! tw:gap-1.5! tw:px-3.5!"
               onClick={() => save(!isViewerSuper)}
               disabled={saving || isLockedForUser}
             >
               {saving ? <Spinner size="sm" /> : <FaSave size={12} />}
-              <span>{isLockedForUser ? "🔒 Profile Locked" : (!isViewerSuper ? (isHindi ? "सहेजें और लॉक करें" : "Save & Lock Profile") : (isHindi ? "सहेजें" : "Save Changes"))}</span>
+              <span>{isLockedForUser ? "Profile Locked" : (!isViewerSuper ? (isHindi ? "सहेजें और लॉक करें" : "Save & Lock Profile") : (isHindi ? "सहेजें" : "Save Changes"))}</span>
             </Button>}
           </div>
         </CardHeader>
@@ -525,19 +553,19 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
       {/* ── ADMIN / DEVOPS USER SWITCHER TOOLBAR ── */}
       {isViewerSuper && (
-        <Card className="border-0 shadow-sm mb-3 bg-white border-start border-4 border-primary">
-          <CardBody className="py-2.5 px-3">
-            <Row className="g-2 align-items-center">
+        <Card className="border-0 tw:shadow-sm! tw:mb-4! bg-white border-start border-4 border-primary">
+          <CardBody className="tw:py-2.5! tw:px-4!">
+            <Row className="grid-space-2 tw:items-center!">
               <Col xs={12} md={6}>
-                <div className="d-flex align-items-center gap-2">
-                  <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 fw-bold px-2 py-1">
+                <div className="tw:flex! tw:items-center! tw:gap-2!">
+                  <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 tw:font-bold! tw:px-2! tw:py-1!">
                     ADMIN MODE
                   </span>
                   <span className="small text-muted">
                     Managing account: <strong className="text-dark">{user?.name}</strong> ({user?.role})
                   </span>
                   {user?.uRegistrationNo && (
-                    <span className="badge bg-light text-secondary border font-monospace small">
+                    <span className="badge bg-light text-secondary border tw:font-mono! small">
                       {user.uRegistrationNo}
                     </span>
                   )}
@@ -545,7 +573,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
               </Col>
 
               <Col xs={12} md={6}>
-                <div className="position-relative">
+                <div className="tw:relative!">
                   <InputGroup size="sm">
                     <InputGroupText className="bg-light border-end-0 text-muted">
                       <FaSearch size={11} />
@@ -568,24 +596,24 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                   {/* Dropdown Menu Results */}
                   {showSearchDropdown && userSearchResults.length > 0 && (
                     <div
-                      className="position-absolute start-0 end-0 mt-1 bg-white border rounded shadow-lg z-3 overflow-hidden"
+                      className="tw:absolute! tw:start-0! tw:end-0! tw:mt-1! bg-white border tw:rounded-md! tw:shadow-lg! z-3 tw:overflow-hidden!"
                       style={{ maxHeight: 260, overflowY: "auto" }}
                     >
                       {userSearchResults.map((u) => (
                         <div
                           key={u._id}
-                          className="px-3 py-2 border-bottom d-flex align-items-center justify-content-between hover-bg-light cursor-pointer"
+                          className="tw:px-4! tw:py-2! border-bottom tw:flex! tw:items-center! tw:justify-between! hover-bg-light tw:cursor-pointer!"
                           style={{ cursor: "pointer" }}
                           onClick={() => selectUserToManage(u)}
                         >
                           <div>
-                            <div className="fw-bold small text-dark">{u.name}</div>
+                            <div className="tw:font-bold! small text-dark">{u.name}</div>
                             <div className="text-muted" style={{ fontSize: "11px" }}>{u.email} · {u.mobile}</div>
                           </div>
-                          <div className="d-flex align-items-center gap-1.5">
-                            <span className="badge bg-secondary rounded-pill small">{u.role}</span>
+                          <div className="tw:flex! tw:items-center! tw:gap-1.5!">
+                            <span className="badge bg-secondary tw:rounded-full! small">{u.role}</span>
                             {u.isProfileLocked && (
-                              <span className="badge bg-danger rounded-pill small">🔒 Locked</span>
+                              <span className="badge bg-danger tw:rounded-full! small">Locked</span>
                             )}
                           </div>
                         </div>
@@ -601,13 +629,13 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
       {/* ── PROFILE LOCK STATUS BANNER ── */}
       {tab !== "whatsapp" && (isProfileLocked ? (
-        <Alert color="danger" className="d-flex align-items-center justify-content-between flex-wrap gap-2 py-2.5 px-3 mb-3 shadow-sm border-danger border-opacity-25">
-          <div className="d-flex align-items-center gap-2.5">
-            <div className="rounded-circle bg-danger bg-opacity-10 text-danger p-2 d-flex align-items-center justify-content-center">
+        <Alert color="danger" className="tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2! tw:py-2.5! tw:px-4! tw:mb-4! tw:shadow-sm! border-danger border-opacity-25">
+          <div className="tw:flex! tw:items-center! tw:gap-2.5!">
+            <div className="tw:rounded-full! bg-danger bg-opacity-10 text-danger tw:p-2! tw:flex! tw:items-center! tw:justify-center!">
               <FaLock size={16} />
             </div>
             <div>
-              <strong className="d-block text-danger">🔒 Verified Profile is Locked</strong>
+              <strong className="tw:block! text-danger">Verified Profile is Locked</strong>
               <span className="small text-muted">
                 {isViewerSuper
                   ? `Locked on ${user?.profileLockedAt ? new Date(user.profileLockedAt).toLocaleString() : "record"}. Regular user self-editing is disabled.`
@@ -620,7 +648,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
           {isViewerSuper && (
             <Button
               size="sm"
-              className="btn-emerald d-flex align-items-center gap-1.5 shadow-sm"
+              className="btn-emerald tw:flex! tw:items-center! tw:gap-1.5! tw:shadow-sm!"
               onClick={handleToggleLock}
               disabled={lockingLoading}
             >
@@ -630,12 +658,12 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
           )}
         </Alert>
       ) : (
-        <Alert color="success" className="d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-3 shadow-sm border-success border-opacity-25 bg-success bg-opacity-10">
-          <div className="d-flex align-items-center gap-2">
+        <Alert color="success" className="tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2! tw:py-2! tw:px-4! tw:mb-4! tw:shadow-sm! border-success border-opacity-25 bg-success bg-opacity-10">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <FaCheckCircle className="text-success fs-5" />
             <div>
-              <strong className="text-success small">🔓 Profile is Unlocked &amp; Editable</strong>
-              <span className="small text-muted ms-1">
+              <strong className="text-success small">Profile is Unlocked &amp; Editable</strong>
+              <span className="small text-muted tw:ms-1!">
                 {isViewerSuper
                   ? "User is currently permitted to make updates to their account and company profile."
                   : "You can update your personal, corporate, and billing details below. Once saved, your profile will be locked and can only be unlocked by an Admin."}
@@ -643,11 +671,11 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
             </div>
           </div>
 
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             {!isViewerSuper && (
               <Button
                 size="sm"
-                className="btn-dark d-flex align-items-center gap-1.5 py-1.5 px-3"
+                className="btn-dark tw:flex! tw:items-center! tw:gap-1.5! tw:py-1.5! tw:px-4!"
                 onClick={() => save(true)}
                 disabled={saving}
                 title="Save changes and lock profile"
@@ -660,7 +688,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
             {isViewerSuper && (
               <Button
                 size="sm"
-                className="btn-dark d-flex align-items-center gap-1.5 py-1.5 px-3"
+                className="btn-dark tw:flex! tw:items-center! tw:gap-1.5! tw:py-1.5! tw:px-4!"
                 onClick={handleToggleLock}
                 disabled={lockingLoading}
               >
@@ -673,15 +701,15 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
       ))}
 
       {/* ── MAIN TABBED CARD ── */}
-      <Card className="shadow-sm border-0">
-        <CardHeader className="adm-tab-card-header px-3 pt-2 pb-2">
+      <Card className="tw:shadow-sm! border-0">
+        <CardHeader className="adm-tab-card-header tw:px-4! tw:pt-2! tw:pb-2!">
           <Nav className="subtle-tab-nav">
             {tabs.map((t) => (
               <NavItem key={t.id}>
                 <NavLink
                   active={tab === t.id}
                   onClick={() => setTab(t.id)}
-                  className={`d-flex align-items-center gap-2 ${tab === t.id ? "active" : ""}`}
+                  className={`tw:flex! tw:items-center! tw:gap-2! ${tab === t.id ? "active" : ""}`}
                 >
                   <t.icon size={13} />
                   <span>{t.label}</span>
@@ -691,7 +719,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
           </Nav>
         </CardHeader>
 
-        <CardBody className="p-3 p-md-4">
+        <CardBody className="tw:p-4! tw:min-[768px]:p-6!">
 
           {/* ════════ TAB: USER PROFILE DETAILS ════════ */}
           {tab === "whatsapp" && !loading && user?._id && (
@@ -700,13 +728,13 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
               title={isHindi ? "व्हाट्सऐप खाते" : "WhatsApp accounts"} />
           )}
           {tab === "profile" && (
-            <div className="d-flex flex-column gap-3">
+            <div className="tw:flex! tw:flex-col! tw:gap-4!">
               {/* HERO PROFILE CARD */}
-              <div className="card border shadow-sm rounded-3 overflow-hidden position-relative bg-white mb-2">
-                <div className="card-body p-3 p-md-4">
-                  <div className="d-flex align-items-center flex-column flex-sm-row gap-3 gap-md-4">
+              <div className="card border tw:shadow-sm! tw:rounded-lg! tw:overflow-hidden! tw:relative! bg-white tw:mb-2!">
+                <div className="card-body tw:p-4! tw:min-[768px]:p-6!">
+                  <div className="tw:flex! tw:items-center! tw:flex-col! tw:min-[576px]:flex-row! tw:gap-4! tw:min-[768px]:gap-6!">
                     {/* AVATAR WITH ACTIVE GLOW */}
-                    <div className="position-relative flex-shrink-0">
+                    <div className="tw:relative! tw:shrink-0!">
                       <img
                         src={
                           user?.profileImage
@@ -718,40 +746,40 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                           e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(profileForm.fullName || user?.name || "User")}&background=0F172A&color=fff&bold=true&size=160`;
                         }}
                         alt={profileForm.fullName || user?.name || "Profile"}
-                        className="rounded-circle shadow-sm border border-3 border-white object-fit-cover"
+                        className="tw:rounded-full! tw:shadow-sm! border border-3 border-white object-fit-cover"
                         width="92"
                         height="92"
                       />
                       <span
-                        className={`position-absolute bottom-0 end-0 rounded-circle border border-2 border-white p-1.5 ${user?.isActive ? "bg-success" : "bg-secondary"}`}
+                        className={`tw:absolute! tw:bottom-0! tw:end-0! tw:rounded-full! border border-2 border-white tw:p-1.5! ${user?.isActive ? "bg-success" : "bg-secondary"}`}
                         title={user?.isActive ? "Active Now" : "Inactive"}
                       />
                     </div>
 
                     {/* NAME & META INFO */}
-                    <div className="flex-grow-1 text-center text-sm-start">
-                      <div className="d-flex align-items-center justify-content-center justify-content-sm-start gap-2 flex-wrap mb-1">
-                        <h4 className="fw-bold text-dark mb-0">
+                    <div className="tw:grow! tw:text-center! tw:min-[576px]:text-start!">
+                      <div className="tw:flex! tw:items-center! tw:justify-center! tw:min-[576px]:justify-start! tw:gap-2! tw:flex-wrap! tw:mb-1!">
+                        <h4 className="tw:font-bold! text-dark tw:mb-0!">
                           {profileForm.fullName || user?.name || user?.fullName || (isHindi ? "उपयोगकर्ता प्रोफ़ाइल" : "User Profile")}
                         </h4>
                         {user?.uRegistrationNo && (
-                          <span className="badge-soft-info font-monospace fw-semibold py-1 px-2" style={{ fontSize: "11px" }}>
-                            🆔 {user.uRegistrationNo}
+                          <span className="badge-soft-info tw:font-mono! tw:font-semibold! tw:py-1! tw:px-2!" style={{ fontSize: "11px" }}>
+                            {user.uRegistrationNo}
                           </span>
                         )}
                       </div>
 
-                      <p className="text-secondary fw-semibold mb-2 d-flex align-items-center justify-content-center justify-content-sm-start gap-1.5 small flex-wrap">
-                        <span className="d-inline-flex align-items-center gap-1.5">
-                          <FaBriefcase size={12} className="text-primary flex-shrink-0" />
+                      <p className="text-secondary tw:font-semibold! tw:mb-2! tw:flex! tw:items-center! tw:justify-center! tw:min-[576px]:justify-start! tw:gap-1.5! small tw:flex-wrap!">
+                        <span className="tw:inline-flex! tw:items-center! tw:gap-1.5!">
+                          <FaBriefcase size={12} className="text-primary tw:shrink-0!" />
                           <span>{profileForm.designation || user?.userDesignations || user?.designation || user?.role || "Account Member"}</span>
                         </span>
                         {(profileForm.companyName || user?.companyName) && (
-                          <span className="text-muted ms-1">· 🏢 {profileForm.companyName || user?.companyName}</span>
+                          <span className="text-muted tw:ms-1!">· {profileForm.companyName || user?.companyName}</span>
                         )}
                       </p>
 
-                      <div className="d-flex align-items-center justify-content-center justify-content-sm-start flex-wrap gap-2">
+                      <div className="tw:flex! tw:items-center! tw:justify-center! tw:min-[576px]:justify-start! tw:flex-wrap! tw:gap-2!">
                         {/* ROLE PILL */}
                         <span className="badge-soft-neutral">
                           <FaShieldAlt size={11} />
@@ -761,7 +789,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                         {/* ACTIVE STATUS PILL */}
                         <span className={user?.isActive ? "badge-soft-success" : "badge-soft-neutral"}>
                           <span
-                            className={`rounded-circle d-inline-block ${user?.isActive ? "bg-success" : "bg-secondary"}`}
+                            className={`tw:rounded-full! tw:inline-block! ${user?.isActive ? "bg-success" : "bg-secondary"}`}
                             style={{ width: "7px", height: "7px" }}
                           />
                           <span>{user?.isActive ? (isHindi ? "सक्रिय" : "Active") : (isHindi ? "निष्क्रिय" : "Inactive")}</span>
@@ -787,24 +815,24 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
               </div>
 
               {/* DETAILS GRID */}
-              <Row className="g-3">
+              <Row className="grid-space-4">
                 {/* 1. CONTACT & IDENTITY DETAILS */}
                 <Col xs={12} lg={12}>
-                  <Card className="border shadow-sm rounded-4 h-100 bg-white">
-                    <CardBody className="p-3 p-md-4">
-                      <div className="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
-                        <div className="rounded-3 d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary p-2">
+                  <Card className="border tw:shadow-sm! tw:rounded-2xl! tw:h-full! bg-white">
+                    <CardBody className="tw:p-4! tw:min-[768px]:p-6!">
+                      <div className="tw:flex! tw:items-center! tw:gap-2! tw:mb-4! tw:pb-2! border-bottom">
+                        <div className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! bg-primary bg-opacity-10 text-primary tw:p-2!">
                           <FaEnvelope size={14} />
                         </div>
-                        <h6 className="fw-bold text-dark mb-0 fs-6">
+                        <h6 className="tw:font-bold! text-dark tw:mb-0! fs-6">
                           {isHindi ? "व्यक्तिगत एवं संपर्क विवरण" : "Identity & Contact Details"}
                         </h6>
                       </div>
 
-                      <Row className="g-3">
+                      <Row className="grid-space-4">
                         <Col xs={12}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">
                               Full Name / Display Name <span className="text-danger">*</span>
                             </Label>
                             <Input
@@ -814,28 +842,28 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                               invalid={!!errors.fullName}
                               onChange={(e) => setProfileField("fullName", e.target.value)}
                               placeholder="Full Name"
-                              className="shadow-sm"
+                              className="tw:shadow-sm!"
                             />
-                            {errors.fullName && <div className="invalid-feedback d-block">{errors.fullName}</div>}
+                            {errors.fullName && <div className="invalid-feedback tw:block!">{errors.fullName}</div>}
                           </FormGroup>
                         </Col>
 
                         <Col md={6}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">Email Address (Login ID)</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">Email Address (Login ID)</Label>
                             <Input
                               type="email"
                               value={user?.email || ""}
                               disabled={true}
                               title="Email address is permanent and cannot be modified"
-                              className="bg-light shadow-sm"
+                              className="bg-light tw:shadow-sm!"
                             />
                           </FormGroup>
                         </Col>
 
                         <Col md={6}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">
                               Mobile Number <span className="text-danger">*</span>
                             </Label>
                             <Input
@@ -846,36 +874,36 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                               maxLength={10}
                               onChange={(e) => setProfileField("mobile", e.target.value.replace(/\D/g, "").slice(0, 10))}
                               placeholder="10-digit mobile number"
-                              className="shadow-sm"
+                              className="tw:shadow-sm!"
                             />
-                            {errors.mobile && <div className="invalid-feedback d-block">{errors.mobile}</div>}
+                            {errors.mobile && <div className="invalid-feedback tw:block!">{errors.mobile}</div>}
                           </FormGroup>
                         </Col>
 
                         <Col md={6}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">Corporate Designation</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">Corporate Designation</Label>
                             <Input
                               type="text"
                               value={profileForm.designation}
                               disabled={isReadOnly}
                               onChange={(e) => setProfileField("designation", e.target.value)}
                               placeholder="e.g. Director, Operations Lead"
-                              className="shadow-sm"
+                              className="tw:shadow-sm!"
                             />
                           </FormGroup>
                         </Col>
 
                         <Col md={6}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">Account Tag / Sub-Designation</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">Account Tag / Sub-Designation</Label>
                             <Input
                               type="text"
                               value={profileForm.userDesignations}
                               disabled={isReadOnly}
                               onChange={(e) => setProfileField("userDesignations", e.target.value)}
                               placeholder="e.g. Account User"
-                              className="shadow-sm"
+                              className="tw:shadow-sm!"
                             />
                           </FormGroup>
                         </Col>
@@ -886,42 +914,42 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
                 {/* 3. BUSINESS / BILLING / KYC PROFILE */}
                 <Col xs={12}>
-                  <Card className="border shadow-sm rounded-4 bg-white">
-                    <CardBody className="p-3 p-md-4">
-                      <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
-                        <div className="d-flex align-items-center gap-2">
-                          <div className="rounded-3 d-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success p-2">
+                  <Card className="border tw:shadow-sm! tw:rounded-2xl! bg-white">
+                    <CardBody className="tw:p-4! tw:min-[768px]:p-6!">
+                      <div className="tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2! tw:mb-4! tw:pb-2! border-bottom">
+                        <div className="tw:flex! tw:items-center! tw:gap-2!">
+                          <div className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! bg-success bg-opacity-10 text-success tw:p-2!">
                             <FaBuilding size={14} />
                           </div>
-                          <h6 className="fw-bold text-dark mb-0 fs-6">
+                          <h6 className="tw:font-bold! text-dark tw:mb-0! fs-6">
                             {isHindi ? "कंपनी व कॉर्पोरेट बिलिंग विवरण" : "Corporate KYC & Billing Details"}
                           </h6>
                         </div>
                         {isProfileLocked && (
-                          <span className="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 fw-bold px-2.5 py-1">
-                            🔒 KYC Details Locked &amp; Verified
+                          <span className="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 tw:font-bold! tw:px-2.5! tw:py-1!">
+                            KYC Details Locked &amp; Verified
                           </span>
                         )}
                       </div>
 
-                      <Row className="g-3">
+                      <Row className="grid-space-4">
                         <Col md={4}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">Company / Organization Legal Name</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">Company / Organization Legal Name</Label>
                             <Input
                               type="text"
                               value={profileForm.companyName}
                               disabled={isReadOnly}
                               onChange={(e) => setProfileField("companyName", e.target.value)}
                               placeholder="e.g. Acme Telecom Solutions Pvt Ltd"
-                              className="shadow-sm"
+                              className="tw:shadow-sm!"
                             />
                           </FormGroup>
                         </Col>
 
                         <Col md={4}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">Official Website</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">Official Website</Label>
                             <Input
                               type="url"
                               value={profileForm.website}
@@ -929,15 +957,15 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                               invalid={!!errors.website}
                               onChange={(e) => setProfileField("website", e.target.value)}
                               placeholder="https://www.company.com"
-                              className="shadow-sm"
+                              className="tw:shadow-sm!"
                             />
-                            {errors.website && <div className="invalid-feedback d-block">{errors.website}</div>}
+                            {errors.website && <div className="invalid-feedback tw:block!">{errors.website}</div>}
                           </FormGroup>
                         </Col>
 
                         <Col md={2}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">GSTIN Number</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">GSTIN Number</Label>
                             <Input
                               type="text"
                               value={profileForm.gstin}
@@ -946,15 +974,15 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                               maxLength={15}
                               onChange={(e) => setProfileField("gstin", e.target.value.toUpperCase().slice(0, 15))}
                               placeholder="22AAAAA0000A1Z5"
-                              className="shadow-sm font-monospace text-uppercase"
+                              className="tw:shadow-sm! tw:font-mono! tw:uppercase!"
                             />
-                            {errors.gstin && <div className="invalid-feedback d-block">{errors.gstin}</div>}
+                            {errors.gstin && <div className="invalid-feedback tw:block!">{errors.gstin}</div>}
                           </FormGroup>
                         </Col>
 
                         <Col md={2}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">PAN Number</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">PAN Number</Label>
                             <Input
                               type="text"
                               value={profileForm.pan}
@@ -963,71 +991,71 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                               maxLength={10}
                               onChange={(e) => setProfileField("pan", e.target.value.toUpperCase().slice(0, 10))}
                               placeholder="ABCDE1234F"
-                              className="shadow-sm font-monospace text-uppercase"
+                              className="tw:shadow-sm! tw:font-mono! tw:uppercase!"
                             />
-                            {errors.pan && <div className="invalid-feedback d-block">{errors.pan}</div>}
+                            {errors.pan && <div className="invalid-feedback tw:block!">{errors.pan}</div>}
                           </FormGroup>
                         </Col>
 
                         <Col md={4}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">Billing Address</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">Billing Address</Label>
                             <Input
                               type="text"
                               value={profileForm.address}
                               disabled={isReadOnly}
                               onChange={(e) => setProfileField("address", e.target.value)}
                               placeholder="Street address, office suite..."
-                              className="shadow-sm"
+                              className="tw:shadow-sm!"
                             />
                           </FormGroup>
                         </Col>
 
                         <Col md={2}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">City</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">City</Label>
                             <Input
                               type="text"
                               value={profileForm.city}
                               disabled={isReadOnly}
                               onChange={(e) => setProfileField("city", e.target.value)}
                               placeholder="City"
-                              className="shadow-sm"
+                              className="tw:shadow-sm!"
                             />
                           </FormGroup>
                         </Col>
 
                         <Col md={2}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">State</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">State</Label>
                             <Input
                               type="text"
                               value={profileForm.state}
                               disabled={isReadOnly}
                               onChange={(e) => setProfileField("state", e.target.value)}
                               placeholder="State"
-                              className="shadow-sm"
+                              className="tw:shadow-sm!"
                             />
                           </FormGroup>
                         </Col>
 
                         <Col md={2}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">Country</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">Country</Label>
                             <Input
                               type="text"
                               value={profileForm.country}
                               disabled={isReadOnly}
                               onChange={(e) => setProfileField("country", e.target.value)}
                               placeholder="Country"
-                              className="shadow-sm"
+                              className="tw:shadow-sm!"
                             />
                           </FormGroup>
                         </Col>
 
                         <Col md={2}>
-                          <FormGroup className="mb-0">
-                            <Label className="small fw-semibold text-secondary">PIN Code</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="small tw:font-semibold! text-secondary">PIN Code</Label>
                             <Input
                               type="text"
                               value={profileForm.pincode}
@@ -1036,9 +1064,9 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                               maxLength={6}
                               onChange={(e) => setProfileField("pincode", e.target.value.replace(/\D/g, "").slice(0, 6))}
                               placeholder="PIN Code"
-                              className="shadow-sm font-monospace"
+                              className="tw:shadow-sm! tw:font-mono!"
                             />
-                            {errors.pincode && <div className="invalid-feedback d-block">{errors.pincode}</div>}
+                            {errors.pincode && <div className="invalid-feedback tw:block!">{errors.pincode}</div>}
                           </FormGroup>
                         </Col>
                       </Row>
@@ -1048,51 +1076,51 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
                 {/* 3. SYSTEM & ACCESS SPECIFICATIONS (READ-ONLY FROM USERS TABLE) */}
                 <Col xs={12}>
-                  <Card className="border shadow-sm rounded-4 bg-white">
-                    <CardBody className="p-3 p-md-4">
-                      <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
-                        <div className="d-flex align-items-center gap-2">
-                          <div className="rounded-3 d-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info p-2">
+                  <Card className="border tw:shadow-sm! tw:rounded-2xl! bg-white">
+                    <CardBody className="tw:p-4! tw:min-[768px]:p-6!">
+                      <div className="tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2! tw:mb-4! tw:pb-2! border-bottom">
+                        <div className="tw:flex! tw:items-center! tw:gap-2!">
+                          <div className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! bg-info bg-opacity-10 text-info tw:p-2!">
                             <FaShieldAlt size={14} />
                           </div>
-                          <h6 className="fw-bold text-dark mb-0 fs-6">
+                          <h6 className="tw:font-bold! text-dark tw:mb-0! fs-6">
                             {isHindi ? "सिस्टम खाता एवं अनुमतियां (केवल दृश्य)" : "System Account & Access Specifications (Read-Only)"}
                           </h6>
                         </div>
-                        <span className="badge bg-secondary bg-opacity-10 text-secondary border px-2.5 py-1">
-                          🔒 System Controlled &amp; Non-Editable
+                        <span className="badge bg-secondary bg-opacity-10 text-secondary border tw:px-2.5! tw:py-1!">
+                          System Controlled &amp; Non-Editable
                         </span>
                       </div>
 
-                      <Row className="g-3">
+                      <Row className="grid-space-4">
                         <Col md={3} sm={6}>
-                          <div className="p-2.5 rounded-3 bg-light border">
-                            <div className="text-muted small fw-semibold">Registration No</div>
-                            <div className="fw-bold font-monospace text-primary">{user?.uRegistrationNo || "—"}</div>
+                          <div className="tw:p-2.5! tw:rounded-lg! bg-light border">
+                            <div className="text-muted small tw:font-semibold!">Registration No</div>
+                            <div className="tw:font-bold! tw:font-mono! text-primary">{user?.uRegistrationNo || "—"}</div>
                           </div>
                         </Col>
 
                         <Col md={3} sm={6}>
-                          <div className="p-2.5 rounded-3 bg-light border">
-                            <div className="text-muted small fw-semibold">Login Email</div>
-                            <div className="fw-semibold text-dark text-truncate" title={user?.email}>{user?.email || "—"}</div>
+                          <div className="tw:p-2.5! tw:rounded-lg! bg-light border">
+                            <div className="text-muted small tw:font-semibold!">Login Email</div>
+                            <div className="tw:font-semibold! text-dark tw:truncate!" title={user?.email}>{user?.email || "—"}</div>
                           </div>
                         </Col>
 
                         <Col md={3} sm={6}>
-                          <div className="p-2.5 rounded-3 bg-light border">
-                            <div className="text-muted small fw-semibold">Account Role</div>
-                            <div className="fw-bold text-dark d-flex align-items-center gap-1.5">
-                              <Badge color="primary" className="fw-semibold">{user?.role || "CLIENT"}</Badge>
+                          <div className="tw:p-2.5! tw:rounded-lg! bg-light border">
+                            <div className="text-muted small tw:font-semibold!">Account Role</div>
+                            <div className="tw:font-bold! text-dark tw:flex! tw:items-center! tw:gap-1.5!">
+                              <Badge color="primary" className="tw:font-semibold!">{user?.role || "CLIENT"}</Badge>
                             </div>
                           </div>
                         </Col>
 
                         <Col md={3} sm={6}>
-                          <div className="p-2.5 rounded-3 bg-light border">
-                            <div className="text-muted small fw-semibold">KYC Status</div>
+                          <div className="tw:p-2.5! tw:rounded-lg! bg-light border">
+                            <div className="text-muted small tw:font-semibold!">KYC Status</div>
                             <div>
-                              <Badge color={user?.status === "APPROVED" ? "success" : user?.status === "REJECTED" ? "danger" : "warning"} className="fw-semibold">
+                              <Badge color={user?.status === "APPROVED" ? "success" : user?.status === "REJECTED" ? "danger" : "warning"} className="tw:font-semibold!">
                                 {user?.status || "APPROVED"}
                               </Badge>
                             </div>
@@ -1100,11 +1128,11 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                         </Col>
 
                         <Col md={3} sm={6}>
-                          <div className="p-2.5 rounded-3 bg-light border">
-                            <div className="text-muted small fw-semibold">Account State</div>
-                            <div className="fw-semibold d-flex align-items-center gap-1.5">
-                              <span className={`rounded-circle d-inline-block ${user?.isActive ? "bg-success" : "bg-danger"}`} style={{ width: 8, height: 8 }} />
-                              <span className={user?.isActive ? "text-success fw-bold" : "text-danger fw-bold"}>
+                          <div className="tw:p-2.5! tw:rounded-lg! bg-light border">
+                            <div className="text-muted small tw:font-semibold!">Account State</div>
+                            <div className="tw:font-semibold! tw:flex! tw:items-center! tw:gap-1.5!">
+                              <span className={`tw:rounded-full! tw:inline-block! ${user?.isActive ? "bg-success" : "bg-danger"}`} style={{ width: 8, height: 8 }} />
+                              <span className={user?.isActive ? "text-success tw:font-bold!" : "text-danger tw:font-bold!"}>
                                 {user?.isActive ? "Active Account" : "Inactive / Suspended"}
                               </span>
                             </div>
@@ -1112,42 +1140,42 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                         </Col>
 
                         <Col md={3} sm={6}>
-                          <div className="p-2.5 rounded-3 bg-light border">
-                            <div className="text-muted small fw-semibold">Profile Lock State</div>
+                          <div className="tw:p-2.5! tw:rounded-lg! bg-light border">
+                            <div className="text-muted small tw:font-semibold!">Profile Lock State</div>
                             <div>
-                              <Badge color={isProfileLocked ? "danger" : "success"} className="fw-semibold">
-                                {isProfileLocked ? "🔒 Locked & Verified" : "🔓 Unlocked & Editable"}
+                              <Badge color={isProfileLocked ? "danger" : "success"} className="tw:font-semibold!">
+                                {isProfileLocked ? "Locked & Verified" : "Unlocked & Editable"}
                               </Badge>
                             </div>
                           </div>
                         </Col>
 
                         <Col md={3} sm={6}>
-                          <div className="p-2.5 rounded-3 bg-light border">
-                            <div className="text-muted small fw-semibold">Member Since</div>
-                            <div className="text-dark small fw-semibold">
+                          <div className="tw:p-2.5! tw:rounded-lg! bg-light border">
+                            <div className="text-muted small tw:font-semibold!">Member Since</div>
+                            <div className="text-dark small tw:font-semibold!">
                               {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : "—"}
                             </div>
                           </div>
                         </Col>
 
                         <Col md={3} sm={6}>
-                          <div className="p-2.5 rounded-3 bg-light border">
-                            <div className="text-muted small fw-semibold">Last Login</div>
-                            <div className="text-dark small fw-semibold">
+                          <div className="tw:p-2.5! tw:rounded-lg! bg-light border">
+                            <div className="text-muted small tw:font-semibold!">Last Login</div>
+                            <div className="text-dark small tw:font-semibold!">
                               {user?.lastLogin ? new Date(user.lastLogin).toLocaleString() : "Active Session"}
                             </div>
                           </div>
                         </Col>
 
                         <Col xs={12}>
-                          <div className="p-2.5 rounded-3 bg-light border">
-                            <div className="text-muted small fw-semibold mb-1.5">Assigned Permissions &amp; Feature Capabilities</div>
-                            <div className="d-flex flex-wrap gap-1.5">
+                          <div className="tw:p-2.5! tw:rounded-lg! bg-light border">
+                            <div className="text-muted small tw:font-semibold! tw:mb-1.5!">Assigned Permissions &amp; Feature Capabilities</div>
+                            <div className="tw:flex! tw:flex-wrap! tw:gap-1.5!">
                               {Array.isArray(user?.permissions) && user.permissions.length > 0 ? (
                                 user.permissions.map((perm) => (
-                                  <Badge key={perm} color="info" className="bg-opacity-10 text-info border border-info border-opacity-25 fw-normal">
-                                    ✓ {perm}
+                                  <Badge key={perm} color="info" className="bg-opacity-10 text-info border border-info border-opacity-25 tw:font-normal!">
+                                    {perm}
                                   </Badge>
                                 ))
                               ) : (
@@ -1155,8 +1183,8 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                               )}
                               {Array.isArray(user?.controls) && user.controls.length > 0 && (
                                 user.controls.map((ctrl) => (
-                                  <Badge key={ctrl} color="secondary" className="bg-opacity-10 text-secondary border fw-normal">
-                                    ⚙ {ctrl}
+                                  <Badge key={ctrl} color="secondary" className="bg-opacity-10 text-secondary border tw:font-normal!">
+                                    {ctrl}
                                   </Badge>
                                 ))
                               )}
@@ -1173,10 +1201,10 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
           {/* ════════ TAB: GENERAL PREFERENCES ════════ */}
           {tab === "general" && (
-            <Row className="g-3">
+            <Row className="grid-space-4">
               <Col md={6}>
                 <FormGroup>
-                  <Label className="small fw-semibold">Language</Label>
+                  <Label className="small tw:font-semibold!">Language</Label>
                   <Input
                     type="select"
                     value={form.locale}
@@ -1192,7 +1220,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
               <Col md={6}>
                 <FormGroup>
-                  <Label className="small fw-semibold">Timezone</Label>
+                  <Label className="small tw:font-semibold!">Timezone</Label>
                   <Input
                     type="select"
                     value={form.timezone}
@@ -1208,7 +1236,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
               <Col md={6}>
                 <FormGroup>
-                  <Label className="small fw-semibold">Date Format</Label>
+                  <Label className="small tw:font-semibold!">Date Format</Label>
                   <Input
                     type="select"
                     value={form.dateFormat}
@@ -1224,7 +1252,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
               <Col md={6}>
                 <FormGroup>
-                  <Label className="small fw-semibold">Default Schedule Timezone</Label>
+                  <Label className="small tw:font-semibold!">Default Schedule Timezone</Label>
                   <Input
                     type="select"
                     value={form.defaultScheduleTimezone}
@@ -1240,7 +1268,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
               <Col md={6}>
                 <FormGroup>
-                  <Label className="small fw-semibold">Default Campaign Batch Size</Label>
+                  <Label className="small tw:font-semibold!">Default Campaign Batch Size</Label>
                   <Input
                     type="number"
                     min="1"
@@ -1256,7 +1284,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
           {/* ════════ TAB: NOTIFICATIONS ════════ */}
           {tab === "notifications" && (
-            <Row className="g-3">
+            <Row className="grid-space-4">
               {NOTIFICATION_FIELDS.map(([key, label]) => (
                 <Col md={6} key={key}>
                   <FormGroup check>
@@ -1267,13 +1295,13 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                       checked={!!form.notifications?.[key]}
                       onChange={(e) => setGroup("notifications", key, e.target.checked)}
                     />
-                    <Label className="small mb-0" for={`n-${key}`} check>{label}</Label>
+                    <Label className="small tw:mb-0!" for={`n-${key}`} check>{label}</Label>
                   </FormGroup>
                 </Col>
               ))}
 
               <Col xs={12}>
-                <hr className="my-2" />
+                <hr className="tw:my-2!" />
                 <FormGroup check>
                   <Input
                     type="checkbox"
@@ -1282,7 +1310,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                     checked={!!form.respectQuietHours}
                     onChange={(e) => setTop("respectQuietHours", e.target.checked)}
                   />
-                  <Label className="small mb-0" for="res-quiet" check>
+                  <Label className="small tw:mb-0!" for="res-quiet" check>
                     Respect quiet hours (pause sends outside this window)
                   </Label>
                 </FormGroup>
@@ -1290,7 +1318,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
               <Col md={6}>
                 <FormGroup>
-                  <Label className="small fw-semibold">Quiet hours start</Label>
+                  <Label className="small tw:font-semibold!">Quiet hours start</Label>
                   <Input
                     type="time"
                     value={form.quietHoursStart}
@@ -1302,7 +1330,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
               <Col md={6}>
                 <FormGroup>
-                  <Label className="small fw-semibold">Quiet hours end</Label>
+                  <Label className="small tw:font-semibold!">Quiet hours end</Label>
                   <Input
                     type="time"
                     value={form.quietHoursEnd}
@@ -1316,11 +1344,11 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
           {/* ════════ TAB: BRANDING ════════ */}
           {tab === "branding" && (
-            <Row className="g-3">
+            <Row className="grid-space-4">
               {BRANDING_FIELDS.map(([key, label, type, placeholder]) => (
                 <Col md={6} key={key}>
                   <FormGroup>
-                    <Label className="small fw-semibold">{label}</Label>
+                    <Label className="small tw:font-semibold!">{label}</Label>
                     <Input
                       type={type}
                       value={form.branding?.[key] ?? ""}
@@ -1337,7 +1365,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                   <Badge color="light" className="border">
                     Preview
                     <span
-                      className="ms-2 d-inline-block rounded"
+                      className="tw:ms-2! tw:inline-block! tw:rounded-md!"
                       style={{ width: 60, height: 16, background: form.branding.primaryColor }}
                     />
                   </Badge>
@@ -1346,12 +1374,12 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
               {form.branding?.domainName && (
                 <Col xs={12}>
-                  <Alert color="info" className="small py-2 px-3 mb-0 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                  <Alert color="info" className="small tw:py-2! tw:px-4! tw:mb-0! tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2!">
                     <div>
                       <strong>Custom Domain Setup:</strong> Point your CNAME record for <code>{form.branding.domainName}</code> to <code>cname.beyondsend.com</code>.
                     </div>
-                    <Badge color={form.branding?.domainVerified ? "success" : "warning"} className="px-2 py-1">
-                      {form.branding?.domainVerified ? "✓ Domain Verified" : "⏳ Pending DNS Verification"}
+                    <Badge color={form.branding?.domainVerified ? "success" : "warning"} className="tw:px-2! tw:py-1!">
+                      {form.branding?.domainVerified ? "Domain Verified" : "Pending DNS Verification"}
                     </Badge>
                   </Alert>
                 </Col>
@@ -1361,10 +1389,10 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
 
           {/* ════════ TAB: SECURITY ════════ */}
           {tab === "security" && (
-            <Row className="g-3">
+            <Row className="grid-space-4">
               <Col md={6}>
                 <FormGroup>
-                  <Label className="small fw-semibold">Maximum concurrent sessions (1-50)</Label>
+                  <Label className="small tw:font-semibold!">Maximum concurrent sessions (1-50)</Label>
                   <Input
                     type="number"
                     min="1"
@@ -1376,14 +1404,14 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                     onChange={(e) => setTop("maxConcurrentSessions", e.target.value === "" ? "" : Number(e.target.value))}
                   />
                   {errors.maxConcurrentSessions && (
-                    <div className="invalid-feedback d-block">{errors.maxConcurrentSessions}</div>
+                    <div className="invalid-feedback tw:block!">{errors.maxConcurrentSessions}</div>
                   )}
                 </FormGroup>
               </Col>
 
               <Col md={6}>
                 <FormGroup>
-                  <Label className="small fw-semibold">Session timeout (5 - 1440 minutes)</Label>
+                  <Label className="small tw:font-semibold!">Session timeout (5 - 1440 minutes)</Label>
                   <Input
                     type="number"
                     min="5"
@@ -1395,7 +1423,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                     onChange={(e) => setTop("sessionTimeoutMinutes", e.target.value === "" ? "" : Number(e.target.value))}
                   />
                   {errors.sessionTimeoutMinutes && (
-                    <div className="invalid-feedback d-block">{errors.sessionTimeoutMinutes}</div>
+                    <div className="invalid-feedback tw:block!">{errors.sessionTimeoutMinutes}</div>
                   )}
                 </FormGroup>
               </Col>
@@ -1409,7 +1437,7 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                     checked={!!form.twoFactorEnabled}
                     onChange={(e) => setTop("twoFactorEnabled", e.target.checked)}
                   />
-                  <Label className="small mb-0" for="s-2fa" check>
+                  <Label className="small tw:mb-0!" for="s-2fa" check>
                     Two-factor authentication
                   </Label>
                 </FormGroup>
@@ -1424,14 +1452,14 @@ const UserSettings = ({ userId: propUserId = null, defaultTab = null, readOnly: 
                     checked={!!form.loginAlerts}
                     onChange={(e) => setTop("loginAlerts", e.target.checked)}
                   />
-                  <Label className="small mb-0" for="s-alerts" check>
+                  <Label className="small tw:mb-0!" for="s-alerts" check>
                     Email me on new sign-in
                   </Label>
                 </FormGroup>
               </Col>
 
               <Col xs={12}>
-                <Alert color="light" className="small mb-0">
+                <Alert color="light" className="small tw:mb-0!">
                   Sessions and activity logs are managed under{" "}
                   <strong>System &amp; Security → User Sessions</strong> by an administrator.
                 </Alert>

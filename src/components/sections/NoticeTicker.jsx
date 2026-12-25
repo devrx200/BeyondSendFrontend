@@ -1,9 +1,18 @@
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { FaBullhorn, FaNewspaper, FaClock } from "react-icons/fa";
+import {
+  Megaphone as FaBullhorn,
+  Clock as FaClock
+} from "lucide-react";
 import Swal from "sweetalert2";
 import { useLanguage } from "@/contexts/LanguageContext";
 import apiClient from "@apiService";
+
+const stripEmojis = (text = "") =>
+  String(text)
+    .replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 
 const NoticeTicker = () => {
   const [data, setData] = useState([]);
@@ -96,10 +105,9 @@ const NoticeTicker = () => {
       <div className="adm-ticker-inner">
         {/* LEFT BADGE */}
         <div className="adm-ticker-badge">
-          <span className="adm-ticker-pulse-dot" />
-          <FaNewspaper size={11} />
+          <span className="adm-ticker-pulse-dot" aria-hidden="true" />
+          <FaBullhorn size={12} aria-hidden="true" />
           <span>{isHindi ? "नवीन सूचना" : "New Updates"}</span>
-          <FaBullhorn size={10} className="d-none d-sm-inline opacity-75" />
         </div>
 
         {/* MARQUEE CONTAINER */}
@@ -125,14 +133,15 @@ const NoticeTicker = () => {
               </span>
             ) : (
               displayItems.map((item, index) => {
-                const title = isHindi && item.titleHin ? item.titleHin : item.titleEng || item.titleHin;
+                const rawTitle = isHindi && item.titleHin ? item.titleHin : item.titleEng || item.titleHin;
+                const title = stripEmojis(rawTitle);
 
                 const content = (
                   <div className="adm-ticker-chip">
                     <span className="adm-ticker-title">{title}</span>
                     {item.createdAt && (
                       <span className="adm-ticker-date">
-                        <FaClock size={8.5} />
+                        <FaClock size={10} />
                         {formatDate(item.createdAt)}
                       </span>
                     )}

@@ -1,3 +1,4 @@
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
@@ -7,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -46,24 +47,17 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes("node_modules")) {
-            if (id.includes("react-icons") || id.includes("bootstrap-icons")) {
-              return "icons-vendor";
-            }
             if (id.includes("jodit-react")) {
               return "editor-vendor";
             }
             if (
-              id.includes("reactstrap") ||
-              id.includes("bootstrap") ||
               id.includes("sweetalert2") ||
               id.includes("swiper")
             ) {
               return "ui-vendor";
             }
             if (
-              id.includes("react-pdf") ||
               id.includes("pdfjs-dist") ||
-              id.includes("@smazeeapps/file-viewer") ||
               id.includes("docx-preview") ||
               id.includes("pptx-viewer") ||
               id.includes("xlsx")

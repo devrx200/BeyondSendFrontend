@@ -1,39 +1,27 @@
 import React, { useEffect, useState } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Table } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Collapse } from "@/components/ui/collapsible";
 import {
-  Card,
-  CardBody,
-  CardHeader,
-  Table,
-  Button,
-  Modal,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Form,
-  FormGroup,
-  Label,
-  Input,
-  Badge,
-  Row,
-  Col,
-  InputGroup,
-  InputGroupText,
-  Collapse
-} from "reactstrap";
-import {
-  FaBars,
-  FaPlus,
-  FaEdit,
-  FaTrash,
-  FaCheck,
-  FaTimes,
-  FaChevronDown,
-  FaChevronRight,
-  FaKey,
-  FaSyncAlt,
-  FaSearch,
-  FaChartPie
-} from "react-icons/fa";
+  Menu as FaBars,
+  Plus as FaPlus,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Check as FaCheck,
+  X as FaTimes,
+  ChevronDown as FaChevronDown,
+  ChevronRight as FaChevronRight,
+  Key as FaKey,
+  RefreshCw as FaSyncAlt,
+  Search as FaSearch,
+  ChartPie as FaChartPie
+} from "lucide-react";
 import Swal from "sweetalert2";
 import apiClient from "@apiService";
 import { PageLoader } from "@/components";
@@ -326,29 +314,29 @@ const SidebarMenuManagement = () => {
   return (
     <div className="telecom-module-wrapper">
       {/* ── HEADER ── */}
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div className="d-flex align-items-center gap-3">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20"
               style={{ width: "44px", height: "44px" }}
             >
               <FaBars size={20} className="text-white" />
             </div>
             <div>
-              <h5 className="mb-0 fw-bold text-white">Sidebar Menu Management</h5>
+              <h5 className="tw:mb-0! tw:font-bold! text-white">Sidebar Menu Management</h5>
               <small className="text-white text-opacity-75">
                 Configure dynamic navigation items, role permissions, and channel visibility
               </small>
             </div>
           </div>
-          <div className="d-flex gap-2">
+          <div className="tw:flex! tw:gap-2!">
             <Button
               color="light"
               outline
               size="sm"
               onClick={fetchMenus}
-              className="d-flex align-items-center gap-2"
+              className="tw:flex! tw:items-center! tw:gap-2!"
             >
               <FaSyncAlt /> Refresh
             </Button>
@@ -356,7 +344,7 @@ const SidebarMenuManagement = () => {
               color="primary"
               size="sm"
               onClick={() => handleOpenMenuModal()}
-              className="d-flex align-items-center gap-2"
+              className="tw:flex! tw:items-center! tw:gap-2!"
             >
               <FaPlus /> New Section
             </Button>
@@ -365,10 +353,10 @@ const SidebarMenuManagement = () => {
       </Card>
 
       {/* ── MAIN MENU TABLE ── */}
-      <Card className="adm-card border-0 shadow-sm">
-        <CardBody className="p-0">
+      <Card className="adm-card border-0 tw:shadow-sm!">
+        <CardBody className="tw:p-0!">
           <div className="table-responsive">
-            <Table hover className="align-middle mb-0">
+            <Table hover className="tw:align-middle! tw:mb-0!">
               <thead className="table-light">
                 <tr>
                   <th style={{ width: "45px" }}></th>
@@ -379,7 +367,7 @@ const SidebarMenuManagement = () => {
                   <th>Allowed Roles</th>
                   <th>Channel Perm</th>
                   <th>Status</th>
-                  <th className="text-end" style={{ minWidth: "160px" }}>
+                  <th className="tw:text-end!" style={{ minWidth: "160px" }}>
                     Actions
                   </th>
                 </tr>
@@ -391,12 +379,12 @@ const SidebarMenuManagement = () => {
 
                   return (
                     <React.Fragment key={m._id}>
-                      <tr className={m.isActive ? "" : "opacity-75 bg-light"}>
-                        <td className="text-center">
+                      <tr className={m.isActive ? "" : "tw:opacity-75! bg-light"}>
+                        <td className="tw:text-center!">
                           {hasSub && (
                             <button
                               type="button"
-                              className="btn btn-sm btn-link text-decoration-none p-0"
+                              className="btn btn-sm btn-link tw:no-underline! tw:p-0!"
                               onClick={() => toggleRow(m._id)}
                             >
                               {isExpanded ? (
@@ -413,12 +401,12 @@ const SidebarMenuManagement = () => {
                           </Badge>
                         </td>
                         <td>
-                          <div className="d-flex align-items-center gap-2">
+                          <div className="tw:flex! tw:items-center! tw:gap-2!">
                             <span className="text-primary fs-5">
                               {renderIconComponent(m.icon)}
                             </span>
                             <div>
-                              <div className="fw-bold text-dark">{m.labelEn}</div>
+                              <div className="tw:font-bold! text-dark">{m.labelEn}</div>
                               {m.labelHi && (
                                 <small className="text-muted">{m.labelHi}</small>
                               )}
@@ -426,14 +414,14 @@ const SidebarMenuManagement = () => {
                           </div>
                         </td>
                         <td>
-                          <span className="badge bg-secondary me-1">{m.icon}</span>
-                          <small className="text-muted d-block">{m.id}</small>
+                          <span className="badge bg-secondary tw:me-1!">{m.icon}</span>
+                          <small className="text-muted tw:block!">{m.id}</small>
                         </td>
                         <td>
                           <code className="text-primary">{m.path || "— (Menu Group)"}</code>
                         </td>
                         <td>
-                          <div className="d-flex flex-wrap gap-1">
+                          <div className="tw:flex! tw:flex-wrap! tw:gap-1!">
                             {(m.allowedRoles || []).map((r) => {
                               const cfg = ROLE_CONFIG[r];
                               return (
@@ -458,7 +446,7 @@ const SidebarMenuManagement = () => {
                         <td>
                           {m.requiredPerm ? (
                             <Badge color="primary" pill>
-                              <FaKey className="me-1" size={10} />
+                              <FaKey className="tw:me-1!" size={10} />
                               {m.requiredPerm}
                             </Badge>
                           ) : (
@@ -470,15 +458,15 @@ const SidebarMenuManagement = () => {
                             size="sm"
                             color={m.isActive ? "success" : "secondary"}
                             outline
-                            className="py-0 px-2"
+                            className="tw:py-0! tw:px-2!"
                             onClick={() => handleToggleMenu(m)}
                           >
-                            {m.isActive ? <FaCheck className="me-1" /> : <FaTimes className="me-1" />}
+                            {m.isActive ? <FaCheck className="tw:me-1!" /> : <FaTimes className="tw:me-1!" />}
                             {m.isActive ? "Active" : "Disabled"}
                           </Button>
                         </td>
-                        <td className="text-end">
-                          <div className="d-inline-flex gap-1.5 align-items-center">
+                        <td className="tw:text-end!">
+                          <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                             <Button
                               size="sm"
                               color="light"
@@ -513,13 +501,13 @@ const SidebarMenuManagement = () => {
                       {/* ── SUB-ITEMS EXPANDED ROW ── */}
                       {hasSub && (
                         <tr>
-                          <td colSpan={9} className="p-0 border-0">
+                          <td colSpan={9} className="tw:p-0! border-0">
                             <Collapse isOpen={isExpanded}>
-                              <div className="bg-light p-3 border-top border-bottom">
-                                <h6 className="fw-bold mb-2 small text-secondary">
+                              <div className="bg-light tw:p-4! border-top border-bottom">
+                                <h6 className="tw:font-bold! tw:mb-2! small text-secondary">
                                   Sub-Items for &quot;{m.labelEn}&quot; ({m.submenu.length})
                                 </h6>
-                                <Table size="sm" className="bg-white rounded mb-0">
+                                <Table size="sm" className="bg-white tw:rounded-md! tw:mb-0!">
                                   <thead>
                                     <tr>
                                       <th style={{ width: "50px" }}>Order</th>
@@ -529,7 +517,7 @@ const SidebarMenuManagement = () => {
                                       <th>Roles</th>
                                       <th>Perm</th>
                                       <th>Status</th>
-                                      <th className="text-end">Actions</th>
+                                      <th className="tw:text-end!">Actions</th>
                                     </tr>
                                   </thead>
                                   <tbody>
@@ -541,14 +529,14 @@ const SidebarMenuManagement = () => {
                                           </Badge>
                                         </td>
                                         <td>
-                                          <div className="d-flex align-items-center gap-2 fw-semibold">
+                                          <div className="tw:flex! tw:items-center! tw:gap-2! tw:font-semibold!">
                                             <span className="text-secondary">
                                               {renderIconComponent(sub.icon, 15)}
                                             </span>
                                             <div>
                                               {sub.labelEn}
                                               {sub.labelHi && (
-                                                <small className="text-muted d-block">
+                                                <small className="text-muted tw:block!">
                                                   {sub.labelHi}
                                                 </small>
                                               )}
@@ -562,7 +550,7 @@ const SidebarMenuManagement = () => {
                                           <code className="text-success">{sub.path}</code>
                                         </td>
                                         <td>
-                                          <div className="d-flex flex-wrap gap-1">
+                                          <div className="tw:flex! tw:flex-wrap! tw:gap-1!">
                                             {(sub.allowedRoles || []).map((r) => {
                                               const cfg = ROLE_CONFIG[r];
                                               return (
@@ -600,12 +588,12 @@ const SidebarMenuManagement = () => {
                                             {sub.isActive !== false ? "Active" : "Disabled"}
                                           </Badge>
                                         </td>
-                                        <td className="text-end">
+                                        <td className="tw:text-end!">
                                           <Button
                                             size="sm"
                                             color="primary"
                                             outline
-                                            className="me-1 py-0 px-2"
+                                            className="tw:me-1! tw:py-0! tw:px-2!"
                                             onClick={() => handleOpenSubModal(m, sub)}
                                           >
                                             <FaEdit size={10} />
@@ -614,7 +602,7 @@ const SidebarMenuManagement = () => {
                                             size="sm"
                                             color="danger"
                                             outline
-                                            className="py-0 px-2"
+                                            className="tw:py-0! tw:px-2!"
                                             onClick={() => handleDeleteSub(m, sub)}
                                           >
                                             <FaTrash size={10} />
@@ -648,7 +636,7 @@ const SidebarMenuManagement = () => {
             <Row>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Section Identifier (ID)</Label>
+                  <Label className="tw:font-bold! small">Section Identifier (ID)</Label>
                   <Input
                     type="text"
                     required
@@ -660,7 +648,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Display Order</Label>
+                  <Label className="tw:font-bold! small">Display Order</Label>
                   <Input
                     type="number"
                     value={menuForm.order}
@@ -672,7 +660,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Label (English)</Label>
+                  <Label className="tw:font-bold! small">Label (English)</Label>
                   <Input
                     type="text"
                     required
@@ -684,7 +672,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Label (Hindi)</Label>
+                  <Label className="tw:font-bold! small">Label (Hindi)</Label>
                   <Input
                     type="text"
                     placeholder="e.g. व्हाट्सएप"
@@ -695,7 +683,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Icon Picker</Label>
+                  <Label className="tw:font-bold! small">Icon Picker</Label>
                   <InputGroup>
                     <InputGroupText className="bg-light">
                       {renderIconComponent(menuForm.icon, 18)}
@@ -712,7 +700,7 @@ const SidebarMenuManagement = () => {
                         setIconPickerTarget("menu");
                         setIconPickerOpen(true);
                       }}
-                      className="d-flex align-items-center gap-1"
+                      className="tw:flex! tw:items-center! tw:gap-1!"
                     >
                       <FaSearch size={12} /> Choose Icon
                     </Button>
@@ -721,7 +709,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Direct Route Path (Leave blank for accordion)</Label>
+                  <Label className="tw:font-bold! small">Direct Route Path (Leave blank for accordion)</Label>
                   <Input
                     type="text"
                     placeholder="e.g. /authorized/dashboard"
@@ -732,7 +720,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Required Channel Permission</Label>
+                  <Label className="tw:font-bold! small">Required Channel Permission</Label>
                   <Input
                     type="select"
                     value={menuForm.requiredPerm}
@@ -751,7 +739,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Menu Category / Group</Label>
+                  <Label className="tw:font-bold! small">Menu Category / Group</Label>
                   <Input
                     type="select"
                     value={menuForm.group}
@@ -768,8 +756,8 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={12}>
                 <FormGroup>
-                  <Label className="fw-bold small d-block">Allowed User Roles</Label>
-                  <div className="d-flex flex-wrap gap-2">
+                  <Label className="tw:font-bold! small tw:block!">Allowed User Roles</Label>
+                  <div className="tw:flex! tw:flex-wrap! tw:gap-2!">
                     {AVAILABLE_ROLES.map((role) => {
                       const checked = (menuForm.allowedRoles || []).includes(role);
                       return (
@@ -779,10 +767,10 @@ const SidebarMenuManagement = () => {
                           size="sm"
                           color={ROLE_CONFIG[role]}
                           outline={!checked}
-                          className="fw-semibold"
+                          className="tw:font-semibold!"
                           onClick={() => toggleRoleInForm(role, false)}
                         >
-                          {checked ? <FaCheck className="me-1" /> : null}
+                          {checked ? <FaCheck className="tw:me-1!" /> : null}
                           {role}
                         </Button>
                       );
@@ -813,7 +801,7 @@ const SidebarMenuManagement = () => {
             <Row>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Submenu ID</Label>
+                  <Label className="tw:font-bold! small">Submenu ID</Label>
                   <Input
                     type="text"
                     required
@@ -825,7 +813,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Display Order</Label>
+                  <Label className="tw:font-bold! small">Display Order</Label>
                   <Input
                     type="number"
                     value={subForm.order}
@@ -837,7 +825,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Label (English)</Label>
+                  <Label className="tw:font-bold! small">Label (English)</Label>
                   <Input
                     type="text"
                     required
@@ -849,7 +837,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Label (Hindi)</Label>
+                  <Label className="tw:font-bold! small">Label (Hindi)</Label>
                   <Input
                     type="text"
                     placeholder="e.g. टेम्पलेट्स"
@@ -860,7 +848,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Icon Picker</Label>
+                  <Label className="tw:font-bold! small">Icon Picker</Label>
                   <InputGroup>
                     <InputGroupText className="bg-light">
                       {renderIconComponent(subForm.icon, 18)}
@@ -877,7 +865,7 @@ const SidebarMenuManagement = () => {
                         setIconPickerTarget("sub");
                         setIconPickerOpen(true);
                       }}
-                      className="d-flex align-items-center gap-1"
+                      className="tw:flex! tw:items-center! tw:gap-1!"
                     >
                       <FaSearch size={12} /> Choose Icon
                     </Button>
@@ -886,7 +874,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Target Path</Label>
+                  <Label className="tw:font-bold! small">Target Path</Label>
                   <Input
                     type="text"
                     required
@@ -898,7 +886,7 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small">Required Permission</Label>
+                  <Label className="tw:font-bold! small">Required Permission</Label>
                   <Input
                     type="select"
                     value={subForm.requiredPerm}
@@ -917,8 +905,8 @@ const SidebarMenuManagement = () => {
               </Col>
               <Col md={12}>
                 <FormGroup>
-                  <Label className="fw-bold small d-block">Allowed Roles</Label>
-                  <div className="d-flex flex-wrap gap-2">
+                  <Label className="tw:font-bold! small tw:block!">Allowed Roles</Label>
+                  <div className="tw:flex! tw:flex-wrap! tw:gap-2!">
                     {AVAILABLE_ROLES.map((role) => {
                       const checked = (subForm.allowedRoles || []).includes(role);
                       return (
@@ -928,10 +916,10 @@ const SidebarMenuManagement = () => {
                           size="sm"
                           color={ROLE_CONFIG[role]}
                           outline={!checked}
-                          className="fw-semibold"
+                          className="tw:font-semibold!"
                           onClick={() => toggleRoleInForm(role, true)}
                         >
-                          {checked ? <FaCheck className="me-1" /> : null}
+                          {checked ? <FaCheck className="tw:me-1!" /> : null}
                           {role}
                         </Button>
                       );

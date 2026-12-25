@@ -1,17 +1,12 @@
 import { useEffect, useState } from "react";
+import { Container, Row, Col } from "@/components/ui/grid";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FormGroup, Label } from "@/components/ui/form";
 import {
-  Container,
-  Row,
-  Col,
-  Card,
-  CardBody,
-  Button,
-  Input,
-  FormGroup,
-  Label,
-  CardHeader
-} from "reactstrap";
-import { FaSave } from "react-icons/fa";
+  Save as FaSave
+} from "lucide-react";
 import apiClient, { BASE_HOST } from "@apiService";
 import Swal from "sweetalert2";
 
@@ -97,18 +92,18 @@ const HeaderManagement = () => {
 
   return (
     <>
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
           <div>
-            <h4 className="adm-page-title mb-1 fw-bold">
-              🌐 Header Management
+            <h4 className="adm-page-title tw:mb-1! tw:font-bold!">
+              Header Management
             </h4>
-            <p className="adm-page-subtitle mb-0 text-white">
+            <p className="adm-page-subtitle tw:mb-0! text-white">
               Manage website header menus and settings
             </p>
           </div>
           <Button color="light" className="text-success" onClick={handleSubmit}>
-            <FaSave className="me-2" />
+            <FaSave className="tw:me-2!" />
             Save Header
           </Button>
         </CardHeader>
@@ -116,9 +111,9 @@ const HeaderManagement = () => {
 
 
       {/* CONTACT */}
-      <Card className="adm-card shadow-sm border-0 mb-4">
+      <Card className="adm-card tw:shadow-sm! border-0 tw:mb-6!">
         <CardBody>
-          <h5 className="text-primary mb-3">📞 Contact Info</h5>
+          <h5 className="text-primary tw:mb-4!">Contact Info</h5>
 
           <Row>
             <Col md="6">
@@ -147,9 +142,9 @@ const HeaderManagement = () => {
       </Card>
 
       {/* TITLES */}
-      <Card className="adm-card shadow-sm border-0 mb-4">
+      <Card className="adm-card tw:shadow-sm! border-0 tw:mb-6!">
         <CardBody>
-          <h5 className="text-primary mb-3">📝 Titles</h5>
+          <h5 className="text-primary tw:mb-4!">Titles</h5>
 
           <Row>
             <Col md="6">
@@ -171,7 +166,7 @@ const HeaderManagement = () => {
             </Col>
           </Row>
 
-          <Row className="mt-3">
+          <Row className="tw:mt-4!">
             <Col md="6">
               <Label>Subtitle (English)</Label>
               <Input
@@ -194,19 +189,19 @@ const HeaderManagement = () => {
       </Card>
 
       {/* IMAGES */}
-      <Card className="adm-card shadow-sm border-0 mb-4">
+      <Card className="adm-card tw:shadow-sm! border-0 tw:mb-6!">
         <CardBody>
-          <h5 className="text-primary mb-3">🖼 Upload Images</h5>
+          <h5 className="text-primary tw:mb-4!">Upload Images</h5>
 
-          <Row className="text-center">
+          <Row className="tw:text-center!">
             {["logo", "emblem", "digitalLogo"].map((f, i) => (
               <Col md="4" key={i}>
-                <Label className="fw-bold">{f}</Label>
+                <Label className="tw:font-bold!">{f}</Label>
 
                 <Input type="file" onChange={(e) => handleFile(e, f)} />
 
                 {preview[f] && (
-                  <div className="mt-2">
+                  <div className="tw:mt-2!">
                     <img
                       src={preview[f]}
                       height="80"

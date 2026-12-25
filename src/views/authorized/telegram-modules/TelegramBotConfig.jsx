@@ -1,14 +1,28 @@
 import { useState, useEffect, useCallback } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner, Alert } from "@/components/ui/feedback";
+import { Badge } from "@/components/ui/badge";
+import { Nav, NavItem, NavLink } from "@/components/ui/navigation";
 import {
-  Card, CardBody, CardHeader, Button, Form, FormGroup,
-  Label, Input, Row, Col, Spinner, Badge, Alert,
-  InputGroup, InputGroupText, Nav, NavItem, NavLink
-} from "reactstrap";
+  Bot as FaRobot,
+  Check as FaCheck,
+  Eye as FaEye,
+  EyeOff as FaEyeSlash,
+  Send as FaPaperPlane,
+  Undo as FaUndo,
+  ExternalLink as FaExternalLinkAlt,
+  Copy as FaCopy,
+  ShieldCheck as FaShieldAlt,
+  CircleCheck as FaCheckCircle,
+  Save as FaSave
+} from "lucide-react";
 import {
-  FaTelegramPlane, FaRobot, FaCheck, FaEye, FaEyeSlash,
-  FaPaperPlane, FaUndo, FaExternalLinkAlt, FaCopy, FaShieldAlt,
-  FaCheckCircle, FaSave
-} from "react-icons/fa";
+  TelegramPlaneMark as FaTelegramPlane
+} from "@/components/common/BrandMarks";
 import apiClient from "@apiService";
 import { useToast, ToastContainer } from "@/utilities/WPToast";
 
@@ -235,46 +249,46 @@ const TelegramBotConfig = () => {
   };
 
   return (
-    <div className="container-fluid py-3 px-md-4">
+    <div className="container-fluid tw:py-4! tw:min-[768px]:px-6!">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* Header */}
-      <div className="bg-white border rounded-3 p-4 shadow-sm mb-4">
-        <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div className="d-flex align-items-center gap-3">
-            <span className="p-3 rounded-3 text-white shadow-sm d-flex align-items-center justify-content-center" style={{ backgroundColor: "#0088cc" }}>
+      <div className="bg-white border tw:rounded-lg! tw:p-6! tw:shadow-sm! tw:mb-6!">
+        <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
+            <span className="tw:p-4! tw:rounded-lg! text-white tw:shadow-sm! tw:flex! tw:items-center! tw:justify-center!" style={{ backgroundColor: "#0088cc" }}>
               <FaTelegramPlane size={26} />
             </span>
             <div>
-              <h4 className="fw-bold mb-0 text-dark">Telegram CPaaS Configuration &amp; Status</h4>
-              <p className="text-muted small mb-0 mt-1">
+              <h4 className="tw:font-bold! tw:mb-0! text-dark">Telegram CPaaS Configuration &amp; Status</h4>
+              <p className="text-muted small tw:mb-0! tw:mt-1!">
                 Configure official Telegram Bot credentials, Telegram Gateway API token, live webhooks, and testing suites.
               </p>
             </div>
           </div>
-          <Button color="light" size="sm" className="border shadow-sm d-flex align-items-center gap-2" onClick={loadConfig} disabled={loading}>
+          <Button color="light" size="sm" className="border tw:shadow-sm! tw:flex! tw:items-center! tw:gap-2!" onClick={loadConfig} disabled={loading}>
             <FaUndo className={loading ? "fa-spin" : ""} /> Refresh Status
           </Button>
         </div>
 
         {/* Sub-Tab Navigation */}
-        <Nav tabs className="mt-4 border-bottom">
+        <Nav tabs className="tw:mt-6! border-bottom">
           <NavItem>
             <NavLink
-              className={`py-2.5 px-4 fw-semibold cursor-pointer ${activeTab === "bot" ? "active text-primary border-primary border-bottom-0" : "text-secondary"}`}
+              className={`tw:py-2.5! tw:px-6! tw:font-semibold! tw:cursor-pointer! ${activeTab === "bot" ? "active text-primary border-primary border-bottom-0" : "text-secondary"}`}
               style={{ cursor: "pointer" }}
               onClick={() => setActiveTab("bot")}
             >
-              <FaRobot className="me-2" /> 1. Telegram Bot API (@BotFather)
+              <FaRobot className="tw:me-2!" /> 1. Telegram Bot API (@BotFather)
             </NavLink>
           </NavItem>
           <NavItem>
             <NavLink
-              className={`py-2.5 px-4 fw-semibold cursor-pointer ${activeTab === "gateway" ? "active text-primary border-primary border-bottom-0" : "text-secondary"}`}
+              className={`tw:py-2.5! tw:px-6! tw:font-semibold! tw:cursor-pointer! ${activeTab === "gateway" ? "active text-primary border-primary border-bottom-0" : "text-secondary"}`}
               style={{ cursor: "pointer" }}
               onClick={() => setActiveTab("gateway")}
             >
-              <FaShieldAlt className="me-2" /> 2. Telegram Gateway API (gateway.telegram.org)
+              <FaShieldAlt className="tw:me-2!" /> 2. Telegram Gateway API (gateway.telegram.org)
             </NavLink>
           </NavItem>
         </Nav>
@@ -282,17 +296,17 @@ const TelegramBotConfig = () => {
 
       {/* TAB 1: TELEGRAM BOT API */}
       {activeTab === "bot" && (
-        <Row className="g-4">
+        <Row className="grid-space-6">
           <Col lg={7}>
             {/* Bot Token Setup */}
-            <Card className="border shadow-sm mb-4">
-              <CardHeader className="bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
-                <h6 className="fw-bold text-dark mb-0">Bot Token from @BotFather</h6>
+            <Card className="border tw:shadow-sm! tw:mb-6!">
+              <CardHeader className="bg-white tw:py-4! border-bottom tw:flex! tw:items-center! tw:justify-between!">
+                <h6 className="tw:font-bold! text-dark tw:mb-0!">Bot Token from @BotFather</h6>
                 <span className="badge bg-light text-dark border">Official Telegram Bot API</span>
               </CardHeader>
-              <CardBody className="p-4">
-                <FormGroup className="mb-3">
-                  <Label className="small fw-semibold text-secondary">Bot Token *</Label>
+              <CardBody className="tw:p-6!">
+                <FormGroup className="tw:mb-4!">
+                  <Label className="small tw:font-semibold! text-secondary">Bot Token *</Label>
                   <InputGroup>
                     <Input
                       type={showSecretBot ? "text" : "password"}
@@ -309,38 +323,38 @@ const TelegramBotConfig = () => {
                       onClick={handleValidateBot}
                       style={{ backgroundColor: "#0088cc", borderColor: "#0088cc" }}
                     >
-                      {validating ? <Spinner size="sm" /> : <FaCheck className="me-1" />} Validate &amp; Bind
+                      {validating ? <Spinner size="sm" /> : <FaCheck className="tw:me-1!" />} Validate &amp; Bind
                     </Button>
                   </InputGroup>
-                  <small className="text-muted d-block mt-1">
+                  <small className="text-muted tw:block! tw:mt-1!">
                     Obtain your bot token from <a href="https://t.me/BotFather" target="_blank" rel="noreferrer">@BotFather on Telegram</a>. Awards complimentary onboarding service credits.
                   </small>
                 </FormGroup>
 
                 {/* Webhook Endpoint */}
-                <div className="p-3 bg-light rounded border mb-3">
-                  <div className="d-flex align-items-center justify-content-between mb-1">
-                    <Label className="small fw-semibold text-secondary mb-0">Incoming Updates Webhook Endpoint</Label>
+                <div className="tw:p-4! bg-light tw:rounded-md! border tw:mb-4!">
+                  <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-1!">
+                    <Label className="small tw:font-semibold! text-secondary tw:mb-0!">Incoming Updates Webhook Endpoint</Label>
                     <Button
                       color="link"
                       size="sm"
-                      className="p-0 text-decoration-none"
+                      className="tw:p-0! tw:no-underline!"
                       onClick={() => {
                         navigator.clipboard.writeText(`${window.location.origin}/api/v0/telegram/bot/webhook`);
                         toast.success("Webhook URL copied to clipboard!");
                       }}
                     >
-                      <FaCopy size={12} className="me-1" /> Copy URL
+                      <FaCopy size={12} className="tw:me-1!" /> Copy URL
                     </Button>
                   </div>
-                  <code className="p-2 bg-white rounded border d-block text-primary small">
+                  <code className="tw:p-2! bg-white tw:rounded-md! border tw:block! text-primary small">
                     {window.location.origin}/api/v0/telegram/bot/webhook
                   </code>
                 </div>
 
                 {/* Quick Test Alert */}
-                <div className="p-3 bg-light rounded border">
-                  <Label className="small fw-semibold text-secondary mb-1">Quick Delivery Test</Label>
+                <div className="tw:p-4! bg-light tw:rounded-md! border">
+                  <Label className="small tw:font-semibold! text-secondary tw:mb-1!">Quick Delivery Test</Label>
                   <InputGroup>
                     <Input
                       type="text"
@@ -354,7 +368,7 @@ const TelegramBotConfig = () => {
                       disabled={testing || !testChatId.trim()}
                       onClick={handleSendTest}
                     >
-                      {testing ? <Spinner size="sm" /> : <FaPaperPlane className="me-1" />} Send Test
+                      {testing ? <Spinner size="sm" /> : <FaPaperPlane className="tw:me-1!" />} Send Test
                     </Button>
                   </InputGroup>
                 </div>
@@ -364,25 +378,25 @@ const TelegramBotConfig = () => {
 
           <Col lg={5}>
             {/* Bot Status Card */}
-            <Card className="border shadow-sm mb-4">
-              <CardHeader className="bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
-                <h6 className="fw-bold text-dark mb-0">Bot Identity Status</h6>
+            <Card className="border tw:shadow-sm! tw:mb-6!">
+              <CardHeader className="bg-white tw:py-4! border-bottom tw:flex! tw:items-center! tw:justify-between!">
+                <h6 className="tw:font-bold! text-dark tw:mb-0!">Bot Identity Status</h6>
                 <Badge color={botDetails || botToken ? "success" : "secondary"} pill>
                   {botDetails || botToken ? "ACTIVE / BOUND" : "PENDING"}
                 </Badge>
               </CardHeader>
-              <CardBody className="p-3">
+              <CardBody className="tw:p-4!">
                 {botDetails ? (
                   <div className="small">
-                    <div className="mb-2"><strong>Bot Name:</strong> {botDetails.bot_name}</div>
-                    <div className="mb-2"><strong>Username:</strong> @{botDetails.username}</div>
-                    <div className="mb-2"><strong>Bot ID:</strong> <code>{botDetails.bot_id}</code></div>
-                    <Alert color="success" className="py-2 px-3 small border-0 mb-0">
+                    <div className="tw:mb-2!"><strong>Bot Name:</strong> {botDetails.bot_name}</div>
+                    <div className="tw:mb-2!"><strong>Username:</strong> @{botDetails.username}</div>
+                    <div className="tw:mb-2!"><strong>Bot ID:</strong> <code>{botDetails.bot_id}</code></div>
+                    <Alert color="success" className="tw:py-2! tw:px-4! small border-0 tw:mb-0!">
                       Bot is connected and ready to transmit campaigns, OTP, and utility alerts.
                     </Alert>
                   </div>
                 ) : (
-                  <div className="text-center py-4 text-muted small">
+                  <div className="tw:text-center! tw:py-6! text-muted small">
                     No active bot bound yet. Enter your BotFather token and click &quot;Validate &amp; Bind&quot;.
                   </div>
                 )}
@@ -390,28 +404,28 @@ const TelegramBotConfig = () => {
             </Card>
 
             {/* Wallet Balance Card */}
-            <Card className="border shadow-sm">
-              <CardHeader className="bg-white py-3 border-bottom">
-                <h6 className="fw-bold text-dark mb-0">Telegram Service Credits</h6>
+            <Card className="border tw:shadow-sm!">
+              <CardHeader className="bg-white tw:py-4! border-bottom">
+                <h6 className="tw:font-bold! text-dark tw:mb-0!">Telegram Service Credits</h6>
               </CardHeader>
-              <CardBody className="p-3 small">
-                <div className="d-flex justify-content-between py-1 border-bottom">
+              <CardBody className="tw:p-4! small">
+                <div className="tw:flex! tw:justify-between! tw:py-1! border-bottom">
                   <span>Broadcasts:</span>
                   <strong className="text-primary">{wallet?.telegram_marketing_broadcasts ?? 200}</strong>
                 </div>
-                <div className="d-flex justify-content-between py-1 border-bottom">
+                <div className="tw:flex! tw:justify-between! tw:py-1! border-bottom">
                   <span>Utility Sessions:</span>
                   <strong className="text-info">{wallet?.telegram_utility_session_credits ?? 200}</strong>
                 </div>
-                <div className="d-flex justify-content-between py-1 border-bottom">
+                <div className="tw:flex! tw:justify-between! tw:py-1! border-bottom">
                   <span>Gateway OTP:</span>
                   <strong className="text-success">{wallet?.telegram_gateway_otp_credits ?? 200}</strong>
                 </div>
-                <div className="d-flex justify-content-between py-1 border-bottom">
+                <div className="tw:flex! tw:justify-between! tw:py-1! border-bottom">
                   <span>AI Bot Queries:</span>
                   <strong className="text-warning">{wallet?.telegram_ai_bot_credits ?? 200}</strong>
                 </div>
-                <div className="d-flex justify-content-between py-1 pt-2">
+                <div className="tw:flex! tw:justify-between! tw:py-1! tw:pt-2!">
                   <span>Service Backup:</span>
                   <strong className="text-dark">{wallet?.telegram_service_credits ?? 200}</strong>
                 </div>
@@ -425,21 +439,21 @@ const TelegramBotConfig = () => {
       {activeTab === "gateway" && (
         <div>
           {/* Informational Banner */}
-          <Alert color="info" className="d-flex align-items-start gap-2 mb-4 py-3 px-4 border-0 shadow-sm rounded-3">
-            <FaTelegramPlane size={24} className="mt-1 flex-shrink-0 text-primary" />
+          <Alert color="info" className="tw:flex! tw:items-start! tw:gap-2! tw:mb-6! tw:py-4! tw:px-6! border-0 tw:shadow-sm! tw:rounded-lg!">
+            <FaTelegramPlane size={24} className="tw:mt-1! tw:shrink-0! text-primary" />
             <div>
-              <div className="fw-bold">Official Telegram Gateway Integration (gateway.telegram.org)</div>
-              <p className="small mb-1 mt-0.5">
+              <div className="tw:font-bold!">Official Telegram Gateway Integration (gateway.telegram.org)</div>
+              <p className="small tw:mb-1! tw:mt-0.5!">
                 Transmit one-time passcodes (OTP) directly to phone numbers around the world without requiring users to chat with a bot first.
               </p>
-              <div className="mt-2">
-                <span className="badge bg-success me-2">Free Self-Testing</span>
+              <div className="tw:mt-2!">
+                <span className="badge bg-success tw:me-2!">Free Self-Testing</span>
                 Sending verification codes to your own account phone number is <strong>100% free</strong>.
                 <a
                   href="https://gateway.telegram.org/"
                   target="_blank"
                   rel="noreferrer"
-                  className="ms-3 fw-bold text-decoration-none"
+                  className="tw:ms-4! tw:font-bold! tw:no-underline!"
                 >
                   Open Gateway Portal <FaExternalLinkAlt size={10} />
                 </a>
@@ -447,20 +461,20 @@ const TelegramBotConfig = () => {
             </div>
           </Alert>
 
-          <Row className="g-4">
+          <Row className="grid-space-6">
             <Col lg={7}>
               {/* Gateway Form */}
-              <Card className="border shadow-sm mb-4">
-                <CardHeader className="bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
-                  <h6 className="fw-bold text-dark mb-0">Gateway Authentication &amp; Parameters</h6>
+              <Card className="border tw:shadow-sm! tw:mb-6!">
+                <CardHeader className="bg-white tw:py-4! border-bottom tw:flex! tw:items-center! tw:justify-between!">
+                  <h6 className="tw:font-bold! text-dark tw:mb-0!">Gateway Authentication &amp; Parameters</h6>
                   <Badge color={gwStatus === "ACTIVE" ? "success" : "secondary"} pill>
                     {gwStatus}
                   </Badge>
                 </CardHeader>
-                <CardBody className="p-4">
+                <CardBody className="tw:p-6!">
                   <Form onSubmit={handleSaveGateway}>
-                    <FormGroup className="mb-3">
-                      <Label className="small fw-semibold text-secondary">
+                    <FormGroup className="tw:mb-4!">
+                      <Label className="small tw:font-semibold! text-secondary">
                         Telegram Gateway API Token (Bearer Token) *
                       </Label>
                       <InputGroup>
@@ -474,51 +488,51 @@ const TelegramBotConfig = () => {
                           {showSecretGw ? <FaEyeSlash /> : <FaEye />}
                         </Button>
                       </InputGroup>
-                      <small className="text-muted d-block mt-1">
+                      <small className="text-muted tw:block! tw:mt-1!">
                         Used to authenticate requests with header: <code>Authorization: Bearer &lt;TOKEN&gt;</code>.
                       </small>
                     </FormGroup>
 
-                    <Row className="g-3 mb-3">
+                    <Row className="grid-space-4 tw:mb-4!">
                       <Col md={6}>
-                        <FormGroup className="mb-0">
-                          <Label className="small fw-semibold text-secondary">Sender Username (Optional)</Label>
+                        <FormGroup className="tw:mb-0!">
+                          <Label className="small tw:font-semibold! text-secondary">Sender Username (Optional)</Label>
                           <Input
                             type="text"
                             placeholder="e.g. @MyChannel or @MyBot"
                             value={gatewaySenderUsername}
                             onChange={(e) => setGatewaySenderUsername(e.target.value)}
                           />
-                          <small className="text-muted d-block mt-1">
+                          <small className="text-muted tw:block! tw:mt-1!">
                             Telegram channel or bot to appear as the sender.
                           </small>
                         </FormGroup>
                       </Col>
 
                       <Col md={6}>
-                        <FormGroup className="mb-0">
-                          <Label className="small fw-semibold text-secondary">Delivery Report Webhook Callback</Label>
+                        <FormGroup className="tw:mb-0!">
+                          <Label className="small tw:font-semibold! text-secondary">Delivery Report Webhook Callback</Label>
                           <Input
                             type="text"
                             placeholder={`${window.location.origin}/api/v0/telegram/gateway/webhook`}
                             value={gatewayCallbackUrl}
                             onChange={(e) => setGatewayCallbackUrl(e.target.value)}
                           />
-                          <small className="text-muted d-block mt-1">
+                          <small className="text-muted tw:block! tw:mt-1!">
                             Endpoint for POST delivery status updates.
                           </small>
                         </FormGroup>
                       </Col>
                     </Row>
 
-                    <div className="d-flex justify-content-end pt-2">
+                    <div className="tw:flex! tw:justify-end! tw:pt-2!">
                       <Button
                         type="submit"
                         color="primary"
                         disabled={savingGateway || !gatewayToken.trim()}
                         style={{ backgroundColor: "#0088cc", borderColor: "#0088cc" }}
                       >
-                        {savingGateway ? <Spinner size="sm" /> : <FaSave className="me-1" />} Save Gateway Configuration
+                        {savingGateway ? <Spinner size="sm" /> : <FaSave className="tw:me-1!" />} Save Gateway Configuration
                       </Button>
                     </div>
                   </Form>
@@ -528,18 +542,18 @@ const TelegramBotConfig = () => {
 
             <Col lg={5}>
               {/* Interactive Gateway Testing Suite */}
-              <Card className="border shadow-sm mb-4">
-                <CardHeader className="bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
-                  <h6 className="fw-bold text-dark mb-0">Live Gateway Testing Suite</h6>
+              <Card className="border tw:shadow-sm! tw:mb-6!">
+                <CardHeader className="bg-white tw:py-4! border-bottom tw:flex! tw:items-center! tw:justify-between!">
+                  <h6 className="tw:font-bold! text-dark tw:mb-0!">Live Gateway Testing Suite</h6>
                   <span className="badge bg-secondary">gatewayapi.telegram.org</span>
                 </CardHeader>
-                <CardBody className="p-3">
-                  <p className="text-muted small mb-3">
+                <CardBody className="tw:p-4!">
+                  <p className="text-muted small tw:mb-4!">
                     Verify destination eligibility and send an instant verification OTP to test integration.
                   </p>
 
-                  <FormGroup className="mb-3">
-                    <Label className="small fw-semibold text-secondary">Destination Phone (E.164 format) *</Label>
+                  <FormGroup className="tw:mb-4!">
+                    <Label className="small tw:font-semibold! text-secondary">Destination Phone (E.164 format) *</Label>
                     <InputGroup>
                       <Input
                         type="text"
@@ -552,14 +566,14 @@ const TelegramBotConfig = () => {
                         disabled={gwCheckingAbility || !gwPhone.trim()}
                         onClick={handleCheckAbility}
                       >
-                        {gwCheckingAbility ? <Spinner size="sm" /> : <FaCheckCircle className="me-1" />} Check Ability
+                        {gwCheckingAbility ? <Spinner size="sm" /> : <FaCheckCircle className="tw:me-1!" />} Check Ability
                       </Button>
                     </InputGroup>
                   </FormGroup>
 
                   {gwAbilityInfo && (
-                    <div className="p-2.5 bg-light rounded border small mb-3">
-                      <div><strong>Can Send:</strong> {gwAbilityInfo.can_send ? "Yes ✅" : "No ❌"}</div>
+                    <div className="tw:p-2.5! bg-light tw:rounded-md! border small tw:mb-4!">
+                      <div><strong>Can Send:</strong> {gwAbilityInfo.can_send ? "Yes " : "No "}</div>
                       {gwAbilityInfo.cost !== undefined && <div><strong>Estimated Cost:</strong> {gwAbilityInfo.cost} TON</div>}
                     </div>
                   )}
@@ -571,11 +585,11 @@ const TelegramBotConfig = () => {
                     onClick={handleSendVerification}
                     style={{ backgroundColor: "#0088cc", borderColor: "#0088cc" }}
                   >
-                    {gwSendingVerification ? <Spinner size="sm" /> : <FaPaperPlane className="me-1" />} Send Verification OTP
+                    {gwSendingVerification ? <Spinner size="sm" /> : <FaPaperPlane className="tw:me-1!" />} Send Verification OTP
                   </Button>
 
                   {gwVerificationInfo && (
-                    <Alert color="success" className="py-2 px-3 small border-0 mt-3 mb-0">
+                    <Alert color="success" className="tw:py-2! tw:px-4! small border-0 tw:mt-4! tw:mb-0!">
                       <div><strong>Request ID:</strong> <code>{gwVerificationInfo.request_id || gwVerificationInfo.requestId}</code></div>
                       <div><strong>Delivery Status:</strong> {gwVerificationInfo.delivery_status?.status || "Sent"}</div>
                     </Alert>

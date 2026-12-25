@@ -1,3 +1,4 @@
+import { TriangleAlert as TriangleAlertGlyph } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageLoader } from "@/components";
@@ -52,12 +53,12 @@ const ImpersonateSessionBridge = () => {
 
   if (error) {
     return (
-      <div className="d-flex align-items-center justify-content-center min-vh-100 bg-light p-3">
-        <div className="card shadow-sm p-4 text-center border-0" style={{ maxWidth: 440 }}>
-          <div className="text-danger mb-2 fs-1">⚠️</div>
-          <h5 className="fw-bold text-dark">Session Launch Failed</h5>
-          <p className="text-muted small mb-3">{error}</p>
-          <button className="btn btn-primary btn-sm px-4" onClick={() => window.close()}>
+      <div className="tw:flex! tw:items-center! tw:justify-center! tw:min-h-screen! bg-light tw:p-4!">
+        <div className="card tw:shadow-sm! tw:p-6! tw:text-center! border-0" style={{ maxWidth: 440 }}>
+          <div className="text-danger tw:mb-2! fs-1"><TriangleAlertGlyph size="1em" /></div>
+          <h5 className="tw:font-bold! text-dark">Session Launch Failed</h5>
+          <p className="text-muted small tw:mb-4!">{error}</p>
+          <button className="btn btn-primary btn-sm tw:px-6!" onClick={() => window.close()}>
             Close Tab
           </button>
         </div>

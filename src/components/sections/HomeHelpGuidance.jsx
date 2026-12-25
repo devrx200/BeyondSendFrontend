@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
-import {
-    Container,
-    Row,
-    Col,
-    Card,
-    CardBody,
-    Button,
-} from "reactstrap";
+import { Container, Row, Col } from "@/components/ui/grid";
+import { Card, CardBody } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import apiClient, { BASE_HOST } from "@apiService";
 
 const ITEMS_PER_PAGE = 10;
@@ -59,9 +54,9 @@ function HomeHelpGuidance() {
     const currentVideo = paginate(videoData, videoPage);
 
     return (
-        <section className="py-5 bg-light">
+        <section className="tw:py-12! bg-light">
             <Container>
-                <h4 className="mb-4 text-center">Help & Guidance</h4>
+                <h4 className="tw:mb-6! tw:text-center!">Help & Guidance</h4>
 
                 <Row>
                     {/* PDF Section */}
@@ -69,7 +64,7 @@ function HomeHelpGuidance() {
                         <h5>PDF Documents</h5>
 
                         {currentPdf.map((item) => (
-                            <Card key={item._id} className="mb-3 shadow-sm">
+                            <Card key={item._id} className="tw:mb-4! tw:shadow-sm!">
                                 <CardBody>
                                     <h6>{item.title}</h6>
                                     <p className="text-muted small">
@@ -89,7 +84,7 @@ function HomeHelpGuidance() {
                         ))}
 
                         {totalPdfPages > 1 && (
-                            <div className="d-flex justify-content-between mt-3">
+                            <div className="tw:flex! tw:justify-between! tw:mt-4!">
                                 <Button
                                     size="sm"
                                     disabled={pdfPage === 1}
@@ -118,7 +113,7 @@ function HomeHelpGuidance() {
                         <h5>Videos</h5>
 
                         {currentVideo.map((item) => (
-                            <Card key={item._id} className="mb-3 shadow-sm">
+                            <Card key={item._id} className="tw:mb-4! tw:shadow-sm!">
                                 <CardBody>
                                     <h6>{item.title}</h6>
                                     <p className="text-muted small">
@@ -138,7 +133,7 @@ function HomeHelpGuidance() {
                         ))}
 
                         {totalVideoPages > 1 && (
-                            <div className="d-flex justify-content-between mt-3">
+                            <div className="tw:flex! tw:justify-between! tw:mt-4!">
                                 <Button
                                     size="sm"
                                     disabled={videoPage === 1}

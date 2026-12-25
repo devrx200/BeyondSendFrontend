@@ -1,21 +1,54 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { Card, CardBody, CardHeader, CardFooter } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner, Alert } from "@/components/ui/feedback";
+import { Badge } from "@/components/ui/badge";
+import { Nav, NavItem, NavLink, TabContent, TabPane } from "@/components/ui/navigation";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem } from "@/components/ui/dropdown-menu";
 import {
-  Card, CardBody, CardHeader, CardFooter, Button, Form, FormGroup,
-  Label, Input, Row, Col, Spinner, Alert, Badge,
-  Nav, NavItem, NavLink, TabContent, TabPane,
-  InputGroup, InputGroupText, Table, Modal, ModalHeader, ModalBody, ModalFooter,
-  UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem
-} from "reactstrap";
+  ArrowLeft as FaArrowLeft,
+  Save as FaSave,
+  Eye as FaEye,
+  EyeOff as FaEyeSlash,
+  Check as FaCheck,
+  Settings as FaCogs,
+  Server as FaServer,
+  MessagesSquare as FaComments,
+  PhoneCall as FaPhoneAlt,
+  Mail as FaEnvelope,
+  ShieldCheck as FaShieldAlt,
+  Search as FaSearch,
+  UsersRound as FaUserFriends,
+  ArrowLeftRight as FaExchangeAlt,
+  Filter as FaFilter,
+  X as FaTimes,
+  Undo as FaUndo,
+  RadioTower as FaBroadcastTower,
+  Contact as FaUserTag,
+  CircleCheck as FaCheckCircle,
+  SlidersHorizontal as FaSlidersH,
+  LogIn as FaSignInAlt,
+  Bot as FaRobot,
+  Send as FaPaperPlane,
+  Plug as FaPlug,
+  Star as FaStar,
+  Globe as FaGlobe,
+  EllipsisVertical as FaEllipsisV,
+  Info as FaInfoCircle,
+  Plus as FaPlus,
+  SquarePen as FaEdit,
+  Trash as FaTrash
+} from "lucide-react";
 import {
-  FaArrowLeft, FaSave, FaEye, FaEyeSlash, FaCheck, FaCogs,
-  FaServer, FaComments, FaPhoneAlt, FaEnvelope,
-  FaShieldAlt, FaSearch, FaUserFriends, FaExchangeAlt,
-  FaFilter, FaTimes, FaUndo, FaBroadcastTower, FaUserTag,
-  FaCheckCircle, FaSlidersH, FaSignInAlt,
-  FaTelegramPlane, FaRobot, FaPaperPlane, FaPlug, FaStar, FaGlobe, FaEllipsisV,
-  FaInfoCircle, FaWhatsapp, FaPlus, FaEdit, FaTrash
-} from "react-icons/fa";
+  TelegramPlaneMark as FaTelegramPlane,
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import apiClient from "@apiService";
 import ChannelAccountsSwitcher from "@/components/common/ChannelAccountsSwitcher";
 import { useToast, ToastContainer, wpSwal, Swal } from "@/utilities/WPToast";
@@ -747,7 +780,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     };
     const renderTier = (tier, title, excludedIds = []) => (
       <Col sm={6} md={3} key={tier}>
-        <Label className="small fw-semibold mb-1" for={`route_${ch}_${tier}`}>{title}</Label>
+        <Label className="small tw:font-semibold! tw:mb-1!" for={`route_${ch}_${tier}`}>{title}</Label>
         <Input
           id={`route_${ch}_${tier}`}
           type="select"
@@ -771,10 +804,10 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     );
 
     return (
-      <Card className="comm-routing-card mt-2 border">
-        <CardBody className="p-2">
-          <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-            <h6 className="fw-bold text-dark mb-0 small">{channelTitle} routing rules</h6>
+      <Card className="comm-routing-card tw:mt-2! border">
+        <CardBody className="tw:p-2!">
+          <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-2! tw:mb-2!">
+            <h6 className="tw:font-bold! text-dark tw:mb-0! small">{channelTitle} routing rules</h6>
             <Button
               type="button"
               size="sm"
@@ -783,15 +816,15 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               disabled={saving || !primary || (failover && !rule.secondaryConfigId)}
               onClick={saveRouting}
             >
-              {saving ? <Spinner size="sm" /> : <FaSave className="me-1" />}Save routing
+              {saving ? <Spinner size="sm" /> : <FaSave className="tw:me-1!" />}Save routing
             </Button>
           </div>
-          <Row className="g-2 align-items-end">
+          <Row className="grid-space-2 tw:items-end!">
             {renderTier("primary", "Primary account")}
             {renderTier("secondary", "Secondary", [rule.primaryConfigId].filter(Boolean))}
             {renderTier("backup", "Backup", [rule.primaryConfigId, rule.secondaryConfigId].filter(Boolean))}
             <Col sm={6} md={3}>
-              <Label className="small fw-semibold mb-1" for={`route_${ch}_mode`}>Routing mode</Label>
+              <Label className="small tw:font-semibold! tw:mb-1!" for={`route_${ch}_mode`}>Routing mode</Label>
               <Input
                 id={`route_${ch}_mode`}
                 type="select"
@@ -1147,18 +1180,18 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     const userId = targetUser?._id || effectiveUserId;
 
     return (
-      <Card className="mb-4 border">
-        <CardHeader className="bg-light py-2">
-          <div className="fw-bold">Route Mobile recipient opt-in</div>
+      <Card className="tw:mb-6! border">
+        <CardHeader className="bg-light tw:py-2!">
+          <div className="tw:font-bold!">Route Mobile recipient opt-in</div>
           <small className="text-muted">
             Checks or registers consent only; this does not send a WhatsApp message or use campaign credits.
           </small>
         </CardHeader>
-        <CardBody className="py-3">
-          <Row className="g-3 align-items-end">
+        <CardBody className="tw:py-4!">
+          <Row className="grid-space-4 tw:items-end!">
             <Col md={4}>
-              <FormGroup className="mb-0">
-                <Label className="small fw-semibold">Route Mobile account</Label>
+              <FormGroup className="tw:mb-0!">
+                <Label className="small tw:font-semibold!">Route Mobile account</Label>
                 <Input
                   type="select"
                   bsSize="sm"
@@ -1178,8 +1211,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               </FormGroup>
             </Col>
             <Col md={4}>
-              <FormGroup className="mb-0">
-                <Label className="small fw-semibold">Recipient number (E.164)</Label>
+              <FormGroup className="tw:mb-0!">
+                <Label className="small tw:font-semibold!">Recipient number (E.164)</Label>
                 <Input
                   type="tel"
                   bsSize="sm"
@@ -1194,8 +1227,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               </FormGroup>
             </Col>
             <Col md={4}>
-              <FormGroup className="mb-0">
-                <Label className="small fw-semibold">Documented consent channel</Label>
+              <FormGroup className="tw:mb-0!">
+                <Label className="small tw:font-semibold!">Documented consent channel</Label>
                 <Input
                   type="select"
                   bsSize="sm"
@@ -1218,7 +1251,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                 </Input>
               </FormGroup>
             </Col>
-            <Col xs={12} className="d-flex gap-2">
+            <Col xs={12} className="tw:flex! tw:gap-2!">
               <Button
                 type="button"
                 color="primary"
@@ -1247,8 +1280,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               </Button>
             </Col>
             <Col md={7}>
-              <FormGroup className="mb-0">
-                <Label className="small fw-semibold">Consent record reference</Label>
+              <FormGroup className="tw:mb-0!">
+                <Label className="small tw:font-semibold!">Consent record reference</Label>
                 <Input
                   type="text"
                   bsSize="sm"
@@ -1260,7 +1293,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               </FormGroup>
             </Col>
             <Col md={5}>
-              <FormGroup check className="mb-0 pt-2">
+              <FormGroup check className="tw:mb-0! tw:pt-2!">
                 <Input
                   id="routeMobileConsentConfirmed"
                   type="checkbox"
@@ -1277,7 +1310,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
           {routeMobileOptInResult && (
             <Alert
               color={routeMobileOptInResult.optedIn ? "success" : "warning"}
-              className="mt-3 mb-0 py-2"
+              className="tw:mt-4! tw:mb-0! tw:py-2!"
             >
               {routeMobileOptInResult.optedIn
                 ? "Recipient is opted in according to Route Mobile."
@@ -1432,18 +1465,18 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
     return (
       <div
-        className="comm-channel-config-header d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 mb-3 rounded-3 border"
+        className="comm-channel-config-header tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-4! tw:p-4! tw:mb-4! tw:rounded-lg! border"
       >
-        <div className="d-flex align-items-center gap-3">
+        <div className="tw:flex! tw:items-center! tw:gap-4!">
           <div
-            className={`rounded-circle bg-${badgeColor} text-white d-flex align-items-center justify-content-center`}
+            className={`tw:rounded-full! bg-${badgeColor} text-white tw:flex! tw:items-center! tw:justify-center!`}
             style={{ width: "40px", height: "40px", flex: "0 0 40px" }}
           >
             <IconComponent size={18} />
           </div>
           <div>
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <h5 className="fw-bold text-dark mb-0">{channelTitle}</h5>
+            <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:gap-2!">
+              <h5 className="tw:font-bold! text-dark tw:mb-0!">{channelTitle}</h5>
               <Badge color="light" className="text-secondary border">
                 {chAccounts.length} configured
               </Badge>
@@ -1455,7 +1488,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
           <Button
             type="button"
             color={formOpen ? "secondary" : badgeColor}
-            className="d-flex align-items-center gap-2 fw-bold shadow-sm px-3"
+            className="tw:flex! tw:items-center! tw:gap-2! tw:font-bold! tw:shadow-sm! tw:px-4!"
             disabled={savingInlineAccount || (!formOpen && getProvidersForChannel(ch).length === 0)}
             onClick={() => {
               if (formOpen) handleCloseInlineForm(ch);
@@ -1484,11 +1517,11 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
     return (
       <div
-        className="comm-inline-form mb-2 rounded-3 border bg-white overflow-hidden"
+        className="comm-inline-form tw:mb-2! tw:rounded-lg! border bg-white tw:overflow-hidden!"
         style={{ borderColor: accent.border }}
       >
-        <div className="px-3 py-2 d-flex align-items-center justify-content-between gap-2 border-bottom bg-light">
-          <h6 className="fw-bold text-dark mb-0">
+        <div className="tw:px-4! tw:py-2! tw:flex! tw:items-center! tw:justify-between! tw:gap-2! border-bottom bg-light">
+          <h6 className="tw:font-bold! text-dark tw:mb-0!">
             {editingAccountIdx !== null ? "Edit" : "Connect"} {channelTitle}
           </h6>
           <div>
@@ -1496,7 +1529,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               type="button"
               color="light"
               size="sm"
-              className="border py-1 px-2"
+              className="border tw:py-1! tw:px-2!"
               onClick={() => handleCloseInlineForm(ch)}
               aria-label="Close configuration form"
             >
@@ -1505,11 +1538,11 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
           </div>
         </div>
 
-        <div className="p-2" onChange={() => setConnectionError("")}>
-          <Row className="g-2">
+        <div className="tw:p-2!" onChange={() => setConnectionError("")}>
+          <Row className="grid-space-2">
             <Col md={isRmlWa ? 3 : 6}>
-              <FormGroup className="mb-0">
-                <Label className="small fw-semibold text-dark mb-1">Provider</Label>
+              <FormGroup className="tw:mb-0!">
+                <Label className="small tw:font-semibold! text-dark tw:mb-1!">Provider</Label>
                 <Input
                   type="select"
                   bsSize="sm"
@@ -1534,8 +1567,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
               if (field.type === "boolean") {
                 return (
-                  <Col md={colMd} key={field.name} className="d-flex align-items-end">
-                    <FormGroup check className="p-2.5 bg-light rounded border w-100 mb-0">
+                  <Col md={colMd} key={field.name} className="tw:flex! tw:items-end!">
+                    <FormGroup check className="tw:p-2.5! bg-light tw:rounded-md! border tw:w-full! tw:mb-0!">
                       <Input
                         id={secretKey}
                         type="checkbox"
@@ -1547,7 +1580,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                           }))
                         }
                       />
-                      <Label check for={secretKey} className="small fw-semibold text-dark mb-0">
+                      <Label check for={secretKey} className="small tw:font-semibold! text-dark tw:mb-0!">
                         {field.label || field.name}
                       </Label>
                     </FormGroup>
@@ -1558,8 +1591,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               if (field.type === "select") {
                 return (
                   <Col md={colMd} key={field.name}>
-                    <FormGroup className="mb-0">
-                      <Label className="small fw-semibold text-dark" for={secretKey}>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="small tw:font-semibold! text-dark" for={secretKey}>
                         {field.label || field.name}{field.required ? " *" : ""}
                       </Label>
                       <Input
@@ -1592,9 +1625,9 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
               return (
                 <Col md={colMd} key={field.name}>
-                  <FormGroup className="mb-0">
-                    <div className="d-flex align-items-center justify-content-between mb-1">
-                    <Label className="small fw-semibold text-dark mb-0" for={secretKey}>
+                  <FormGroup className="tw:mb-0!">
+                    <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-1!">
+                    <Label className="small tw:font-semibold! text-dark tw:mb-0!" for={secretKey}>
                         {field.label || field.name}
                         {field.required && !(isJwtField && isRmlWa) ? " *" : ""}
                       </Label>
@@ -1615,7 +1648,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                               credentials: { ...prev.credentials, [field.name]: e.target.value },
                             }))
                           }
-                          className={isJwtField ? "font-monospace small" : ""}
+                          className={isJwtField ? "tw:font-mono! small" : ""}
                         />
                         <Button
                           type="button"
@@ -1648,8 +1681,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
             })}
           </Row>
 
-          {connectionError && <div role="alert" className="alert alert-danger small py-2 px-3 mt-2 mb-0">{connectionError}</div>}
-          <div className="d-flex justify-content-end gap-2 mt-2 pt-2 border-top">
+          {connectionError && <div role="alert" className="alert alert-danger small tw:py-2! tw:px-4! tw:mt-2! tw:mb-0!">{connectionError}</div>}
+          <div className="tw:flex! tw:justify-end! tw:gap-2! tw:mt-2! tw:pt-2! border-top">
             <Button
               type="button"
               color="light"
@@ -1667,7 +1700,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               onClick={() => handleSaveInlineAccount(ch)}
               disabled={savingInlineAccount || !selectedProvider}
             >
-              {savingInlineAccount ? <Spinner size="sm" /> : <FaPlug className="me-1" />}
+              {savingInlineAccount ? <Spinner size="sm" /> : <FaPlug className="tw:me-1!" />}
               {editingAccountIdx !== null ? "Update" : "Connect"}
             </Button>
           </div>
@@ -1684,15 +1717,15 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
     if (chAccounts.length === 0) {
       return (
-        <div className="comm-config-empty-state border rounded-3 px-3 py-4 text-center text-muted">
-          <p className="small mb-0">No {channelTitle} configurations are saved for this account.</p>
+        <div className="comm-config-empty-state border tw:rounded-lg! tw:px-4! tw:py-6! tw:text-center! text-muted">
+          <p className="small tw:mb-0!">No {channelTitle} configurations are saved for this account.</p>
         </div>
       );
     }
 
     return (
       <div className="table-responsive comm-config-table-wrap">
-        <table className="table table-sm table-hover align-middle mb-0 comm-config-table">
+        <table className="table table-sm table-hover tw:align-middle! tw:mb-0! comm-config-table">
           <thead className="table-light">
             <tr>
               <th>Provider</th>
@@ -1702,7 +1735,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               <th>Active</th>
               <th>Primary</th>
               <th>Last connected</th>
-              <th className="text-end">Actions</th>
+              <th className="tw:text-end!">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -1748,21 +1781,21 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               return (
                 <tr key={acc.configId} className={isPrimary ? "comm-config-primary-row" : ""}>
                   <td>
-                    <div className="d-flex align-items-center gap-2">
+                    <div className="tw:flex! tw:items-center! tw:gap-2!">
                       <span
-                        className="badge text-white px-2 py-1 font-monospace text-uppercase"
+                        className="badge text-white tw:px-2! tw:py-1! tw:font-mono! tw:uppercase!"
                         style={{ backgroundColor: accent.bg, fontSize: "10px" }}
                       >
                         {isConfigurationAdmin ? (acc.providerCode || "provider") : "account"}
                       </span>
-                      <span className="fw-semibold text-dark">{providerLabel}</span>
+                      <span className="tw:font-semibold! text-dark">{providerLabel}</span>
                     </div>
                   </td>
                   <td>
-                    <span className="text-muted font-monospace">
+                    <span className="text-muted tw:font-mono!">
                       {senderDisplay
                         ? String(senderDisplay).replace(/^\+/, "")
-                        : <span className="text-muted fst-italic">—</span>}
+                        : <span className="text-muted tw:italic!">—</span>}
                     </span>
                   </td>
                   <td><code className="comm-config-id">{acc.configId}</code></td>
@@ -1773,8 +1806,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                   </td>
                   <td>
                     {isConfigurationAdmin ? (
-                      <div className="d-flex align-items-center gap-2">
-                        <div className="form-check form-switch mb-0">
+                      <div className="tw:flex! tw:items-center! tw:gap-2!">
+                        <div className="form-check form-switch tw:mb-0!">
                           <Input
                             type="checkbox"
                             role="switch"
@@ -1785,7 +1818,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                             aria-label={`${isActiveAcc ? "Deactivate" : "Activate"} ${providerLabel}`}
                           />
                         </div>
-                        <span className={`small fw-semibold ${isActiveAcc ? "text-success" : "text-muted"}`}>
+                        <span className={`small tw:font-semibold! ${isActiveAcc ? "text-success" : "text-muted"}`}>
                           {isActiveAcc ? "On" : "Off"}
                         </span>
                       </div>
@@ -1798,31 +1831,31 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                   <td>
                     {isPrimary ? (
                       <Badge color="warning" pill className="text-dark">
-                        <FaStar size={9} className="me-1" />Primary
+                        <FaStar size={9} className="tw:me-1!" />Primary
                       </Badge>
                     ) : (
                       <Button
                         type="button"
                         color="light"
                         size="sm"
-                        className="border py-1 px-2"
+                        className="border tw:py-1! tw:px-2!"
                         onClick={() => handleSetPrimaryAccount(ch, acc)}
                         disabled={!isActiveAcc || savingInlineAccount || connectingProvider}
                         title="Set as primary account"
                       >
-                        <FaStar className="text-warning me-1" size={10} />Set primary
+                        <FaStar className="text-warning tw:me-1!" size={10} />Set primary
                       </Button>
                     )}
                   </td>
                   <td className="text-muted">{lastConnected}</td>
-                  <td className="text-end">
-                    <div className="d-flex align-items-center justify-content-end gap-1">
+                  <td className="tw:text-end!">
+                    <div className="tw:flex! tw:items-center! tw:justify-end! tw:gap-1!">
                       {canReconnect && (
                         <Button
                           type="button"
                           color="light"
                           size="sm"
-                          className="border py-1 px-2"
+                          className="border tw:py-1! tw:px-2!"
                           onClick={() => handleConnectAccountCard(ch, acc)}
                           disabled={connectingProvider}
                           title="Reconnect"
@@ -1834,7 +1867,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                         type="button"
                         color="light"
                         size="sm"
-                        className="border py-1 px-2"
+                        className="border tw:py-1! tw:px-2!"
                         onClick={() => ch === "whatsapp" ? setProfileConfigId(acc.configId) : handleOpenProviderDetails(ch, acc.providerCode, acc.configId)}
                         title="View configuration details"
                       >
@@ -1845,21 +1878,21 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                           <DropdownToggle
                             color="light"
                             size="sm"
-                            className="border py-1 px-2"
+                            className="border tw:py-1! tw:px-2!"
                             aria-label={`More actions for ${providerLabel}`}
                           >
                             <FaEllipsisV size={12} />
                           </DropdownToggle>
                           <DropdownMenu end>
                             {ch === "whatsapp" && <DropdownItem onClick={() => handleOpenProviderDetails(ch, acc.providerCode, acc.configId)}>
-                              <FaServer className="me-2" />Provider configuration
+                              <FaServer className="tw:me-2!" />Provider configuration
                             </DropdownItem>}
                             <DropdownItem
                               onClick={() => {
                                 handleOpenInlineForm(ch, aIdx);
                               }}
                             >
-                              <FaEdit className="me-2" />Edit
+                              <FaEdit className="tw:me-2!" />Edit
                             </DropdownItem>
                             <DropdownItem
                               onClick={() => handleToggleActive(ch, acc)}
@@ -1872,7 +1905,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                               onClick={() => handleDeleteAccount(ch, aIdx)}
                               disabled={savingInlineAccount}
                             >
-                              <FaTrash className="me-2" />Remove
+                              <FaTrash className="tw:me-2!" />Remove
                             </DropdownItem>
                           </DropdownMenu>
                         </UncontrolledDropdown>
@@ -2012,9 +2045,9 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     const result = await Swal.fire({
       title: `Login as "${targetName}"?`,
       html: `You are about to access the console directly as <strong>${targetName}</strong> (${targetRole}).<br/><br/>
-        <div class="alert alert-light border text-start small mb-0 py-2">
-          <div><i class="fa fa-external-link-alt text-primary me-1"></i> <strong>New Tab:</strong> Keeps your Admin console session completely active and untouched in this tab.</div>
-          <div class="text-muted mt-1"><i class="fa fa-shield-alt text-success me-1"></i> The user's own ongoing login sessions and credentials remain 100% safe.</div>
+        <div class="alert alert-light border tw:text-start! small tw:mb-0! tw:py-2!">
+          <div><i class="fa fa-external-link-alt text-primary tw:me-1!"></i> <strong>New Tab:</strong> Keeps your Admin console session completely active and untouched in this tab.</div>
+          <div class="text-muted tw:mt-1!"><i class="fa fa-shield-alt text-success tw:me-1!"></i> The user's own ongoing login sessions and credentials remain 100% safe.</div>
         </div>`,
       icon: "question",
       showCancelButton: true,
@@ -2022,7 +2055,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       confirmButtonColor: "#3c0082",
       denyButtonColor: "#475569",
       cancelButtonColor: "#94a3b8",
-      confirmButtonText: "🚀 Open in New Tab",
+      confirmButtonText: "Open in New Tab",
       denyButtonText: "Open in Current Tab",
       cancelButtonText: "Cancel",
     });
@@ -2087,29 +2120,29 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   // ──────────────────────────────────────────────────────────────────────────
   if (!routeUserId && !propUserId && isConfigurationAdmin) {
     return (
-      <div className="container-fluid py-3 px-md-4 comm-config-page">
+      <div className="container-fluid tw:py-4! tw:min-[768px]:px-6! comm-config-page">
         <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
         {/* Hero Header */}
-        <Card className="comm-hero-card mb-4 border-0">
-          <CardBody className="p-4">
-            <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-              <div className="d-flex align-items-center gap-3">
+        <Card className="comm-hero-card tw:mb-6! border-0">
+          <CardBody className="tw:p-6!">
+            <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-4!">
+              <div className="tw:flex! tw:items-center! tw:gap-4!">
                 <span className="comm-hero-icon">
                   <FaCogs size={20} />
                 </span>
                 <div>
-                  <h4 className="fw-bold mb-0 text-dark">Client &amp; Reseller Communication Setup</h4>
-                  <p className="text-muted small mb-0 mt-1">
+                  <h4 className="tw:font-bold! tw:mb-0! text-dark">Client &amp; Reseller Communication Setup</h4>
+                  <p className="text-muted small tw:mb-0! tw:mt-1!">
                     Configure telecom vendor credentials, Meta WhatsApp Cloud API, Route Mobile WBS, Jio RCS, Mobiglitz DLT &amp; SMTP relays per account.
                   </p>
                 </div>
               </div>
-              <div className="d-flex align-items-center gap-2">
+              <div className="tw:flex! tw:items-center! tw:gap-2!">
                 <Button
                   color="primary"
                   size="sm"
-                  className="d-flex align-items-center gap-2 px-3 py-2 fw-semibold shadow-sm"
+                  className="tw:flex! tw:items-center! tw:gap-2! tw:px-4! tw:py-2! tw:font-semibold! tw:shadow-sm!"
                   onClick={() => {
                     if (usersList.length > 0) {
                       const first = usersList.find((u) => u.role === "CLIENT" || u.role === "RESELLER");
@@ -2123,10 +2156,10 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
             </div>
 
             {/* Quick Stats */}
-            <Row className="g-2 mt-3 pt-3 border-top">
+            <Row className="grid-space-2 tw:mt-4! tw:pt-4! border-top">
               <Col xs={6} sm={4} md={2}>
-                <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#334155" }}>
-                  <span className="text-muted small d-block fw-semibold">Total Accounts</span>
+                <div className="comm-stat-card tw:text-center!" style={{ "--comm-stat-accent": "#334155" }}>
+                  <span className="text-muted small tw:block! tw:font-semibold!">Total Accounts</span>
                   <strong className="fs-4 text-dark">
                     {usersList.filter((u) => {
                       const role = String(u.role || "").toUpperCase();
@@ -2137,40 +2170,40 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                 </div>
               </Col>
               <Col xs={6} sm={4} md={2}>
-                <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#228be6" }}>
-                  <span className="text-muted small d-block fw-semibold">Clients</span>
+                <div className="comm-stat-card tw:text-center!" style={{ "--comm-stat-accent": "#228be6" }}>
+                  <span className="text-muted small tw:block! tw:font-semibold!">Clients</span>
                   <strong className="fs-4 text-primary">
                     {usersList.filter((u) => u.role === "CLIENT").length}
                   </strong>
                 </div>
               </Col>
               <Col xs={6} sm={4} md={2}>
-                <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#7950f2" }}>
-                  <span className="text-muted small d-block fw-semibold">Resellers</span>
+                <div className="comm-stat-card tw:text-center!" style={{ "--comm-stat-accent": "#7950f2" }}>
+                  <span className="text-muted small tw:block! tw:font-semibold!">Resellers</span>
                   <strong className="fs-4" style={{ color: "#7950f2" }}>
                     {usersList.filter((u) => u.role === "RESELLER").length}
                   </strong>
                 </div>
               </Col>
               <Col xs={6} sm={4} md={2}>
-                <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#10b981" }}>
-                  <span className="text-muted small d-block fw-semibold">WhatsApp Active</span>
+                <div className="comm-stat-card tw:text-center!" style={{ "--comm-stat-accent": "#10b981" }}>
+                  <span className="text-muted small tw:block! tw:font-semibold!">WhatsApp Active</span>
                   <strong className="fs-4 text-success">
                     {usersList.filter((u) => (u.enabledChannels || []).includes("whatsapp")).length}
                   </strong>
                 </div>
               </Col>
               <Col xs={6} sm={4} md={2}>
-                <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#06b6d4" }}>
-                  <span className="text-muted small d-block fw-semibold">RCS Active</span>
+                <div className="comm-stat-card tw:text-center!" style={{ "--comm-stat-accent": "#06b6d4" }}>
+                  <span className="text-muted small tw:block! tw:font-semibold!">RCS Active</span>
                   <strong className="fs-4 text-info">
                     {usersList.filter((u) => (u.enabledChannels || []).includes("rcs")).length}
                   </strong>
                 </div>
               </Col>
               <Col xs={6} sm={4} md={2}>
-                <div className="comm-stat-card text-center" style={{ "--comm-stat-accent": "#f59e0b" }}>
-                  <span className="text-muted small d-block fw-semibold">SMS Active</span>
+                <div className="comm-stat-card tw:text-center!" style={{ "--comm-stat-accent": "#f59e0b" }}>
+                  <span className="text-muted small tw:block! tw:font-semibold!">SMS Active</span>
                   <strong className="fs-4 text-warning">
                     {usersList.filter((u) => (u.enabledChannels || []).includes("sms")).length}
                   </strong>
@@ -2181,9 +2214,9 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         </Card>
 
         {/* Search & Filters */}
-        <Card className="shadow-sm border mb-3">
-          <CardBody className="py-2.5 px-3">
-            <Row className="g-2 align-items-center">
+        <Card className="tw:shadow-sm! border tw:mb-4!">
+          <CardBody className="tw:py-2.5! tw:px-4!">
+            <Row className="grid-space-2 tw:items-center!">
               <Col md={5}>
                 <InputGroup size="sm">
                   <InputGroupText className="bg-light border-end-0">
@@ -2208,12 +2241,12 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                 </InputGroup>
               </Col>
               <Col md={5}>
-                <div className="d-flex align-items-center gap-1 flex-wrap">
-                  <span className="small text-muted fw-semibold me-1">Role:</span>
+                <div className="tw:flex! tw:items-center! tw:gap-1! tw:flex-wrap!">
+                  <span className="small text-muted tw:font-semibold! tw:me-1!">Role:</span>
                   <Button
                     size="sm"
                     color={roleFilter === "ALL" ? "dark" : "light"}
-                    className="py-1 px-2.5 small fw-semibold"
+                    className="tw:py-1! tw:px-2.5! small tw:font-semibold!"
                     onClick={() => setRoleFilter("ALL")}
                   >
                     All
@@ -2222,7 +2255,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                     <Button
                       size="sm"
                       color={roleFilter === "ADMIN" ? "primary" : "light"}
-                      className="py-1 px-2.5 small fw-semibold"
+                      className="tw:py-1! tw:px-2.5! small tw:font-semibold!"
                       onClick={() => setRoleFilter("ADMIN")}
                     >
                       Admins
@@ -2231,7 +2264,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                   <Button
                     size="sm"
                     color={roleFilter === "CLIENT" ? "primary" : "light"}
-                    className="py-1 px-2.5 small fw-semibold"
+                    className="tw:py-1! tw:px-2.5! small tw:font-semibold!"
                     onClick={() => setRoleFilter("CLIENT")}
                   >
                     Clients
@@ -2239,7 +2272,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                   <Button
                     size="sm"
                     color={roleFilter === "RESELLER" ? "info" : "light"}
-                    className="py-1 px-2.5 small fw-semibold"
+                    className="tw:py-1! tw:px-2.5! small tw:font-semibold!"
                     onClick={() => setRoleFilter("RESELLER")}
                   >
                     Resellers
@@ -2266,38 +2299,38 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         </Card>
 
         {/* Accounts Table */}
-        <Card className="shadow-sm border">
-          <CardHeader className="bg-white py-2.5 px-3 d-flex align-items-center justify-content-between border-bottom">
-            <span className="fw-bold text-dark small text-uppercase">
-              <FaUserFriends className="text-primary me-2" />
+        <Card className="tw:shadow-sm! border">
+          <CardHeader className="bg-white tw:py-2.5! tw:px-4! tw:flex! tw:items-center! tw:justify-between! border-bottom">
+            <span className="tw:font-bold! text-dark small tw:uppercase!">
+              <FaUserFriends className="text-primary tw:me-2!" />
               Manageable Clients &amp; Resellers ({filteredUsers.length})
             </span>
             <span className="text-muted small">
               Click &quot;Configure Setup&quot; to manage credentials &amp; gateways
             </span>
           </CardHeader>
-          <CardBody className="p-0">
+          <CardBody className="tw:p-0!">
             {directoryLoading ? (
-              <div className="text-center py-5">
+              <div className="tw:text-center! tw:py-12!">
                 <Spinner color="primary" />
-                <p className="text-muted small mt-2">Loading client accounts directory...</p>
+                <p className="text-muted small tw:mt-2!">Loading client accounts directory...</p>
               </div>
             ) : filteredUsers.length === 0 ? (
-              <div className="text-center py-5">
-                <FaSearch size={32} className="text-muted mb-2" />
-                <h6 className="fw-bold text-dark">No accounts match your search</h6>
+              <div className="tw:text-center! tw:py-12!">
+                <FaSearch size={32} className="text-muted tw:mb-2!" />
+                <h6 className="tw:font-bold! text-dark">No accounts match your search</h6>
                 <p className="text-muted small">Try adjusting your search criteria or role filters.</p>
               </div>
             ) : (
               <div className="table-responsive">
-                <Table hover className="align-middle mb-0">
-                  <thead className="bg-light text-muted small text-uppercase">
+                <Table hover className="tw:align-middle! tw:mb-0!">
+                  <thead className="bg-light text-muted small tw:uppercase!">
                     <tr>
-                      <th className="py-2.5 px-3">Account / User</th>
-                      <th className="py-2.5 px-3">Role</th>
-                      <th className="py-2.5 px-3">Status</th>
-                      <th className="py-2.5 px-3">Enabled Channels</th>
-                      <th className="py-2.5 px-3 text-end">Setup Gateway</th>
+                      <th className="tw:py-2.5! tw:px-4!">Account / User</th>
+                      <th className="tw:py-2.5! tw:px-4!">Role</th>
+                      <th className="tw:py-2.5! tw:px-4!">Status</th>
+                      <th className="tw:py-2.5! tw:px-4!">Enabled Channels</th>
+                      <th className="tw:py-2.5! tw:px-4! tw:text-end!">Setup Gateway</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2309,10 +2342,10 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
                       return (
                         <tr key={u._id}>
-                          <td className="py-2.5 px-3">
-                            <div className="d-flex align-items-center gap-2.5">
+                          <td className="tw:py-2.5! tw:px-4!">
+                            <div className="tw:flex! tw:items-center! tw:gap-2.5!">
                               <div
-                                className="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0"
+                                className="tw:rounded-full! text-white tw:font-bold! tw:flex! tw:items-center! tw:justify-center! tw:shrink-0!"
                                 style={{
                                   width: 36,
                                   height: 36,
@@ -2323,23 +2356,23 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                                 {initial}
                               </div>
                               <div>
-                                <div className="fw-bold text-dark">{name}</div>
+                                <div className="tw:font-bold! text-dark">{name}</div>
                                 <div className="text-muted small">
-                                  {u.email} {u.mobile && <span className="ms-1">• {u.mobile}</span>}
+                                  {u.email} {u.mobile && <span className="tw:ms-1!">• {u.mobile}</span>}
                                 </div>
                               </div>
                             </div>
                           </td>
-                          <td className="py-2.5 px-3">
+                          <td className="tw:py-2.5! tw:px-4!">
                             <Badge
                               color={u.role === "RESELLER" ? "info" : "primary"}
                               pill
-                              className="px-2.5 py-1"
+                              className="tw:px-2.5! tw:py-1!"
                             >
                               {u.role}
                             </Badge>
                           </td>
-                          <td className="py-2.5 px-3">
+                          <td className="tw:py-2.5! tw:px-4!">
                             <Badge
                               color={u.status === "APPROVED" || u.isActive ? "success" : "secondary"}
                               pill
@@ -2347,17 +2380,17 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                               {u.status || "ACTIVE"}
                             </Badge>
                           </td>
-                          <td className="py-2.5 px-3">
+                          <td className="tw:py-2.5! tw:px-4!">
                             {channels.length === 0 ? (
                               <span className="text-muted small">No channels active</span>
                             ) : (
-                              <div className="d-flex flex-wrap gap-1">
+                              <div className="tw:flex! tw:flex-wrap! tw:gap-1!">
                                 {channels.map((chKey) => {
                                   const meta = AVAILABLE_CHANNELS.find((c) => c.key === chKey);
                                   return (
                                     <span
                                       key={chKey}
-                                      className="badge rounded-pill fw-semibold"
+                                      className="badge tw:rounded-full! tw:font-semibold!"
                                       style={{
                                         backgroundColor: `${meta?.color || "#333"}20`,
                                         color: meta?.color || "#333",
@@ -2372,12 +2405,12 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                               </div>
                             )}
                           </td>
-                          <td className="py-2.5 px-3 text-end">
-                            <div className="d-flex align-items-center justify-content-end gap-1.5">
+                          <td className="tw:py-2.5! tw:px-4! tw:text-end!">
+                            <div className="tw:flex! tw:items-center! tw:justify-end! tw:gap-1.5!">
                               {u.canLogin && <Button
                                 color="light"
                                 size="sm"
-                                className="border fw-semibold px-2.5 py-1.5 shadow-sm d-inline-flex align-items-center gap-1 text-primary"
+                                className="border tw:font-semibold! tw:px-2.5! tw:py-1.5! tw:shadow-sm! tw:inline-flex! tw:items-center! tw:gap-1! text-primary"
                                 title={`Login directly as ${u.name || u.fullName || u.email}`}
                                 onClick={() => handleDirectLogin(u)}
                               >
@@ -2386,7 +2419,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                               <Button
                                 color="primary"
                                 size="sm"
-                                className="fw-semibold px-3 py-1.5 shadow-sm d-inline-flex align-items-center gap-1.5"
+                                className="tw:font-semibold! tw:px-4! tw:py-1.5! tw:shadow-sm! tw:inline-flex! tw:items-center! tw:gap-1.5!"
                                 onClick={() => handleSelectUser(u)}
                               >
                                 <FaSlidersH size={12} /> Configure Setup
@@ -2420,27 +2453,27 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
   const displayInitial = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="container-fluid py-3 px-md-4 comm-config-page">
+    <div className="container-fluid tw:py-4! tw:min-[768px]:px-6! comm-config-page">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* Top Header Navigation */}
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-4! tw:mb-4!">
         {isConfigurationAdmin && (
           <>
             <Button
               color="light"
               size="sm"
-              className="d-flex align-items-center gap-2 px-3 py-1.5 border shadow-sm fw-semibold"
+              className="tw:flex! tw:items-center! tw:gap-2! tw:px-4! tw:py-1.5! border tw:shadow-sm! tw:font-semibold!"
               onClick={() => navigate("/authorized/config/communication")}
             >
               <FaArrowLeft size={12} /> All Accounts Directory
             </Button>
-            <div className="d-flex align-items-center gap-2">
+            <div className="tw:flex! tw:items-center! tw:gap-2!">
               <Button
                 color="primary"
                 outline
                 size="sm"
-                className="d-flex align-items-center gap-1.5 px-3 py-1.5 fw-semibold shadow-sm"
+                className="tw:flex! tw:items-center! tw:gap-1.5! tw:px-4! tw:py-1.5! tw:font-semibold! tw:shadow-sm!"
                 onClick={() => setSwitchModal(true)}
               >
                 <FaExchangeAlt size={12} /> Switch Client / Reseller
@@ -2451,12 +2484,12 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       </div>
 
       {/* Target User Profile Banner */}
-      <Card className="comm-profile-banner mb-3">
-        <CardBody className="py-3 px-4">
-          <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div className="d-flex align-items-center gap-3">
+      <Card className="comm-profile-banner tw:mb-4!">
+        <CardBody className="tw:py-4! tw:px-6!">
+          <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-4!">
+            <div className="tw:flex! tw:items-center! tw:gap-4!">
               <div
-                className="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center shadow-sm"
+                className="tw:rounded-full! text-white tw:font-bold! tw:flex! tw:items-center! tw:justify-center! tw:shadow-sm!"
                 style={{
                   width: 50,
                   height: 50,
@@ -2470,11 +2503,11 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                 {displayInitial}
               </div>
               <div>
-                <div className="d-flex align-items-center gap-2 flex-wrap">
-                  <h5 className="fw-bold mb-0 text-white">{displayName}</h5>
+                <div className="tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap!">
+                  <h5 className="tw:font-bold! tw:mb-0! text-white">{displayName}</h5>
                   {displayRegNo && (
                     <span
-                      className="badge font-monospace fw-semibold"
+                      className="badge tw:font-mono! tw:font-semibold!"
                       style={{
                         fontSize: "11px",
                         backgroundColor: "rgba(255,255,255,0.14)",
@@ -2493,19 +2526,19 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                     {enabledChannels.length} Active Channel{enabledChannels.length === 1 ? "" : "s"}
                   </Badge>
                 </div>
-                <div className="small mt-1" style={{ color: "rgba(226, 232, 240, 0.85)" }}>
+                <div className="small tw:mt-1!" style={{ color: "rgba(226, 232, 240, 0.85)" }}>
                   <span>{displayEmail}</span>
-                  {displayMobile !== "—" && <span className="ms-2">• {displayMobile}</span>}
+                  {displayMobile !== "—" && <span className="tw:ms-2!">• {displayMobile}</span>}
                 </div>
               </div>
             </div>
 
             {isConfigurationAdmin && matchedUser?.canLogin && (
-              <div className="d-flex align-items-center gap-2">
+              <div className="tw:flex! tw:items-center! tw:gap-2!">
                 <Button
                   color="light"
                   size="sm"
-                  className="d-flex align-items-center gap-2 px-3 py-2 shadow-sm fw-bold border-0 text-dark"
+                  className="tw:flex! tw:items-center! tw:gap-2! tw:px-4! tw:py-2! tw:shadow-sm! tw:font-bold! border-0 text-dark"
                   onClick={() => handleDirectLogin()}
                   title={`Direct single-click login as ${displayName} (${displayRole}) for Admin / DevOps`}
                 >
@@ -2518,7 +2551,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       </Card>
 
       {/* Tabbed Pro Setup Form */}
-      <Card className="comm-setup-card mb-4">
+      <Card className="comm-setup-card tw:mb-6!">
         <CardHeader className="bg-light adm-tab-card-header comm-tabs-header">
           <div className="comm-tabs-nav" role="tablist" aria-label="Communication Configuration Channels">
             {[
@@ -2556,34 +2589,34 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
         </CardHeader>
 
         <Form onSubmit={handleSubmit}>
-          <CardBody className="p-2 p-md-3">
+          <CardBody className="tw:p-2! tw:min-[768px]:p-4!">
             <TabContent activeTab={activeTab}>
               {/* TAB 1: Channels & Vendor Selection */}
               <TabPane tabId="channels">
-                <div className="comm-channel-activation-card border rounded-3 bg-white">
-                  <div className="px-3 py-2 border-bottom">
-                    <h6 className="fw-bold text-dark mb-0">Channel activation</h6>
+                <div className="comm-channel-activation-card border tw:rounded-lg! bg-white">
+                  <div className="tw:px-4! tw:py-2! border-bottom">
+                    <h6 className="tw:font-bold! text-dark tw:mb-0!">Channel activation</h6>
                   </div>
-                  <div className="row g-0">
+                  <div className="layout-grid tw:flex tw:flex-wrap grid-space-0">
                     {AVAILABLE_CHANNELS.map((ch) => {
                       const enabled = enabledChannels.includes(ch.key);
                       const accounts = channelAccounts[ch.key] || [];
                       const primary = accounts.find(a => a.configId === routingRules[ch.key]?.primaryConfigId) || accounts.find(a => a.isPrimary);
                       return (
-                        <div className="col-12 col-sm-6" key={ch.key}>
-                          <div className="comm-channel-activation-row d-flex align-items-center justify-content-between gap-3 px-3 py-2">
+                        <div className="tw:w-12/12! tw:panel-sm:w-6/12!" key={ch.key}>
+                          <div className="comm-channel-activation-row tw:flex! tw:items-center! tw:justify-between! tw:gap-4! tw:px-4! tw:py-2!">
                             <div className="comm-channel-identity">
-                              <span className="fw-semibold d-flex align-items-center gap-2">
+                              <span className="tw:font-semibold! tw:flex! tw:items-center! tw:gap-2!">
                                 <span style={{color:ch.color}}>{ch.icon}</span>{ch.label}
                               </span>
-                              {primary && <small className="d-block text-truncate text-muted" title={primary.accountLabel}>Primary · {primary.accountLabel}</small>}
+                              {primary && <small className="tw:block! tw:truncate! text-muted" title={primary.accountLabel}>Primary · {primary.accountLabel}</small>}
                             </div>
-                            <div className="d-flex align-items-center gap-2">
-                              <button type="button" className="btn btn-sm btn-link text-nowrap text-decoration-none px-1"
+                            <div className="tw:flex! tw:items-center! tw:gap-2!">
+                              <button type="button" className="btn btn-sm btn-link tw:whitespace-nowrap! tw:no-underline! tw:px-1!"
                                 aria-label={ch.label + " accounts and routing"} onClick={() => setActiveTab(ch.key)}>
                                 {accounts.length ? (isConfigurationAdmin ? "Routing" : "Manage") : "Set up"} →
                               </button>
-                              <div className="form-check form-switch mb-0">
+                              <div className="form-check form-switch tw:mb-0!">
                                 <Input
                                   className="form-check-input"
                                   type="checkbox"
@@ -2662,8 +2695,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
           {/* Sticky Pro Action Toolbar */}
           {isConfigurationAdmin && (
-          <CardFooter className="comm-save-bar py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div className="d-flex align-items-center gap-2 flex-wrap">
+          <CardFooter className="comm-save-bar tw:py-4! tw:px-6! tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-4!">
+            <div className="tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap!">
               <span className="small text-muted">Configuring for:</span>
               <strong className="text-dark small">{displayName}</strong>
               <Badge color={displayRole === "RESELLER" ? "info" : "primary"} pill>
@@ -2673,12 +2706,12 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                 {enabledChannels.length} Channels Enabled
               </Badge>
             </div>
-            <div className="d-flex align-items-center gap-2">
+            <div className="tw:flex! tw:items-center! tw:gap-2!">
               <Button
                 type="submit"
                 color="primary"
                 disabled={saving}
-                className="px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
+                className="tw:px-6! tw:py-2! tw:font-semibold! tw:inline-flex! tw:items-center! tw:gap-2! tw:shadow-sm!"
               >
                 {saving ? <Spinner size="sm" /> : <FaSave />} Save Configuration
               </Button>
@@ -2694,13 +2727,13 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
 
       {/* Switch Client / Reseller Modal */}
       <Modal isOpen={isConfigurationAdmin && switchModal} toggle={() => setSwitchModal(false)} size="lg" centered>
-        <ModalHeader toggle={() => setSwitchModal(false)} className="py-2.5 px-3">
-          <div className="d-flex align-items-center gap-2 fw-bold text-dark">
+        <ModalHeader toggle={() => setSwitchModal(false)} className="tw:py-2.5! tw:px-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-2! tw:font-bold! text-dark">
             <FaExchangeAlt className="text-primary" /> Select Client or Reseller Account
           </div>
         </ModalHeader>
-        <ModalBody className="p-3">
-          <InputGroup size="sm" className="mb-3">
+        <ModalBody className="tw:p-4!">
+          <InputGroup size="sm" className="tw:mb-4!">
             <InputGroupText className="bg-light">
               <FaSearch className="text-muted" />
             </InputGroupText>
@@ -2719,18 +2752,18 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
           </InputGroup>
 
           <div style={{ maxHeight: "380px", overflowY: "auto" }}>
-            <Table hover size="sm" className="align-middle mb-0">
-              <thead className="bg-light text-muted small text-uppercase">
+            <Table hover size="sm" className="tw:align-middle! tw:mb-0!">
+              <thead className="bg-light text-muted small tw:uppercase!">
                 <tr>
-                  <th className="py-2 px-2.5">User</th>
-                  <th className="py-2 px-2.5">Role</th>
-                  <th className="py-2 px-2.5 text-end">Action</th>
+                  <th className="tw:py-2! tw:px-2.5!">User</th>
+                  <th className="tw:py-2! tw:px-2.5!">Role</th>
+                  <th className="tw:py-2! tw:px-2.5! tw:text-end!">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {quickSwitchFiltered.length === 0 ? (
                   <tr>
-                    <td colSpan="3" className="text-center py-4 text-muted small">
+                    <td colSpan="3" className="tw:text-center! tw:py-6! text-muted small">
                       No accounts found matching &quot;{switchSearch}&quot;
                     </td>
                   </tr>
@@ -2745,22 +2778,22 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                         style={{ cursor: "pointer" }}
                         onClick={() => handleSelectUser(u)}
                       >
-                        <td className="py-2 px-2.5">
-                          <div className="fw-semibold text-dark">{uName}</div>
+                        <td className="tw:py-2! tw:px-2.5!">
+                          <div className="tw:font-semibold! text-dark">{uName}</div>
                           <div className="text-muted small" style={{ fontSize: "11px" }}>
                             {u.email} {u.mobile && `• ${u.mobile}`}
                           </div>
                         </td>
-                        <td className="py-2 px-2.5">
+                        <td className="tw:py-2! tw:px-2.5!">
                           <Badge color={u.role === "RESELLER" ? "info" : "primary"} pill>
                             {u.role}
                           </Badge>
                         </td>
-                        <td className="py-2 px-2.5 text-end">
+                        <td className="tw:py-2! tw:px-2.5! tw:text-end!">
                           <Button
                             color={isSelected ? "success" : "primary"}
                             size="sm"
-                            className="py-0.5 px-2.5 small fw-semibold"
+                            className="tw:py-0.5! tw:px-2.5! small tw:font-semibold!"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleSelectUser(u);
@@ -2777,7 +2810,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
             </Table>
           </div>
         </ModalBody>
-        <ModalFooter className="py-2 px-3 bg-light">
+        <ModalFooter className="tw:py-2! tw:px-4! bg-light">
           <Button color="light" size="sm" onClick={() => setSwitchModal(false)}>
             Close
           </Button>
@@ -2787,43 +2820,43 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
       {/* DYNAMIC PROVIDER DETAILS MODAL (FROM MONGO LIVE CONFIG) */}
       <Modal isOpen={detailsModalOpen} toggle={() => setDetailsModalOpen(false)} size="lg" centered>
         <ModalHeader toggle={() => setDetailsModalOpen(false)} className="bg-light border-bottom">
-          <div className="d-flex align-items-center gap-2">
-            <Badge color="primary" pill className="text-uppercase px-2.5 py-1">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
+            <Badge color="primary" pill className="tw:uppercase! tw:px-2.5! tw:py-1!">
               {activeDetailsProvider?.channel || "CHANNEL"}
             </Badge>
-            <span className="fw-bold text-dark">
+            <span className="tw:font-bold! text-dark">
               {activeDetailsProvider?.provider ? activeDetailsProvider.provider.toUpperCase() : "CARRIER"} Live Configuration Details
             </span>
           </div>
         </ModalHeader>
-        <ModalBody className="p-4">
+        <ModalBody className="tw:p-6!">
           {activeDetailsProvider?.loading ? (
-            <div className="text-center py-5">
+            <div className="tw:text-center! tw:py-12!">
               <Spinner color="primary" />
-              <div className="mt-2 text-muted small fw-semibold">Loading live provider configuration from database...</div>
+              <div className="tw:mt-2! text-muted small tw:font-semibold!">Loading live provider configuration from database...</div>
             </div>
           ) : activeDetailsProvider ? (
             <div>
               {/* CARRIER STATUS & OVERVIEW */}
-              <div className="p-3 bg-light rounded-3 border mb-3">
-                <Row className="g-3 align-items-center">
+              <div className="tw:p-4! bg-light tw:rounded-lg! border tw:mb-4!">
+                <Row className="grid-space-4 tw:items-center!">
                   <Col sm={6}>
-                    <div className="small text-muted mb-0.5">Carrier Gateway Connection</div>
-                    <Badge color={activeDetailsProvider.status === "ACTIVE" && activeDetailsProvider.lastVerifiedAt ? "success" : activeDetailsProvider.status === "PENDING" ? "warning" : "secondary"} pill className="px-2.5 py-1 fw-bold">
-                      <FaCheckCircle className="me-1" />
+                    <div className="small text-muted tw:mb-0.5!">Carrier Gateway Connection</div>
+                    <Badge color={activeDetailsProvider.status === "ACTIVE" && activeDetailsProvider.lastVerifiedAt ? "success" : activeDetailsProvider.status === "PENDING" ? "warning" : "secondary"} pill className="tw:px-2.5! tw:py-1! tw:font-bold!">
+                      <FaCheckCircle className="tw:me-1!" />
                       {activeDetailsProvider.status === "ACTIVE" && !activeDetailsProvider.lastVerifiedAt
                         ? "ACTIVE · UNVERIFIED"
                         : activeDetailsProvider.status || "PENDING"}
                     </Badge>
                     {activeDetailsProvider.isPrimary ? (
-                      <Badge color="success" pill className="ms-2 px-2.5 py-1 fw-bold">
-                        ★ Primary Vendor
+                      <Badge color="success" pill className="tw:ms-2! tw:px-2.5! tw:py-1! tw:font-bold!">
+                        Primary Vendor
                       </Badge>
                     ) : isConfigurationAdmin ? (
                       <Button
                         size="sm"
                         color="light"
-                        className="border fw-semibold ms-2 py-0.5 px-2 small"
+                        className="border tw:font-semibold! tw:ms-2! tw:py-0.5! tw:px-2! small"
                         onClick={async () => {
                           const didSet = await handleSetPrimary(
                             activeDetailsProvider.channel,
@@ -2833,24 +2866,24 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                           if (didSet) setActiveDetailsProvider((prev) => ({ ...prev, isPrimary: true }));
                         }}
                       >
-                        <FaStar className="text-warning me-1" size={11} /> Set as Primary
+                        <FaStar className="text-warning tw:me-1!" size={11} /> Set as Primary
                       </Button>
                     ) : null}
                   </Col>
-                  <Col sm={6} className="text-sm-end">
-                    <div className="small text-muted mb-0.5">Base Gateway URL</div>
-                    <code className="text-primary fw-bold" style={{ fontSize: "12px" }}>
+                  <Col sm={6} className="tw:min-[576px]:text-end!">
+                    <div className="small text-muted tw:mb-0.5!">Base Gateway URL</div>
+                    <code className="text-primary tw:font-bold!" style={{ fontSize: "12px" }}>
                       {activeDetailsProvider.baseUrl || activeDetailsProvider.credentials?.baseUrl || "Default Host"}
                     </code>
                   </Col>
                   <Col sm={6}>
-                    <div className="small text-muted mb-0.5">Failover Routing Mode</div>
-                    <span className="small fw-semibold text-dark">
+                    <div className="small text-muted tw:mb-0.5!">Failover Routing Mode</div>
+                    <span className="small tw:font-semibold! text-dark">
                       {activeDetailsProvider.routing?.defaultRouting || "PRIMARY"}
                     </span>
                   </Col>
-                  <Col sm={6} className="text-sm-end">
-                    <div className="small text-muted mb-0.5">Last Verified</div>
+                  <Col sm={6} className="tw:min-[576px]:text-end!">
+                    <div className="small text-muted tw:mb-0.5!">Last Verified</div>
                     <span className="small text-secondary">
                       {activeDetailsProvider.lastVerifiedAt ? new Date(activeDetailsProvider.lastVerifiedAt).toLocaleString() : "Never"}
                     </span>
@@ -2859,44 +2892,44 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
               </div>
 
               {/* LIVE ACCOUNT USER INFORMATION */}
-              <div className="mb-4">
-                <h6 className="fw-bold text-dark mb-2 pb-1 border-bottom d-flex align-items-center gap-1.5">
+              <div className="tw:mb-6!">
+                <h6 className="tw:font-bold! text-dark tw:mb-2! tw:pb-1! border-bottom tw:flex! tw:items-center! tw:gap-1.5!">
                   <FaUserTag className="text-primary" /> Live Carrier Account User Information (from Carrier DB)
                 </h6>
                 {activeDetailsProvider.userData ? (
                   <div className="table-responsive">
-                    <Table size="sm" bordered hover className="mb-0 font-monospace small">
+                    <Table size="sm" bordered hover className="tw:mb-0! tw:font-mono! small">
                       <tbody>
                         <tr>
-                          <td className="fw-semibold text-muted bg-light" style={{ width: "220px" }}>Account Full Name</td>
-                          <td className="fw-bold text-dark">
+                          <td className="tw:font-semibold! text-muted bg-light" style={{ width: "220px" }}>Account Full Name</td>
+                          <td className="tw:font-bold! text-dark">
                             {`${activeDetailsProvider.userData.first_name || ""} ${activeDetailsProvider.userData.last_name && activeDetailsProvider.userData.last_name !== "-" ? activeDetailsProvider.userData.last_name : ""}`.trim() || "-"}
                           </td>
                         </tr>
                         <tr>
-                          <td className="fw-semibold text-muted bg-light">Username / User ID</td>
-                          <td className="text-dark fw-bold">{activeDetailsProvider.userData.username || "-"}</td>
+                          <td className="tw:font-semibold! text-muted bg-light">Username / User ID</td>
+                          <td className="text-dark tw:font-bold!">{activeDetailsProvider.userData.username || "-"}</td>
                         </tr>
                         <tr>
-                          <td className="fw-semibold text-muted bg-light">Registered Email</td>
+                          <td className="tw:font-semibold! text-muted bg-light">Registered Email</td>
                           <td className="text-dark">{activeDetailsProvider.userData.email || "-"}</td>
                         </tr>
                         <tr>
-                          <td className="fw-semibold text-muted bg-light">Primary Phone Number</td>
+                          <td className="tw:font-semibold! text-muted bg-light">Primary Phone Number</td>
                           <td className="text-dark">{activeDetailsProvider.userData.phone_number || "-"}</td>
                         </tr>
                         {Array.isArray(activeDetailsProvider.userData.additional_phone_numbers) && activeDetailsProvider.userData.additional_phone_numbers.length > 0 && (
                           <tr>
-                            <td className="fw-semibold text-muted bg-light">Additional MSISDNs</td>
+                            <td className="tw:font-semibold! text-muted bg-light">Additional MSISDNs</td>
                             <td className="text-dark">{activeDetailsProvider.userData.additional_phone_numbers.join(", ")}</td>
                           </tr>
                         )}
                         <tr>
-                          <td className="fw-semibold text-muted bg-light">Customer ID</td>
+                          <td className="tw:font-semibold! text-muted bg-light">Customer ID</td>
                           <td className="text-dark">{activeDetailsProvider.userData.customer_id || "-"}</td>
                         </tr>
                         <tr>
-                          <td className="fw-semibold text-muted bg-light">Partner Role</td>
+                          <td className="tw:font-semibold! text-muted bg-light">Partner Role</td>
                           <td className="text-dark">
                             {activeDetailsProvider.userData.is_reseller ? (
                               <Badge color="info" pill>Reseller Partner</Badge>
@@ -2906,28 +2939,28 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                           </td>
                         </tr>
                         <tr>
-                          <td className="fw-semibold text-muted bg-light">Authentication IP / Level</td>
+                          <td className="tw:font-semibold! text-muted bg-light">Authentication IP / Level</td>
                           <td className="text-dark">{activeDetailsProvider.userData.ip || "-"}</td>
                         </tr>
                       </tbody>
                     </Table>
                   </div>
                 ) : (
-                  <div className="p-3 bg-light rounded text-muted small d-flex align-items-center gap-1.5">
-                    <FaInfoCircle className="text-primary flex-shrink-0" />
+                  <div className="tw:p-4! bg-light tw:rounded-md! text-muted small tw:flex! tw:items-center! tw:gap-1.5!">
+                    <FaInfoCircle className="text-primary tw:shrink-0!" />
                     No live carrier account profile synced yet. Authenticate via &quot;Connect&quot; to fetch live account profile from carrier gateway.
                   </div>
                 )}
               </div>
 
               {/* SENDER IDENTITY & WABA DETAILS */}
-              <div className="mb-4">
-                <h6 className="fw-bold text-dark mb-2 pb-1 border-bottom d-flex align-items-center gap-1.5">
+              <div className="tw:mb-6!">
+                <h6 className="tw:font-bold! text-dark tw:mb-2! tw:pb-1! border-bottom tw:flex! tw:items-center! tw:gap-1.5!">
                   <FaComments className="text-success" /> Registered Brand Senders &amp; Identities
                 </h6>
                 {activeDetailsProvider.senderInfo && activeDetailsProvider.senderInfo.length > 0 ? (
                   <div className="table-responsive">
-                    <Table size="sm" bordered hover className="mb-0 font-monospace small">
+                    <Table size="sm" bordered hover className="tw:mb-0! tw:font-mono! small">
                       <thead className="table-light">
                         <tr>
                           <th>Sender MSISDN</th>
@@ -2942,7 +2975,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                       <tbody>
                         {activeDetailsProvider.senderInfo.map((s, sIdx) => (
                           <tr key={sIdx}>
-                            <td className="fw-bold text-success">{s.phoneNumber || "-"}</td>
+                            <td className="tw:font-bold! text-success">{s.phoneNumber || "-"}</td>
                             <td>{s.displayName || "-"}</td>
                             <td>{s.wabaId || "-"}</td>
                             <td>
@@ -2956,28 +2989,28 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                                 {s.status || "CONNECTED"}
                               </Badge>
                             </td>
-                            <td>{s.isDefault ? "✓ DEFAULT" : "No"}</td>
+                            <td>{s.isDefault ? "DEFAULT" : "No"}</td>
                           </tr>
                         ))}
                       </tbody>
                     </Table>
                   </div>
                 ) : (
-                  <div className="p-3 bg-light rounded text-muted small d-flex align-items-center gap-1.5">
-                    <FaInfoCircle className="text-primary flex-shrink-0" />
+                  <div className="tw:p-4! bg-light tw:rounded-md! text-muted small tw:flex! tw:items-center! tw:gap-1.5!">
+                    <FaInfoCircle className="text-primary tw:shrink-0!" />
                     No brand senders or phone identities registered for this provider in database yet.
                   </div>
                 )}
               </div>
 
               {/* DYNAMIC API CATALOG ENDPOINTS */}
-              <div className="mb-2">
-                <h6 className="fw-bold text-dark mb-2 pb-1 border-bottom d-flex align-items-center gap-1.5">
+              <div className="tw:mb-2!">
+                <h6 className="tw:font-bold! text-dark tw:mb-2! tw:pb-1! border-bottom tw:flex! tw:items-center! tw:gap-1.5!">
                   <FaServer className="text-info" /> Dynamic Gateway API Catalog (Registered Endpoints from Database)
                 </h6>
                 {activeDetailsProvider.catalogApis && activeDetailsProvider.catalogApis.length > 0 ? (
                   <div className="table-responsive">
-                    <Table size="sm" bordered hover className="mb-0 font-monospace" style={{ fontSize: "11.5px" }}>
+                    <Table size="sm" bordered hover className="tw:mb-0! tw:font-mono!" style={{ fontSize: "11.5px" }}>
                       <thead className="table-light">
                         <tr>
                           <th style={{ width: "80px" }}>Method</th>
@@ -2996,7 +3029,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                                 {api.method}
                               </Badge>
                             </td>
-                            <td className="fw-bold">{api.operation}</td>
+                            <td className="tw:font-bold!">{api.operation}</td>
                             <td>
                               <Badge color="light" className="text-dark border">
                                 {api.category || "GENERAL"}
@@ -3011,8 +3044,8 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                     </Table>
                   </div>
                 ) : (
-                  <div className="p-3 bg-light rounded text-muted small d-flex align-items-center gap-1.5">
-                    <FaInfoCircle className="text-info flex-shrink-0" />
+                  <div className="tw:p-4! bg-light tw:rounded-md! text-muted small tw:flex! tw:items-center! tw:gap-1.5!">
+                    <FaInfoCircle className="text-info tw:shrink-0!" />
                     No endpoints registered in API catalog for this provider in database.
                   </div>
                 )}
@@ -3020,7 +3053,7 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
             </div>
           ) : null}
         </ModalBody>
-        <ModalFooter className="bg-light border-top d-flex justify-content-between">
+        <ModalFooter className="bg-light border-top tw:flex! tw:justify-between!">
           <Button
             color="secondary"
             outline
@@ -3029,19 +3062,19 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
           >
             Close
           </Button>
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             {isConfigurationAdmin && activeDetailsProvider && !activeDetailsProvider.isPrimary && (
               <Button
                 color="warning"
                 outline
                 size="sm"
-                className="fw-bold"
+                className="tw:font-bold!"
                 onClick={async () => {
                   const didSet = await handleSetPrimary(activeDetailsProvider.channel, activeDetailsProvider.provider, activeDetailsProvider.configId);
                   if (didSet) setActiveDetailsProvider((prev) => ({ ...prev, isPrimary: true }));
                 }}
               >
-                <FaStar className="me-1" /> Set as Primary Provider
+                <FaStar className="tw:me-1!" /> Set as Primary Provider
               </Button>
             )}
           </div>

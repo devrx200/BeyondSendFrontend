@@ -1,19 +1,37 @@
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  Card, CardBody, Button, Spinner, Input, Modal, ModalHeader, ModalBody, ModalFooter,
-  Row, Col, Badge,
-  CardHeader, Progress, Label, InputGroup, InputGroupText, Alert
-} from "reactstrap";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Spinner, Progress, Alert } from "@/components/ui/feedback";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Row, Col } from "@/components/ui/grid";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/form";
 import { useDropzone } from "react-dropzone";
 import apiClient, { BASE_HOST } from "@apiService";
 import Swal from "sweetalert2";
 import {
-  FaTh, FaList, FaCopy, FaEye, FaUpload,
-  FaFileImage, FaFilePdf, FaFileExcel, FaFileAlt,
-  FaImages, FaFile, FaTable, FaTimes, FaCheckCircle,
-  FaExclamationTriangle, FaMagic, FaInfoCircle,
-  FaImage, FaDownload, FaExternalLinkAlt
-} from "react-icons/fa";
+  Grid3X3 as FaTh,
+  List as FaList,
+  Copy as FaCopy,
+  Eye as FaEye,
+  Upload as FaUpload,
+  FileImage as FaFileImage,
+  FileText as FaFilePdf,
+  Sheet as FaFileExcel,
+  FileText as FaFileAlt,
+  Images as FaImages,
+  File as FaFile,
+  Table as FaTable,
+  X as FaTimes,
+  CircleCheck as FaCheckCircle,
+  TriangleAlert as FaExclamationTriangle,
+  WandSparkles as FaMagic,
+  Info as FaInfoCircle,
+  Image as FaImage,
+  Download as FaDownload,
+  ExternalLink as FaExternalLinkAlt
+} from "lucide-react";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { PageLoader } from "@/components";
 
@@ -95,7 +113,7 @@ const PdfViewer = ({ url, fileName }) => {
 
   if (loading) {
     return (
-      <div className="text-center py-5 bg-light rounded-3" style={{ minHeight: "350px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+      <div className="tw:text-center! tw:py-12! bg-light tw:rounded-lg!" style={{ minHeight: "350px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
         <PageLoader inline={true} />
       </div>
     );
@@ -103,9 +121,9 @@ const PdfViewer = ({ url, fileName }) => {
 
   if (error || !blobUrl) {
     return (
-      <div className="text-center py-5 bg-light rounded-3">
-        <FaFilePdf size={48} className="text-danger mb-2" />
-        <p className="text-danger fw-semibold">{error || "Could not preview PDF directly."}</p>
+      <div className="tw:text-center! tw:py-12! bg-light tw:rounded-lg!">
+        <FaFilePdf size={48} className="text-danger tw:mb-2!" />
+        <p className="text-danger tw:font-semibold!">{error || "Could not preview PDF directly."}</p>
         <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-primary">
           Open PDF in New Window
         </a>
@@ -171,14 +189,14 @@ const DocxViewer = ({ url, fileName }) => {
   }, [url]);
 
   return (
-    <div className="bg-light rounded-3 p-2 overflow-auto" style={{ maxHeight: "650px", minHeight: "350px" }}>
+    <div className="bg-light tw:rounded-lg! tw:p-2! tw:overflow-auto!" style={{ maxHeight: "650px", minHeight: "350px" }}>
       {loading && (
         <PageLoader inline={true} />
       )}
       {error && (
-        <div className="text-center py-5">
-          <FaFileAlt size={48} className="text-danger mb-2" />
-          <p className="text-danger fw-semibold">{error}</p>
+        <div className="tw:text-center! tw:py-12!">
+          <FaFileAlt size={48} className="text-danger tw:mb-2!" />
+          <p className="text-danger tw:font-semibold!">{error}</p>
           <a href={url} download={fileName} className="btn btn-sm btn-primary">Download File</a>
         </div>
       )}
@@ -268,18 +286,18 @@ const ExcelViewer = ({ url, fileName }) => {
     : currentRows;
 
   return (
-    <div className="excel-viewer-container bg-white rounded-3 shadow-sm border overflow-hidden" style={{ minHeight: "400px", maxHeight: "650px", display: "flex", flexDirection: "column" }}>
+    <div className="excel-viewer-container bg-white tw:rounded-lg! tw:shadow-sm! border tw:overflow-hidden!" style={{ minHeight: "400px", maxHeight: "650px", display: "flex", flexDirection: "column" }}>
       {/* Top Excel Bar */}
-      <div className="d-flex justify-content-between align-items-center p-2 bg-light border-bottom flex-wrap gap-2">
-        <div className="d-flex align-items-center gap-2 overflow-auto" style={{ maxWidth: "70%" }}>
-          <span className="badge bg-success px-2 py-1.5 d-flex align-items-center gap-1" style={{ fontSize: "11px" }}>
+      <div className="tw:flex! tw:justify-between! tw:items-center! tw:p-2! bg-light border-bottom tw:flex-wrap! tw:gap-2!">
+        <div className="tw:flex! tw:items-center! tw:gap-2! tw:overflow-auto!" style={{ maxWidth: "70%" }}>
+          <span className="badge bg-success tw:px-2! tw:py-1.5! tw:flex! tw:items-center! tw:gap-1!" style={{ fontSize: "11px" }}>
             <FaFileExcel /> Sheets:
           </span>
           {sheetNames.map((name) => (
             <button
               key={name}
               type="button"
-              className={`btn btn-sm px-2.5 py-1 ${activeSheet === name ? "btn-success fw-bold shadow-sm" : "btn-outline-secondary bg-white"}`}
+              className={`btn btn-sm tw:px-2.5! tw:py-1! ${activeSheet === name ? "btn-success tw:font-bold! tw:shadow-sm!" : "btn-outline-secondary bg-white"}`}
               style={{ fontSize: "12px", whiteSpace: "nowrap" }}
               onClick={() => setActiveSheet(name)}
             >
@@ -287,7 +305,7 @@ const ExcelViewer = ({ url, fileName }) => {
             </button>
           ))}
         </div>
-        <div className="d-flex align-items-center gap-2">
+        <div className="tw:flex! tw:items-center! tw:gap-2!">
           <Input
             type="text"
             placeholder="Filter cells..."
@@ -303,24 +321,24 @@ const ExcelViewer = ({ url, fileName }) => {
       </div>
 
       {/* Spreadsheet Grid */}
-      <div className="overflow-auto flex-grow-1 position-relative" style={{ maxHeight: "580px", background: "#f8fafc" }}>
+      <div className="tw:overflow-auto! tw:grow! tw:relative!" style={{ maxHeight: "580px", background: "#f8fafc" }}>
         {loading && (
           <PageLoader inline={true} />
         )}
         {error && (
-          <div className="text-center py-5">
-            <FaFileExcel size={48} className="text-danger mb-2" />
-            <p className="text-danger fw-semibold">{error}</p>
+          <div className="tw:text-center! tw:py-12!">
+            <FaFileExcel size={48} className="text-danger tw:mb-2!" />
+            <p className="text-danger tw:font-semibold!">{error}</p>
             <a href={url} download={fileName} className="btn btn-sm btn-success">Download Spreadsheet</a>
           </div>
         )}
         {!loading && !error && currentRows.length === 0 && (
-          <div className="text-center py-5 text-muted">Spreadsheet is empty.</div>
+          <div className="tw:text-center! tw:py-12! text-muted">Spreadsheet is empty.</div>
         )}
         {!loading && !error && currentRows.length > 0 && (
-          <div className="table-responsive m-0">
+          <div className="table-responsive tw:m-0!">
             <table
-              className="table table-bordered table-sm table-hover m-0 align-middle"
+              className="table table-bordered table-sm table-hover tw:m-0! tw:align-middle!"
               style={{
                 fontSize: "12.5px",
                 borderCollapse: "collapse",
@@ -329,7 +347,7 @@ const ExcelViewer = ({ url, fileName }) => {
               }}
             >
               <thead className="bg-light sticky-top" style={{ zIndex: 2 }}>
-                <tr className="bg-light text-muted text-center" style={{ fontSize: "11px" }}>
+                <tr className="bg-light text-muted tw:text-center!" style={{ fontSize: "11px" }}>
                   <th style={{ width: "45px", background: "#eef2f6", color: "#64748b", border: "1px solid #cbd5e1" }}>#</th>
                   {Array.from({ length: maxCols }).map((_, colIdx) => (
                     <th key={colIdx} style={{ background: "#eef2f6", color: "#475569", fontWeight: "600", minWidth: "120px", border: "1px solid #cbd5e1", padding: "6px 8px" }}>
@@ -344,7 +362,7 @@ const ExcelViewer = ({ url, fileName }) => {
                   return (
                     <tr key={rowIdx} style={{ backgroundColor: isHeaderRow ? "#f1f5f9" : (rowIdx % 2 === 0 ? "#ffffff" : "#fbfcfe") }}>
                       <td
-                        className="text-center text-muted fw-semibold select-none"
+                        className="tw:text-center! text-muted tw:font-semibold! select-none"
                         style={{ width: "45px", background: "#f8fafc", fontSize: "11px", border: "1px solid #e2e8f0" }}
                       >
                         {rowIdx + 1}
@@ -436,56 +454,56 @@ const PptxViewer = ({ url, fileName }) => {
   const totalSlides = presentation?.slides?.length || 0;
 
   return (
-    <div className="pptx-viewer-container bg-dark rounded-3 shadow border overflow-hidden" style={{ minHeight: "450px", maxHeight: "650px", display: "flex", flexDirection: "column" }}>
+    <div className="pptx-viewer-container bg-dark tw:rounded-lg! tw:shadow! border tw:overflow-hidden!" style={{ minHeight: "450px", maxHeight: "650px", display: "flex", flexDirection: "column" }}>
       {/* Top Slide Presentation Toolbar */}
-      <div className="d-flex justify-content-between align-items-center p-2 bg-black bg-opacity-75 text-white flex-wrap gap-2 border-bottom border-secondary">
-        <div className="d-flex align-items-center gap-2">
-          <span className="badge bg-warning text-dark fw-bold px-2 py-1">
+      <div className="tw:flex! tw:justify-between! tw:items-center! tw:p-2! bg-black bg-opacity-75 text-white tw:flex-wrap! tw:gap-2! border-bottom border-secondary">
+        <div className="tw:flex! tw:items-center! tw:gap-2!">
+          <span className="badge bg-warning text-dark tw:font-bold! tw:px-2! tw:py-1!">
             PPTX Slide {totalSlides > 0 ? currentSlide + 1 : 0} / {totalSlides}
           </span>
-          <span className="small text-white-50 text-truncate" style={{ maxWidth: "250px" }}>{fileName}</span>
+          <span className="small text-white-50 tw:truncate!" style={{ maxWidth: "250px" }}>{fileName}</span>
         </div>
-        <div className="d-flex align-items-center gap-2">
+        <div className="tw:flex! tw:items-center! tw:gap-2!">
           <Button
             size="sm"
             color="secondary"
-            className="py-0 px-2"
+            className="tw:py-0! tw:px-2!"
             disabled={currentSlide <= 0}
             onClick={() => setCurrentSlide((prev) => Math.max(0, prev - 1))}
           >
-            ◀ Prev
+            Prev
           </Button>
           <Button
             size="sm"
             color="warning"
-            className="py-0 px-2 fw-bold text-dark"
+            className="tw:py-0! tw:px-2! tw:font-bold! text-dark"
             disabled={currentSlide >= totalSlides - 1}
             onClick={() => setCurrentSlide((prev) => Math.min(totalSlides - 1, prev + 1))}
           >
-            Next ▶
+            Next
           </Button>
         </div>
       </div>
 
       {/* Main Slide Area */}
-      <div className="flex-grow-1 d-flex align-items-center justify-content-center p-3 position-relative overflow-auto" style={{ background: "#1e293b", maxHeight: "580px" }}>
+      <div className="tw:grow! tw:flex! tw:items-center! tw:justify-center! tw:p-4! tw:relative! tw:overflow-auto!" style={{ background: "#1e293b", maxHeight: "580px" }}>
         {loading && (
           <PageLoader inline={true} />
         )}
         {error && (
-          <div className="text-center py-5 bg-light rounded-3 p-4 m-3">
-            <FaTable size={48} className="text-warning mb-2" />
-            <h6 className="fw-bold text-dark">{fileName}</h6>
-            <p className="text-danger fw-semibold">{error}</p>
-            <a href={url} download={fileName} className="btn btn-sm btn-warning fw-bold">
-              <FaDownload className="me-1" /> Download Presentation
+          <div className="tw:text-center! tw:py-12! bg-light tw:rounded-lg! tw:p-6! tw:m-4!">
+            <FaTable size={48} className="text-warning tw:mb-2!" />
+            <h6 className="tw:font-bold! text-dark">{fileName}</h6>
+            <p className="text-danger tw:font-semibold!">{error}</p>
+            <a href={url} download={fileName} className="btn btn-sm btn-warning tw:font-bold!">
+              <FaDownload className="tw:me-1!" /> Download Presentation
             </a>
           </div>
         )}
         {!loading && !error && (
           <div
             ref={slideContainerRef}
-            className="slide-viewport shadow-lg bg-white rounded"
+            className="slide-viewport tw:shadow-lg! bg-white tw:rounded-md!"
             style={{
               maxWidth: "100%",
               maxHeight: "520px",
@@ -631,15 +649,15 @@ const MediaLibraryManagement = () => {
 
     if (previewError) {
       return (
-        <div className="text-center py-5 px-3 bg-light rounded-3">
-          <FaFileAlt size={64} className="text-muted mb-3" />
-          <h5 className="fw-bold mb-2">{previewFile.originalName}</h5>
-          <p className="text-muted mb-3">{formatSize(previewFile.fileSize)}</p>
-          <div className="d-flex justify-content-center gap-2">
-            <a href={fileUrl} download={previewFile.originalName} className="btn btn-primary d-inline-flex align-items-center gap-2">
+        <div className="tw:text-center! tw:py-12! tw:px-4! bg-light tw:rounded-lg!">
+          <FaFileAlt size={64} className="text-muted tw:mb-4!" />
+          <h5 className="tw:font-bold! tw:mb-2!">{previewFile.originalName}</h5>
+          <p className="text-muted tw:mb-4!">{formatSize(previewFile.fileSize)}</p>
+          <div className="tw:flex! tw:justify-center! tw:gap-2!">
+            <a href={fileUrl} download={previewFile.originalName} className="btn btn-primary tw:inline-flex! tw:items-center! tw:gap-2!">
               <FaDownload /> Download File
             </a>
-            <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+            <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline-secondary tw:inline-flex! tw:items-center! tw:gap-2!">
               <FaExternalLinkAlt /> Open in Browser
             </a>
           </div>
@@ -668,13 +686,13 @@ const MediaLibraryManagement = () => {
     // 3. AUDIO PREVIEW
     if (isAudio) {
       return (
-        <div className="p-4 bg-light rounded-3 text-center">
-          <div className="mb-3">
+        <div className="tw:p-6! bg-light tw:rounded-lg! tw:text-center!">
+          <div className="tw:mb-4!">
             <FaFile size={48} className="text-purple" />
           </div>
-          <h6 className="fw-bold mb-1">{previewFile.originalName}</h6>
-          <p className="text-muted small mb-3">{formatSize(previewFile.fileSize)} · Audio File</p>
-          <audio controls src={fileUrl} className="w-100 mt-2 shadow-sm" autoPlay={false} />
+          <h6 className="tw:font-bold! tw:mb-1!">{previewFile.originalName}</h6>
+          <p className="text-muted small tw:mb-4!">{formatSize(previewFile.fileSize)} · Audio File</p>
+          <audio controls src={fileUrl} className="tw:w-full! tw:mt-2! tw:shadow-sm!" autoPlay={false} />
         </div>
       );
     }
@@ -682,7 +700,7 @@ const MediaLibraryManagement = () => {
     // 4. VIDEO PREVIEW
     if (isVideo) {
       return (
-        <div className="bg-dark rounded-3 overflow-hidden d-flex align-items-center justify-content-center p-2" style={{ maxHeight: "600px" }}>
+        <div className="bg-dark tw:rounded-lg! tw:overflow-hidden! tw:flex! tw:items-center! tw:justify-center! tw:p-2!" style={{ maxHeight: "600px" }}>
           <video
             controls
             src={fileUrl}
@@ -711,7 +729,7 @@ const MediaLibraryManagement = () => {
     // 8. TEXT / CODE PREVIEW
     if (isText && extension !== "csv") {
       return (
-        <div className="text-start p-3 border rounded bg-white" style={{ maxHeight: "550px", overflow: "auto" }}>
+        <div className="tw:text-start! tw:p-4! border tw:rounded-md! bg-white" style={{ maxHeight: "550px", overflow: "auto" }}>
           {textLoading ? (
             <PageLoader inline={true} />
           ) : (
@@ -725,18 +743,18 @@ const MediaLibraryManagement = () => {
 
     // 9. OTHER ARCHIVES & DOCUMENTS (ZIP, RAR, 7Z, TAR)
     return (
-      <div className="text-center py-5 px-3 bg-light rounded-3">
-        <div className="mb-3">{getFileIcon(previewFile.originalName)}</div>
-        <h5 className="fw-bold text-dark mb-1">{previewFile.originalName}</h5>
-        <p className="text-muted small mb-4">
-          <Badge color="primary" pill className="me-2 px-2.5 py-1 text-uppercase">{extension}</Badge>
+      <div className="tw:text-center! tw:py-12! tw:px-4! bg-light tw:rounded-lg!">
+        <div className="tw:mb-4!">{getFileIcon(previewFile.originalName)}</div>
+        <h5 className="tw:font-bold! text-dark tw:mb-1!">{previewFile.originalName}</h5>
+        <p className="text-muted small tw:mb-6!">
+          <Badge color="primary" pill className="tw:me-2! tw:px-2.5! tw:py-1! tw:uppercase!">{extension}</Badge>
           {formatSize(previewFile.fileSize)} · Uploaded on {formatDateTime(previewFile.createdAt)}
         </p>
-        <div className="d-flex justify-content-center gap-2 flex-wrap">
+        <div className="tw:flex! tw:justify-center! tw:gap-2! tw:flex-wrap!">
           <a
             href={fileUrl}
             download={previewFile.originalName}
-            className="btn btn-primary px-4 py-2 d-inline-flex align-items-center gap-2 rounded-pill shadow-sm fw-semibold"
+            className="btn btn-primary tw:px-6! tw:py-2! tw:inline-flex! tw:items-center! tw:gap-2! tw:rounded-full! tw:shadow-sm! tw:font-semibold!"
           >
             <FaDownload /> Download {extension?.toUpperCase()} File
           </a>
@@ -744,7 +762,7 @@ const MediaLibraryManagement = () => {
             href={`https://docs.google.com/viewer?url=${encodeURIComponent(fileUrl)}&embedded=true`}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-outline-secondary px-3 py-2 d-inline-flex align-items-center gap-2 rounded-pill shadow-sm"
+            className="btn btn-outline-secondary tw:px-4! tw:py-2! tw:inline-flex! tw:items-center! tw:gap-2! tw:rounded-full! tw:shadow-sm!"
           >
             <FaExternalLinkAlt /> Open with Viewer
           </a>
@@ -929,22 +947,22 @@ const MediaLibraryManagement = () => {
 
   // ----------------------------- RENDER GRID VIEW -----------------------------
   const renderGridView = () => (
-    <Row className="g-3">
+    <Row className="grid-space-4">
       {filteredFiles.map(file => (
         <Col xs={6} sm={4} md={3} lg={2} key={file._id}>
-          <Card className="h-100 shadow-sm border-0 rounded-3 overflow-hidden" style={{ transition: "transform 0.1s ease", cursor: "pointer" }} onMouseEnter={e => e.currentTarget.style.transform = "translateY(-2px)"} onMouseLeave={e => e.currentTarget.style.transform = "translateY(0)"}>
-            <div className="text-center p-3 bg-light" style={{ height: 140, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={() => openPreview(file)}>
+          <Card className="tw:h-full! tw:shadow-sm! border-0 tw:rounded-lg! tw:overflow-hidden!" style={{ transition: "transform 0.1s ease", cursor: "pointer" }} onMouseEnter={e => e.currentTarget.style.transform = "translateY(-2px)"} onMouseLeave={e => e.currentTarget.style.transform = "translateY(0)"}>
+            <div className="tw:text-center! tw:p-4! bg-light" style={{ height: 140, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={() => openPreview(file)}>
               {file.filePath?.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
                 <img src={`${BASE_HOST}${file.filePath}`} alt="thumb" style={{ maxHeight: 100, maxWidth: "100%", objectFit: "contain" }} />
               ) : (
                 getFileIcon(file.originalName)
               )}
             </div>
-            <CardBody className="p-2">
-              <div className="small text-truncate fw-bold" title={file.originalName}>{file.originalName}</div>
+            <CardBody className="tw:p-2!">
+              <div className="small tw:truncate! tw:font-bold!" title={file.originalName}>{file.originalName}</div>
               <div className="text-muted small">{formatSize(file.fileSize)}</div>
               <div className="text-muted small">{formatDateTime(file.createdAt)}</div>
-              <div className="d-flex justify-content-between mt-2">
+              <div className="tw:flex! tw:justify-between! tw:mt-2!">
                 <Button size="sm" color="light" className="adm-icon-btn" data-tt="Preview File" onClick={() => openPreview(file)}><FaEye size={12} /></Button>
                 <Button size="sm" color="light" className="adm-icon-btn is-success" data-tt="Copy File Link" onClick={() => copyLink(file.filePath)}><FaCopy size={12} /></Button>
               </div>
@@ -958,7 +976,7 @@ const MediaLibraryManagement = () => {
   // ----------------------------- RENDER LIST VIEW -----------------------------
   const renderListView = () => (
     <div className="table-responsive">
-      <table className="table table-hover align-middle bg-white rounded-3 overflow-hidden" style={{ borderCollapse: "separate", borderSpacing: 0 }}>
+      <table className="table table-hover tw:align-middle! bg-white tw:rounded-lg! tw:overflow-hidden!" style={{ borderCollapse: "separate", borderSpacing: 0 }}>
         <thead className="bg-light">
           <tr>
             <th style={{ padding: "12px 16px", borderBottom: "1px solid #e0e0e0" }}>File</th>
@@ -973,21 +991,21 @@ const MediaLibraryManagement = () => {
           {filteredFiles.map(file => (
             <tr key={file._id} style={{ borderBottom: "1px solid #f0f0f0" }}>
               <td style={{ padding: "12px 16px" }}>
-                <div className="d-flex align-items-center gap-3">
+                <div className="tw:flex! tw:items-center! tw:gap-4!">
                   {getFileIcon(file.originalName)}
-                  <span className="fw-semibold">{file.originalName}</span>
+                  <span className="tw:font-semibold!">{file.originalName}</span>
                 </div>
               </td>
               <td style={{ padding: "12px 16px" }}><Badge color="secondary" pill>{file.originalName?.split(".").pop().toUpperCase()}</Badge></td>
               <td style={{ padding: "12px 16px" }}>{formatSize(file.fileSize)}</td>
               <td style={{ padding: "12px 16px" }}>{formatDateTime(file.createdAt)}</td>
               <td style={{ padding: "12px 16px" }}>
-                <a href={`${BASE_HOST}${file.filePath}`} target="_blank" rel="noopener noreferrer" className="text-primary text-decoration-none">
+                <a href={`${BASE_HOST}${file.filePath}`} target="_blank" rel="noopener noreferrer" className="text-primary tw:no-underline!">
                   Open Link
                 </a>
               </td>
               <td style={{ padding: "12px 16px" }}>
-                <div className="d-flex gap-1.5">
+                <div className="tw:flex! tw:gap-1.5!">
                   <Button size="sm" color="light" className="adm-icon-btn" data-tt="Preview File" onClick={() => openPreview(file)}><FaEye size={12} /></Button>
                   <Button size="sm" color="light" className="adm-icon-btn is-success" data-tt="Copy File Link" onClick={() => copyLink(file.filePath)}><FaCopy size={12} /></Button>
                 </div>
@@ -1004,13 +1022,13 @@ const MediaLibraryManagement = () => {
     <>
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
       {/* PAGE HEADER */}
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
           <div>
-            <h3 className="adm-page-title mb-1">
-              <FaImage className="me-2" /> Media Library Management
+            <h3 className="adm-page-title tw:mb-1!">
+              <FaImage className="tw:me-2!" /> Media Library Management
             </h3>
-            <p className="adm-page-subtitle mb-0 text-white">
+            <p className="adm-page-subtitle tw:mb-0! text-white">
               Upload and manage rich media, images, and document assets
             </p>
           </div>
@@ -1018,55 +1036,55 @@ const MediaLibraryManagement = () => {
       </Card>
 
       {/* Upload Area */}
-      <div className="p-0">
-        <Card className="shadow-sm border-0 rounded-3 overflow-hidden">
-          <CardBody className="p-4">
-            <div {...getRootProps()} className={`border-2 border-dashed rounded-3 p-2 text-center transition-all ${isDragActive ? "bg-primary-soft border-primary" : "bg-light border-secondary"}`} style={{ cursor: "pointer", transition: "all 0.2s", borderStyle: "dashed" }}>
+      <div className="tw:p-0!">
+        <Card className="tw:shadow-sm! border-0 tw:rounded-lg! tw:overflow-hidden!">
+          <CardBody className="tw:p-6!">
+            <div {...getRootProps()} className={`border-2 border-dashed tw:rounded-lg! tw:p-2! tw:text-center! transition-all ${isDragActive ? "bg-primary-soft border-primary" : "bg-light border-secondary"}`} style={{ cursor: "pointer", transition: "all 0.2s", borderStyle: "dashed" }}>
               <input {...getInputProps()} />
               {!selectedFile ? (
                 <>
-                  <FaUpload size={48} className={`mb-3 ${isDragActive ? "text-primary" : "text-muted"}`} />
-                  <h5 className="mb-1">{isDragActive ? "Drop file here" : "Click or drag files here to upload"}</h5>
-                  <p className="text-muted mb-0">Supported file types: images, documents, audio, video, and archives</p>
-                  <small className="fw-bold">Maximum Upload File Size: 100 MB. </small><br />
-                  <small className="text-muted mt-2 d-block"><strong>Supported:</strong> JPG, JPEG, PNG, GIF, WebP, SVG, PDF, DOC, DOCX, TXT, XLS, XLSX, CSV, PPT, PPTX, ZIP, MP3, MP4, MOV</small>
+                  <FaUpload size={48} className={`tw:mb-4! ${isDragActive ? "text-primary" : "text-muted"}`} />
+                  <h5 className="tw:mb-1!">{isDragActive ? "Drop file here" : "Click or drag files here to upload"}</h5>
+                  <p className="text-muted tw:mb-0!">Supported file types: images, documents, audio, video, and archives</p>
+                  <small className="tw:font-bold!">Maximum Upload File Size: 100 MB. </small><br />
+                  <small className="text-muted tw:mt-2! tw:block!"><strong>Supported:</strong> JPG, JPEG, PNG, GIF, WebP, SVG, PDF, DOC, DOCX, TXT, XLS, XLSX, CSV, PPT, PPTX, ZIP, MP3, MP4, MOV</small>
                 </>
               ) : (
                 <div
-                  className="mx-auto"
+                  className="tw:mx-auto!"
                   style={{ maxWidth: "900px" }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <Card className="border-0 shadow-sm rounded-3 overflow-hidden">
+                  <Card className="border-0 tw:shadow-sm! tw:rounded-lg! tw:overflow-hidden!">
                     {/* Ultra-thin Accent Line */}
                     <div className="bg-primary bg-gradient" style={{ height: "3px" }}></div>
 
-                    <CardBody className="p-3">
+                    <CardBody className="tw:p-4!">
                       {/* Header */}
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <Label className="fw-bold mb-0 text-dark d-flex align-items-center" style={{ fontSize: "0.85rem" }}>
-                          <FaFileAlt className="text-primary me-2 fs-6" />
+                      <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-2!">
+                        <Label className="tw:font-bold! tw:mb-0! text-dark tw:flex! tw:items-center!" style={{ fontSize: "0.85rem" }}>
+                          <FaFileAlt className="text-primary tw:me-2! fs-6" />
                           File Details & Live Preview
-                          <span className="text-muted fw-normal ms-1" style={{ fontSize: "0.7rem" }}>(Optional) - Modify Name</span>
+                          <span className="text-muted tw:font-normal! tw:ms-1!" style={{ fontSize: "0.7rem" }}>(Optional) - Modify Name</span>
                         </Label>
 
                         <Button
                           outline
-                          className="rounded-pill px-2 bg-info text-white py-0 fw-bold d-flex align-items-center shadow-sm"
+                          className="tw:rounded-full! tw:px-2! bg-info text-white tw:py-0! tw:font-bold! tw:flex! tw:items-center! tw:shadow-sm!"
                           style={{ fontSize: "0.7rem", height: "22px" }}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleAutoFixName();
                           }}
                         >
-                          <FaMagic className="me-1" />
+                          <FaMagic className="tw:me-1!" />
                           Auto Fix
                         </Button>
                       </div>
 
                       {/* Live Visual Preview Box */}
                       {selectedFilePreview && (
-                        <div className="mb-2 p-2 bg-light rounded-2 border d-flex align-items-center justify-content-center" style={{ minHeight: "80px", maxHeight: "160px", overflow: "hidden" }}>
+                        <div className="tw:mb-2! tw:p-2! bg-light tw:rounded-md! border tw:flex! tw:items-center! tw:justify-center!" style={{ minHeight: "80px", maxHeight: "160px", overflow: "hidden" }}>
                           {["jpg", "jpeg", "png", "gif", "webp", "svg"].includes(fileExt.toLowerCase()) ? (
                             <img
                               src={selectedFilePreview}
@@ -1080,14 +1098,14 @@ const MediaLibraryManagement = () => {
                               style={{ maxHeight: "140px", maxWidth: "100%", borderRadius: "4px" }}
                             />
                           ) : ["mp3", "wav", "ogg"].includes(fileExt.toLowerCase()) ? (
-                            <div className="w-100 px-2 py-1 text-center">
-                              <audio src={selectedFilePreview} controls className="w-100" />
+                            <div className="tw:w-full! tw:px-2! tw:py-1! tw:text-center!">
+                              <audio src={selectedFilePreview} controls className="tw:w-full!" />
                             </div>
                           ) : (
-                            <div className="d-flex align-items-center gap-2 py-2">
+                            <div className="tw:flex! tw:items-center! tw:gap-2! tw:py-2!">
                               {getFileIcon(selectedFile.name)}
-                              <div className="text-start">
-                                <div className="fw-bold small text-dark">{selectedFile.name}</div>
+                              <div className="tw:text-start!">
+                                <div className="tw:font-bold! small text-dark">{selectedFile.name}</div>
                                 <small className="text-muted">{formatSize(selectedFile.size)} · {fileExt.toUpperCase()}</small>
                               </div>
                             </div>
@@ -1096,7 +1114,7 @@ const MediaLibraryManagement = () => {
                       )}
 
                       {/* Small Input Group */}
-                      <InputGroup size="sm" className="mb-2 shadow-sm rounded-2">
+                      <InputGroup size="sm" className="tw:mb-2! tw:shadow-sm! tw:rounded-md!">
                         <Input
                           type="text"
                           className="border-primary border-opacity-25"
@@ -1108,7 +1126,7 @@ const MediaLibraryManagement = () => {
                           onChange={(e) => handleNameChange(e.target.value)}
                         />
                         <InputGroupText
-                          className="bg-primary bg-gradient text-white fw-bold px-2 border-primary"
+                          className="bg-primary bg-gradient text-white tw:font-bold! tw:px-2! border-primary"
                           style={{ fontSize: "0.75rem" }}
                         >
                           .{fileExt}
@@ -1116,15 +1134,15 @@ const MediaLibraryManagement = () => {
                       </InputGroup>
 
                       {/* Tiny Information Tags */}
-                      <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-                        <span className="badge rounded-pill px-2 py-1 bg-info bg-opacity-10 text-info border border-info border-opacity-25" style={{ fontSize: "0.65rem" }}>
-                          📦 {formatSize(selectedFile.size)}
+                      <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:gap-2! tw:mb-2!">
+                        <span className="badge tw:rounded-full! tw:px-2! tw:py-1! bg-info bg-opacity-10 text-info border border-info border-opacity-25" style={{ fontSize: "0.65rem" }}>
+                          {formatSize(selectedFile.size)}
                         </span>
-                        <span className="badge rounded-pill px-2 py-1 bg-success bg-opacity-10 text-success border border-success border-opacity-25" style={{ fontSize: "0.65rem" }}>
-                          📄 .{fileExt.toUpperCase()}
+                        <span className="badge tw:rounded-full! tw:px-2! tw:py-1! bg-success bg-opacity-10 text-success border border-success border-opacity-25" style={{ fontSize: "0.65rem" }}>
+                          .{fileExt.toUpperCase()}
                         </span>
-                        <span className="badge rounded-pill px-2 py-1 bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25" style={{ fontSize: "0.65rem" }}>
-                          ⚡ Ready
+                        <span className="badge tw:rounded-full! tw:px-2! tw:py-1! bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25" style={{ fontSize: "0.65rem" }}>
+                          Ready
                         </span>
                       </div>
 
@@ -1139,18 +1157,18 @@ const MediaLibraryManagement = () => {
                         return (
                           <Alert
                             color={alreadyClean ? "success" : "secondary"}
-                            className={`py-1 px-2 mb-2 border-0 rounded-2 d-flex align-items-center ${alreadyClean ? "bg-success bg-opacity-10" : "bg-light"
+                            className={`tw:py-1! tw:px-2! tw:mb-2! border-0 tw:rounded-md! tw:flex! tw:items-center! ${alreadyClean ? "bg-success bg-opacity-10" : "bg-light"
                               }`}
                           >
-                            <div className={`me-2 ${alreadyClean ? "text-success" : "text-secondary"}`} style={{ fontSize: "0.75rem" }}>
+                            <div className={`tw:me-2! ${alreadyClean ? "text-success" : "text-secondary"}`} style={{ fontSize: "0.75rem" }}>
                               {alreadyClean ? <FaCheckCircle /> : <FaExclamationTriangle />}
                             </div>
-                            <div className="d-flex align-items-center flex-wrap gap-1">
-                              <span className={`fw-bold ${alreadyClean ? "text-success" : "text-secondary"}`} style={{ fontSize: "0.7rem" }}>
+                            <div className="tw:flex! tw:items-center! tw:flex-wrap! tw:gap-1!">
+                              <span className={`tw:font-bold! ${alreadyClean ? "text-success" : "text-secondary"}`} style={{ fontSize: "0.7rem" }}>
                                 {alreadyClean ? "SEO Name:" : "Preview:"}
                               </span>
                               <code
-                                className="bg-white border rounded px-1 text-dark fw-bold"
+                                className="bg-white border tw:rounded-md! tw:px-1! text-dark tw:font-bold!"
                                 style={{ wordBreak: "break-word", fontSize: "0.7rem" }}
                               >
                                 {previewName}
@@ -1161,37 +1179,37 @@ const MediaLibraryManagement = () => {
                       })()}
 
                       {/* Compact Tip */}
-                      <Alert className="bg-info bg-opacity-10 border-0 rounded-2 py-1 px-2 mb-3 d-flex align-items-start">
-                        <FaInfoCircle className="text-info me-2 mt-1" style={{ fontSize: "0.7rem" }} />
-                        <p className="mb-0 text-dark" style={{ fontSize: "0.7rem", lineHeight: "1.3" }}>
+                      <Alert className="bg-info bg-opacity-10 border-0 tw:rounded-md! tw:py-1! tw:px-2! tw:mb-4! tw:flex! tw:items-start!">
+                        <FaInfoCircle className="text-info tw:me-2! tw:mt-1!" style={{ fontSize: "0.7rem" }} />
+                        <p className="tw:mb-0! text-dark" style={{ fontSize: "0.7rem", lineHeight: "1.3" }}>
                           Use descriptive names like <strong className="text-info">report.pdf</strong > instead of <strong className="text-danger">scan1.pdf</strong>. Hindi is transliterated automatically.
                         </p>
                       </Alert>
 
                       {/* Slim Progress */}
                       {isUploading && (
-                        <div className="mb-2 bg-light p-2 rounded-3 border">
-                          <div className="d-flex justify-content-between mb-1" style={{ fontSize: "0.7rem" }}>
-                            <span className="fw-bold text-primary">Uploading...</span>
-                            <span className="fw-bold text-primary">{uploadProgress}%</span>
+                        <div className="tw:mb-2! bg-light tw:p-2! tw:rounded-lg! border">
+                          <div className="tw:flex! tw:justify-between! tw:mb-1!" style={{ fontSize: "0.7rem" }}>
+                            <span className="tw:font-bold! text-primary">Uploading...</span>
+                            <span className="tw:font-bold! text-primary">{uploadProgress}%</span>
                           </div>
                           <Progress
                             value={uploadProgress}
                             animated
                             striped
                             color="primary"
-                            className="bg-white rounded-pill"
+                            className="bg-white tw:rounded-full!"
                             style={{ height: "6px" }}
                           />
                         </div>
                       )}
 
                       {/* Small Buttons */}
-                      <div className="d-grid d-sm-flex d-flex justify-content-between  gap-2">
+                      <div className="tw:grid! tw:min-[576px]:flex! tw:flex! tw:justify-between!  tw:gap-2!">
                         <Button
                           color="light"
                           size="sm"
-                          className="px-3 py-1 rounded-pill fw-bold text-secondary border shadow-sm"
+                          className="tw:px-4! tw:py-1! tw:rounded-full! tw:font-bold! text-secondary border tw:shadow-sm!"
                           style={{ fontSize: "0.75rem" }}
                           disabled={isUploading}
                           onClick={(e) => {
@@ -1204,19 +1222,19 @@ const MediaLibraryManagement = () => {
                         <Button
                           color="primary"
                           size="sm"
-                          className="px-4 py-1 rounded-pill fw-bold shadow bg-gradient d-flex align-items-center justify-content-center"
+                          className="tw:px-6! tw:py-1! tw:rounded-full! tw:font-bold! tw:shadow! bg-gradient tw:flex! tw:items-center! tw:justify-center!"
                           style={{ fontSize: "0.75rem" }}
                           onClick={handleUpload}
                           disabled={isUploading}
                         >
                           {isUploading ? (
                             <>
-                              <Spinner size="sm" className="me-1" style={{ width: "12px", height: "12px" }} />
+                              <Spinner size="sm" className="tw:me-1!" style={{ width: "12px", height: "12px" }} />
                               Uploading
                             </>
                           ) : (
                             <>
-                              <FaUpload className="me-1" />
+                              <FaUpload className="tw:me-1!" />
                               Upload
                             </>
                           )}
@@ -1232,12 +1250,12 @@ const MediaLibraryManagement = () => {
       </div>
 
       {/* Toolbar */}
-      <div className="bg-white mt-3  rounded-top-3 p-3 d-flex flex-wrap align-items-center justify-content-between gap-2 shadow-sm">
-        <div className="d-flex flex-wrap align-items-center gap-3">
-          <h4 className="mb-0 fw-bold " style={{ color: "#2271b1" }}>
+      <div className="bg-white tw:mt-4!  rounded-top-3 tw:p-4! tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-2! tw:shadow-sm!">
+        <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:gap-4!">
+          <h4 className="tw:mb-0! tw:font-bold! " style={{ color: "#2271b1" }}>
             All Media Library
           </h4>
-          <div className="d-flex gap-1">
+          <div className="tw:flex! tw:gap-1!">
             <button onClick={() => setFilterType("all")} className={`wp-filter-btn ${filterType === "all" ? "is-active" : ""}`}>
               <FaImages /> All
             </button>
@@ -1260,7 +1278,7 @@ const MediaLibraryManagement = () => {
           </div>
         </div>
 
-        <div className="d-flex gap-1">
+        <div className="tw:flex! tw:gap-1!">
           <button onClick={() => setViewMode("grid")} className={`wp-filter-btn ${viewMode === "grid" ? "is-active" : ""}`}>
             <FaTh /> Grid
           </button>
@@ -1270,11 +1288,11 @@ const MediaLibraryManagement = () => {
         </div>
       </div>
 
-      <div className="mt-3">
+      <div className="tw:mt-4!">
         {loading ? (
           <PageLoader inline={true} />
         ) : filteredFiles.length === 0 ? (
-          <Card className="text-center py-5 shadow-sm border-0">
+          <Card className="tw:text-center! tw:py-12! tw:shadow-sm! border-0">
             <CardBody>
               <p className="text-muted">No media files found.</p>
             </CardBody>
@@ -1293,37 +1311,37 @@ const MediaLibraryManagement = () => {
         scrollable
       >
         <ModalHeader toggle={() => setPreviewOpen(false)} className="bg-light">
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             {getFileIcon(previewFile?.originalName)}
             <div>
-              <div className="fw-bold text-dark" style={{ fontSize: "15px" }}>{previewFile?.originalName}</div>
+              <div className="tw:font-bold! text-dark" style={{ fontSize: "15px" }}>{previewFile?.originalName}</div>
               <small className="text-muted">{formatSize(previewFile?.fileSize)} · Uploaded {formatDateTime(previewFile?.createdAt)}</small>
             </div>
           </div>
         </ModalHeader>
-        <ModalBody className="p-3 text-center">
+        <ModalBody className="tw:p-4! tw:text-center!">
           {getPreviewContent()}
         </ModalBody>
-        <ModalFooter className="d-flex justify-content-between align-items-center bg-light">
+        <ModalFooter className="tw:flex! tw:justify-between! tw:items-center! bg-light">
           <div className="text-muted small">
             <code>{previewFile?.filePath}</code>
           </div>
-          <div className="d-flex gap-2">
+          <div className="tw:flex! tw:gap-2!">
             <Button color="light" className="border" onClick={() => copyLink(previewFile?.filePath)}>
-              <FaCopy className="me-1 text-success" /> Copy Link
+              <FaCopy className="tw:me-1! text-success" /> Copy Link
             </Button>
             <a
               href={`${BASE_HOST}${previewFile?.filePath}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-outline-primary d-inline-flex align-items-center gap-1"
+              className="btn btn-outline-primary tw:inline-flex! tw:items-center! tw:gap-1!"
             >
               <FaExternalLinkAlt size={12} /> Open in New Tab
             </a>
             <a
               href={`${BASE_HOST}${previewFile?.filePath}`}
               download={previewFile?.originalName}
-              className="btn btn-primary d-inline-flex align-items-center gap-1"
+              className="btn btn-primary tw:inline-flex! tw:items-center! tw:gap-1!"
             >
               <FaDownload size={12} /> Download
             </a>

@@ -1,27 +1,23 @@
 import { useState, useEffect, useCallback, useMemo, useRef, useId } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/form";
+import { Spinner, Alert } from "@/components/ui/feedback";
+import { Table } from "@/components/ui/table";
+import { Row, Col } from "@/components/ui/grid";
 import {
-  Badge,
-  Button,
-  Input,
-  Label,
-  Spinner,
-  Table,
-  Alert,
-  Row,
-  Col,
-} from "reactstrap";
-import {
-  FaCheckCircle,
-  FaExclamationTriangle,
-  FaBan,
-  FaSyncAlt,
-  FaUserPlus,
-  FaDownload,
-  FaCopy,
-  FaShieldAlt,
-  FaChevronDown,
-  FaChevronUp,
-} from "react-icons/fa";
+  CircleCheck as FaCheckCircle,
+  TriangleAlert as FaExclamationTriangle,
+  Ban as FaBan,
+  RefreshCw as FaSyncAlt,
+  UserPlus as FaUserPlus,
+  Download as FaDownload,
+  Copy as FaCopy,
+  ShieldCheck as FaShieldAlt,
+  ChevronDown as FaChevronDown,
+  ChevronUp as FaChevronUp
+} from "lucide-react";
 import apiClient, { getApiResponseData } from "@apiService";
 
 const DEFAULT_OPTIN_CHANNELS = [
@@ -308,9 +304,9 @@ const WhatsappOptInPanel = ({
     const singleItem = report?.notOptedIn?.[0] || { phone, name: contactName };
 
     return (
-      <div className="mt-1.5 p-2 rounded-2 border bg-white">
-        <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
-          <div className="d-flex align-items-center gap-1.5 small">
+      <div className="tw:mt-1.5! tw:p-2! tw:rounded-md! border bg-white">
+        <div className="tw:flex! tw:items-center! tw:justify-between! tw:gap-2! tw:flex-wrap!">
+          <div className="tw:flex! tw:items-center! tw:gap-1.5! small">
             {checking ? (
               <>
                 <Spinner size="sm" color="success" />
@@ -322,7 +318,7 @@ const WhatsappOptInPanel = ({
                 <Badge color="success" pill style={{ fontSize: "10.5px" }}>
                   Opted-in
                 </Badge>
-                <span className="text-success fw-semibold" style={{ fontSize: "11px" }}>
+                <span className="text-success tw:font-semibold!" style={{ fontSize: "11px" }}>
                   Ready to receive WhatsApp campaigns
                 </span>
               </>
@@ -356,23 +352,23 @@ const WhatsappOptInPanel = ({
               </span>
             ) : (
               <span className="text-muted" style={{ fontSize: "11px" }}>
-                <FaShieldAlt className="me-1 text-secondary" size={11} />
+                <FaShieldAlt className="tw:me-1! text-secondary" size={11} />
                 Enter a 10+ digit WhatsApp number to auto-check opt-in
               </span>
             )}
           </div>
 
-          <div className="d-flex gap-1 align-items-center">
+          <div className="tw:flex! tw:gap-1! tw:items-center!">
             {status === "NOT_OPTED_IN" && (
               <Button
                 type="button"
                 size="sm"
                 color="warning"
-                className="py-0 px-2 fw-semibold text-dark"
+                className="tw:py-0! tw:px-2! tw:font-semibold! text-dark"
                 style={{ fontSize: "10.5px" }}
                 onClick={() => setShowRegisterForm((p) => !p)}
               >
-                <FaUserPlus size={10} className="me-1" />
+                <FaUserPlus size={10} className="tw:me-1!" />
                 {showRegisterForm ? "Cancel" : "Register Opt-in"}
               </Button>
             )}
@@ -380,22 +376,22 @@ const WhatsappOptInPanel = ({
               type="button"
               size="sm"
               color="light"
-              className="border py-0 px-2"
+              className="border tw:py-0! tw:px-2!"
               style={{ fontSize: "10.5px" }}
               disabled={checking || digits.length < 8}
               onClick={() => runCheck({ skipCache: true })}
             >
-              <FaSyncAlt size={9} className="me-1" />
+              <FaSyncAlt size={9} className="tw:me-1!" />
               Check
             </Button>
           </div>
         </div>
 
         {showRegisterForm && status === "NOT_OPTED_IN" && (
-          <div className="mt-2 p-2 rounded border bg-warning bg-opacity-10">
-            <Row className="g-2">
+          <div className="tw:mt-2! tw:p-2! tw:rounded-md! border bg-warning bg-opacity-10">
+            <Row className="grid-space-2">
               <Col xs={12} sm={6}>
-                <Label className="small fw-semibold mb-0.5" style={{ fontSize: "10.5px" }}>
+                <Label className="small tw:font-semibold! tw:mb-0.5!" style={{ fontSize: "10.5px" }}>
                   Consent Channel *
                 </Label>
                 <Input
@@ -412,7 +408,7 @@ const WhatsappOptInPanel = ({
                 </Input>
               </Col>
               <Col xs={12} sm={6}>
-                <Label className="small fw-semibold mb-0.5" style={{ fontSize: "10.5px" }}>
+                <Label className="small tw:font-semibold! tw:mb-0.5!" style={{ fontSize: "10.5px" }}>
                   Consent Proof / Source *
                 </Label>
                 <Input
@@ -423,7 +419,7 @@ const WhatsappOptInPanel = ({
                 />
               </Col>
             </Row>
-            <div className="form-check mt-2 mb-2">
+            <div className="form-check tw:mt-2! tw:mb-2!">
               <Input
                 type="checkbox"
                 id={`${confirmCheckboxId}_single`}
@@ -442,7 +438,7 @@ const WhatsappOptInPanel = ({
               type="button"
               size="sm"
               color="success"
-              className="fw-semibold px-3 py-0.5"
+              className="tw:font-semibold! tw:px-4! tw:py-0.5!"
               style={{ fontSize: "11px" }}
               disabled={registering || !consentConfirmed || consentReference.trim().length < 3}
               onClick={() => handleRegister([singleItem])}
@@ -464,10 +460,10 @@ const WhatsappOptInPanel = ({
   const activeRows = report?.[activeBucket] || [];
 
   return (
-    <div className={`border rounded-2 bg-white shadow-xs ${compact ? "p-2 mt-2" : "p-2.5 mt-2"}`}>
+    <div className={`border tw:rounded-md! bg-white tw:shadow-xs! ${compact ? "tw:p-2! tw:mt-2!" : "tw:p-2.5! tw:mt-2!"}`}>
       {/* Header row */}
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-        <div className="d-flex align-items-center gap-1.5">
+      <div className="tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2! tw:mb-2!">
+        <div className="tw:flex! tw:items-center! tw:gap-1.5!">
           <FaShieldAlt className="text-success" size={13} />
           <strong className="text-dark" style={{ fontSize: "11.5px" }}>
             Opt-in & Account Safety Report
@@ -482,36 +478,36 @@ const WhatsappOptInPanel = ({
             </Badge>
           )}
         </div>
-        <div className="d-flex align-items-center gap-1">
+        <div className="tw:flex! tw:items-center! tw:gap-1!">
           {report && (
             <Button
               type="button"
               size="sm"
               color="light"
-              className="border py-0 px-2"
+              className="border tw:py-0! tw:px-2!"
               style={{ fontSize: "10.5px" }}
               onClick={handleDownloadReportCsv}
             >
-              <FaDownload size={9} className="me-1" /> CSV Report
+              <FaDownload size={9} className="tw:me-1!" /> CSV Report
             </Button>
           )}
           <Button
             type="button"
             size="sm"
             color="light"
-            className="border py-0 px-2 fw-semibold"
+            className="border tw:py-0! tw:px-2! tw:font-semibold!"
             style={{ fontSize: "10.5px" }}
             disabled={checking || !hasInput}
             onClick={() => runCheck({ skipCache: true })}
           >
             {checking ? (
               <>
-                <Spinner size="sm" style={{ width: "10px", height: "10px" }} className="me-1" />
+                <Spinner size="sm" style={{ width: "10px", height: "10px" }} className="tw:me-1!" />
                 Checking...
               </>
             ) : (
               <>
-                <FaSyncAlt size={9} className="me-1" /> Check Opt-in
+                <FaSyncAlt size={9} className="tw:me-1!" /> Check Opt-in
               </>
             )}
           </Button>
@@ -519,19 +515,19 @@ const WhatsappOptInPanel = ({
       </div>
 
       {report?.warning && (
-        <Alert color="warning" className="py-1 px-2 mb-2" style={{ fontSize: "10.5px" }}>
+        <Alert color="warning" className="tw:py-1! tw:px-2! tw:mb-2!" style={{ fontSize: "10.5px" }}>
           {report.warning}
         </Alert>
       )}
       {error && (
-        <Alert color="danger" className="py-1 px-2 mb-2" style={{ fontSize: "11px" }}>
+        <Alert color="danger" className="tw:py-1! tw:px-2! tw:mb-2!" style={{ fontSize: "11px" }}>
           {error}
         </Alert>
       )}
 
       {checking && !report && (
-        <div className="text-center py-2 text-muted small">
-          <Spinner size="sm" color="success" className="me-2" />
+        <div className="tw:text-center! tw:py-2! text-muted small">
+          <Spinner size="sm" color="success" className="tw:me-2!" />
           Checking opt-in, opted-out, invalid & duplicate numbers...
         </div>
       )}
@@ -539,7 +535,7 @@ const WhatsappOptInPanel = ({
       {summary && (
         <>
           {/* Summary Metric Tiles */}
-          <Row className="g-1 mb-2 text-center">
+          <Row className="grid-space-1 tw:mb-2! tw:text-center!">
             {[
               { label: "Total", value: summary.submitted, cls: "text-dark", bg: "bg-light" },
               { label: "Opted-in (Send)", value: summary.willSend, cls: "text-success", bg: "bg-success bg-opacity-10" },
@@ -547,9 +543,9 @@ const WhatsappOptInPanel = ({
               { label: "Opted-out", value: summary.suppressed, cls: "text-danger", bg: "bg-danger bg-opacity-10" },
               { label: "Invalid / Dup", value: (summary.invalid || 0) + (summary.duplicates || 0), cls: "text-secondary", bg: "bg-light" },
             ].map((tile) => (
-              <Col key={tile.label} xs={6} sm className="px-0.5">
-                <div className={`rounded border py-1 px-1 ${tile.bg}`}>
-                  <div className={`fw-bold ${tile.cls}`} style={{ fontSize: "14px", lineHeight: 1.1 }}>
+              <Col key={tile.label} xs={6} sm className="tw:px-0.5!">
+                <div className={`tw:rounded-md! border tw:py-1! tw:px-1! ${tile.bg}`}>
+                  <div className={`tw:font-bold! ${tile.cls}`} style={{ fontSize: "14px", lineHeight: 1.1 }}>
                     {Number(tile.value || 0).toLocaleString()}
                   </div>
                   <div className="text-muted" style={{ fontSize: "9.5px" }}>
@@ -561,31 +557,31 @@ const WhatsappOptInPanel = ({
           </Row>
 
           {/* Action bar: Register Not-Registered + Toggle Details */}
-          <div className="d-flex justify-content-between align-items-center flex-wrap gap-1.5">
-            <div className="d-flex align-items-center gap-1.5 flex-wrap">
+          <div className="tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-1.5!">
+            <div className="tw:flex! tw:items-center! tw:gap-1.5! tw:flex-wrap!">
               {summary.notOptedIn > 0 && (
                 <Button
                   type="button"
                   size="sm"
                   color="warning"
-                  className="py-0.5 px-2.5 fw-bold text-dark"
+                  className="tw:py-0.5! tw:px-2.5! tw:font-bold! text-dark"
                   style={{ fontSize: "11px" }}
                   onClick={() => setShowRegisterForm((p) => !p)}
                 >
-                  <FaUserPlus size={10} className="me-1" />
+                  <FaUserPlus size={10} className="tw:me-1!" />
                   {showRegisterForm
                     ? "Close Register Box"
                     : `Register ${summary.notOptedIn} Not-Registered`}
                 </Button>
               )}
               {summary.suppressed > 0 && (
-                <span className="text-danger fw-semibold" style={{ fontSize: "10.5px" }}>
-                  <FaBan size={10} className="me-1" />
+                <span className="text-danger tw:font-semibold!" style={{ fontSize: "10.5px" }}>
+                  <FaBan size={10} className="tw:me-1!" />
                   {summary.suppressed} opted-out blocked safely
                 </span>
               )}
               {summary.checkFailed > 0 && (
-                <span className="text-secondary fw-semibold" style={{ fontSize: "10.5px" }}>
+                <span className="text-secondary tw:font-semibold!" style={{ fontSize: "10.5px" }}>
                   {summary.checkFailed} check failed (retry)
                 </span>
               )}
@@ -595,17 +591,17 @@ const WhatsappOptInPanel = ({
               type="button"
               size="sm"
               color="link"
-              className="p-0 text-decoration-none fw-semibold"
+              className="tw:p-0! tw:no-underline! tw:font-semibold!"
               style={{ fontSize: "11px" }}
               onClick={() => setShowList((p) => !p)}
             >
               {showList ? (
                 <>
-                  Hide Number Details <FaChevronUp size={9} className="ms-1" />
+                  Hide Number Details <FaChevronUp size={9} className="tw:ms-1!" />
                 </>
               ) : (
                 <>
-                  View Which Numbers <FaChevronDown size={9} className="ms-1" />
+                  View Which Numbers <FaChevronDown size={9} className="tw:ms-1!" />
                 </>
               )}
             </Button>
@@ -613,17 +609,17 @@ const WhatsappOptInPanel = ({
 
           {/* Inline Bulk Opt-in Registration Form (Explicit Consent Required) */}
           {showRegisterForm && summary.notOptedIn > 0 && (
-            <div className="mt-2 p-2.5 rounded border border-warning bg-warning bg-opacity-10">
-              <div className="fw-bold text-dark mb-1" style={{ fontSize: "11.5px" }}>
+            <div className="tw:mt-2! tw:p-2.5! tw:rounded-md! border border-warning bg-warning bg-opacity-10">
+              <div className="tw:font-bold! text-dark tw:mb-1!" style={{ fontSize: "11.5px" }}>
                 Register {summary.notOptedIn} Unregistered Number(s) to Opt-in
               </div>
-              <small className="text-muted d-block mb-2" style={{ fontSize: "10.5px" }}>
+              <small className="text-muted tw:block! tw:mb-2!" style={{ fontSize: "10.5px" }}>
                 Only register numbers that have actually consented. Opted-out / blocked numbers are
                 automatically skipped to protect your WhatsApp quality rating.
               </small>
-              <Row className="g-2">
+              <Row className="grid-space-2">
                 <Col xs={12} sm={6}>
-                  <Label className="small fw-semibold mb-0.5" style={{ fontSize: "10.5px" }}>
+                  <Label className="small tw:font-semibold! tw:mb-0.5!" style={{ fontSize: "10.5px" }}>
                     Opt-in Channel *
                   </Label>
                   <Input
@@ -640,7 +636,7 @@ const WhatsappOptInPanel = ({
                   </Input>
                 </Col>
                 <Col xs={12} sm={6}>
-                  <Label className="small fw-semibold mb-0.5" style={{ fontSize: "10.5px" }}>
+                  <Label className="small tw:font-semibold! tw:mb-0.5!" style={{ fontSize: "10.5px" }}>
                     Consent Reference / Proof *
                   </Label>
                   <Input
@@ -651,7 +647,7 @@ const WhatsappOptInPanel = ({
                   />
                 </Col>
               </Row>
-              <div className="form-check mt-2 mb-2">
+              <div className="form-check tw:mt-2! tw:mb-2!">
                 <Input
                   type="checkbox"
                   id={`${confirmCheckboxId}_bulk`}
@@ -671,7 +667,7 @@ const WhatsappOptInPanel = ({
                 type="button"
                 size="sm"
                 color="success"
-                className="fw-bold px-3"
+                className="tw:font-bold! tw:px-4!"
                 style={{ fontSize: "11px" }}
                 disabled={
                   registering || !consentConfirmed || consentReference.trim().length < 3
@@ -680,7 +676,7 @@ const WhatsappOptInPanel = ({
               >
                 {registering ? (
                   <>
-                    <Spinner size="sm" className="me-1" /> Registering...
+                    <Spinner size="sm" className="tw:me-1!" /> Registering...
                   </>
                 ) : (
                   `Confirm & Register ${report.notOptedIn.length} Number(s)`
@@ -691,9 +687,9 @@ const WhatsappOptInPanel = ({
 
           {/* Expandable Bucket Details Table */}
           {showList && (
-            <div className="mt-2 pt-2 border-top">
-              <div className="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1.5">
-                <div className="d-flex gap-1 flex-wrap">
+            <div className="tw:mt-2! tw:pt-2! border-top">
+              <div className="tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-1! tw:mb-1.5!">
+                <div className="tw:flex! tw:gap-1! tw:flex-wrap!">
                   {BUCKET_META.map((meta) => {
                     const count = summary[meta.key] || 0;
                     const active = activeBucket === meta.key;
@@ -703,7 +699,7 @@ const WhatsappOptInPanel = ({
                         type="button"
                         size="sm"
                         color={active ? meta.color : "light"}
-                        className={`border py-0 px-2 fw-semibold ${
+                        className={`border tw:py-0! tw:px-2! tw:font-semibold! ${
                           active ? (meta.color === "warning" ? "text-dark" : "text-white") : "text-muted"
                         }`}
                         style={{ fontSize: "10px" }}
@@ -719,17 +715,17 @@ const WhatsappOptInPanel = ({
                     type="button"
                     size="sm"
                     color="light"
-                    className="border py-0 px-2"
+                    className="border tw:py-0! tw:px-2!"
                     style={{ fontSize: "10px" }}
                     onClick={handleCopyBucket}
                   >
-                    <FaCopy size={9} className="me-1" /> Copy
+                    <FaCopy size={9} className="tw:me-1!" /> Copy
                   </Button>
                 )}
               </div>
 
-              <div className="table-responsive border rounded" style={{ maxHeight: "155px", overflowY: "auto" }}>
-                <Table size="sm" hover className="mb-0" style={{ fontSize: "11px" }}>
+              <div className="table-responsive border tw:rounded-md!" style={{ maxHeight: "155px", overflowY: "auto" }}>
+                <Table size="sm" hover className="tw:mb-0!" style={{ fontSize: "11px" }}>
                   <thead className="table-light sticky-top">
                     <tr>
                       <th style={{ width: "34px" }}>#</th>
@@ -741,7 +737,7 @@ const WhatsappOptInPanel = ({
                   <tbody>
                     {activeRows.length === 0 ? (
                       <tr>
-                        <td colSpan="4" className="text-center text-muted py-2">
+                        <td colSpan="4" className="tw:text-center! text-muted tw:py-2!">
                           No numbers in this category.
                         </td>
                       </tr>
@@ -749,7 +745,7 @@ const WhatsappOptInPanel = ({
                       activeRows.slice(0, 200).map((row, idx) => (
                         <tr key={`${activeBucket}_${idx}`}>
                           <td className="text-muted">{idx + 1}</td>
-                          <td className="font-monospace fw-semibold">{row.phone || row.raw || "—"}</td>
+                          <td className="tw:font-mono! tw:font-semibold!">{row.phone || row.raw || "—"}</td>
                           <td>{row.name || "—"}</td>
                           <td className="text-muted">
                             {row.details || row.reason || row.error || "—"}
@@ -759,7 +755,7 @@ const WhatsappOptInPanel = ({
                     )}
                     {activeRows.length > 200 && (
                       <tr>
-                        <td colSpan="4" className="text-center text-muted fst-italic py-1">
+                        <td colSpan="4" className="tw:text-center! text-muted tw:italic! tw:py-1!">
                           Showing first 200 of {activeRows.length}. Use CSV Report for full list.
                         </td>
                       </tr>
@@ -768,7 +764,7 @@ const WhatsappOptInPanel = ({
                 </Table>
               </div>
               {report.truncated && (
-                <small className="text-muted d-block mt-1" style={{ fontSize: "10px" }}>
+                <small className="text-muted tw:block! tw:mt-1!" style={{ fontSize: "10px" }}>
                   Detailed list is capped at 2,000 items per category; summary totals are exact.
                 </small>
               )}

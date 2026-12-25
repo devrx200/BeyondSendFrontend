@@ -1,13 +1,23 @@
 import { useState, useEffect } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, Spinner
-} from "reactstrap";
-import {
-  FaNetworkWired, FaPlus, FaPlay, FaTrash, FaCheckCircle,
-  FaShieldAlt, FaKey, FaPaperPlane
-} from "react-icons/fa";
+  Network as FaNetworkWired,
+  Plus as FaPlus,
+  Play as FaPlay,
+  Trash as FaTrash,
+  CircleCheck as FaCheckCircle,
+  ShieldCheck as FaShieldAlt,
+  Key as FaKey,
+  Send as FaPaperPlane
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { PageLoader } from "@/components";
@@ -114,25 +124,25 @@ const WebhookSetup = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* ── HEADER ── */}
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div className="d-flex align-items-center gap-3">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20"
               style={{ width: "44px", height: "44px" }}
             >
               <FaNetworkWired size={20} className="text-white" />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white">Event Webhooks & Subscriptions</h4>
-              <p className="adm-page-subtitle mb-0 text-white-50">
+              <h4 className="adm-page-title tw:mb-0! text-white">Event Webhooks & Subscriptions</h4>
+              <p className="adm-page-subtitle tw:mb-0! text-white-50">
                 Receive real-time HTTP callbacks on message delivery, failures, and inbound WhatsApp replies
               </p>
             </div>
           </div>
           <Button
             color="primary"
-            className="fw-bold shadow-sm px-3.5 d-flex align-items-center gap-1.5"
+            className="tw:font-bold! tw:shadow-sm! tw:px-3.5! tw:flex! tw:items-center! tw:gap-1.5!"
             onClick={() => setModal(true)}
           >
             <FaPlus size={12} /> Add Webhook Endpoint
@@ -141,13 +151,13 @@ const WebhookSetup = () => {
       </Card>
 
       {/* ── MAIN TABLE CARD ── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardBody className="p-0">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+        <CardBody className="tw:p-0!">
           <div className="table-responsive">
             {loading ? (
               <PageLoader inline={true} />
             ) : (
-              <Table hover striped className="mb-0 align-middle">
+              <Table hover striped className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                   <tr>
                     <th style={{ width: "40px" }}>#</th>
@@ -156,13 +166,13 @@ const WebhookSetup = () => {
                     <th>Signing Secret</th>
                     <th>Status</th>
                     <th>Last Trigger Status</th>
-                    <th className="text-center" style={{ width: "120px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "120px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody style={{ fontSize: "13px" }}>
                   {webhooks.length === 0 ? (
                     <tr>
-                      <td colSpan="7" className="text-center py-5 text-muted">
+                      <td colSpan="7" className="tw:text-center! tw:py-12! text-muted">
                         No webhooks configured. Click <strong>Add Webhook Endpoint</strong> to listen for events.
                       </td>
                     </tr>
@@ -171,33 +181,33 @@ const WebhookSetup = () => {
                       <tr key={w._id || idx}>
                         <td className="text-muted small">{idx + 1}</td>
                         <td>
-                          <div className="fw-bold text-dark">{w.name}</div>
-                          <code className="small text-muted font-monospace">{w.url}</code>
+                          <div className="tw:font-bold! text-dark">{w.name}</div>
+                          <code className="small text-muted tw:font-mono!">{w.url}</code>
                         </td>
                         <td>
-                          <div className="d-flex flex-wrap gap-1">
+                          <div className="tw:flex! tw:flex-wrap! tw:gap-1!">
                             {(w.events || []).map((ev) => (
-                              <Badge key={ev} color="info" pill className="px-2 py-0.5">
+                              <Badge key={ev} color="info" pill className="tw:px-2! tw:py-0.5!">
                                 {ev}
                               </Badge>
                             ))}
                           </div>
                         </td>
                         <td>
-                          <span className="font-monospace small text-muted px-2 py-0.5 bg-light border rounded">
+                          <span className="tw:font-mono! small text-muted tw:px-2! tw:py-0.5! bg-light border tw:rounded-md!">
                             {w.secret ? `${w.secret.substring(0, 10)}...` : "whsec_••••••••"}
                           </span>
                         </td>
                         <td>
-                          <Badge color="success" pill className="px-2.5 py-1">
+                          <Badge color="success" pill className="tw:px-2.5! tw:py-1!">
                             {w.status || "ACTIVE"}
                           </Badge>
                         </td>
-                        <td className="small text-muted font-monospace">
+                        <td className="small text-muted tw:font-mono!">
                           {w.lastTriggerStatus || "200 OK (Healthy)"}
                         </td>
-                        <td className="text-center">
-                            <div className="d-inline-flex gap-1.5 align-items-center">
+                        <td className="tw:text-center!">
+                            <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                               <Button
                                 size="sm"
                                 color="light"
@@ -237,9 +247,9 @@ const WebhookSetup = () => {
           Add Webhook Listener Endpoint
         </ModalHeader>
         <Form onSubmit={handleCreate}>
-          <ModalBody className="p-4 bg-light">
+          <ModalBody className="tw:p-6! bg-light">
             <FormGroup>
-              <Label className="fw-bold small text-dark">Webhook Name *</Label>
+              <Label className="tw:font-bold! small text-dark">Webhook Name *</Label>
               <Input
                 placeholder="e.g. Production Billing Notification Service"
                 value={form.name}
@@ -248,7 +258,7 @@ const WebhookSetup = () => {
               />
             </FormGroup>
             <FormGroup>
-              <Label className="fw-bold small text-dark">Payload Destination URL (HTTPS) *</Label>
+              <Label className="tw:font-bold! small text-dark">Payload Destination URL (HTTPS) *</Label>
               <Input
                 placeholder="https://api.yourdomain.com/webhooks/beyondsend"
                 value={form.url}
@@ -256,15 +266,15 @@ const WebhookSetup = () => {
                 required
               />
             </FormGroup>
-            <FormGroup className="mb-0">
-              <Label className="fw-bold small text-dark mb-2">Subscribed Event Triggers</Label>
-              <Row className="g-2">
+            <FormGroup className="tw:mb-0!">
+              <Label className="tw:font-bold! small text-dark tw:mb-2!">Subscribed Event Triggers</Label>
+              <Row className="grid-space-2">
                 {availableEvents.map((ev) => {
                   const checked = form.events.includes(ev);
                   return (
                     <Col xs={6} key={ev}>
                       <div
-                        className={`p-2 rounded border cursor-pointer d-flex align-items-center gap-2 ${
+                        className={`tw:p-2! tw:rounded-md! border tw:cursor-pointer! tw:flex! tw:items-center! tw:gap-2! ${
                           checked ? "bg-primary text-white border-primary" : "bg-white text-dark"
                         }`}
                         onClick={() => toggleEvent(ev)}
@@ -273,9 +283,9 @@ const WebhookSetup = () => {
                           type="checkbox"
                           checked={checked}
                           onChange={() => {}}
-                          className="form-check-input my-0"
+                          className="form-check-input tw:my-0!"
                         />
-                        <span className="small fw-semibold font-monospace">{ev}</span>
+                        <span className="small tw:font-semibold! tw:font-mono!">{ev}</span>
                       </div>
                     </Col>
                   );

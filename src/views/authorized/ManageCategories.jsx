@@ -1,11 +1,20 @@
 import { useEffect, useState } from "react";
-import {
-  Card, CardBody, CardHeader, Button, Form, FormGroup, Label,
-  Input, Table, Spinner, Row, Col, Badge,
-  Modal, ModalHeader, ModalBody, ModalFooter
-} from "reactstrap";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Table } from "@/components/ui/table";
+import { Spinner } from "@/components/ui/feedback";
+import { Row, Col } from "@/components/ui/grid";
+import { Badge } from "@/components/ui/badge";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
 import apiClient from "@apiService";
-import { FaPlus, FaList, FaEdit, FaTrash } from "react-icons/fa";
+import {
+  Plus as FaPlus,
+  List as FaList,
+  SquarePen as FaEdit,
+  Trash as FaTrash
+} from "lucide-react";
 import { useToast, ToastContainer, wpSwal } from "../../utilities/WPToast";
 import { PageLoader } from "@/components";
 
@@ -142,11 +151,11 @@ const ManageCategories = () => {
     <>
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
       
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
           <div>
-            <h3 className="adm-page-title mb-1"><FaList className="me-2" /> Categories Management</h3>
-            <p className="adm-page-subtitle mb-0 text-white">Manage page categories & translations for rich content</p>
+            <h3 className="adm-page-title tw:mb-1!"><FaList className="tw:me-2!" /> Categories Management</h3>
+            <p className="adm-page-subtitle tw:mb-0! text-white">Manage page categories & translations for rich content</p>
           </div>
         </CardHeader>
       </Card>
@@ -156,19 +165,19 @@ const ManageCategories = () => {
         <Col md={4}>
           <Card className="wp-card">
             <CardHeader className="bg-primary text-white font-weight-bold">
-              <FaPlus className="me-2" /> Add Category
+              <FaPlus className="tw:me-2!" /> Add Category
             </CardHeader>
-            <CardBody className="p-3">
+            <CardBody className="tw:p-4!">
               <Form onSubmit={handleSubmit}>
                 <FormGroup>
-                  <Label className="fw-semibold">Category Name (English)</Label>
+                  <Label className="tw:font-semibold!">Category Name (English)</Label>
                   <Input value={categoryNameEn} onChange={e => setCategoryNameEn(e.target.value)} placeholder="e.g. Schemes" />
                 </FormGroup>
                 <FormGroup>
-                  <Label className="fw-semibold">Category Name (Hindi)</Label>
+                  <Label className="tw:font-semibold!">Category Name (Hindi)</Label>
                   <Input value={categoryNameHi} onChange={e => setCategoryNameHi(e.target.value)} placeholder="जैसे: योजनाएं" />
                 </FormGroup>
-                <Button block color="primary" disabled={btnLoading} className="mt-3">
+                <Button block color="primary" disabled={btnLoading} className="tw:mt-4!">
                   {btnLoading ? <Spinner size="sm" /> : "Create Category"}
                 </Button>
               </Form>
@@ -180,13 +189,13 @@ const ManageCategories = () => {
         <Col md={8}>
           <Card className="wp-card">
             <CardHeader className="bg-dark text-white font-weight-bold">
-              <FaList className="me-2" /> Category List
+              <FaList className="tw:me-2!" /> Category List
             </CardHeader>
-            <CardBody className="p-0">
+            <CardBody className="tw:p-0!">
               {loading ? (
                 <PageLoader inline={true} />
               ) : (
-                <Table bordered hover responsive className="mb-0 wp-table">
+                <Table bordered hover responsive className="tw:mb-0! wp-table">
                   <thead className="table-light">
                     <tr>
                       <th style={{ width: "50px" }}>#</th>
@@ -194,23 +203,23 @@ const ManageCategories = () => {
                       <th>Hindi Name</th>
                       <th style={{ width: "100px" }}>Status</th>
                       <th style={{ width: "120px" }}>Created</th>
-                      <th style={{ width: "100px" }} className="text-end">Action</th>
+                      <th style={{ width: "100px" }} className="tw:text-end!">Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {categories.length ? categories.map((cat, i) => (
                       <tr key={cat._id}>
                         <td>{i + 1}</td>
-                        <td className="fw-medium">{cat.categoryNameEn}</td>
+                        <td className="tw:font-medium!">{cat.categoryNameEn}</td>
                         <td>{cat.categoryNameHi}</td>
                         <td>
-                          <Badge color={cat.isActive ? "success" : "danger"} className="px-2 py-1">
+                          <Badge color={cat.isActive ? "success" : "danger"} className="tw:px-2! tw:py-1!">
                             {cat.isActive ? "Active" : "Inactive"}
                           </Badge>
                         </td>
                         <td>{new Date(cat.createdAt).toLocaleDateString()}</td>
-                        <td className="text-end">
-                          <Button size="sm" color="warning" className="me-1" onClick={() => openEditModal(cat)}>
+                        <td className="tw:text-end!">
+                          <Button size="sm" color="warning" className="tw:me-1!" onClick={() => openEditModal(cat)}>
                             <FaEdit />
                           </Button>
                           <Button size="sm" color="danger" onClick={() => handleDelete(cat._id)}>
@@ -220,7 +229,7 @@ const ManageCategories = () => {
                       </tr>
                     )) : (
                       <tr>
-                        <td colSpan="6" className="text-center py-4 text-muted">No Categories Found</td>
+                        <td colSpan="6" className="tw:text-center! tw:py-6! text-muted">No Categories Found</td>
                       </tr>
                     )}
                   </tbody>
@@ -236,15 +245,15 @@ const ManageCategories = () => {
         <ModalHeader toggle={() => setEditModal(false)}>Edit Category</ModalHeader>
         <ModalBody>
           <FormGroup>
-            <Label className="fw-semibold">Category Name (English)</Label>
+            <Label className="tw:font-semibold!">Category Name (English)</Label>
             <Input value={editEn} onChange={e => setEditEn(e.target.value)} />
           </FormGroup>
           <FormGroup>
-            <Label className="fw-semibold">Category Name (Hindi)</Label>
+            <Label className="tw:font-semibold!">Category Name (Hindi)</Label>
             <Input value={editHi} onChange={e => setEditHi(e.target.value)} />
           </FormGroup>
           <FormGroup>
-            <Label className="fw-semibold">Status</Label>
+            <Label className="tw:font-semibold!">Status</Label>
             <Input
               type="select"
               value={editStatus}

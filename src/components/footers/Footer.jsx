@@ -1,11 +1,18 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Container, Row, Col } from "reactstrap";
+import { Container, Row, Col } from "@/components/ui/grid";
 import {
-  FaFacebook, FaTwitter, FaInstagram,
-  FaYoutube, FaLinkedin, FaMapMarkerAlt,
-  FaPhone, FaEnvelope,
-} from "react-icons/fa";
+  MapPin as FaMapMarkerAlt,
+  Phone as FaPhone,
+  Mail as FaEnvelope
+} from "lucide-react";
+import {
+  FacebookMark as FaFacebook,
+  TwitterMark as FaTwitter,
+  InstagramMark as FaInstagram,
+  YoutubeMark as FaYoutube,
+  LinkedinMark as FaLinkedin
+} from "@/components/common/BrandMarks";
 import { useLanguage } from "@/contexts/LanguageContext";
 import apiClient from "@apiService";
 
@@ -112,29 +119,29 @@ const Footer = () => {
   const socialLinks = Array.isArray(footer?.socialLinks) ? footer.socialLinks : [];
 
   return (
-    <footer className="footer mt-0 pt-3">
+    <footer className="footer tw:mt-0! tw:pt-4!">
 
-      <Container className="py-2">
-        <Row className="g-4 align-items-start">
+      <Container className="tw:py-2!">
+        <Row className="grid-space-6 tw:items-start!">
 
           {/* ── Col 1: Logo & About Us ── */}
           <Col xs={12} sm={6} md={6} lg={4}>
             <img
               src="/beyondsend-logo-white.svg"
               alt="BeyondSend"
-              className="img-fluid mb-3"
+              className="img-fluid tw:mb-4!"
               style={{ height: "clamp(34px, 4.5vw, 46px)", width: "auto", objectFit: "contain" }}
               onError={(e) => { e.currentTarget.src = "/beyondsend-logo.svg"; }}
             />
-            <h6 className="fw-bold text-white mb-2" style={{ letterSpacing: "-0.2px" }}>
+            <h6 className="tw:font-bold! text-white tw:mb-2!" style={{ letterSpacing: "-0.2px" }}>
               {isHindi ? "हमारे बारे में" : "About BeyondSend"}
             </h6>
-            <p className="small text-white-50 mb-3" style={{ lineHeight: "1.65", maxWidth: "340px" }}>
+            <p className="small text-white-50 tw:mb-4!" style={{ lineHeight: "1.65", maxWidth: "340px" }}>
               {isHindi
                 ? "बियॉन्डसेंड एक अग्रणी एंटरप्राइज क्लाउड कम्युनिकेशन और सीपीएएस प्लेटफॉर्म है, जो एसएमएस, आरसीएस, व्हाट्सएप, ईमेल और वॉयस के माध्यम से सहज ग्राहक जुड़ाव प्रदान करता है।"
                 : "BeyondSend is a next-generation enterprise CPaaS platform empowering businesses with high-throughput SMS, RCS, WhatsApp Business API, Email, and Voice solutions."}
             </p>
-            <div className="d-flex gap-2 flex-wrap align-items-center mb-2">
+            <div className="tw:flex! tw:gap-2! tw:flex-wrap! tw:items-center! tw:mb-2!">
               {socialLinks.length > 0 ? (
                 socialLinks.map((s, i) => (
                   <a
@@ -163,7 +170,7 @@ const Footer = () => {
           {/* ── Col 2: Quick Links ── */}
           <Col xs={6} sm={3} md={3} lg={2}>
             <h5>{isHindi ? "त्वरित लिंक" : "Quick Links"}</h5>
-            <ul className="list-unstyled footer-links mb-0">
+            <ul className="list-unstyled footer-links tw:mb-0!">
               {quickLinks.map((link, i) => (
                 <li key={i}>
                   <Link to={link.url}>
@@ -177,7 +184,7 @@ const Footer = () => {
           {/* ── Col 3: Important Links ── */}
           <Col xs={6} sm={3} md={3} lg={3}>
             <h5>{isHindi ? "महत्वपूर्ण लिंक" : "Important Links"}</h5>
-            <ul className="list-unstyled footer-links mb-0">
+            <ul className="list-unstyled footer-links tw:mb-0!">
               {importantLinks.map((link, i) => (
                 <li key={i}>
                   <Link to={link.url}>
@@ -191,30 +198,30 @@ const Footer = () => {
           {/* ── Col 4: Contact Information & Visitor Counter ── */}
           <Col xs={12} sm={12} md={12} lg={3}>
             <h5>{isHindi ? "संपर्क जानकारी" : "Contact Information"}</h5>
-            <p className="small text-white mb-2 fw-semibold">
+            <p className="small text-white tw:mb-2! tw:font-semibold!">
               {isHindi ? (contactInfo.departmentNameHi || "बियॉन्डसेंड टेक्नोलॉजीज") : (contactInfo.departmentNameEn || "BeyondSend Technologies")}
             </p>
-            <p className="small text-white-50 mb-2">
-              <FaMapMarkerAlt className="me-2 text-warning" aria-hidden="true" />
+            <p className="small text-white-50 tw:mb-2!">
+              <FaMapMarkerAlt className="tw:me-2! text-warning" aria-hidden="true" />
               {isHindi ? (contactInfo.addressHi || "बेंगलुरु, कर्नाटक") : (contactInfo.addressEn || "#6, 1st Main Rd, NS Palya, BTM 2nd Stage, Bengaluru, Karnataka 560076")}
             </p>
-            <p className="small text-white-50 mb-2">
-              <FaPhone className="me-2 text-warning" aria-hidden="true" />
-              <a href={`tel:${contactInfo.phone || '+91 90368 80158'}`} className="text-white text-decoration-none">
+            <p className="small text-white-50 tw:mb-2!">
+              <FaPhone className="tw:me-2! text-warning" aria-hidden="true" />
+              <a href={`tel:${contactInfo.phone || '+91 90368 80158'}`} className="text-white tw:no-underline!">
                 {contactInfo.phone || "+91 90368 80158"}
               </a>
             </p>
-            <p className="small text-white-50 mb-3">
-              <FaEnvelope className="me-2 text-warning" aria-hidden="true" />
-              <a href={`mailto:${contactInfo.email || 'info@beyondsend.in'}`} className="text-white text-decoration-none">
+            <p className="small text-white-50 tw:mb-4!">
+              <FaEnvelope className="tw:me-2! text-warning" aria-hidden="true" />
+              <a href={`mailto:${contactInfo.email || 'info@beyondsend.in'}`} className="text-white tw:no-underline!">
                 {contactInfo.email || "info@beyondsend.in"}
               </a>
             </p>
 
             {/* Visitor Counter */}
-            <div className="mt-3">
-              <h6 className="small text-white fw-bold mb-2">{isHindi ? "आगंतुक संख्या" : "Site Visitors"}</h6>
-              <div className="d-flex justify-content-start mb-1">
+            <div className="tw:mt-4!">
+              <h6 className="small text-white tw:font-bold! tw:mb-2!">{isHindi ? "आगंतुक संख्या" : "Site Visitors"}</h6>
+              <div className="tw:flex! tw:justify-start! tw:mb-1!">
                 <FlipCounter count={visitorCount} />
               </div>
             </div>
@@ -227,8 +234,8 @@ const Footer = () => {
 
       <div className="footer-bottom">
         <Container>
-          <Row className="gy-1 align-items-center">
-            <Col xs={12} className="text-center">
+          <Row className="grid-y-1 tw:items-center!">
+            <Col xs={12} className="tw:text-center!">
               <small>
                 © 2017 – {isHindi
                   ? "सर्वाधिकार सुरक्षित - बियॉन्डसेंड"
@@ -238,7 +245,7 @@ const Footer = () => {
             <Col xs={12}>
               <hr className="footer-copyright-divider" />
             </Col>
-            <Col xs={12} md={6} className="text-center text-md-start">
+            <Col xs={12} md={6} className="tw:text-center! tw:min-[768px]:text-start!">
               <small>
                 <Link to="/privacy-policy">Privacy Policy</Link> |{" "}
                 <Link to="/terms-condition">Terms &amp; Conditions</Link> |{" "}
@@ -248,7 +255,7 @@ const Footer = () => {
                 <Link to="/help-and-support">Help &amp; Support</Link>
               </small>
             </Col>
-            <Col xs={12} md={6} className="text-center text-md-end">
+            <Col xs={12} md={6} className="tw:text-center! tw:min-[768px]:text-end!">
               <small>{isHindi ? "अंतिम अपडेट" : "Last Updated"}: {lastUpdated}</small>
             </Col>
           </Row>

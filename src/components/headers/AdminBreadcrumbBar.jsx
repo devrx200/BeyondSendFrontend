@@ -1,31 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FaHome, FaCalendarAlt, FaClock, FaSun, FaCloud } from "react-icons/fa";
+import {
+  House as FaHome,
+  ChevronRight,
+  Sun as FaSun,
+  Cloud as FaCloud
+} from "lucide-react";
 
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const DAYS_EN = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday"
-];
-
-const DAYS_HI = [
-  "रविवार",
-  "सोमवार",
-  "मंगलवार",
-  "बुधवार",
-  "गुरुवार",
-  "शुक्रवार",
-  "शनिवार"
-];
-
 const HINDI_SEGMENTS = {
-  authorized: "प्रशासित",
   dashboard: "डैशबोर्ड",
   tutorials: "ट्यूटोरियल",
   "help-guidance": "सहायता और मार्गदर्शन",
@@ -43,10 +27,9 @@ const HINDI_SEGMENTS = {
   "footer-section-manager": "पाद अनुभाग",
   "header-management": "शीर्षलेख प्रबंधन",
   account: "खाता",
+  "my-wallet": "मेरा वॉलेट",
   "profile-settings": "प्रोफ़ाइल सेटिंग्स"
 };
-
-const pad = (n) => String(n).padStart(2, "0");
 
 const formatLabel = (segment, isHindi) => {
   if (isHindi && HINDI_SEGMENTS[segment.toLowerCase()]) {
@@ -56,25 +39,18 @@ const formatLabel = (segment, isHindi) => {
 };
 
 /**
- * Context strip shown under the admin header.
- * All visual styling lives in css/BeyondSendTheme.scss.
+ * Compact context strip under the notice ticker.
+ * Keeps navigation trail and local weather only — date/time live once in the header.
  */
 const BreadcrumbBar = () => {
   const { pathname } = useLocation();
   const { isHindi } = useLanguage();
-
-  const [now, setNow] = useState(new Date());
   const [weather, setWeather] = useState(null);
 
   const trail = pathname
     .split("/")
     .filter(Boolean)
-    .filter((segment) => segment !== "admin");
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
+    .filter((segment) => segment !== "admin" && segment !== "authorized");
 
   useEffect(() => {
     let isActive = true;
@@ -97,100 +73,63 @@ const BreadcrumbBar = () => {
     };
 
     fetchWeather();
-
     const id = setInterval(fetchWeather, 30 * 60 * 1000);
-
     return () => {
       isActive = false;
       clearInterval(id);
     };
   }, []);
 
-  const dd = pad(now.getDate());
-  const mm = pad(now.getMonth() + 1);
-  const yyyy = now.getFullYear();
-  const day = isHindi ? DAYS_HI[now.getDay()] : DAYS_EN[now.getDay()];
-
-  let hours = now.getHours();
-  const ampm = hours >= 12 ? "PM" : "AM";
-  hours = hours % 12 || 12;
-
-  const time = `${pad(hours)}:${pad(now.getMinutes())}:${pad(
-    now.getSeconds()
-  )} ${ampm}`;
-
   return (
     <div className="adm-breadcrumb-bar">
-      <nav aria-label="breadcrumb" className="flex-grow-1">
-        <ol className="breadcrumb adm-breadcrumb mb-0">
-          <li className="breadcrumb-item">
+      <nav aria-label="breadcrumb" className="adm-breadcrumb-nav">
+        <ol className="adm-breadcrumb">
+          <li className="adm-bc-item">
             <Link
               to="/authorized/dashboard"
+              className="adm-bc-home"
               title={isHindi ? "डैशबोर्ड पर जाएं" : "Go to Dashboard"}
               aria-label="Dashboard Home"
             >
-              <FaHome size={18} />
+              <FaHome size={14} />
+              <span>{isHindi ? "डैशबोर्ड" : "Dashboard"}</span>
             </Link>
           </li>
-          {trail.map((segment, index) => {
-            const isLast = index === trail.length - 1;
-            const routeTo = `/authorized/${trail.slice(0, index + 1).join("/")}`;
-            const label = formatLabel(segment, isHindi);
-            return (
-              <li
-                key={routeTo}
-                className={`breadcrumb-item ${isLast ? "active" : ""}`}
-                aria-current={isLast ? "page" : undefined}
-              >
-                {isLast ? (
-                  <span>
-                    <span className="adm-breadcrumb-dot" />
-                    {label}
-                  </span>
-                ) : (
-                  <Link to={routeTo} title={label}>{label}</Link>
-                )}
-              </li>
-            );
-          })}
+          {trail
+            .filter((segment) => segment.toLowerCase() !== "dashboard")
+            .map((segment, index, list) => {
+              const isLast = index === list.length - 1;
+              const routeTo = `/authorized/${list.slice(0, index + 1).join("/")}`;
+              const label = formatLabel(segment, isHindi);
+              return (
+                <li
+                  key={routeTo}
+                  className={`adm-bc-item ${isLast ? "is-active" : ""}`}
+                  aria-current={isLast ? "page" : undefined}
+                >
+                  <ChevronRight size={13} className="adm-bc-sep" aria-hidden="true" />
+                  {isLast ? (
+                    <span className="adm-bc-current">{label}</span>
+                  ) : (
+                    <Link to={routeTo} className="adm-bc-link" title={label}>{label}</Link>
+                  )}
+                </li>
+              );
+            })}
         </ol>
       </nav>
 
-      <div className="adm-breadcrumb-meta">
-        <span
-          className="adm-breadcrumb-chip"
-          title={isHindi ? "वर्तमान तिथि" : "Current Date"}
-        >
-          <FaCalendarAlt />
-          <span>{`${dd}/${mm}/${yyyy}`}</span>
-        </span>
-
-        <span
-          className="adm-breadcrumb-chip"
-          title={isHindi ? "आज का दिन" : "Day of the Week"}
-        >
-          <FaCalendarAlt />
-          <span>{day}</span>
-        </span>
-
-        <span
-          className="adm-breadcrumb-chip"
-          title={isHindi ? "वर्तमान समय" : "Current Time"}
-        >
-          <FaClock />
-          <span>{time}</span>
-        </span>
-
-        {weather && (
+      {weather && (
+        <div className="adm-breadcrumb-meta">
           <span
             className="adm-weather-widget"
             title={isHindi ? "स्थानीय तापमान" : "Local Temperature"}
           >
-            {weather.weather_code <= 1 ? <FaSun /> : <FaCloud />}
+            {weather.weather_code <= 1 ? <FaSun size={13} /> : <FaCloud size={13} />}
             <span>{Math.round(weather.temperature_2m)}&deg;C</span>
           </span>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,14 +1,28 @@
 import { useState, useEffect, useCallback } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner, Alert } from "@/components/ui/feedback";
+import { Badge } from "@/components/ui/badge";
+import { Table } from "@/components/ui/table";
 import {
-  Card, CardBody, CardHeader, Button, Form, FormGroup,
-  Label, Input, Row, Col, Spinner, Badge, Table, Alert,
-  InputGroup, InputGroupText
-} from "reactstrap";
+  Send as FaPaperPlane,
+  Users as FaUsers,
+  Plus as FaPlus,
+  Trash as FaTrash,
+  Link as FaLink,
+  CircleCheck as FaCheckCircle,
+  TriangleAlert as FaExclamationTriangle,
+  Undo as FaUndo,
+  FileSpreadsheet as FaFileCsv,
+  History as FaHistory,
+  Coins as FaCoins
+} from "lucide-react";
 import {
-  FaTelegramPlane, FaPaperPlane, FaUsers, FaPlus, FaTrash,
-  FaLink, FaCheckCircle, FaExclamationTriangle, FaUndo,
-  FaFileCsv, FaHistory, FaCoins
-} from "react-icons/fa";
+  TelegramPlaneMark as FaTelegramPlane
+} from "@/components/common/BrandMarks";
 import apiClient from "@apiService";
 import { useToast, ToastContainer } from "@/utilities/WPToast";
 
@@ -124,26 +138,26 @@ const TelegramBroadcasts = () => {
   };
 
   return (
-    <div className="container-fluid py-3 px-md-4">
+    <div className="container-fluid tw:py-4! tw:min-[768px]:px-6!">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* Header */}
-      <div className="bg-white border rounded-3 p-4 shadow-sm mb-4">
-        <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div className="d-flex align-items-center gap-2">
-            <span className="p-2.5 rounded-3 text-white shadow-sm" style={{ backgroundColor: "#0088cc" }}>
+      <div className="bg-white border tw:rounded-lg! tw:p-6! tw:shadow-sm! tw:mb-6!">
+        <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
+            <span className="tw:p-2.5! tw:rounded-lg! text-white tw:shadow-sm!" style={{ backgroundColor: "#0088cc" }}>
               <FaTelegramPlane size={24} />
             </span>
             <div>
-              <h4 className="fw-bold mb-0 text-dark">Telegram Marketing Broadcasts &amp; Campaigns</h4>
-              <p className="text-muted small mb-0 mt-1">
+              <h4 className="tw:font-bold! tw:mb-0! text-dark">Telegram Marketing Broadcasts &amp; Campaigns</h4>
+              <p className="text-muted small tw:mb-0! tw:mt-1!">
                 Dispatch rich marketing promotions, bulletins, and interactive media updates to Telegram subscribers.
               </p>
             </div>
           </div>
-          <div className="d-flex align-items-center gap-2">
-            <div className="p-2 px-3 rounded-2 bg-light border text-end">
-              <span className="text-muted small d-block">Available Broadcast Credits</span>
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
+            <div className="tw:p-2! tw:px-4! tw:rounded-md! bg-light border tw:text-end!">
+              <span className="text-muted small tw:block!">Available Broadcast Credits</span>
               <strong className="fs-5 text-primary">
                 {wallet?.telegram_marketing_broadcasts ?? 0}
               </strong>
@@ -155,22 +169,22 @@ const TelegramBroadcasts = () => {
         </div>
       </div>
 
-      <Row className="g-4">
+      <Row className="grid-space-6">
         {/* Left Column: Broadcast Composer */}
         <Col lg={7}>
-          <Card className="border shadow-sm mb-4">
-            <CardHeader className="bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
-              <h6 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+          <Card className="border tw:shadow-sm! tw:mb-6!">
+            <CardHeader className="bg-white tw:py-4! border-bottom tw:flex! tw:items-center! tw:justify-between!">
+              <h6 className="tw:font-bold! text-dark tw:mb-0! tw:flex! tw:items-center! tw:gap-2!">
                 <FaPaperPlane className="text-primary" /> Campaign Composer
               </h6>
               <Badge color="info" pill>Markdown &amp; Inline Keys Supported</Badge>
             </CardHeader>
-            <CardBody className="p-4">
+            <CardBody className="tw:p-6!">
               <Form onSubmit={(e) => { e.preventDefault(); handleSendBroadcast(); }}>
                 {/* Recipients */}
-                <FormGroup className="mb-3">
-                  <div className="d-flex align-items-center justify-content-between mb-1">
-                    <Label className="small fw-semibold text-secondary mb-0">
+                <FormGroup className="tw:mb-4!">
+                  <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-1!">
+                    <Label className="small tw:font-semibold! text-secondary tw:mb-0!">
                       Destination Chat IDs (One per line or comma-separated) *
                     </Label>
                     <Badge color={uniqueChatIds.length > 0 ? "primary" : "secondary"}>
@@ -184,34 +198,34 @@ const TelegramBroadcasts = () => {
                     value={recipientsText}
                     onChange={(e) => setRecipientsText(e.target.value)}
                   />
-                  <small className="text-muted d-block mt-1">
+                  <small className="text-muted tw:block! tw:mt-1!">
                     Users must have interacted with your bot or subscribed to your Telegram channel.
                   </small>
                 </FormGroup>
 
                 {/* Message Body */}
-                <FormGroup className="mb-3">
-                  <Label className="small fw-semibold text-secondary">
+                <FormGroup className="tw:mb-4!">
+                  <Label className="small tw:font-semibold! text-secondary">
                     Broadcast Message Content (Markdown formatted) *
                   </Label>
                   <Input
                     type="textarea"
                     rows="6"
-                    placeholder="🌟 *Exclusive Flash Sale!*\n\nGet 30% off across all CPaaS communication routes this weekend.\n\nUse promo code: *TELE30*"
+                    placeholder="*Exclusive Flash Sale!*\n\nGet 30% off across all CPaaS communication routes this weekend.\n\nUse promo code: *TELE30*"
                     value={messageText}
                     onChange={(e) => setMessageText(e.target.value)}
                   />
-                  <small className="text-muted d-block mt-1">
+                  <small className="text-muted tw:block! tw:mt-1!">
                     Supports <code>*bold*</code>, <code>_italic_</code>, and <code>`code`</code> tags.
                   </small>
                 </FormGroup>
 
                 {/* Interactive Inline Buttons */}
-                <FormGroup className="mb-3 p-3 bg-light rounded border">
-                  <Label className="small fw-semibold text-secondary mb-2 d-block">
+                <FormGroup className="tw:mb-4! tw:p-4! bg-light tw:rounded-md! border">
+                  <Label className="small tw:font-semibold! text-secondary tw:mb-2! tw:block!">
                     Interactive CTA Buttons (Inline Keyboard)
                   </Label>
-                  <Row className="g-2 mb-2">
+                  <Row className="grid-space-2 tw:mb-2!">
                     <Col md={5}>
                       <Input
                         type="text"
@@ -229,18 +243,18 @@ const TelegramBroadcasts = () => {
                       />
                     </Col>
                     <Col md={2}>
-                      <Button color="primary" type="button" className="w-100" onClick={handleAddButton}>
+                      <Button color="primary" type="button" className="tw:w-full!" onClick={handleAddButton}>
                         <FaPlus /> Add
                       </Button>
                     </Col>
                   </Row>
 
                   {buttons.length > 0 && (
-                    <div className="d-flex flex-wrap gap-2 mt-2">
+                    <div className="tw:flex! tw:flex-wrap! tw:gap-2! tw:mt-2!">
                       {buttons.map((b, idx) => (
-                        <Badge key={idx} color="secondary" className="p-2 d-flex align-items-center gap-2">
+                        <Badge key={idx} color="secondary" className="tw:p-2! tw:flex! tw:items-center! tw:gap-2!">
                           <FaLink /> {b.text} ({b.url})
-                          <FaTrash className="cursor-pointer text-danger" onClick={() => handleRemoveButton(idx)} />
+                          <FaTrash className="tw:cursor-pointer! text-danger" onClick={() => handleRemoveButton(idx)} />
                         </Badge>
                       ))}
                     </div>
@@ -248,7 +262,7 @@ const TelegramBroadcasts = () => {
                 </FormGroup>
 
                 {/* Live Estimator & Dispatch Button */}
-                <div className="p-3 bg-light rounded border mb-3 d-flex align-items-center justify-content-between">
+                <div className="tw:p-4! bg-light tw:rounded-md! border tw:mb-4! tw:flex! tw:items-center! tw:justify-between!">
                   <div className="small">
                     <div>Estimated Cost: <strong>{uniqueChatIds.length} Broadcast Credits</strong></div>
                     <div className="text-muted">Available in wallet: {availableCredits}</div>
@@ -261,18 +275,18 @@ const TelegramBroadcasts = () => {
                 <Button
                   color="primary"
                   size="lg"
-                  className="w-100 fw-semibold text-white shadow-sm"
+                  className="tw:w-full! tw:font-semibold! text-white tw:shadow-sm!"
                   style={{ backgroundColor: "#0088cc", borderColor: "#0088cc" }}
                   disabled={sending || uniqueChatIds.length === 0 || !messageText.trim()}
                   type="submit"
                 >
                   {sending ? (
                     <>
-                      <Spinner size="sm" className="me-2" /> Dispatching Broadcast Pipeline...
+                      <Spinner size="sm" className="tw:me-2!" /> Dispatching Broadcast Pipeline...
                     </>
                   ) : (
                     <>
-                      <FaPaperPlane className="me-2" /> Dispatch Broadcast to {uniqueChatIds.length} Recipients
+                      <FaPaperPlane className="tw:me-2!" /> Dispatch Broadcast to {uniqueChatIds.length} Recipients
                     </>
                   )}
                 </Button>
@@ -284,21 +298,21 @@ const TelegramBroadcasts = () => {
         {/* Right Column: Preview & History */}
         <Col lg={5}>
           {/* Live Mobile Telegram Preview */}
-          <Card className="border shadow-sm mb-4">
-            <CardHeader className="bg-white py-3 border-bottom">
-              <h6 className="fw-bold text-dark mb-0">Telegram Message Preview</h6>
+          <Card className="border tw:shadow-sm! tw:mb-6!">
+            <CardHeader className="bg-white tw:py-4! border-bottom">
+              <h6 className="tw:font-bold! text-dark tw:mb-0!">Telegram Message Preview</h6>
             </CardHeader>
-            <CardBody className="p-3 bg-light" style={{ minHeight: "260px" }}>
+            <CardBody className="tw:p-4! bg-light" style={{ minHeight: "260px" }}>
               <div
-                className="p-3 rounded-3 shadow-sm bg-white border"
+                className="tw:p-4! tw:rounded-lg! tw:shadow-sm! bg-white border"
                 style={{ maxWidth: "340px", margin: "0 auto", borderBottomRightRadius: "4px" }}
               >
-                <div className="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom">
-                  <div className="rounded-circle p-2 text-white" style={{ backgroundColor: "#0088cc" }}>
+                <div className="tw:flex! tw:items-center! tw:gap-2! tw:mb-2! tw:pb-2! border-bottom">
+                  <div className="tw:rounded-full! tw:p-2! text-white" style={{ backgroundColor: "#0088cc" }}>
                     <FaTelegramPlane size={14} />
                   </div>
                   <strong className="small text-dark">BeyondSend Bot</strong>
-                  <span className="badge bg-secondary ms-auto" style={{ fontSize: "10px" }}>bot</span>
+                  <span className="badge bg-secondary tw:ms-auto!" style={{ fontSize: "10px" }}>bot</span>
                 </div>
 
                 <div className="text-dark small" style={{ whiteSpace: "pre-wrap", lineHeight: 1.5 }}>
@@ -306,11 +320,11 @@ const TelegramBroadcasts = () => {
                 </div>
 
                 {buttons.length > 0 && (
-                  <div className="mt-3 pt-2 border-top d-flex flex-column gap-1">
+                  <div className="tw:mt-4! tw:pt-2! border-top tw:flex! tw:flex-col! tw:gap-1!">
                     {buttons.map((b, idx) => (
                       <div
                         key={idx}
-                        className="py-1 px-2 text-center rounded text-primary fw-semibold border small bg-light"
+                        className="tw:py-1! tw:px-2! tw:text-center! tw:rounded-md! text-primary tw:font-semibold! border small bg-light"
                       >
                         {b.text}
                       </div>
@@ -323,13 +337,13 @@ const TelegramBroadcasts = () => {
 
           {/* Last Broadcast Result Card */}
           {lastResult && (
-            <Card className="border shadow-sm mb-4">
-              <CardHeader className="bg-success text-white py-2">
-                <strong className="small d-flex align-items-center gap-2">
+            <Card className="border tw:shadow-sm! tw:mb-6!">
+              <CardHeader className="bg-success text-white tw:py-2!">
+                <strong className="small tw:flex! tw:items-center! tw:gap-2!">
                   <FaCheckCircle /> Latest Broadcast Execution
                 </strong>
               </CardHeader>
-              <CardBody className="p-3 small">
+              <CardBody className="tw:p-4! small">
                 <div>Total Targeted: <strong>{lastResult.totalTargeted}</strong></div>
                 <div>Delivered: <strong className="text-success">{lastResult.delivered}</strong></div>
                 <div>Failed: <strong className="text-danger">{lastResult.failed}</strong></div>
@@ -339,19 +353,19 @@ const TelegramBroadcasts = () => {
           )}
 
           {/* Recent Broadcast History */}
-          <Card className="border shadow-sm">
-            <CardHeader className="bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
-              <h6 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+          <Card className="border tw:shadow-sm!">
+            <CardHeader className="bg-white tw:py-4! border-bottom tw:flex! tw:items-center! tw:justify-between!">
+              <h6 className="tw:font-bold! text-dark tw:mb-0! tw:flex! tw:items-center! tw:gap-2!">
                 <FaHistory className="text-secondary" /> Recent Broadcast Logs
               </h6>
             </CardHeader>
-            <CardBody className="p-0">
+            <CardBody className="tw:p-0!">
               {history.length === 0 ? (
-                <div className="p-4 text-center text-muted small">
+                <div className="tw:p-6! tw:text-center! text-muted small">
                   No broadcasts dispatched in this session yet.
                 </div>
               ) : (
-                <Table responsive hover className="mb-0 small align-middle">
+                <Table responsive hover className="tw:mb-0! small tw:align-middle!">
                   <thead>
                     <tr>
                       <th>Time</th>

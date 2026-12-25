@@ -7,9 +7,9 @@ import PageLoader from "../common/PageLoader";
 
 const MainLayout = ({ children }) => {
   return (
-    <div className="app-wrapper d-flex flex-column min-vh-100">
+    <div className="app-wrapper tw:flex! tw:flex-col! tw:min-h-screen!">
       <Header />
-      <main className="flex-grow-1 position-relative">
+      <main className="tw:grow! tw:relative!">
         <Suspense fallback={<PageLoader />}>
           {children || <Outlet />}
         </Suspense>

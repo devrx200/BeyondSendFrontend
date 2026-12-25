@@ -1,12 +1,15 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import {
-  Card, CardBody, CardHeader, CardFooter,
-  Row, Col, Badge, Button, Container,
-  Breadcrumb, BreadcrumbItem,
-} from 'reactstrap';
+import { Card, CardBody, CardHeader, CardFooter } from "@/components/ui/card";
+import { Row, Col, Container } from "@/components/ui/grid";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Breadcrumb, BreadcrumbItem } from "@/components/ui/navigation";
 import { useLanguage } from '../../contexts/LanguageContext';
-import { FaHome, FaFileAlt } from 'react-icons/fa';
+import {
+  House as FaHome,
+  FileText as FaFileAlt
+} from "lucide-react";
 const SITE_TITLE_SUFFIX = 'BeyondSend — Customer Communication Platform';
 
 const formatDateTime = (date) => {
@@ -145,52 +148,52 @@ const RichContentPages = ({ prefetchedData, preview = false }) => {
         </div>
       )}
 
-      <Container className="py-4">
+      <Container className="tw:py-6!">
         {/* Breadcrumb */}
-        <Breadcrumb listClassName="bg-white px-3 py-2 rounded-3 shadow-sm border mb-4 align-items-center flex-wrap">
+        <Breadcrumb listClassName="bg-white tw:px-4! tw:py-2! tw:rounded-lg! tw:shadow-sm! border tw:mb-6! tw:items-center! tw:flex-wrap!">
           <BreadcrumbItem>
-            <Link to="/" className="text-decoration-none text-primary d-flex align-items-center gap-1 fw-medium">
+            <Link to="/" className="tw:no-underline! text-primary tw:flex! tw:items-center! tw:gap-1! tw:font-medium!">
               <FaHome size={13} aria-hidden="true" />
               {isHindi ? 'होम' : 'Home'}
             </Link>
           </BreadcrumbItem>
-          <BreadcrumbItem active className="fw-semibold d-flex align-items-center gap-1 text-secondary" style={{ maxWidth: '100%' }}>
-            <FaFileAlt size={13} className="flex-shrink-0" aria-hidden="true" />
-            <span className="text-truncate">{title}</span>
+          <BreadcrumbItem active className="tw:font-semibold! tw:flex! tw:items-center! tw:gap-1! text-secondary" style={{ maxWidth: '100%' }}>
+            <FaFileAlt size={13} className="tw:shrink-0!" aria-hidden="true" />
+            <span className="tw:truncate!">{title}</span>
           </BreadcrumbItem>
         </Breadcrumb>
 
-        <Card className="border-0 shadow-lg rounded-4 overflow-hidden">
+        <Card className="border-0 tw:shadow-lg! tw:rounded-2xl! tw:overflow-hidden!">
           {/* Header */}
           <CardHeader className="detail-card-header">
-            <h1 className="fw-semibold mb-3 text-white h4 d-flex align-items-center gap-2">
+            <h1 className="tw:font-semibold! tw:mb-4! text-white h4 tw:flex! tw:items-center! tw:gap-2!">
               <FaFileAlt size={20} aria-hidden="true" />
               {title}
             </h1>
-            <hr className="border-white opacity-25 my-3" />
-            <div className="d-flex flex-nowrap align-items-center gap-2 mb-3 pb-1 overflow-auto" style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
-              <Badge color="light" className="text-dark rounded-pill px-2 py-1 px-md-3 py-md-2 d-inline-flex align-items-center gap-1 flex-shrink-0" style={{ fontSize: 11 }}>
-                📅 <span className="fw-semibold">{isHindi ? 'प्रकाशित:' : 'Published:'}</span> {publishDate}
+            <hr className="border-white tw:opacity-25! tw:my-4!" />
+            <div className="tw:flex! tw:flex-nowrap! tw:items-center! tw:gap-2! tw:mb-4! tw:pb-1! tw:overflow-auto!" style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
+              <Badge color="light" className="text-dark tw:rounded-full! tw:px-2! tw:py-1! tw:min-[768px]:px-4! tw:min-[768px]:py-2! tw:inline-flex! tw:items-center! tw:gap-1! tw:shrink-0!" style={{ fontSize: 11 }}>
+                <span className="tw:font-semibold!">{isHindi ? 'प्रकाशित:' : 'Published:'}</span> {publishDate}
               </Badge>
-              <Badge color="light" className="text-dark rounded-pill px-2 py-1 px-md-3 py-md-2 d-inline-flex align-items-center gap-1 flex-shrink-0" style={{ fontSize: 11 }}>
-                🔄 <span className="fw-semibold">{isHindi ? 'अपडेट:' : 'Updated:'}</span> {updateDate}
+              <Badge color="light" className="text-dark tw:rounded-full! tw:px-2! tw:py-1! tw:min-[768px]:px-4! tw:min-[768px]:py-2! tw:inline-flex! tw:items-center! tw:gap-1! tw:shrink-0!" style={{ fontSize: 11 }}>
+                <span className="tw:font-semibold!">{isHindi ? 'अपडेट:' : 'Updated:'}</span> {updateDate}
               </Badge>
-              <Button tag={Link} to="/" color="dark" size="sm" className="fw-semibold d-inline-flex align-items-center gap-1 ms-auto flex-shrink-0" style={{ fontSize: 11, padding: '4px 10px', borderRadius: '4px' }}>
+              <Button tag={Link} to="/" color="dark" size="sm" className="tw:font-semibold! tw:inline-flex! tw:items-center! tw:gap-1! tw:ms-auto! tw:shrink-0!" style={{ fontSize: 11, padding: '4px 10px', borderRadius: '4px' }}>
                 ← {isHindi ? 'होम' : 'Back To Home'}
               </Button>
             </div>
           </CardHeader>
 
           {/* Body */}
-          <CardBody className="p-4">
+          <CardBody className="tw:p-6!">
             {shortDesc && (
-              <div className="bg-light border-start border-4 border-primary rounded-3 mb-4 p-3">
-                <p className="mb-0 fst-italic text-secondary">{stripHtml(shortDesc)}</p>
+              <div className="bg-light border-start border-4 border-primary tw:rounded-lg! tw:mb-6! tw:p-4!">
+                <p className="tw:mb-0! tw:italic! text-secondary">{stripHtml(shortDesc)}</p>
               </div>
             )}
             {descriptionHtml && (
               <>
-                <h2 className="h5 fw-semibold">
+                <h2 className="h5 tw:font-semibold!">
                   {isHindi ? 'विवरण' : 'Details'}
                 </h2>
                 <hr />
@@ -202,7 +205,7 @@ const RichContentPages = ({ prefetchedData, preview = false }) => {
             )}
           </CardBody>
 
-          <CardFooter className="rich-card-footer justify-content-center text-center">
+          <CardFooter className="rich-card-footer tw:justify-center! tw:text-center!">
             <div className="rich-card-footer-note">
               <span className="rich-footer-badge">BeyondSend</span>
               <span className="rich-footer-text">

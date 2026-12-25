@@ -1,24 +1,23 @@
 import React, { useEffect, useState, Fragment } from "react";
 import apiClient from "@apiService";
-import {
-  Card,
-  CardBody,
-  Table,
-  Button,
-  Modal,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Form,
-  FormGroup,
-  Label,
-  Input,
-  Badge, Row, Col, CardHeader
-} from "reactstrap";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Table } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from "../../../contexts/LanguageContext";
 import Swal from "sweetalert2";
-import { FaEdit, FaTrash, FaPlus, FaArrowUp, FaArrowDown } from "react-icons/fa";
+import {
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Plus as FaPlus,
+  ArrowUp as FaArrowUp,
+  ArrowDown as FaArrowDown
+} from "lucide-react";
 
 
 
@@ -112,7 +111,7 @@ const MenuManagement = () => {
     if (newIndex < 0 || newIndex >= menuItems.length) return;
     const updated = reorderArray(menuItems, index, newIndex);
     setMenuItems(updated);
-    saveMenuOrder(updated); // ✅ SAVE
+    saveMenuOrder(updated); // SAVE
   };
 
   const moveSubMenu = (parentId, index, direction) => {
@@ -126,7 +125,7 @@ const MenuManagement = () => {
       };
     });
     setMenuItems(updatedMenus);
-    saveMenuOrder(updatedMenus); // ✅ SAVE
+    saveMenuOrder(updatedMenus); // SAVE
   };
 
   /* ================= MODAL ================= */
@@ -337,13 +336,13 @@ const MenuManagement = () => {
           <td style={{ color: "#000000ff", backgroundColor: "#b5fde9ff", fontWeight: "600", fontSize: "14px", width: "140px" }}>
             <Badge color="primary">Menu</Badge>
             {!menu.isActive && (
-              <Badge color="secondary" className="ms-1">
+              <Badge color="secondary" className="tw:ms-1!">
                 {isHindi ? "निष्क्रिय" : "Inactive"}
               </Badge>
             )}
           </td>
           <td style={{ color: "#000000ff", backgroundColor: "#b5fde9ff", fontWeight: "600", fontSize: "14px", width: "300px" }}>
-            <div className="d-flex gap-1.5 flex-wrap align-items-center">
+            <div className="tw:flex! tw:gap-1.5! tw:flex-wrap! tw:items-center!">
               <Button
                 size="sm"
                 color="light"
@@ -411,13 +410,13 @@ const MenuManagement = () => {
               <td>
                 <Badge color="info">Submenu</Badge>
                 {!sub.isActive && (
-                  <Badge color="secondary" className="ms-1">
+                  <Badge color="secondary" className="tw:ms-1!">
                     {isHindi ? "निष्क्रिय" : "Inactive"}
                   </Badge>
                 )}
               </td>
               <td>
-                <div className="d-flex gap-1.5 flex-wrap align-items-center">
+                <div className="tw:flex! tw:gap-1.5! tw:flex-wrap! tw:items-center!">
                   <Button
                     size="sm"
                     color="light"
@@ -485,13 +484,13 @@ const MenuManagement = () => {
                 <td>
                   <Badge color="secondary">Child</Badge>
                   {!child.isActive && (
-                    <Badge color="secondary" className="ms-1">
+                    <Badge color="secondary" className="tw:ms-1!">
                       {isHindi ? "निष्क्रिय" : "Inactive"}
                     </Badge>
                   )}
                 </td>
                 <td>
-                  <div className="d-flex gap-1.5 align-items-center">
+                  <div className="tw:flex! tw:gap-1.5! tw:items-center!">
                     <Button
                       size="sm"
                       color="light"
@@ -536,14 +535,14 @@ const MenuManagement = () => {
 
   /* ================= UI ================= */
   return (
-    <Card className="adm-card mb-4">
-      <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <Card className="adm-card tw:mb-6!">
+      <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
         <div>
-          <h4 className="adm-page-title mb-1">Menu Management</h4>
-          <p className="adm-page-subtitle mb-0 text-white">Manage website navigation structure and menu items</p>
+          <h4 className="adm-page-title tw:mb-1!">Menu Management</h4>
+          <p className="adm-page-subtitle tw:mb-0! text-white">Manage website navigation structure and menu items</p>
         </div>
         <Button color="light" className="text-success" onClick={toggleModal}>
-          <FaPlus className="me-2" /> Add Menu
+          <FaPlus className="tw:me-2!" /> Add Menu
         </Button>
       </CardHeader>
       <CardBody>
@@ -568,7 +567,7 @@ const MenuManagement = () => {
               </tr>
             ) : menuItems.length === 0 ? (
               <tr>
-                <td colSpan="6" className="text-center text-muted">
+                <td colSpan="6" className="tw:text-center! text-muted">
                   {isHindi ? "कोई मेनू नहीं मिला" : "No menus found"}
                 </td>
               </tr>

@@ -1,13 +1,16 @@
+import { Globe as GlobeGlyph } from "lucide-react";
 import React from "react";
-import { Badge } from "reactstrap";
-import { FaExternalLinkAlt } from "react-icons/fa";
+import { Badge } from "@/components/ui/badge";
+import {
+  ExternalLink as FaExternalLinkAlt
+} from "lucide-react";
 
 const AdminLoginIllustration = ({ isHindi }) => {
   return (
-    <div className="login-illustration-container d-flex flex-column align-items-center justify-content-between h-100 p-1 p-lg-4 text-center position-relative">
+    <div className="login-illustration-container tw:flex! tw:flex-col! tw:items-center! tw:justify-between! tw:h-full! tw:p-1! tw:min-[992px]:p-6! tw:text-center! tw:relative!">
       {/* BACKGROUND DECORATIVE GLOW */}
       <div
-        className="illustration-bg-wave position-absolute start-0 bottom-5 w-100 h-100 pointer-events-none"
+        className="illustration-bg-wave tw:absolute! tw:start-0! bottom-5 tw:w-full! tw:h-full! pointer-events-none"
         style={{
           backgroundImage: "radial-gradient(ellipse 80% 60% at 50% 40%, rgba(79, 110, 247, 0.18), transparent 70%)",
           opacity: 0.8,
@@ -17,10 +20,10 @@ const AdminLoginIllustration = ({ isHindi }) => {
       />
 
       {/* TOP BADGE */}
-      <div className="illustration-top-badge z-1 mb-2">
+      <div className="illustration-top-badge z-1 tw:mb-2!">
         <Badge
           color="light"
-          className="py-2 px-3 rounded-pill fw-bold shadow-xs border text-primary"
+          className="tw:py-2! tw:px-4! tw:rounded-full! tw:font-bold! tw:shadow-xs! border text-primary"
           style={{
             background: "rgba(255, 255, 255, 0.95)",
             borderColor: "rgba(191, 219, 254, 0.9)",
@@ -28,12 +31,12 @@ const AdminLoginIllustration = ({ isHindi }) => {
             letterSpacing: "0.4px"
           }}
         >
-          🚀 {isHindi ? "बियॉन्डसेंड · ओमनीचैनल टेलीकॉम प्लेटफॉर्म" : "BeyondSend · Omnichannel Messaging Suite"}
+          {isHindi ? "बियॉन्डसेंड · ओमनीचैनल टेलीकॉम प्लेटफॉर्म" : "BeyondSend · Omnichannel Messaging Suite"}
         </Badge>
       </div>
 
       {/* CENTER ANIMATED SVG */}
-      <div className="svg-wrapper z-1 my-auto w-100 d-flex justify-content-center align-items-center">
+      <div className="svg-wrapper z-1 tw:my-auto! tw:w-full! tw:flex! tw:justify-center! tw:items-center!">
         <svg
           viewBox="0 0 540 380"
           className="animated-login-svg img-fluid"
@@ -328,19 +331,19 @@ const AdminLoginIllustration = ({ isHindi }) => {
       </div>
 
       {/* BOTTOM LINK */}
-      <div className="z-1 mt-1">
+      <div className="z-1 tw:mt-1!">
         <a
           href="https://beyondsend.in/"
           target="_blank"
           rel="noopener noreferrer"
-          className="d-inline-flex align-items-center gap-1 text-primary text-decoration-none fw-semibold small bg-white bg-opacity-90 px-3 py-1 rounded-pill border border-primary border-opacity-25 shadow-xs"
+          className="tw:inline-flex! tw:items-center! tw:gap-1! text-primary tw:no-underline! tw:font-semibold! small bg-white bg-opacity-90 tw:px-4! tw:py-1! tw:rounded-full! border border-primary border-opacity-25 tw:shadow-xs!"
           title={isHindi ? "बियॉन्डसेंड पोर्टल देखें" : "Visit BeyondSend Platform"}
           style={{ fontSize: "12px" }}
         >
-          <span>🌐</span>
+          <span><GlobeGlyph size="1em" /></span>
           <span>{isHindi ? "आधिकारिक पोर्टल:" : "Platform Console:"}</span>
-          <span className="text-primary fw-bold">https://beyondsend.in</span>
-          <FaExternalLinkAlt size={10} className="ms-1 opacity-75" />
+          <span className="text-primary tw:font-bold!">https://beyondsend.in</span>
+          <FaExternalLinkAlt size={10} className="tw:ms-1! tw:opacity-75!" />
         </a>
       </div>
     </div>

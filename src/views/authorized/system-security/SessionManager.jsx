@@ -1,54 +1,39 @@
 import { useEffect, useState, useCallback } from "react";
 import apiClient from "@apiService";
+import { Row, Col } from "@/components/ui/grid";
+import { Table } from "@/components/ui/table";
+import { Spinner, Alert, Progress } from "@/components/ui/feedback";
+import { Badge } from "@/components/ui/badge";
+import { Button, ButtonGroup } from "@/components/ui/button";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Pagination, PaginationItem, PaginationLink } from "@/components/ui/navigation";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
 import {
-  Row,
-  Col,
-  Table,
-  Spinner,
-  Badge,
-  Button,
-  Input,
-  InputGroup,
-  InputGroupText,
-  Card,
-  CardBody,
-  CardHeader,
-  Pagination,
-  PaginationItem,
-  PaginationLink,
-  Modal,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Alert,
-  ButtonGroup,
-  Progress,
-} from "reactstrap";
-import {
-  FaShieldAlt,
-  FaUsers,
-  FaCheckCircle,
-  FaClock,
-  FaSignOutAlt,
-  FaSearch,
-  FaFilter,
-  FaSyncAlt,
-  FaBan,
-  FaCalendarAlt,
-  FaTimes,
-  FaDesktop,
-  FaMobileAlt,
-  FaGlobe,
-  FaKey,
-  FaUser,
-  FaCopy,
-  FaInfoCircle,
-  FaSort,
-  FaSortUp,
-  FaSortDown,
-  FaEye,
-  FaTrashAlt,
-} from "react-icons/fa";
+  ShieldCheck as FaShieldAlt,
+  Users as FaUsers,
+  CircleCheck as FaCheckCircle,
+  Clock as FaClock,
+  LogOut as FaSignOutAlt,
+  Search as FaSearch,
+  Filter as FaFilter,
+  RefreshCw as FaSyncAlt,
+  Ban as FaBan,
+  Calendar as FaCalendarAlt,
+  X as FaTimes,
+  Monitor as FaDesktop,
+  Smartphone as FaMobileAlt,
+  Globe as FaGlobe,
+  Key as FaKey,
+  User as FaUser,
+  Copy as FaCopy,
+  Info as FaInfoCircle,
+  ArrowUpDown as FaSort,
+  ChevronUp as FaSortUp,
+  ChevronDown as FaSortDown,
+  Eye as FaEye,
+  Trash2 as FaTrashAlt
+} from "lucide-react";
 import { useLanguage } from "../../../contexts/LanguageContext";
 import { PageLoader } from "@/components";
 
@@ -179,25 +164,25 @@ const SessionManager = () => {
     switch (status) {
       case "ACTIVE":
         return (
-          <span className="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1">
+          <span className="badge bg-success-subtle text-success border border-success-subtle tw:px-2! tw:py-1! tw:font-semibold! tw:inline-flex! tw:items-center! tw:gap-1!">
             <FaCheckCircle size={10} /> {isHindi ? "सक्रिय" : "Active"}
           </span>
         );
       case "EXPIRED":
         return (
-          <span className="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1">
+          <span className="badge bg-warning-subtle text-warning border border-warning-subtle tw:px-2! tw:py-1! tw:font-semibold! tw:inline-flex! tw:items-center! tw:gap-1!">
             <FaClock size={10} /> {isHindi ? "समाप्त" : "Expired"}
           </span>
         );
       case "LOGGED_OUT":
         return (
-          <span className="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1">
+          <span className="badge bg-danger-subtle text-danger border border-danger-subtle tw:px-2! tw:py-1! tw:font-semibold! tw:inline-flex! tw:items-center! tw:gap-1!">
             <FaSignOutAlt size={10} /> {isHindi ? "लॉग आउट" : "Logged Out"}
           </span>
         );
       default:
         return (
-          <span className="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 fw-semibold">
+          <span className="badge bg-secondary-subtle text-secondary border border-secondary-subtle tw:px-2! tw:py-1! tw:font-semibold!">
             {isHindi ? "निष्क्रिय" : "Inactive"}
           </span>
         );
@@ -213,7 +198,7 @@ const SessionManager = () => {
     };
     const c = config[reason] || { color: "secondary", label: reason };
     return (
-      <Badge color={c.color} pill className="px-2 py-0.5">
+      <Badge color={c.color} pill className="tw:px-2! tw:py-0.5!">
         {c.label}
       </Badge>
     );
@@ -379,11 +364,11 @@ const SessionManager = () => {
   };
 
   const getSortIcon = (field) => {
-    if (sortBy !== field) return <FaSort className="ms-1 text-muted opacity-50" size={11} />;
+    if (sortBy !== field) return <FaSort className="tw:ms-1! text-muted tw:opacity-50!" size={11} />;
     return sortOrder === "asc" ? (
-      <FaSortUp className="ms-1 text-primary" size={11} />
+      <FaSortUp className="tw:ms-1! text-primary" size={11} />
     ) : (
-      <FaSortDown className="ms-1 text-primary" size={11} />
+      <FaSortDown className="tw:ms-1! text-primary" size={11} />
     );
   };
 
@@ -430,10 +415,10 @@ const SessionManager = () => {
       {successMsg && (
         <Alert
           color="success"
-          className="shadow-sm border-0 d-flex align-items-center rounded-3 mb-3"
+          className="tw:shadow-sm! border-0 tw:flex! tw:items-center! tw:rounded-lg! tw:mb-4!"
           toggle={() => setSuccessMsg("")}
         >
-          <FaCheckCircle className="me-2 text-success" size={16} />
+          <FaCheckCircle className="tw:me-2! text-success" size={16} />
           <div>{successMsg}</div>
         </Alert>
       )}
@@ -441,16 +426,16 @@ const SessionManager = () => {
       {error && (
         <Alert
           color="danger"
-          className="shadow-sm border-0 d-flex align-items-center rounded-3 mb-3"
+          className="tw:shadow-sm! border-0 tw:flex! tw:items-center! tw:rounded-lg! tw:mb-4!"
           toggle={() => setError("")}
         >
-          <FaInfoCircle className="me-2 text-danger" size={16} />
+          <FaInfoCircle className="tw:me-2! text-danger" size={16} />
           <div>{error}</div>
         </Alert>
       )}
 
       {/* ══════════ KPI Metric Cards ══════════ */}
-      <Row className="g-3 mb-4">
+      <Row className="grid-space-4 tw:mb-6!">
         {[
           {
             icon: FaUsers,
@@ -488,17 +473,17 @@ const SessionManager = () => {
           const IconComp = item.icon;
           return (
             <Col xs={12} sm={6} lg={3} key={idx}>
-              <Card className={`border-0 shadow-sm h-100 border-start border-4 ${item.borderClass}`}>
-                <CardBody className="p-3 d-flex align-items-center justify-content-between">
+              <Card className={`border-0 tw:shadow-sm! tw:h-full! border-start border-4 ${item.borderClass}`}>
+                <CardBody className="tw:p-4! tw:flex! tw:items-center! tw:justify-between!">
                   <div>
-                    <div className="text-secondary small fw-bold text-uppercase" style={{ letterSpacing: "0.5px" }}>
+                    <div className="text-secondary small tw:font-bold! tw:uppercase!" style={{ letterSpacing: "0.5px" }}>
                       {item.label}
                     </div>
-                    <div className={`fs-3 fw-bold mt-1 ${item.color}`}>
+                    <div className={`fs-3 tw:font-bold! tw:mt-1! ${item.color}`}>
                       {loading ? <Spinner size="sm" /> : item.value.toLocaleString()}
                     </div>
                   </div>
-                  <div className={`rounded-circle p-3 d-flex align-items-center justify-content-center ${item.bgClass}`}>
+                  <div className={`tw:rounded-full! tw:p-4! tw:flex! tw:items-center! tw:justify-center! ${item.bgClass}`}>
                     <IconComp size={20} className={item.color} />
                   </div>
                 </CardBody>
@@ -509,23 +494,23 @@ const SessionManager = () => {
       </Row>
 
       {/* ══════════ Master Table & Controls Card ══════════ */}
-      <Card className="adm-card shadow-sm border-0 mb-4">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div className="d-flex align-items-center gap-3">
+      <Card className="adm-card tw:shadow-sm! border-0 tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="p-2 rounded-3 d-flex align-items-center justify-content-center"
+              className="tw:p-2! tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center!"
               style={{ backgroundColor: "rgba(255, 255, 255, 0.12)" }}
             >
               <FaShieldAlt className="text-white" size={20} />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white fw-bold d-flex align-items-center gap-2">
+              <h4 className="adm-page-title tw:mb-0! text-white tw:font-bold! tw:flex! tw:items-center! tw:gap-2!">
                 <span>{isHindi ? "सत्र प्रबंधन" : "Session Manager"}</span>
-                <Badge color="light" className="text-dark fs-xs px-2 py-1">
+                <Badge color="light" className="text-dark fs-xs tw:px-2! tw:py-1!">
                   {totalSessions}
                 </Badge>
               </h4>
-              <p className="adm-page-subtitle mb-0 text-white-50 small">
+              <p className="adm-page-subtitle tw:mb-0! text-white-50 small">
                 <span>
                   {isHindi
                     ? "सभी सक्रिय और ऐतिहासिक उपयोगकर्ता सत्रों की वास्तविक समय में निगरानी करें"
@@ -535,11 +520,11 @@ const SessionManager = () => {
             </div>
           </div>
 
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <Button
               color="light"
               size="sm"
-              className="text-primary fw-bold shadow-sm d-flex align-items-center gap-1.5 px-3 py-1.5 border-0"
+              className="text-primary tw:font-bold! tw:shadow-sm! tw:flex! tw:items-center! tw:gap-1.5! tw:px-4! tw:py-1.5! border-0"
               onClick={fetchSessions}
               disabled={loading}
             >
@@ -549,7 +534,7 @@ const SessionManager = () => {
             <Button
               color="danger"
               size="sm"
-              className="fw-bold shadow-sm d-flex align-items-center gap-1.5 px-3 py-1.5 border-0"
+              className="tw:font-bold! tw:shadow-sm! tw:flex! tw:items-center! tw:gap-1.5! tw:px-4! tw:py-1.5! border-0"
               onClick={() => setRevokeAllModalOpen(true)}
               disabled={loading || stats.active === 0}
             >
@@ -559,12 +544,12 @@ const SessionManager = () => {
           </div>
         </CardHeader>
 
-        <CardBody className="p-3 p-md-4">
+        <CardBody className="tw:p-4! tw:min-[768px]:p-6!">
           {/* ── Search & Filter Controls Bar ────────────────────────────── */}
-          <div className="border rounded-3 p-3 bg-light bg-opacity-50 mb-4">
-            <Row className="g-3 align-items-end">
+          <div className="border tw:rounded-lg! tw:p-4! bg-light bg-opacity-50 tw:mb-6!">
+            <Row className="grid-space-4 tw:items-end!">
               <Col md={12} lg={4}>
-                <label className="fw-semibold text-secondary small mb-1">
+                <label className="tw:font-semibold! text-secondary small tw:mb-1!">
                   {isHindi ? "सत्र खोजें" : "Search Sessions"}
                 </label>
                 <InputGroup>
@@ -576,7 +561,7 @@ const SessionManager = () => {
                     placeholder={isHindi ? "IP, टोकन, ब्राउज़र, संदेश..." : "IP, token, user agent, email..."}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="shadow-none border-start-0"
+                    className="tw:shadow-none! border-start-0"
                   />
                   {search && (
                     <Button
@@ -591,7 +576,7 @@ const SessionManager = () => {
               </Col>
 
               <Col sm={6} md={3} lg={2}>
-                <label className="fw-semibold text-secondary small mb-1">
+                <label className="tw:font-semibold! text-secondary small tw:mb-1!">
                   {isHindi ? "स्थिति" : "Status"}
                 </label>
                 <Input
@@ -601,7 +586,7 @@ const SessionManager = () => {
                     setStatusFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="shadow-none bg-white"
+                  className="tw:shadow-none! bg-white"
                 >
                   <option value="ALL">{isHindi ? "सभी स्थितियां" : "All Status"}</option>
                   <option value="ACTIVE">{isHindi ? "सक्रिय" : "Active"}</option>
@@ -612,7 +597,7 @@ const SessionManager = () => {
               </Col>
 
               <Col sm={6} md={3} lg={2}>
-                <label className="fw-semibold text-secondary small mb-1">
+                <label className="tw:font-semibold! text-secondary small tw:mb-1!">
                   {isHindi ? "लॉगआउट कारण" : "Logout Reason"}
                 </label>
                 <Input
@@ -622,7 +607,7 @@ const SessionManager = () => {
                     setLogoutReasonFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="shadow-none bg-white"
+                  className="tw:shadow-none! bg-white"
                 >
                   <option value="ALL">{isHindi ? "सभी कारण" : "All Reasons"}</option>
                   <option value="USER_LOGOUT">{isHindi ? "उपयोगकर्ता लॉगआउट" : "User Logout"}</option>
@@ -632,7 +617,7 @@ const SessionManager = () => {
               </Col>
 
               <Col sm={6} md={3} lg={2}>
-                <label className="fw-semibold text-secondary small mb-1">
+                <label className="tw:font-semibold! text-secondary small tw:mb-1!">
                   {isHindi ? "दिनांक से" : "Date From"}
                 </label>
                 <Input
@@ -642,12 +627,12 @@ const SessionManager = () => {
                     setDateFrom(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="shadow-none bg-white"
+                  className="tw:shadow-none! bg-white"
                 />
               </Col>
 
               <Col sm={6} md={3} lg={2}>
-                <label className="fw-semibold text-secondary small mb-1">
+                <label className="tw:font-semibold! text-secondary small tw:mb-1!">
                   {isHindi ? "दिनांक तक" : "Date To"}
                 </label>
                 <Input
@@ -657,14 +642,14 @@ const SessionManager = () => {
                     setDateTo(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="shadow-none bg-white"
+                  className="tw:shadow-none! bg-white"
                 />
               </Col>
             </Row>
 
             {hasActiveFilters && (
-              <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3 pt-2 border-top">
-                <div className="d-flex align-items-center gap-1.5 small text-muted">
+              <div className="tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2! tw:mt-4! tw:pt-2! border-top">
+                <div className="tw:flex! tw:items-center! tw:gap-1.5! small text-muted">
                   <FaFilter size={11} className="text-primary" />
                   <span>{isHindi ? "फ़िल्टर लागू हैं" : "Active Filters Applied"}</span>
                 </div>
@@ -672,7 +657,7 @@ const SessionManager = () => {
                   color="link"
                   size="sm"
                   onClick={resetFilters}
-                  className="text-danger p-0 text-decoration-none fw-semibold small d-inline-flex align-items-center gap-1"
+                  className="text-danger tw:p-0! tw:no-underline! tw:font-semibold! small tw:inline-flex! tw:items-center! tw:gap-1!"
                 >
                   <FaTimes size={11} /> {isHindi ? "फ़िल्टर साफ़ करें" : "Clear All Filters"}
                 </Button>
@@ -682,15 +667,15 @@ const SessionManager = () => {
 
           {/* ── Table or Loader ────────────────────────────────────────── */}
           {loading ? (
-            <div className="text-center py-5">
+            <div className="tw:text-center! tw:py-12!">
               <Spinner color="primary" />
-              <div className="mt-2 text-muted small">{isHindi ? "सत्र लोड हो रहे हैं..." : "Loading sessions..."}</div>
+              <div className="tw:mt-2! text-muted small">{isHindi ? "सत्र लोड हो रहे हैं..." : "Loading sessions..."}</div>
             </div>
           ) : sessions.length === 0 ? (
-            <div className="text-center py-5 border rounded-3 bg-light bg-opacity-25">
-              <FaShieldAlt className="text-muted opacity-25 mb-3" size={48} />
-              <h5 className="fw-bold text-dark">{isHindi ? "कोई सत्र नहीं मिला" : "No Sessions Found"}</h5>
-              <p className="text-muted small mb-0">
+            <div className="tw:text-center! tw:py-12! border tw:rounded-lg! bg-light bg-opacity-25">
+              <FaShieldAlt className="text-muted tw:opacity-25! tw:mb-4!" size={48} />
+              <h5 className="tw:font-bold! text-dark">{isHindi ? "कोई सत्र नहीं मिला" : "No Sessions Found"}</h5>
+              <p className="text-muted small tw:mb-0!">
                 {hasActiveFilters
                   ? isHindi
                     ? "फ़िल्टर समायोजित करने का प्रयास करें"
@@ -701,44 +686,44 @@ const SessionManager = () => {
               </p>
             </div>
           ) : (
-            <div className="table-responsive border rounded-3 overflow-hidden">
-              <Table hover className="mb-0 align-middle">
+            <div className="table-responsive border tw:rounded-lg! tw:overflow-hidden!">
+              <Table hover className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light">
                   <tr>
-                    <th className="fw-semibold text-secondary small py-2.5 px-3 text-center" style={{ width: "50px" }}>
+                    <th className="tw:font-semibold! text-secondary small tw:py-2.5! tw:px-4! tw:text-center!" style={{ width: "50px" }}>
                       #
                     </th>
-                    <th className="fw-semibold text-secondary small py-2.5 px-3" style={{ width: "200px" }}>
+                    <th className="tw:font-semibold! text-secondary small tw:py-2.5! tw:px-4!" style={{ width: "200px" }}>
                       {isHindi ? "उपयोगकर्ता" : "User"}
                     </th>
                     <th
-                      className="fw-semibold text-secondary small py-2.5 px-3 text-center cursor-pointer user-select-none"
+                      className="tw:font-semibold! text-secondary small tw:py-2.5! tw:px-4! tw:text-center! tw:cursor-pointer! user-select-none"
                       onClick={() => handleSort("isActive")}
                       style={{ width: "120px" }}
                     >
                       {isHindi ? "स्थिति" : "Status"} {getSortIcon("isActive")}
                     </th>
-                    <th className="fw-semibold text-secondary small py-2.5 px-3" style={{ width: "140px" }}>
+                    <th className="tw:font-semibold! text-secondary small tw:py-2.5! tw:px-4!" style={{ width: "140px" }}>
                       {isHindi ? "IP पता" : "IP Address"}
                     </th>
-                    <th className="fw-semibold text-secondary small py-2.5 px-3">
+                    <th className="tw:font-semibold! text-secondary small tw:py-2.5! tw:px-4!">
                       {isHindi ? "डिवाइस / ब्राउज़र" : "Device & OS"}
                     </th>
                     <th
-                      className="fw-semibold text-secondary small py-2.5 px-3 cursor-pointer user-select-none"
+                      className="tw:font-semibold! text-secondary small tw:py-2.5! tw:px-4! tw:cursor-pointer! user-select-none"
                       onClick={() => handleSort("createdAt")}
                       style={{ width: "150px" }}
                     >
                       {isHindi ? "बनाया गया" : "Created"} {getSortIcon("createdAt")}
                     </th>
                     <th
-                      className="fw-semibold text-secondary small py-2.5 px-3 cursor-pointer user-select-none"
+                      className="tw:font-semibold! text-secondary small tw:py-2.5! tw:px-4! tw:cursor-pointer! user-select-none"
                       onClick={() => handleSort("expiresAt")}
                       style={{ width: "150px" }}
                     >
                       {isHindi ? "समाप्ति" : "Expires"} {getSortIcon("expiresAt")}
                     </th>
-                    <th className="fw-semibold text-secondary small py-2.5 px-3 text-center" style={{ width: "110px" }}>
+                    <th className="tw:font-semibold! text-secondary small tw:py-2.5! tw:px-4! tw:text-center!" style={{ width: "110px" }}>
                       {isHindi ? "कार्रवाई" : "Action"}
                     </th>
                   </tr>
@@ -751,24 +736,24 @@ const SessionManager = () => {
                     return (
                       <tr key={session._id}>
                         {/* Index */}
-                        <td className="text-center text-muted small fw-medium">
+                        <td className="tw:text-center! text-muted small tw:font-medium!">
                           {(currentPage - 1) * perPage + index + 1}
                         </td>
 
                         {/* User */}
-                        <td className="px-3 py-2">
-                          <div className="d-flex align-items-center gap-2">
+                        <td className="tw:px-4! tw:py-2!">
+                          <div className="tw:flex! tw:items-center! tw:gap-2!">
                             <div
-                              className="rounded-circle bg-primary bg-opacity-10 text-primary fw-bold d-flex align-items-center justify-content-center flex-shrink-0"
+                              className="tw:rounded-full! bg-primary bg-opacity-10 text-primary tw:font-bold! tw:flex! tw:items-center! tw:justify-center! tw:shrink-0!"
                               style={{ width: "32px", height: "32px", fontSize: "12px" }}
                             >
                               {(session.user?.name || session.user?.email || "U").charAt(0).toUpperCase()}
                             </div>
-                            <div className="overflow-hidden">
-                              <div className="fw-semibold text-dark text-truncate small">
+                            <div className="tw:overflow-hidden!">
+                              <div className="tw:font-semibold! text-dark tw:truncate! small">
                                 {session.user?.name || (isHindi ? "अज्ञात उपयोगकर्ता" : "Unknown User")}
                               </div>
-                              <div className="text-muted text-truncate" style={{ fontSize: "11px" }}>
+                              <div className="text-muted tw:truncate!" style={{ fontSize: "11px" }}>
                                 {session.user?.email || truncate(session.user?._id || String(session.user), 15)}
                               </div>
                             </div>
@@ -776,54 +761,54 @@ const SessionManager = () => {
                         </td>
 
                         {/* Status */}
-                        <td className="px-3 py-2 text-center">
+                        <td className="tw:px-4! tw:py-2! tw:text-center!">
                           {getStatusBadge(session)}
                         </td>
 
                         {/* IP Address */}
-                        <td className="px-3 py-2">
-                          <code className="text-dark small bg-light px-1.5 py-0.5 rounded border">
+                        <td className="tw:px-4! tw:py-2!">
+                          <code className="text-dark small bg-light tw:px-1.5! tw:py-0.5! tw:rounded-md! border">
                             {session.ipAddress || session.ip || "—"}
                           </code>
                         </td>
 
                         {/* Device / OS */}
-                        <td className="px-3 py-2">
-                          <div className="d-flex align-items-center gap-1.5 text-secondary small">
+                        <td className="tw:px-4! tw:py-2!">
+                          <div className="tw:flex! tw:items-center! tw:gap-1.5! text-secondary small">
                             {session.userAgent?.toLowerCase().includes("mobile") ? (
-                              <FaMobileAlt size={12} className="text-primary flex-shrink-0" />
+                              <FaMobileAlt size={12} className="text-primary tw:shrink-0!" />
                             ) : (
-                              <FaDesktop size={12} className="text-primary flex-shrink-0" />
+                              <FaDesktop size={12} className="text-primary tw:shrink-0!" />
                             )}
-                            <span className="fw-medium text-dark">{parseBrowser(session.userAgent)}</span>
+                            <span className="tw:font-medium! text-dark">{parseBrowser(session.userAgent)}</span>
                             <span className="text-muted">/</span>
                             <span>{parseOS(session.userAgent)}</span>
                           </div>
                         </td>
 
                         {/* Created */}
-                        <td className="px-3 py-2 small text-secondary">
-                          <div className="fw-medium text-dark">{formatDateTime(session.createdAt)}</div>
+                        <td className="tw:px-4! tw:py-2! small text-secondary">
+                          <div className="tw:font-medium! text-dark">{formatDateTime(session.createdAt)}</div>
                           <div className="text-muted" style={{ fontSize: "11px" }}>
                             {getRelativeTime(session.createdAt)}
                           </div>
                         </td>
 
                         {/* Expires */}
-                        <td className="px-3 py-2 small text-secondary">
-                          <div className="fw-medium text-dark">{formatDateTime(session.expiresAt)}</div>
+                        <td className="tw:px-4! tw:py-2! small text-secondary">
+                          <div className="tw:font-medium! text-dark">{formatDateTime(session.expiresAt)}</div>
                           {isSessionActive && (
                             <Progress
                               value={getExpiryProgress(session.createdAt, session.expiresAt)}
                               style={{ height: "4px" }}
-                              className="mt-1 rounded-pill"
+                              className="tw:mt-1! tw:rounded-full!"
                             />
                           )}
                         </td>
 
                         {/* Action Buttons */}
-                        <td className="px-3 py-2 text-center">
-                          <div className="d-flex gap-1.5 justify-content-center align-items-center">
+                        <td className="tw:px-4! tw:py-2! tw:text-center!">
+                          <div className="tw:flex! tw:gap-1.5! tw:justify-center! tw:items-center!">
                             <Button
                               size="sm"
                               color="light"
@@ -863,8 +848,8 @@ const SessionManager = () => {
 
           {/* ── Pagination & Per Page Row ───────────────────────────────── */}
           {!loading && sessions.length > 0 && (
-            <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-4 pt-3 border-top">
-              <div className="d-flex align-items-center gap-2 text-muted small">
+            <div className="tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2! tw:mt-6! tw:pt-4! border-top">
+              <div className="tw:flex! tw:items-center! tw:gap-2! text-muted small">
                 <span>{isHindi ? "प्रति पृष्ठ पंक्तियाँ:" : "Rows per page:"}</span>
                 <Input
                   type="select"
@@ -875,7 +860,7 @@ const SessionManager = () => {
                     setPerPage(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="shadow-none bg-white"
+                  className="tw:shadow-none! bg-white"
                 >
                   {[5, 10, 20, 50].map((n) => (
                     <option key={n} value={n}>
@@ -883,7 +868,7 @@ const SessionManager = () => {
                     </option>
                   ))}
                 </Input>
-                <span className="ms-2">
+                <span className="tw:ms-2!">
                   {isHindi
                     ? `कुल ${totalSessions} में से ${(currentPage - 1) * perPage + 1} - ${Math.min(currentPage * perPage, totalSessions)}`
                     : `Showing ${(currentPage - 1) * perPage + 1} - ${Math.min(currentPage * perPage, totalSessions)} of ${totalSessions}`}
@@ -891,19 +876,19 @@ const SessionManager = () => {
               </div>
 
               {totalPages > 1 && (
-                <Pagination size="sm" className="mb-0">
+                <Pagination size="sm" className="tw:mb-0!">
                   <PaginationItem disabled={currentPage <= 1}>
                     <PaginationLink
                       first
                       onClick={() => setCurrentPage(1)}
-                      className="shadow-none"
+                      className="tw:shadow-none!"
                     />
                   </PaginationItem>
                   <PaginationItem disabled={currentPage <= 1}>
                     <PaginationLink
                       previous
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      className="shadow-none"
+                      className="tw:shadow-none!"
                     />
                   </PaginationItem>
 
@@ -911,7 +896,7 @@ const SessionManager = () => {
                     <PaginationItem key={page} active={currentPage === page}>
                       <PaginationLink
                         onClick={() => setCurrentPage(page)}
-                        className="shadow-none"
+                        className="tw:shadow-none!"
                       >
                         {page}
                       </PaginationLink>
@@ -922,14 +907,14 @@ const SessionManager = () => {
                     <PaginationLink
                       next
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      className="shadow-none"
+                      className="tw:shadow-none!"
                     />
                   </PaginationItem>
                   <PaginationItem disabled={currentPage >= totalPages}>
                     <PaginationLink
                       last
                       onClick={() => setCurrentPage(totalPages)}
-                      className="shadow-none"
+                      className="tw:shadow-none!"
                     />
                   </PaginationItem>
                 </Pagination>
@@ -950,19 +935,19 @@ const SessionManager = () => {
           toggle={() => setDetailModalOpen(false)}
           className="bg-adm-dark text-white border-0"
         >
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <FaShieldAlt className="text-primary" />
-            <span className="fw-bold">{isHindi ? "सत्र विवरण" : "Session Details"}</span>
+            <span className="tw:font-bold!">{isHindi ? "सत्र विवरण" : "Session Details"}</span>
           </div>
         </ModalHeader>
         {selectedSession && (
-          <ModalBody className="p-4">
-            <Row className="g-3">
+          <ModalBody className="tw:p-6!">
+            <Row className="grid-space-4">
               <Col xs={12}>
-                <div className="p-3 bg-light rounded-3 border">
-                  <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div className="tw:p-4! bg-light tw:rounded-lg! border">
+                  <div className="tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2!">
                     <div>
-                      <small className="text-secondary fw-semibold text-uppercase d-block" style={{ fontSize: "11px" }}>
+                      <small className="text-secondary tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "11px" }}>
                         {isHindi ? "सत्र ID" : "Session ID"}
                       </small>
                       <code className="text-dark small">{selectedSession._id}</code>
@@ -973,52 +958,52 @@ const SessionManager = () => {
               </Col>
 
               <Col sm={6}>
-                <div className="p-3 border rounded-3 h-100">
-                  <small className="text-secondary fw-semibold text-uppercase d-block mb-1" style={{ fontSize: "11px" }}>
+                <div className="tw:p-4! border tw:rounded-lg! tw:h-full!">
+                  <small className="text-secondary tw:font-semibold! tw:uppercase! tw:block! tw:mb-1!" style={{ fontSize: "11px" }}>
                     {isHindi ? "उपयोगकर्ता" : "User Info"}
                   </small>
-                  <div className="fw-bold text-dark">{selectedSession.user?.name || "Unknown"}</div>
+                  <div className="tw:font-bold! text-dark">{selectedSession.user?.name || "Unknown"}</div>
                   <div className="text-muted small">{selectedSession.user?.email || "—"}</div>
                 </div>
               </Col>
 
               <Col sm={6}>
-                <div className="p-3 border rounded-3 h-100">
-                  <small className="text-secondary fw-semibold text-uppercase d-block mb-1" style={{ fontSize: "11px" }}>
+                <div className="tw:p-4! border tw:rounded-lg! tw:h-full!">
+                  <small className="text-secondary tw:font-semibold! tw:uppercase! tw:block! tw:mb-1!" style={{ fontSize: "11px" }}>
                     {isHindi ? "IP एवं नेटवर्क" : "IP & Network"}
                   </small>
-                  <div className="fw-bold text-dark">{selectedSession.ipAddress || selectedSession.ip || "—"}</div>
+                  <div className="tw:font-bold! text-dark">{selectedSession.ipAddress || selectedSession.ip || "—"}</div>
                   <div className="text-muted small">{parseBrowser(selectedSession.userAgent)} on {parseOS(selectedSession.userAgent)}</div>
                 </div>
               </Col>
 
               <Col sm={6}>
-                <div className="p-3 border rounded-3 h-100">
-                  <small className="text-secondary fw-semibold text-uppercase d-block mb-1" style={{ fontSize: "11px" }}>
+                <div className="tw:p-4! border tw:rounded-lg! tw:h-full!">
+                  <small className="text-secondary tw:font-semibold! tw:uppercase! tw:block! tw:mb-1!" style={{ fontSize: "11px" }}>
                     {isHindi ? "निर्माण समय" : "Created At"}
                   </small>
-                  <div className="fw-semibold text-dark">{formatDateTime(selectedSession.createdAt)}</div>
+                  <div className="tw:font-semibold! text-dark">{formatDateTime(selectedSession.createdAt)}</div>
                   <div className="text-muted small">{getRelativeTime(selectedSession.createdAt)}</div>
                 </div>
               </Col>
 
               <Col sm={6}>
-                <div className="p-3 border rounded-3 h-100">
-                  <small className="text-secondary fw-semibold text-uppercase d-block mb-1" style={{ fontSize: "11px" }}>
+                <div className="tw:p-4! border tw:rounded-lg! tw:h-full!">
+                  <small className="text-secondary tw:font-semibold! tw:uppercase! tw:block! tw:mb-1!" style={{ fontSize: "11px" }}>
                     {isHindi ? "समाप्ति समय" : "Expires At"}
                   </small>
-                  <div className="fw-semibold text-dark">{formatDateTime(selectedSession.expiresAt)}</div>
+                  <div className="tw:font-semibold! text-dark">{formatDateTime(selectedSession.expiresAt)}</div>
                 </div>
               </Col>
 
               {selectedSession.logoutAt && (
                 <Col xs={12}>
-                  <div className="p-3 border rounded-3 bg-danger bg-opacity-10 border-danger border-opacity-25">
-                    <small className="text-danger fw-semibold text-uppercase d-block mb-1" style={{ fontSize: "11px" }}>
+                  <div className="tw:p-4! border tw:rounded-lg! bg-danger bg-opacity-10 border-danger border-opacity-25">
+                    <small className="text-danger tw:font-semibold! tw:uppercase! tw:block! tw:mb-1!" style={{ fontSize: "11px" }}>
                       {isHindi ? "लॉगआउट विवरण" : "Logout Details"}
                     </small>
-                    <div className="d-flex align-items-center gap-2">
-                      <span className="fw-semibold text-dark">{formatDateTime(selectedSession.logoutAt)}</span>
+                    <div className="tw:flex! tw:items-center! tw:gap-2!">
+                      <span className="tw:font-semibold! text-dark">{formatDateTime(selectedSession.logoutAt)}</span>
                       {getLogoutReasonBadge(selectedSession.logoutReason)}
                     </div>
                   </div>
@@ -1027,21 +1012,21 @@ const SessionManager = () => {
 
               {selectedSession.token && (
                 <Col xs={12}>
-                  <div className="p-3 border rounded-3">
-                    <div className="d-flex align-items-center justify-content-between mb-1">
-                      <small className="text-secondary fw-semibold text-uppercase" style={{ fontSize: "11px" }}>
+                  <div className="tw:p-4! border tw:rounded-lg!">
+                    <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-1!">
+                      <small className="text-secondary tw:font-semibold! tw:uppercase!" style={{ fontSize: "11px" }}>
                         JWT Token
                       </small>
                       <Button
                         color="link"
                         size="sm"
-                        className="p-0 text-primary text-decoration-none small d-inline-flex align-items-center gap-1"
+                        className="tw:p-0! text-primary tw:no-underline! small tw:inline-flex! tw:items-center! tw:gap-1!"
                         onClick={() => copyToClipboard(selectedSession.token)}
                       >
                         <FaCopy size={11} /> {isHindi ? "कॉपी" : "Copy"}
                       </Button>
                     </div>
-                    <code className="text-break small text-muted d-block" style={{ maxHeight: "80px", overflowY: "auto" }}>
+                    <code className="tw:break-words! small text-muted tw:block!" style={{ maxHeight: "80px", overflowY: "auto" }}>
                       {selectedSession.token}
                     </code>
                   </div>
@@ -1067,26 +1052,26 @@ const SessionManager = () => {
           toggle={() => setRevokeModalOpen(false)}
           className="bg-danger text-white border-0"
         >
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <FaBan />
-            <span className="fw-bold">{isHindi ? "सत्र रद्द करें" : "Revoke Session"}</span>
+            <span className="tw:font-bold!">{isHindi ? "सत्र रद्द करें" : "Revoke Session"}</span>
           </div>
         </ModalHeader>
-        <ModalBody className="p-4">
-          <p className="text-secondary mb-3">
+        <ModalBody className="tw:p-6!">
+          <p className="text-secondary tw:mb-4!">
             {isHindi
               ? "क्या आप निश्चित रूप से इस उपयोगकर्ता सत्र को अमान्य करना चाहते हैं? उपयोगकर्ता तुरंत लॉग आउट हो जाएगा।"
               : "Are you sure you want to revoke this session? The user will be immediately logged out on their device."}
           </p>
-          <div className="mb-3">
-            <label className="fw-semibold text-secondary small mb-1">
+          <div className="tw:mb-4!">
+            <label className="tw:font-semibold! text-secondary small tw:mb-1!">
               {isHindi ? "रद्द करने का कारण" : "Revocation Reason"}
             </label>
             <Input
               type="select"
               value={revokeReason}
               onChange={(e) => setRevokeReason(e.target.value)}
-              className="shadow-none bg-white"
+              className="tw:shadow-none! bg-white"
             >
               <option value="USER_LOGOUT">{isHindi ? "उपयोगकर्ता लॉगआउट" : "User Logout"}</option>
               <option value="SESSION_EXPIRED">{isHindi ? "सत्र समाप्ति" : "Session Expired"}</option>
@@ -1094,7 +1079,7 @@ const SessionManager = () => {
             </Input>
           </div>
           <div>
-            <label className="fw-semibold text-secondary small mb-1">
+            <label className="tw:font-semibold! text-secondary small tw:mb-1!">
               {isHindi ? "अतिरिक्त संदेश (वैकल्पिक)" : "Reason Message (Optional)"}
             </label>
             <Input
@@ -1103,7 +1088,7 @@ const SessionManager = () => {
               value={revokeMessage}
               onChange={(e) => setRevokeMessage(e.target.value)}
               placeholder={isHindi ? "उदा. व्यवस्थापक द्वारा सुरक्षा कारणों से रद्द किया गया" : "e.g. Session terminated by Admin"}
-              className="shadow-none"
+              className="tw:shadow-none!"
             />
           </div>
         </ModalBody>
@@ -1111,8 +1096,8 @@ const SessionManager = () => {
           <Button color="secondary" size="sm" onClick={() => setRevokeModalOpen(false)} disabled={revoking}>
             {isHindi ? "रद्द करें" : "Cancel"}
           </Button>
-          <Button color="danger" size="sm" onClick={handleRevokeSession} disabled={revoking} className="fw-bold">
-            {revoking ? <Spinner size="sm" /> : <FaBan className="me-1" />}
+          <Button color="danger" size="sm" onClick={handleRevokeSession} disabled={revoking} className="tw:font-bold!">
+            {revoking ? <Spinner size="sm" /> : <FaBan className="tw:me-1!" />}
             {isHindi ? "सत्र रद्द करें" : "Revoke Session"}
           </Button>
         </ModalFooter>
@@ -1128,19 +1113,19 @@ const SessionManager = () => {
           toggle={() => setRevokeAllModalOpen(false)}
           className="bg-danger text-white border-0"
         >
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <FaBan />
-            <span className="fw-bold">{isHindi ? "सभी सक्रिय सत्र रद्द करें" : "Revoke All Active Sessions"}</span>
+            <span className="tw:font-bold!">{isHindi ? "सभी सक्रिय सत्र रद्द करें" : "Revoke All Active Sessions"}</span>
           </div>
         </ModalHeader>
-        <ModalBody className="p-4">
-          <Alert color="warning" className="border-0 small mb-3">
-            <FaInfoCircle className="me-1.5" />
+        <ModalBody className="tw:p-6!">
+          <Alert color="warning" className="border-0 small tw:mb-4!">
+            <FaInfoCircle className="tw:me-1.5!" />
             {isHindi
               ? "यह कार्रवाई सभी उपयोगकर्ताओं के सभी सक्रिय टोकन को अमान्य कर देगी।"
               : "This action will invalidate all active sessions across all users in the system."}
           </Alert>
-          <p className="text-secondary small mb-0">
+          <p className="text-secondary small tw:mb-0!">
             {isHindi
               ? "क्या आप निश्चित रूप से जारी रखना चाहते हैं?"
               : "Are you completely sure you want to proceed with terminating all active sessions?"}
@@ -1150,8 +1135,8 @@ const SessionManager = () => {
           <Button color="secondary" size="sm" onClick={() => setRevokeAllModalOpen(false)} disabled={revoking}>
             {isHindi ? "रद्द करें" : "Cancel"}
           </Button>
-          <Button color="danger" size="sm" onClick={handleRevokeAll} disabled={revoking} className="fw-bold">
-            {revoking ? <Spinner size="sm" /> : <FaBan className="me-1" />}
+          <Button color="danger" size="sm" onClick={handleRevokeAll} disabled={revoking} className="tw:font-bold!">
+            {revoking ? <Spinner size="sm" /> : <FaBan className="tw:me-1!" />}
             {isHindi ? "सभी सत्र रद्द करें" : "Revoke All Sessions"}
           </Button>
         </ModalFooter>

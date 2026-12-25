@@ -1,16 +1,32 @@
 import { useState, useEffect, useMemo } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Progress, Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, Progress, InputGroup, InputGroupText,
-  Spinner
-} from "reactstrap";
-import {
-  FaCommentAlt, FaPlus, FaSearch, FaPlay, FaPause,
-  FaCheckCircle, FaClock, FaChartBar, FaTrash, FaCheck,
-  FaSyncAlt, FaUsers, FaUser, FaFileImport,
-  FaMobileAlt, FaLayerGroup, FaPaperPlane
-} from "react-icons/fa";
+  MessageSquare as FaCommentAlt,
+  Plus as FaPlus,
+  Search as FaSearch,
+  Play as FaPlay,
+  Pause as FaPause,
+  CircleCheck as FaCheckCircle,
+  Clock as FaClock,
+  ChartColumn as FaChartBar,
+  Trash as FaTrash,
+  Check as FaCheck,
+  RefreshCw as FaSyncAlt,
+  Users as FaUsers,
+  User as FaUser,
+  FileInput as FaFileImport,
+  Smartphone as FaMobileAlt,
+  Layers as FaLayerGroup,
+  Send as FaPaperPlane
+} from "lucide-react";
 import * as XLSX from "xlsx";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
@@ -305,18 +321,18 @@ const SmsCampaigns = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* COMPACT HEADER BANNER */}
-      <Card className="border-0 shadow-sm rounded-3 mb-3" style={{ background: "linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%)" }}>
-        <CardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2.5 px-3 border-0 bg-transparent">
-          <div className="d-flex align-items-center gap-2.5">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-lg! tw:mb-4!">
+        <CardHeader className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:py-2.5! tw:px-4! border-0 bg-transparent">
+          <div className="tw:flex! tw:items-center! tw:gap-2.5!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-primary bg-opacity-25 border border-primary border-opacity-50"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-primary bg-opacity-25 border border-primary border-opacity-50"
               style={{ width: "38px", height: "38px" }}
             >
               <FaCommentAlt size={18} className="text-primary" />
             </div>
             <div>
-              <h5 className="mb-0 text-white fw-bold" style={{ fontSize: "16px" }}>SMS Bulk Campaigning</h5>
-              <p className="mb-0 text-white-50" style={{ fontSize: "12px" }}>
+              <h5 className="tw:mb-0! text-white tw:font-bold!" style={{ fontSize: "16px" }}>SMS Bulk Campaigning</h5>
+              <p className="tw:mb-0! text-white-50" style={{ fontSize: "12px" }}>
                 TRAI DLT compliant enterprise SMS broadcaster with 6-character sender headers and dynamic audience reach
               </p>
             </div>
@@ -324,7 +340,7 @@ const SmsCampaigns = () => {
           <Button
             color="primary"
             size="sm"
-            className="fw-bold shadow-sm px-3 d-flex align-items-center gap-1.5"
+            className="tw:font-bold! tw:shadow-sm! tw:px-4! tw:flex! tw:items-center! tw:gap-1.5!"
             onClick={() => {
               if (lists.length > 0 && !form.listId) {
                 handleListChange(lists[0]._id);
@@ -338,20 +354,20 @@ const SmsCampaigns = () => {
       </Card>
 
       {/* COMPACT METRIC CARDS */}
-      <Row className="g-2 mb-3">
+      <Row className="grid-space-2 tw:mb-4!">
         <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-3 bg-white">
-            <CardBody className="p-2.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-lg! bg-white">
+            <CardBody className="tw:p-2.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted fw-semibold text-uppercase d-block" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
+                <span className="text-muted tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
                   Total Campaigns
                 </span>
-                <h4 className="fw-bold text-dark mb-0 mt-0.5">{campaigns.length}</h4>
-                <small className="text-primary fw-semibold" style={{ fontSize: "10.5px" }}>
-                  <FaCheck size={9} className="me-1" />DLT Scrubbed
+                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{campaigns.length}</h4>
+                <small className="text-primary tw:font-semibold!" style={{ fontSize: "10.5px" }}>
+                  <FaCheck size={9} className="tw:me-1!" />DLT Scrubbed
                 </small>
               </div>
-              <div className="rounded-2 bg-primary bg-opacity-10 p-2 text-primary">
+              <div className="tw:rounded-md! bg-primary bg-opacity-10 tw:p-2! text-primary">
                 <FaCommentAlt size={18} />
               </div>
             </CardBody>
@@ -359,18 +375,18 @@ const SmsCampaigns = () => {
         </Col>
 
         <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-3 bg-white">
-            <CardBody className="p-2.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-lg! bg-white">
+            <CardBody className="tw:p-2.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted fw-semibold text-uppercase d-block" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
+                <span className="text-muted tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
                   Delivered SMS
                 </span>
-                <h4 className="fw-bold text-dark mb-0 mt-0.5">{totalDelivered.toLocaleString()}</h4>
-                <small className="text-success fw-semibold" style={{ fontSize: "10.5px" }}>
-                  <FaCheckCircle size={9} className="me-1" />Handset delivered
+                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{totalDelivered.toLocaleString()}</h4>
+                <small className="text-success tw:font-semibold!" style={{ fontSize: "10.5px" }}>
+                  <FaCheckCircle size={9} className="tw:me-1!" />Handset delivered
                 </small>
               </div>
-              <div className="rounded-2 bg-success bg-opacity-10 p-2 text-success">
+              <div className="tw:rounded-md! bg-success bg-opacity-10 tw:p-2! text-success">
                 <FaChartBar size={18} />
               </div>
             </CardBody>
@@ -378,18 +394,18 @@ const SmsCampaigns = () => {
         </Col>
 
         <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-3 bg-white">
-            <CardBody className="p-2.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-lg! bg-white">
+            <CardBody className="tw:p-2.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted fw-semibold text-uppercase d-block" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
+                <span className="text-muted tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
                   Sender Headers
                 </span>
-                <h4 className="fw-bold text-dark mb-0 mt-0.5">{fromIds.length > 0 ? fromIds.length : "1 Active"}</h4>
-                <small className="text-info fw-semibold" style={{ fontSize: "10.5px" }}>
+                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{fromIds.length > 0 ? fromIds.length : "1 Active"}</h4>
+                <small className="text-info tw:font-semibold!" style={{ fontSize: "10.5px" }}>
                   BYDSND Verified
                 </small>
               </div>
-              <div className="rounded-2 bg-info bg-opacity-10 p-2 text-info">
+              <div className="tw:rounded-md! bg-info bg-opacity-10 tw:p-2! text-info">
                 <FaMobileAlt size={18} />
               </div>
             </CardBody>
@@ -397,18 +413,18 @@ const SmsCampaigns = () => {
         </Col>
 
         <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-3 bg-white">
-            <CardBody className="p-2.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-lg! bg-white">
+            <CardBody className="tw:p-2.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted fw-semibold text-uppercase d-block" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
+                <span className="text-muted tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
                   Audience Groups
                 </span>
-                <h4 className="fw-bold text-dark mb-0 mt-0.5">{lists.length} Groups</h4>
-                <small className="text-secondary fw-semibold" style={{ fontSize: "10.5px" }}>
+                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{lists.length} Groups</h4>
+                <small className="text-secondary tw:font-semibold!" style={{ fontSize: "10.5px" }}>
                   {grandAudienceCount.toLocaleString()} Subscribers
                 </small>
               </div>
-              <div className="rounded-2 bg-warning bg-opacity-10 p-2 text-warning">
+              <div className="tw:rounded-md! bg-warning bg-opacity-10 tw:p-2! text-warning">
                 <FaUsers size={18} />
               </div>
             </CardBody>
@@ -417,13 +433,13 @@ const SmsCampaigns = () => {
       </Row>
 
       {/* TABLE CARD */}
-      <Card className="border-0 shadow-sm rounded-3 overflow-hidden">
-        <CardBody className="p-0">
-          <div className="p-2.5 bg-light border-bottom">
-            <Row className="g-2 align-items-center">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-lg! tw:overflow-hidden!">
+        <CardBody className="tw:p-0!">
+          <div className="tw:p-2.5! bg-light border-bottom">
+            <Row className="grid-space-2 tw:items-center!">
               <Col xs={12} sm={6} md={5}>
                 <InputGroup size="sm">
-                  <InputGroupText className="bg-white border-end-0 text-muted py-1">
+                  <InputGroupText className="bg-white border-end-0 text-muted tw:py-1!">
                     <FaSearch size={11} />
                   </InputGroupText>
                   <Input
@@ -449,9 +465,9 @@ const SmsCampaigns = () => {
                   <option value="DRAFT">Draft</option>
                 </Input>
               </Col>
-              <Col xs={6} sm={3} md={4} className="d-flex justify-content-end gap-1.5">
-                <Button color="light" size="sm" className="border px-2.5" onClick={fetchData}>
-                  <FaSyncAlt size={10} className="me-1" /> Refresh
+              <Col xs={6} sm={3} md={4} className="tw:flex! tw:justify-end! tw:gap-1.5!">
+                <Button color="light" size="sm" className="border tw:px-2.5!" onClick={fetchData}>
+                  <FaSyncAlt size={10} className="tw:me-1!" /> Refresh
                 </Button>
               </Col>
             </Row>
@@ -461,7 +477,7 @@ const SmsCampaigns = () => {
             {loading ? (
               <PageLoader inline={true} />
             ) : (
-              <Table hover striped className="mb-0 align-middle">
+              <Table hover striped className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light" style={{ fontSize: "11px", letterSpacing: "0.3px" }}>
                   <tr>
                     <th style={{ width: "30px", padding: "8px 10px" }}>#</th>
@@ -470,20 +486,20 @@ const SmsCampaigns = () => {
                     <th style={{ padding: "8px 10px" }}>Delivery Progress</th>
                     <th style={{ padding: "8px 10px" }}>Schedule</th>
                     <th style={{ padding: "8px 10px" }}>Status</th>
-                    <th className="text-center" style={{ width: "110px", padding: "8px 10px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "110px", padding: "8px 10px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody style={{ fontSize: "12.5px" }}>
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan="7" className="text-center py-4 text-muted">
-                        <FaCommentAlt size={32} className="text-primary opacity-50 mb-2" />
-                        <h6 className="fw-bold text-dark mb-1">No SMS Campaigns Found</h6>
-                        <p className="text-muted small mb-2">
+                      <td colSpan="7" className="tw:text-center! tw:py-6! text-muted">
+                        <FaCommentAlt size={32} className="text-primary tw:opacity-50! tw:mb-2!" />
+                        <h6 className="tw:font-bold! text-dark tw:mb-1!">No SMS Campaigns Found</h6>
+                        <p className="text-muted small tw:mb-2!">
                           Launch your first bulk SMS broadcast campaign using your verified DLT headers.
                         </p>
                         <Button color="primary" size="sm" onClick={() => setModal(true)}>
-                          <FaPlus size={10} className="me-1" /> Launch SMS Campaign
+                          <FaPlus size={10} className="tw:me-1!" /> Launch SMS Campaign
                         </Button>
                       </td>
                     </tr>
@@ -497,35 +513,35 @@ const SmsCampaigns = () => {
                         <tr key={c._id || idx}>
                           <td className="text-muted small" style={{ padding: "8px 10px" }}>{idx + 1}</td>
                           <td style={{ padding: "8px 10px" }}>
-                            <div className="d-flex align-items-center gap-1.5">
-                              <FaCommentAlt size={12} className="text-primary flex-shrink-0" />
-                              <span className="fw-bold text-dark">{c.name}</span>
+                            <div className="tw:flex! tw:items-center! tw:gap-1.5!">
+                              <FaCommentAlt size={12} className="text-primary tw:shrink-0!" />
+                              <span className="tw:font-bold! text-dark">{c.name}</span>
                             </div>
-                            <small className="text-muted font-monospace d-block" style={{ fontSize: "10.5px" }}>
+                            <small className="text-muted tw:font-mono! tw:block!" style={{ fontSize: "10.5px" }}>
                               Header: <strong className="text-dark">{c.senderId || "BYDSND"}</strong>
                             </small>
                           </td>
                           <td style={{ padding: "8px 10px" }}>
-                            <Badge color="light" className="border text-dark py-0.5 px-2 fw-semibold">
-                              <FaUsers size={9} className="me-1 text-primary" />
+                            <Badge color="light" className="border text-dark tw:py-0.5! tw:px-2! tw:font-semibold!">
+                              <FaUsers size={9} className="tw:me-1! text-primary" />
                               {c.audienceName || (c.listId?.name) || "SMS Audience"}
                             </Badge>
-                            <small className="text-muted d-block mt-0.5" style={{ fontSize: "10.5px" }}>
+                            <small className="text-muted tw:block! tw:mt-0.5!" style={{ fontSize: "10.5px" }}>
                               {total.toLocaleString()} recipients
                             </small>
                           </td>
                           <td style={{ minWidth: "140px", padding: "8px 10px" }}>
-                            <div className="d-flex justify-content-between small mb-0.5">
-                              <span className="fw-semibold text-dark" style={{ fontSize: "11px" }}>{delivered.toLocaleString()} sent</span>
+                            <div className="tw:flex! tw:justify-between! small tw:mb-0.5!">
+                              <span className="tw:font-semibold! text-dark" style={{ fontSize: "11px" }}>{delivered.toLocaleString()} sent</span>
                               <span className="text-muted" style={{ fontSize: "10.5px" }}>{progressPct}%</span>
                             </div>
-                            <Progress value={progressPct} color="primary" style={{ height: "4px" }} className="rounded-pill" />
+                            <Progress value={progressPct} color="primary" style={{ height: "4px" }} className="tw:rounded-full!" />
                           </td>
                           <td style={{ padding: "8px 10px" }}>
                             <span className="text-secondary small" style={{ fontSize: "11.5px" }}>
                               {c.scheduleType === "IMMEDIATE" ? "Immediate Blast" : (
                                 <>
-                                  <FaClock size={9} className="me-1 text-warning" />
+                                  <FaClock size={9} className="tw:me-1! text-warning" />
                                   {c.scheduledFor ? new Date(c.scheduledFor).toLocaleDateString() : "Scheduled"}
                                 </>
                               )}
@@ -538,19 +554,19 @@ const SmsCampaigns = () => {
                                 (c.status === "COMPLETED" ? "primary" :
                                 (c.status === "PAUSED" ? "warning" : "secondary"))
                               }
-                              className="py-0.5 px-2 rounded-pill font-monospace"
+                              className="tw:py-0.5! tw:px-2! tw:rounded-full! tw:font-mono!"
                               style={{ fontSize: "10px" }}
                             >
                               {c.status || "COMPLETED"}
                             </Badge>
                           </td>
-                          <td className="text-center" style={{ padding: "8px 10px" }}>
-                            <div className="d-inline-flex gap-1 align-items-center">
+                          <td className="tw:text-center!" style={{ padding: "8px 10px" }}>
+                            <div className="tw:inline-flex! tw:gap-1! tw:items-center!">
                               {c.status !== "COMPLETED" && (
                                 <Button
                                   size="sm"
                                   color="light"
-                                  className="border px-1.5 py-0.5 text-secondary"
+                                  className="border tw:px-1.5! tw:py-0.5! text-secondary"
                                   title={c.status === "RUNNING" ? "Pause Campaign" : "Resume Campaign"}
                                   onClick={() => handleToggleStatus(c._id, c.status)}
                                 >
@@ -560,7 +576,7 @@ const SmsCampaigns = () => {
                               <Button
                                 size="sm"
                                 color="light"
-                                className="border px-1.5 py-0.5 text-danger"
+                                className="border tw:px-1.5! tw:py-0.5! text-danger"
                                 title="Delete Campaign"
                                 onClick={() => handleDelete(c._id, c.name)}
                               >
@@ -581,15 +597,15 @@ const SmsCampaigns = () => {
 
       {/* LAUNCH SMS MODAL */}
       <Modal isOpen={modal} toggle={() => setModal(false)} centered size="xl">
-        <ModalHeader toggle={() => setModal(false)} className="bg-dark text-white py-2.5 px-3">
-          <FaCommentAlt className="me-2 text-primary" /> Launch SMS Bulk Campaign
+        <ModalHeader toggle={() => setModal(false)} className="bg-dark text-white tw:py-2.5! tw:px-4!">
+          <FaCommentAlt className="tw:me-2! text-primary" /> Launch SMS Bulk Campaign
         </ModalHeader>
         <Form onSubmit={handleCreate}>
-          <ModalBody className="p-3 bg-light">
-            <Row className="g-3">
+          <ModalBody className="tw:p-4! bg-light">
+            <Row className="grid-space-4">
               <Col xs={12} lg={7}>
-                <FormGroup className="mb-2">
-                  <Label className="fw-bold small text-dark mb-1">Campaign Name *</Label>
+                <FormGroup className="tw:mb-2!">
+                  <Label className="tw:font-bold! small text-dark tw:mb-1!">Campaign Name *</Label>
                   <Input
                     placeholder="e.g. Festive Discount SMS Blast"
                     value={form.name}
@@ -599,10 +615,10 @@ const SmsCampaigns = () => {
                   />
                 </FormGroup>
 
-                <Row className="g-2 mb-2">
+                <Row className="grid-space-2 tw:mb-2!">
                   <Col xs={12} sm={6}>
-                    <FormGroup className="mb-0">
-                      <Label className="fw-bold small text-dark mb-1">DLT Sender Header</Label>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="tw:font-bold! small text-dark tw:mb-1!">DLT Sender Header</Label>
                       <Input
                         type="select"
                         size="sm"
@@ -618,8 +634,8 @@ const SmsCampaigns = () => {
                     </FormGroup>
                   </Col>
                   <Col xs={12} sm={6}>
-                    <FormGroup className="mb-0">
-                      <Label className="fw-bold small text-dark mb-1">DLT Template ID</Label>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="tw:font-bold! small text-dark tw:mb-1!">DLT Template ID</Label>
                       <Input
                         type="select"
                         size="sm"
@@ -636,16 +652,16 @@ const SmsCampaigns = () => {
                 </Row>
 
                 {/* TARGET AUDIENCE 4-MODE SWITCHER */}
-                <div className="border rounded-2 p-2.5 bg-white mb-2 shadow-xs">
-                  <Label className="fw-bold small text-dark mb-1.5 d-block">
+                <div className="border tw:rounded-md! tw:p-2.5! bg-white tw:mb-2! tw:shadow-xs!">
+                  <Label className="tw:font-bold! small text-dark tw:mb-1.5! tw:block!">
                     Select Audience Targeting Mode *
                   </Label>
-                  <div className="d-flex gap-1 flex-wrap mb-2">
+                  <div className="tw:flex! tw:gap-1! tw:flex-wrap! tw:mb-2!">
                     <Button
                       type="button"
                       size="sm"
                       color={targetMode === "GROUP" ? "primary" : "light"}
-                      className={`fw-semibold py-1 px-2.5 border d-flex align-items-center gap-1 ${targetMode === "GROUP" ? "text-white" : "text-muted"}`}
+                      className={`tw:font-semibold! tw:py-1! tw:px-2.5! border tw:flex! tw:items-center! tw:gap-1! ${targetMode === "GROUP" ? "text-white" : "text-muted"}`}
                       style={{ fontSize: "11px" }}
                       onClick={() => setTargetMode("GROUP")}
                     >
@@ -655,7 +671,7 @@ const SmsCampaigns = () => {
                       type="button"
                       size="sm"
                       color={targetMode === "INDIVIDUAL" ? "primary" : "light"}
-                      className={`fw-semibold py-1 px-2.5 border d-flex align-items-center gap-1 ${targetMode === "INDIVIDUAL" ? "text-white" : "text-muted"}`}
+                      className={`tw:font-semibold! tw:py-1! tw:px-2.5! border tw:flex! tw:items-center! tw:gap-1! ${targetMode === "INDIVIDUAL" ? "text-white" : "text-muted"}`}
                       style={{ fontSize: "11px" }}
                       onClick={() => setTargetMode("INDIVIDUAL")}
                     >
@@ -665,7 +681,7 @@ const SmsCampaigns = () => {
                       type="button"
                       size="sm"
                       color={targetMode === "CSV" ? "primary" : "light"}
-                      className={`fw-semibold py-1 px-2.5 border d-flex align-items-center gap-1 ${targetMode === "CSV" ? "text-white" : "text-muted"}`}
+                      className={`tw:font-semibold! tw:py-1! tw:px-2.5! border tw:flex! tw:items-center! tw:gap-1! ${targetMode === "CSV" ? "text-white" : "text-muted"}`}
                       style={{ fontSize: "11px" }}
                       onClick={() => setTargetMode("CSV")}
                     >
@@ -675,7 +691,7 @@ const SmsCampaigns = () => {
                       type="button"
                       size="sm"
                       color={targetMode === "DIRECT" ? "primary" : "light"}
-                      className={`fw-semibold py-1 px-2.5 border d-flex align-items-center gap-1 ${targetMode === "DIRECT" ? "text-white" : "text-muted"}`}
+                      className={`tw:font-semibold! tw:py-1! tw:px-2.5! border tw:flex! tw:items-center! tw:gap-1! ${targetMode === "DIRECT" ? "text-white" : "text-muted"}`}
                       style={{ fontSize: "11px" }}
                       onClick={() => setTargetMode("DIRECT")}
                     >
@@ -685,7 +701,7 @@ const SmsCampaigns = () => {
 
                   {/* MODE 1: TARGET GROUP */}
                   {targetMode === "GROUP" && (
-                    <FormGroup className="mb-0">
+                    <FormGroup className="tw:mb-0!">
                       <Input
                         type="select"
                         size="sm"
@@ -706,8 +722,8 @@ const SmsCampaigns = () => {
                   {/* MODE 2: INDIVIDUAL CONTACTS */}
                   {targetMode === "INDIVIDUAL" && (
                     <div>
-                      <InputGroup size="sm" className="mb-1.5">
-                        <InputGroupText className="bg-light py-0 px-2">
+                      <InputGroup size="sm" className="tw:mb-1.5!">
+                        <InputGroupText className="bg-light tw:py-0! tw:px-2!">
                           <FaSearch size={10} />
                         </InputGroupText>
                         <Input
@@ -716,12 +732,12 @@ const SmsCampaigns = () => {
                           onChange={(e) => setContactSearchTerm(e.target.value)}
                         />
                       </InputGroup>
-                      <div className="table-responsive border rounded-2" style={{ maxHeight: "140px", overflowY: "auto" }}>
-                        <Table size="sm" hover className="mb-0 small align-middle">
+                      <div className="table-responsive border tw:rounded-md!" style={{ maxHeight: "140px", overflowY: "auto" }}>
+                        <Table size="sm" hover className="tw:mb-0! small tw:align-middle!">
                           <tbody>
                             {filteredIndividualContacts.length === 0 ? (
                               <tr>
-                                <td colSpan="3" className="text-center text-muted py-2">
+                                <td colSpan="3" className="tw:text-center! text-muted tw:py-2!">
                                   No contacts found.
                                 </td>
                               </tr>
@@ -746,7 +762,7 @@ const SmsCampaigns = () => {
                                     <td style={{ padding: "4px 8px" }}>
                                       <strong>{c.fullName || c.name || "Subscriber"}</strong>
                                     </td>
-                                    <td className="font-monospace text-muted" style={{ padding: "4px 8px" }}>
+                                    <td className="tw:font-mono! text-muted" style={{ padding: "4px 8px" }}>
                                       {c.mobileNumber || c.phone || "—"}
                                     </td>
                                   </tr>
@@ -756,7 +772,7 @@ const SmsCampaigns = () => {
                           </tbody>
                         </Table>
                       </div>
-                      <small className="text-primary fw-semibold d-block mt-1" style={{ fontSize: "11px" }}>
+                      <small className="text-primary tw:font-semibold! tw:block! tw:mt-1!" style={{ fontSize: "11px" }}>
                         {selectedIndividualIds.length} contact(s) selected
                       </small>
                     </div>
@@ -766,25 +782,25 @@ const SmsCampaigns = () => {
                   {targetMode === "CSV" && (
                     <div>
                       <div
-                        className="p-2.5 text-center border-2 rounded-2 bg-light"
+                        className="tw:p-2.5! tw:text-center! border-2 tw:rounded-md! bg-light"
                         style={{ borderStyle: "dashed", borderColor: "#cbd5e1" }}
                       >
-                        <FaFileImport size={18} className="text-primary mb-1" />
-                        <p className="fw-bold text-dark small mb-1" style={{ fontSize: "11.5px" }}>Upload CSV / Excel with Mobile Numbers</p>
+                        <FaFileImport size={18} className="text-primary tw:mb-1!" />
+                        <p className="tw:font-bold! text-dark small tw:mb-1!" style={{ fontSize: "11.5px" }}>Upload CSV / Excel with Mobile Numbers</p>
                         <input
                           type="file"
                           accept=".csv, .xlsx, .xls"
                           onChange={handleCsvUpload}
-                          className="d-none"
+                          className="tw:hidden!"
                           id="smsModalCsvUpload"
                         />
-                        <Label for="smsModalCsvUpload" className="btn btn-outline-primary btn-sm py-0.5 px-3 fw-bold mb-0" style={{ fontSize: "11px" }}>
+                        <Label for="smsModalCsvUpload" className="btn btn-outline-primary btn-sm tw:py-0.5! tw:px-4! tw:font-bold! tw:mb-0!" style={{ fontSize: "11px" }}>
                           Browse File
                         </Label>
                       </div>
                       {parsedCsvContacts.length > 0 && (
-                        <div className="mt-1.5 text-success small fw-semibold" style={{ fontSize: "11px" }}>
-                          <FaCheck size={10} className="me-1" />
+                        <div className="tw:mt-1.5! text-success small tw:font-semibold!" style={{ fontSize: "11px" }}>
+                          <FaCheck size={10} className="tw:me-1!" />
                           {parsedCsvContacts.length} numbers ready for broadcast!
                         </div>
                       )}
@@ -800,20 +816,20 @@ const SmsCampaigns = () => {
                         placeholder="Type or paste mobile numbers separated by commas or lines"
                         value={directNumbersText}
                         onChange={(e) => setDirectNumbersText(e.target.value)}
-                        className="font-monospace"
+                        className="tw:font-mono!"
                         style={{ fontSize: "11px" }}
                       />
-                      <small className="text-muted d-block mt-0.5" style={{ fontSize: "10.5px" }}>
+                      <small className="text-muted tw:block! tw:mt-0.5!" style={{ fontSize: "10.5px" }}>
                         {effectiveRecipientCount} valid number(s) entered
                       </small>
                     </div>
                   )}
                 </div>
 
-                <FormGroup className="mb-2">
-                  <div className="d-flex justify-content-between align-items-center mb-1">
-                    <Label className="fw-bold small text-dark mb-0">SMS Message Body *</Label>
-                    <span className="small text-muted font-monospace" style={{ fontSize: "10.5px" }}>
+                <FormGroup className="tw:mb-2!">
+                  <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-1!">
+                    <Label className="tw:font-bold! small text-dark tw:mb-0!">SMS Message Body *</Label>
+                    <span className="small text-muted tw:font-mono!" style={{ fontSize: "10.5px" }}>
                       {charLength} chars · {creditsPerSms} credit(s)
                     </span>
                   </div>
@@ -828,14 +844,14 @@ const SmsCampaigns = () => {
                   />
                 </FormGroup>
 
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark mb-1">Schedule Dispatch</Label>
-                  <div className="d-flex gap-2 mb-1.5">
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark tw:mb-1!">Schedule Dispatch</Label>
+                  <div className="tw:flex! tw:gap-2! tw:mb-1.5!">
                     <Button
                       type="button"
                       size="sm"
                       color={form.scheduleType === "IMMEDIATE" ? "primary" : "light"}
-                      className={`fw-semibold py-1 px-3 border ${form.scheduleType === "IMMEDIATE" ? "text-white" : "text-muted"}`}
+                      className={`tw:font-semibold! tw:py-1! tw:px-4! border ${form.scheduleType === "IMMEDIATE" ? "text-white" : "text-muted"}`}
                       style={{ fontSize: "11px" }}
                       onClick={() => setForm({ ...form, scheduleType: "IMMEDIATE" })}
                     >
@@ -845,7 +861,7 @@ const SmsCampaigns = () => {
                       type="button"
                       size="sm"
                       color={form.scheduleType === "SCHEDULED" ? "primary" : "light"}
-                      className={`fw-semibold py-1 px-3 border ${form.scheduleType === "SCHEDULED" ? "text-white" : "text-muted"}`}
+                      className={`tw:font-semibold! tw:py-1! tw:px-4! border ${form.scheduleType === "SCHEDULED" ? "text-white" : "text-muted"}`}
                       style={{ fontSize: "11px" }}
                       onClick={() => setForm({ ...form, scheduleType: "SCHEDULED" })}
                     >
@@ -866,38 +882,38 @@ const SmsCampaigns = () => {
 
               {/* RIGHT COLUMN: SMS PHONE PREVIEW */}
               <Col xs={12} lg={5}>
-                <div className="rounded-3 p-2.5 shadow-sm border bg-white h-100 d-flex flex-column">
-                  <div className="border-bottom pb-1.5 mb-2 text-center">
-                    <span className="fw-bold text-dark d-block" style={{ fontSize: "12px" }}>
+                <div className="tw:rounded-lg! tw:p-2.5! tw:shadow-sm! border bg-white tw:h-full! tw:flex! tw:flex-col!">
+                  <div className="border-bottom tw:pb-1.5! tw:mb-2! tw:text-center!">
+                    <span className="tw:font-bold! text-dark tw:block!" style={{ fontSize: "12px" }}>
                       {form.senderId || "BYDSND"}
                     </span>
                     <small className="text-muted" style={{ fontSize: "10px" }}>TRAI DLT Verified Header</small>
                   </div>
 
-                  <div className="flex-grow-1 p-2.5 rounded-2" style={{ background: "#f1f5f9" }}>
-                    <div className="bg-white p-2.5 rounded-2 shadow-xs border" style={{ maxWidth: "250px" }}>
-                      <p className="mb-1 text-dark" style={{ whiteSpace: "pre-wrap", fontSize: "11.5px" }}>
+                  <div className="tw:grow! tw:p-2.5! tw:rounded-md!" style={{ background: "#f1f5f9" }}>
+                    <div className="bg-white tw:p-2.5! tw:rounded-md! tw:shadow-xs! border" style={{ maxWidth: "250px" }}>
+                      <p className="tw:mb-1! text-dark" style={{ whiteSpace: "pre-wrap", fontSize: "11.5px" }}>
                         {form.messageBody || "Dear Customer, use code FLASH20 to get 20% off on your order at BeyondSend."}
                       </p>
-                      <small className="text-muted d-block text-end" style={{ fontSize: "9.5px" }}>Now</small>
+                      <small className="text-muted tw:block! tw:text-end!" style={{ fontSize: "9.5px" }}>Now</small>
                     </div>
                   </div>
 
-                  <div className="mt-2 p-1.5 bg-light rounded text-center small text-muted border" style={{ fontSize: "11px" }}>
+                  <div className="tw:mt-2! tw:p-1.5! bg-light tw:rounded-md! tw:text-center! small text-muted border" style={{ fontSize: "11px" }}>
                     Target: <strong className="text-dark">{targetMode}</strong> · Recipients: <strong className="text-primary">{effectiveRecipientCount.toLocaleString()}</strong> · Est. Credits: <strong>{(effectiveRecipientCount * creditsPerSms).toLocaleString()}</strong>
                   </div>
                 </div>
               </Col>
             </Row>
           </ModalBody>
-          <ModalFooter className="bg-white py-2 px-3">
+          <ModalFooter className="bg-white tw:py-2! tw:px-4!">
             <Button color="secondary" outline size="sm" onClick={() => setModal(false)}>
               Cancel
             </Button>
-            <Button color="primary" type="submit" size="sm" disabled={btnLoading || effectiveRecipientCount === 0} className="fw-bold px-3">
+            <Button color="primary" type="submit" size="sm" disabled={btnLoading || effectiveRecipientCount === 0} className="tw:font-bold! tw:px-4!">
               {btnLoading ? <Spinner size="sm" /> : (
                 <>
-                  <FaPaperPlane size={11} className="me-1" /> Start SMS Broadcast ({effectiveRecipientCount.toLocaleString()})
+                  <FaPaperPlane size={11} className="tw:me-1!" /> Start SMS Broadcast ({effectiveRecipientCount.toLocaleString()})
                 </>
               )}
             </Button>

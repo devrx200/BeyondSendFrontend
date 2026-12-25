@@ -1,48 +1,58 @@
 import { useState, useEffect } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, InputGroup, InputGroupText, Spinner
-} from "reactstrap";
-import {
-  FaPhoneAlt, FaPlus, FaSearch, FaEdit, FaTrash, FaPlay, FaServer
-} from "react-icons/fa";
+  PhoneCall as FaPhoneAlt,
+  Plus as FaPlus,
+  Search as FaSearch,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Play as FaPlay,
+  Server as FaServer
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { PageLoader } from "@/components";
-// Pure Bootstrap 5 Status & Provider badge helpers
+// Status & Provider badge helpers
 const renderStatusBadge = (status) => {
   const s = String(status || "APPROVED").toUpperCase();
   if (s === "APPROVED" || s === "ACTIVE") {
     return (
-      <span className="badge rounded-pill bg-success text-white fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-success text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         APPROVED
       </span>
     );
   }
   if (s === "REJECTED" || s === "FAILED") {
     return (
-      <span className="badge rounded-pill bg-danger text-white fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-danger text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         REJECTED
       </span>
     );
   }
   if (s === "PENDING" || s === "PENDING_APPROVAL" || s === "SUBMITTED" || s === "UNDER_REVIEW") {
     return (
-      <span className="badge rounded-pill bg-warning text-dark fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-warning text-dark tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         {s === "PENDING_APPROVAL" ? "PENDING" : s}
       </span>
     );
   }
   if (s === "DRAFT") {
     return (
-      <span className="badge rounded-pill bg-secondary text-white fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-secondary text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         DRAFT
       </span>
     );
   }
   return (
-    <span className="badge rounded-pill bg-secondary text-white fw-semibold px-2.5 py-1 text-uppercase">
+    <span className="badge tw:rounded-full! bg-secondary text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
       {s}
     </span>
   );
@@ -58,12 +68,12 @@ const renderProviderBadge = (providerCode, status) => {
 
   return (
     <span
-      className={`badge rounded-pill font-monospace px-2 py-1 text-uppercase d-inline-flex align-items-center gap-1 ${bgClass}`}
+      className={`badge tw:rounded-full! tw:font-mono! tw:px-2! tw:py-1! tw:uppercase! tw:inline-flex! tw:items-center! tw:gap-1! ${bgClass}`}
       style={{ fontSize: "10px" }}
     >
       <FaServer size={8} />
       <span>{providerCode}</span>
-      {status ? <span className="fw-bold">({status})</span> : null}
+      {status ? <span className="tw:font-bold!">({status})</span> : null}
     </span>
   );
 };
@@ -227,25 +237,25 @@ const VoiceTemplates = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* ── HEADER ── */}
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div className="d-flex align-items-center gap-3">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20"
               style={{ width: "44px", height: "44px" }}
             >
               <FaPhoneAlt size={20} className="text-white" />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white">Voice & OBD IVR Templates (Multi-Carrier Gateways)</h4>
-              <p className="adm-page-subtitle mb-0 text-white-50">
+              <h4 className="adm-page-title tw:mb-0! text-white">Voice & OBD IVR Templates (Multi-Carrier Gateways)</h4>
+              <p className="adm-page-subtitle tw:mb-0! text-white-50">
                 Text-To-Speech (TTS) & pre-recorded outbound interactive voice broadcast campaigns with multi-provider routing
               </p>
             </div>
           </div>
           <Button
             color="primary"
-            className="fw-bold shadow-sm px-3.5 d-flex align-items-center gap-1.5"
+            className="tw:font-bold! tw:shadow-sm! tw:px-3.5! tw:flex! tw:items-center! tw:gap-1.5!"
             onClick={() => handleOpenModal()}
           >
             <FaPlus size={12} /> Add Voice Template
@@ -254,11 +264,11 @@ const VoiceTemplates = () => {
       </Card>
 
       {/* ── MAIN TABLE CARD ── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardBody className="p-0">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+        <CardBody className="tw:p-0!">
           {/* SEARCH & FILTERS */}
-          <div className="p-3 bg-light border-bottom">
-            <Row className="g-2 align-items-center">
+          <div className="tw:p-4! bg-light border-bottom">
+            <Row className="grid-space-2 tw:items-center!">
               <Col lg={4} md={6}>
                 <InputGroup size="sm">
                   <InputGroupText className="bg-white border-end-0">
@@ -287,11 +297,11 @@ const VoiceTemplates = () => {
                   ))}
                 </Input>
               </Col>
-              <Col lg={5} md={12} className="text-end d-flex justify-content-end gap-2 align-items-center">
-                <span className="badge bg-white border text-dark fw-bold px-2 py-1.5">
+              <Col lg={5} md={12} className="tw:text-end! tw:flex! tw:justify-end! tw:gap-2! tw:items-center!">
+                <span className="badge bg-white border text-dark tw:font-bold! tw:px-2! tw:py-1.5!">
                   Total: {templates.length}
                 </span>
-                <Badge color="success" className="py-1.5 px-2.5 rounded-pill shadow-xs">
+                <Badge color="success" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   IVR Ready: {templates.filter((t) => t.status === "APPROVED").length}
                 </Badge>
               </Col>
@@ -300,11 +310,11 @@ const VoiceTemplates = () => {
 
           <div className="table-responsive">
             {loading ? (
-              <div className="p-5 text-center">
+              <div className="tw:p-12! tw:text-center!">
                 <PageLoader />
               </div>
             ) : (
-              <Table hover striped className="mb-0 align-middle">
+              <Table hover striped className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                   <tr>
                     <th style={{ width: "40px" }}>#</th>
@@ -314,13 +324,13 @@ const VoiceTemplates = () => {
                     <th>Voice / Gender</th>
                     <th>Pulse (Sec)</th>
                     <th>Status</th>
-                    <th className="text-center" style={{ width: "150px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "150px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody style={{ fontSize: "13px" }}>
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan="8" className="text-center py-5 text-muted">
+                      <td colSpan="8" className="tw:text-center! tw:py-12! text-muted">
                         No voice templates found matching query.
                       </td>
                     </tr>
@@ -329,14 +339,14 @@ const VoiceTemplates = () => {
                       <tr key={t._id || idx}>
                         <td className="text-muted small">{idx + 1}</td>
                         <td>
-                          <div className="fw-bold text-dark">{t.name}</div>
-                          <small className="text-muted text-truncate d-block" style={{ maxWidth: "300px" }}>
+                          <div className="tw:font-bold! text-dark">{t.name}</div>
+                          <small className="text-muted tw:truncate! tw:block!" style={{ maxWidth: "300px" }}>
                             {t.ttsText || t.voiceTtsText || t.description}
                           </small>
                         </td>
                         <td>
                           {t.providerTemplates && t.providerTemplates.length > 0 ? (
-                            <div className="d-flex flex-wrap gap-1">
+                            <div className="tw:flex! tw:flex-wrap! tw:gap-1!">
                               {t.providerTemplates.map((p, pIdx) => (
                                 <span key={pIdx}>
                                   {renderProviderBadge(p.providerCode, p.status)}
@@ -348,12 +358,12 @@ const VoiceTemplates = () => {
                           )}
                         </td>
                         <td>
-                          <span className="badge bg-light border text-dark fw-semibold">
+                          <span className="badge bg-light border text-dark tw:font-semibold!">
                             {t.voiceType === "TTS" ? "Text-To-Speech" : "Audio Upload"}
                           </span>
                         </td>
                         <td>
-                          <span className="small text-dark fw-semibold">
+                          <span className="small text-dark tw:font-semibold!">
                             {t.voiceGender ? `${t.voiceGender} (${t.language || "en-IN"})` : "Studio Master"}
                           </span>
                         </td>
@@ -365,8 +375,8 @@ const VoiceTemplates = () => {
                         <td>
                           {renderStatusBadge(t.status)}
                         </td>
-                        <td className="text-center">
-                          <div className="d-inline-flex gap-1.5 align-items-center">
+                        <td className="tw:text-center!">
+                          <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                             <Button
                               size="sm"
                               color="info"
@@ -412,11 +422,11 @@ const VoiceTemplates = () => {
           {editingId ? "Edit Voice IVR Template" : "New Voice Broadcast & IVR Template"}
         </ModalHeader>
         <Form onSubmit={handleSave}>
-          <ModalBody className="p-4 bg-light">
-            <Row className="g-3">
+          <ModalBody className="tw:p-6! bg-light">
+            <Row className="grid-space-4">
               <Col md={7}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Template Name *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Template Name *</Label>
                   <Input
                     placeholder="e.g. Appointment Reminder OBD"
                     value={form.name}
@@ -426,8 +436,8 @@ const VoiceTemplates = () => {
                 </FormGroup>
               </Col>
               <Col md={5}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Voice Gateway Provider</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Voice Gateway Provider</Label>
                   <Input
                     type="select"
                     value={form.provider}
@@ -444,8 +454,8 @@ const VoiceTemplates = () => {
               </Col>
 
               <Col md={4}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Synthesis Type</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Synthesis Type</Label>
                   <Input
                     type="select"
                     value={form.voiceType}
@@ -457,8 +467,8 @@ const VoiceTemplates = () => {
                 </FormGroup>
               </Col>
               <Col md={4}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Voice Persona</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Voice Persona</Label>
                   <Input
                     type="select"
                     value={form.voiceGender}
@@ -470,8 +480,8 @@ const VoiceTemplates = () => {
                 </FormGroup>
               </Col>
               <Col md={4}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Pulse Duration (Sec)</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Pulse Duration (Sec)</Label>
                   <Input
                     type="number"
                     min="15"
@@ -485,17 +495,17 @@ const VoiceTemplates = () => {
 
               {form.voiceType === "TTS" ? (
                 <Col md={12}>
-                  <div className="d-flex justify-content-between align-items-center mb-1">
-                    <Label className="fw-bold small text-dark mb-0">Text-To-Speech Script *</Label>
+                  <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-1!">
+                    <Label className="tw:font-bold! small text-dark tw:mb-0!">Text-To-Speech Script *</Label>
                     <Button
                       size="sm"
                       color="info"
                       outline
-                      className="py-0 px-2 fw-semibold"
+                      className="tw:py-0! tw:px-2! tw:font-semibold!"
                       onClick={() => handleTestAudio(form.ttsText)}
                       disabled={!form.ttsText}
                     >
-                      <FaPlay size={10} className="me-1" /> Test Synthesized Voice
+                      <FaPlay size={10} className="tw:me-1!" /> Test Synthesized Voice
                     </Button>
                   </div>
                   <Input
@@ -509,8 +519,8 @@ const VoiceTemplates = () => {
                 </Col>
               ) : (
                 <Col md={12}>
-                  <FormGroup className="mb-0">
-                    <Label className="fw-bold small text-dark">Pre-Recorded Audio File URL (MP3/WAV) *</Label>
+                  <FormGroup className="tw:mb-0!">
+                    <Label className="tw:font-bold! small text-dark">Pre-Recorded Audio File URL (MP3/WAV) *</Label>
                     <Input
                       placeholder="https://... (Public HTTPS audio URL)"
                       value={form.audioFileUrl}
@@ -522,8 +532,8 @@ const VoiceTemplates = () => {
               )}
 
               <Col md={12}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">DTMF Interactive Keypress Instruction</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">DTMF Interactive Keypress Instruction</Label>
                   <Input
                     placeholder="e.g. Press 1 to confirm appointment, Press 2 to reschedule"
                     value={form.description}

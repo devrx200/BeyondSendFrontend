@@ -1,19 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  Col,
-  FormGroup,
-  Input,
-  Label,
-  Row,
-} from "reactstrap";
-import { pdfjs } from "react-pdf";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Col, Row } from "@/components/ui/grid";
+import { FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import * as pdfjs from "pdfjs-dist";
 import * as XLSX from "xlsx";
+import { Bot } from "lucide-react";
 import Swal from "sweetalert2";
+import { toast } from "@/utilities/WPToast";
 import apiClient, { getApiResponseData } from "@apiService";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
@@ -80,12 +76,10 @@ const WhatsappAssistant = () => {
       setSettings((current) => ({ ...current, ...(getApiResponseData(response) || {}) }));
       setApiKey("");
       setClearApiKey(false);
-      Swal.fire({ icon: "success", title: "AI settings saved", timer: 1300, showConfirmButton: false });
+      toast.success("Assistant settings updated.", { title: "AI settings saved" });
     } catch (error) {
-      Swal.fire({
-        icon: "error",
+      toast.error(error?.message || "Please check the provider settings.", {
         title: "AI settings were not saved",
-        text: error?.message || "Please check the provider settings.",
       });
     } finally {
       setSavingSettings(false);
@@ -182,21 +176,29 @@ const WhatsappAssistant = () => {
 
   return (
     <div className="telecom-module-wrapper">
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardHeader className="bg-success text-white d-flex justify-content-between align-items-center">
+      <header className="bs-page-bar">
+        <div className="bs-page-bar-left">
+          <span className="bs-page-bar-icon" aria-hidden="true">
+            <Bot size={19} />
+          </span>
           <div>
-            <h4 className="mb-1">WhatsApp AI & Auto-Reply</h4>
-            <div className="small text-white-50">Configure the assistant, its knowledge, and first-message triggers.</div>
+            <div className="bs-page-bar-title-row">
+              <h1 className="bs-page-bar-title">WhatsApp AI &amp; Auto-Reply</h1>
+              <Badge color={settings.enabled && settings.apiKeyConfigured ? "success" : "secondary"}>
+                {settings.enabled && settings.apiKeyConfigured ? "Ready" : "Not active"}
+              </Badge>
+            </div>
+            <p className="bs-page-bar-sub">Configure the assistant, its knowledge, and first-message triggers.</p>
           </div>
-          <Badge color={settings.enabled && settings.apiKeyConfigured ? "success" : "secondary"}>
-            {settings.enabled && settings.apiKeyConfigured ? "Ready" : "Not active"}
-          </Badge>
-        </CardHeader>
+        </div>
+      </header>
+
+      <Card className="border tw:shadow-xs! tw:rounded-xl! tw:overflow-hidden! tw:mb-3!">
         <CardBody>
           <form onSubmit={saveSettings}>
             <Row>
               <Col md={6}>
-                <FormGroup check className="mb-3">
+                <FormGroup check className="tw:mb-4!">
                   <Input
                     type="checkbox"
                     checked={Boolean(settings.enabled)}
@@ -235,11 +237,11 @@ const WhatsappAssistant = () => {
                     autoComplete="new-password"
                     placeholder={settings.apiKeyConfigured ? "Saved securely; enter a new key to rotate" : "Enter provider API key"}
                   />
-                  <div className="small text-muted mt-1">
+                  <div className="small text-muted tw:mt-1!">
                     The key is encrypted before it is stored and is never returned by the API.
                   </div>
                   {settings.apiKeyConfigured && (
-                    <FormGroup check className="mt-2">
+                    <FormGroup check className="tw:mt-2!">
                       <Input
                         type="checkbox"
                         checked={clearApiKey}
@@ -284,7 +286,7 @@ const WhatsappAssistant = () => {
                     value={Array.isArray(settings.triggerWords) ? settings.triggerWords.join(", ") : settings.triggerWords}
                     onChange={(event) => setSettings({ ...settings, triggerWords: event.target.value })}
                   />
-                  <div className="small text-muted mt-1">
+                  <div className="small text-muted tw:mt-1!">
                     Trigger words are checked only on the first customer message in a conversation.
                   </div>
                 </FormGroup>
@@ -296,6 +298,7 @@ const WhatsappAssistant = () => {
                     value={settings.systemPrompt || ""}
                     onChange={(event) => setSettings({ ...settings, systemPrompt: event.target.value })}
                     maxLength={8000}
+                    required
                   />
                 </FormGroup>
               </Col>
@@ -309,8 +312,8 @@ const WhatsappAssistant = () => {
 
       <Row>
         <Col lg={7}>
-          <Card className="border-0 shadow-sm rounded-4 mb-4">
-            <CardHeader className="bg-white fw-bold">Knowledge base</CardHeader>
+          <Card className="border tw:shadow-xs! tw:rounded-xl! tw:mb-3!">
+            <CardHeader className="bg-white tw:font-bold!">Knowledge base</CardHeader>
             <CardBody>
               <form onSubmit={saveDocument}>
                 <FormGroup>
@@ -332,7 +335,7 @@ const WhatsappAssistant = () => {
                     maxLength={100000}
                     required
                   />
-                  <Input type="file" accept=".pdf,.xlsx,.xls,.txt,.md,.csv,.log,application/pdf,text/plain" onChange={loadTextFile} className="mt-2" />
+                  <Input type="file" accept=".pdf,.xlsx,.xls,.txt,.md,.csv,.log,application/pdf,text/plain" onChange={loadTextFile} className="tw:mt-2!" />
                   <small className="text-muted">Upload PDF, Excel, CSV, or UTF-8 text files to extract training content.</small>
                 </FormGroup>
                 <Button type="submit" color="primary" disabled={savingDocument}>
@@ -342,7 +345,7 @@ const WhatsappAssistant = () => {
                   <Button
                     type="button"
                     color="light"
-                    className="ms-2"
+                    className="tw:ms-2!"
                     onClick={() => {
                       setEditingDocument("");
                       setDocumentForm({ title: "", content: "" });
@@ -353,14 +356,14 @@ const WhatsappAssistant = () => {
                 )}
               </form>
               <hr />
-              <div className="d-flex flex-column gap-2">
+              <div className="tw:flex! tw:flex-col! tw:gap-2!">
                 {knowledgeBase.map((document) => (
-                  <div key={document._id} className="border rounded p-3 d-flex justify-content-between gap-2">
-                    <div className="text-truncate">
+                  <div key={document._id} className="border tw:rounded-md! tw:p-4! tw:flex! tw:justify-between! tw:gap-2!">
+                    <div className="tw:truncate!">
                       <strong>{document.title}</strong>
-                      <div className="small text-muted text-truncate">{document.content}</div>
+                      <div className="small text-muted tw:truncate!">{document.content}</div>
                     </div>
-                    <div className="d-flex gap-1">
+                    <div className="tw:flex! tw:gap-1!">
                       <Button
                         color="light"
                         size="sm"
@@ -383,8 +386,8 @@ const WhatsappAssistant = () => {
           </Card>
         </Col>
         <Col lg={5}>
-          <Card className="border-0 shadow-sm rounded-4 mb-4">
-            <CardHeader className="bg-white fw-bold">Question & answer pairs</CardHeader>
+          <Card className="border tw:shadow-xs! tw:rounded-xl! tw:mb-3!">
+            <CardHeader className="bg-white tw:font-bold!">Question & answer pairs</CardHeader>
             <CardBody>
               <form onSubmit={saveQuestionAnswer}>
                 <FormGroup>
@@ -412,10 +415,10 @@ const WhatsappAssistant = () => {
                 </Button>
               </form>
               <hr />
-              <div className="d-flex flex-column gap-2">
+              <div className="tw:flex! tw:flex-col! tw:gap-2!">
                 {questionAnswers.map((item) => (
-                  <div key={item._id} className="border rounded p-2">
-                    <div className="d-flex justify-content-between gap-2">
+                  <div key={item._id} className="border tw:rounded-md! tw:p-2!">
+                    <div className="tw:flex! tw:justify-between! tw:gap-2!">
                       <strong>{item.question}</strong>
                       <Button color="danger" outline size="sm" onClick={() => deleteItem(`/whatsapp/assistant/questions/${item._id}`, "Q&A pair")}>
                         Delete

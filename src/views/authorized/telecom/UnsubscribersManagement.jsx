@@ -1,13 +1,21 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, InputGroup, InputGroupText, Spinner
-} from "reactstrap";
-import {
-  FaUserSlash, FaPlus, FaSearch, FaTrash, FaBan
-} from "react-icons/fa";
+  UserRoundX as FaUserSlash,
+  Plus as FaPlus,
+  Search as FaSearch,
+  Trash as FaTrash,
+  Ban as FaBan
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { PageLoader } from "@/components";
@@ -112,25 +120,25 @@ const UnsubscribersManagement = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* ── HEADER ── */}
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div className="d-flex align-items-center gap-3">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20"
               style={{ width: "44px", height: "44px" }}
             >
               <FaUserSlash size={20} className="text-white" />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white">Suppression & Opt-Out Registry</h4>
-              <p className="adm-page-subtitle mb-0 text-white-50">
+              <h4 className="adm-page-title tw:mb-0! text-white">Suppression & Opt-Out Registry</h4>
+              <p className="adm-page-subtitle tw:mb-0! text-white-50">
                 Automated opt-outs, DND blacklist, and hard bounce suppression firewall
               </p>
             </div>
           </div>
           <Button
             color="primary"
-            className="fw-bold shadow-sm px-3.5 d-flex align-items-center gap-1.5"
+            className="tw:font-bold! tw:shadow-sm! tw:px-3.5! tw:flex! tw:items-center! tw:gap-1.5!"
             onClick={() => setModal(true)}
           >
             <FaPlus size={12} /> Add Contact to Suppression
@@ -139,10 +147,10 @@ const UnsubscribersManagement = () => {
       </Card>
 
       {/* ── MAIN TABLE CARD ── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardBody className="p-0">
-          <div className="p-3 bg-light border-bottom">
-            <Row className="g-2 align-items-center">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+        <CardBody className="tw:p-0!">
+          <div className="tw:p-4! bg-light border-bottom">
+            <Row className="grid-space-2 tw:items-center!">
               <Col xs={12} md={5}>
                 <InputGroup size="sm">
                   <InputGroupText className="bg-white border-end-0 text-muted">
@@ -172,8 +180,8 @@ const UnsubscribersManagement = () => {
                   <option value="EMAIL">Email</option>
                 </Input>
               </Col>
-              <Col xs={12} sm={6} md={4} className="d-flex justify-content-sm-end gap-2 flex-wrap">
-                <Badge color="danger" className="py-1.5 px-2.5 rounded-pill shadow-xs">
+              <Col xs={12} sm={6} md={4} className="tw:flex! tw:min-[576px]:justify-end! tw:gap-2! tw:flex-wrap!">
+                <Badge color="danger" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   Showing {filtered.length} / {unsubs.length} Suppressed
                 </Badge>
               </Col>
@@ -184,7 +192,7 @@ const UnsubscribersManagement = () => {
             {loading ? (
               <PageLoader inline={true} />
             ) : (
-              <Table hover striped className="mb-0 align-middle">
+              <Table hover striped className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                   <tr>
                     <th style={{ width: "40px" }}>#</th>
@@ -193,13 +201,13 @@ const UnsubscribersManagement = () => {
                     <th>Type</th>
                     <th>Opt-Out Reason</th>
                     <th>Added Date</th>
-                    <th className="text-center" style={{ width: "120px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "120px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody style={{ fontSize: "13px" }}>
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan="7" className="text-center py-5 text-muted">
+                      <td colSpan="7" className="tw:text-center! tw:py-12! text-muted">
                         No suppressed contacts found matching query.
                       </td>
                     </tr>
@@ -207,16 +215,16 @@ const UnsubscribersManagement = () => {
                     filtered.map((u, idx) => (
                       <tr key={u._id || idx}>
                         <td className="text-muted small">{idx + 1}</td>
-                        <td className="fw-bold font-monospace text-dark">
+                        <td className="tw:font-bold! tw:font-mono! text-dark">
                           {u.identifier}
                         </td>
                         <td>
-                          <Badge color="secondary" pill className="px-2 py-0.5">
+                          <Badge color="secondary" pill className="tw:px-2! tw:py-0.5!">
                             {u.channel || "ALL"}
                           </Badge>
                         </td>
                         <td>
-                          <span className="badge bg-danger bg-opacity-10 text-danger fw-semibold">
+                          <span className="badge bg-danger bg-opacity-10 text-danger tw:font-semibold!">
                             {u.type || "UNSUBSCRIBE"}
                           </span>
                         </td>
@@ -224,15 +232,15 @@ const UnsubscribersManagement = () => {
                         <td className="small text-muted">
                           {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—"}
                         </td>
-                        <td className="text-center">
+                        <td className="tw:text-center!">
                           <Button
                             size="sm"
                             color="light"
-                            className="border px-2.5 py-1 fw-semibold"
+                            className="border tw:px-2.5! tw:py-1! tw:font-semibold!"
                             data-tt="Remove from blacklist"
                             onClick={() => handleRemove(u._id, u.identifier)}
                           >
-                            <FaTrash size={11} className="me-1" /> Re-enable
+                            <FaTrash size={11} className="tw:me-1!" /> Re-enable
                           </Button>
                         </td>
                       </tr>
@@ -254,9 +262,9 @@ const UnsubscribersManagement = () => {
           Add Contact to Global Suppression
         </ModalHeader>
         <Form onSubmit={handleAdd}>
-          <ModalBody className="p-4 bg-light">
+          <ModalBody className="tw:p-6! bg-light">
             <FormGroup>
-              <Label className="fw-bold small text-dark">Contact Phone or Email *</Label>
+              <Label className="tw:font-bold! small text-dark">Contact Phone or Email *</Label>
               <Input
                 placeholder="e.g. +919876543210 or user@example.com"
                 value={form.identifier}
@@ -267,7 +275,7 @@ const UnsubscribersManagement = () => {
             <Row>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">Channel Scope</Label>
+                  <Label className="tw:font-bold! small text-dark">Channel Scope</Label>
                   <Input
                     type="select"
                     value={form.channel}
@@ -283,7 +291,7 @@ const UnsubscribersManagement = () => {
               </Col>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">Suppression Category</Label>
+                  <Label className="tw:font-bold! small text-dark">Suppression Category</Label>
                   <Input
                     type="select"
                     value={form.type}
@@ -297,8 +305,8 @@ const UnsubscribersManagement = () => {
                 </FormGroup>
               </Col>
             </Row>
-            <FormGroup className="mb-0">
-              <Label className="fw-bold small text-dark">Reason / Notes</Label>
+            <FormGroup className="tw:mb-0!">
+              <Label className="tw:font-bold! small text-dark">Reason / Notes</Label>
               <Input
                 placeholder="e.g. Customer requested unsubscribe via support"
                 value={form.reason}

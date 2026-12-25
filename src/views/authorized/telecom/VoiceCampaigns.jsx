@@ -1,14 +1,28 @@
 import { useState, useEffect } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Progress, Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, Progress, InputGroup, InputGroupText, Spinner
-} from "reactstrap";
-import {
-  FaPhoneAlt, FaPlus, FaSearch, FaPlay, FaPause,
-  FaCheckCircle, FaClock, FaChartBar, FaTrash, FaCheck,
-  FaSyncAlt, FaUsers, FaPaperPlane
-} from "react-icons/fa";
+  PhoneCall as FaPhoneAlt,
+  Plus as FaPlus,
+  Search as FaSearch,
+  Play as FaPlay,
+  Pause as FaPause,
+  CircleCheck as FaCheckCircle,
+  Clock as FaClock,
+  ChartColumn as FaChartBar,
+  Trash as FaTrash,
+  Check as FaCheck,
+  RefreshCw as FaSyncAlt,
+  Users as FaUsers,
+  Send as FaPaperPlane
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { PageLoader } from "@/components";
@@ -163,26 +177,26 @@ const VoiceCampaigns = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* HEADER */}
-      <Card className="adm-card mb-4 border-0 shadow-sm" style={{ background: "linear-gradient(135deg, #15803d 0%, #14532d 100%)" }}>
-        <CardHeader className="adm-card-header d-flex flex-wrap justify-content-between align-items-center gap-3 p-4">
-          <div className="d-flex align-items-center gap-3">
+      <Card className="adm-card tw:mb-6! border-0 tw:shadow-sm!">
+        <CardHeader className="adm-card-header tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4! tw:p-6!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20 border border-white border-opacity-25"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20 border border-white border-opacity-25"
               style={{ width: "52px", height: "52px" }}
             >
               <FaPhoneAlt size={24} className="text-white" />
             </div>
             <div>
-              <h3 className="adm-page-title mb-1 text-white fw-bold">Voice / OBD Bulk Campaigns</h3>
-              <p className="adm-page-subtitle mb-0 text-white-50" style={{ fontSize: "13.5px" }}>
+              <h3 className="adm-page-title tw:mb-1! text-white tw:font-bold!">Voice / OBD Bulk Campaigns</h3>
+              <p className="adm-page-subtitle tw:mb-0! text-white-50" style={{ fontSize: "13.5px" }}>
                 Outbound Dialer (OBD), automated voice broadcasting, interactive IVR surveys, and subscriber list dispatch
               </p>
             </div>
           </div>
-          <div className="d-flex gap-2">
+          <div className="tw:flex! tw:gap-2!">
             <Button
               color="light"
-              className="fw-bold shadow px-3.5 d-flex align-items-center gap-2 text-dark"
+              className="tw:font-bold! tw:shadow! tw:px-3.5! tw:flex! tw:items-center! tw:gap-2! text-dark"
               onClick={() => {
                 if (lists.length > 0 && !form.listId) {
                   handleListChange(lists[0]._id);
@@ -197,16 +211,16 @@ const VoiceCampaigns = () => {
       </Card>
 
       {/* STATS STRIP */}
-      <Row className="g-3 mb-4">
+      <Row className="grid-space-4 tw:mb-6!">
         <Col xs={12} sm={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-4 h-100 bg-white">
-            <CardBody className="p-3.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:h-full! bg-white">
+            <CardBody className="tw:p-3.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted small fw-semibold text-uppercase">Total Campaigns</span>
-                <h3 className="fw-bold text-dark mb-0 mt-1">{campaigns.length}</h3>
-                <small className="text-success fw-semibold"><FaCheck size={10} className="me-1" />OBD Active</small>
+                <span className="text-muted small tw:font-semibold! tw:uppercase!">Total Campaigns</span>
+                <h3 className="tw:font-bold! text-dark tw:mb-0! tw:mt-1!">{campaigns.length}</h3>
+                <small className="text-success tw:font-semibold!"><FaCheck size={10} className="tw:me-1!" />OBD Active</small>
               </div>
-              <div className="rounded-3 bg-success bg-opacity-10 p-3 text-success">
+              <div className="tw:rounded-lg! bg-success bg-opacity-10 tw:p-4! text-success">
                 <FaPhoneAlt size={24} />
               </div>
             </CardBody>
@@ -214,14 +228,14 @@ const VoiceCampaigns = () => {
         </Col>
 
         <Col xs={12} sm={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-4 h-100 bg-white">
-            <CardBody className="p-3.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:h-full! bg-white">
+            <CardBody className="tw:p-3.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted small fw-semibold text-uppercase">Connected Calls</span>
-                <h3 className="fw-bold text-dark mb-0 mt-1">{totalDelivered.toLocaleString()}</h3>
-                <small className="text-primary fw-semibold"><FaCheckCircle size={10} className="me-1" />Answered by user</small>
+                <span className="text-muted small tw:font-semibold! tw:uppercase!">Connected Calls</span>
+                <h3 className="tw:font-bold! text-dark tw:mb-0! tw:mt-1!">{totalDelivered.toLocaleString()}</h3>
+                <small className="text-primary tw:font-semibold!"><FaCheckCircle size={10} className="tw:me-1!" />Answered by user</small>
               </div>
-              <div className="rounded-3 bg-primary bg-opacity-10 p-3 text-primary">
+              <div className="tw:rounded-lg! bg-primary bg-opacity-10 tw:p-4! text-primary">
                 <FaChartBar size={24} />
               </div>
             </CardBody>
@@ -229,14 +243,14 @@ const VoiceCampaigns = () => {
         </Col>
 
         <Col xs={12} sm={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-4 h-100 bg-white">
-            <CardBody className="p-3.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:h-full! bg-white">
+            <CardBody className="tw:p-3.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted small fw-semibold text-uppercase">Caller ID Header</span>
-                <h3 className="fw-bold text-dark mb-0 mt-1">PRI / SIP Trunk</h3>
-                <small className="text-info fw-semibold">CLI Verified</small>
+                <span className="text-muted small tw:font-semibold! tw:uppercase!">Caller ID Header</span>
+                <h3 className="tw:font-bold! text-dark tw:mb-0! tw:mt-1!">PRI / SIP Trunk</h3>
+                <small className="text-info tw:font-semibold!">CLI Verified</small>
               </div>
-              <div className="rounded-3 bg-info bg-opacity-10 p-3 text-info">
+              <div className="tw:rounded-lg! bg-info bg-opacity-10 tw:p-4! text-info">
                 <FaPhoneAlt size={24} />
               </div>
             </CardBody>
@@ -244,14 +258,14 @@ const VoiceCampaigns = () => {
         </Col>
 
         <Col xs={12} sm={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-4 h-100 bg-white">
-            <CardBody className="p-3.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:h-full! bg-white">
+            <CardBody className="tw:p-3.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted small fw-semibold text-uppercase">Audience Groups</span>
-                <h3 className="fw-bold text-dark mb-0 mt-1">{lists.length} Groups</h3>
-                <small className="text-secondary fw-semibold">Voice call lists</small>
+                <span className="text-muted small tw:font-semibold! tw:uppercase!">Audience Groups</span>
+                <h3 className="tw:font-bold! text-dark tw:mb-0! tw:mt-1!">{lists.length} Groups</h3>
+                <small className="text-secondary tw:font-semibold!">Voice call lists</small>
               </div>
-              <div className="rounded-3 bg-warning bg-opacity-10 p-3 text-warning">
+              <div className="tw:rounded-lg! bg-warning bg-opacity-10 tw:p-4! text-warning">
                 <FaUsers size={24} />
               </div>
             </CardBody>
@@ -260,10 +274,10 @@ const VoiceCampaigns = () => {
       </Row>
 
       {/* TABLE */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardBody className="p-0">
-          <div className="p-3 bg-light border-bottom">
-            <Row className="g-2 align-items-center">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+        <CardBody className="tw:p-0!">
+          <div className="tw:p-4! bg-light border-bottom">
+            <Row className="grid-space-2 tw:items-center!">
               <Col xs={12} md={5}>
                 <InputGroup size="sm">
                   <InputGroupText className="bg-white border-end-0 text-muted">
@@ -292,9 +306,9 @@ const VoiceCampaigns = () => {
                   <option value="DRAFT">Draft</option>
                 </Input>
               </Col>
-              <Col xs={6} md={4} className="d-flex justify-content-end gap-2">
+              <Col xs={6} md={4} className="tw:flex! tw:justify-end! tw:gap-2!">
                 <Button color="light" size="sm" className="border" onClick={fetchData}>
-                  <FaSyncAlt size={11} className="me-1" /> Refresh
+                  <FaSyncAlt size={11} className="tw:me-1!" /> Refresh
                 </Button>
               </Col>
             </Row>
@@ -304,7 +318,7 @@ const VoiceCampaigns = () => {
             {loading ? (
               <PageLoader inline={true} />
             ) : (
-              <Table hover striped className="mb-0 align-middle">
+              <Table hover striped className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                   <tr>
                     <th style={{ width: "35px" }}>#</th>
@@ -313,21 +327,21 @@ const VoiceCampaigns = () => {
                     <th>Call Connection Progress</th>
                     <th>Schedule</th>
                     <th>Status</th>
-                    <th className="text-center" style={{ width: "130px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "130px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody style={{ fontSize: "13px" }}>
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan="7" className="text-center py-5 text-muted">
-                        <div className="py-4">
-                          <FaPhoneAlt size={40} className="text-success opacity-50 mb-3" />
-                          <h6 className="fw-bold text-dark">No Voice Campaigns Found</h6>
-                          <p className="text-muted small mb-3">
+                      <td colSpan="7" className="tw:text-center! tw:py-12! text-muted">
+                        <div className="tw:py-6!">
+                          <FaPhoneAlt size={40} className="text-success tw:opacity-50! tw:mb-4!" />
+                          <h6 className="tw:font-bold! text-dark">No Voice Campaigns Found</h6>
+                          <p className="text-muted small tw:mb-4!">
                             Launch your first Outbound Dialer (OBD) voice broadcast campaign.
                           </p>
                           <Button color="success" size="sm" onClick={() => setModal(true)}>
-                            <FaPlus size={11} className="me-1" /> Create Voice Campaign
+                            <FaPlus size={11} className="tw:me-1!" /> Create Voice Campaign
                           </Button>
                         </div>
                       </td>
@@ -342,35 +356,35 @@ const VoiceCampaigns = () => {
                         <tr key={c._id || idx}>
                           <td className="text-muted small">{idx + 1}</td>
                           <td>
-                            <div className="fw-bold text-dark d-flex align-items-center gap-1.5">
+                            <div className="tw:font-bold! text-dark tw:flex! tw:items-center! tw:gap-1.5!">
                               <FaPhoneAlt size={12} className="text-success" />
                               {c.name}
                             </div>
-                            <small className="text-muted d-block font-monospace" style={{ fontSize: "11px" }}>
+                            <small className="text-muted tw:block! tw:font-mono!" style={{ fontSize: "11px" }}>
                               CLI: {c.callerId || "+911145678900"}
                             </small>
                           </td>
                           <td>
-                            <Badge color="light" className="border text-dark py-1 px-2 fw-semibold">
-                              <FaUsers size={10} className="me-1 text-primary" />
+                            <Badge color="light" className="border text-dark tw:py-1! tw:px-2! tw:font-semibold!">
+                              <FaUsers size={10} className="tw:me-1! text-primary" />
                               {c.audienceName || (c.listId?.name) || "Voice Audience"}
                             </Badge>
-                            <small className="text-muted d-block mt-0.5" style={{ fontSize: "11px" }}>
+                            <small className="text-muted tw:block! tw:mt-0.5!" style={{ fontSize: "11px" }}>
                               {total.toLocaleString()} numbers
                             </small>
                           </td>
                           <td style={{ minWidth: "160px" }}>
-                            <div className="d-flex justify-content-between small mb-1">
-                              <span className="fw-semibold text-dark">{delivered.toLocaleString()} calls</span>
+                            <div className="tw:flex! tw:justify-between! small tw:mb-1!">
+                              <span className="tw:font-semibold! text-dark">{delivered.toLocaleString()} calls</span>
                               <span className="text-muted">{progressPct}%</span>
                             </div>
-                            <Progress value={progressPct} color="success" style={{ height: "6px" }} className="rounded-pill" />
+                            <Progress value={progressPct} color="success" style={{ height: "6px" }} className="tw:rounded-full!" />
                           </td>
                           <td>
                             <span className="text-secondary small">
                               {c.scheduleType === "IMMEDIATE" ? "Immediate Blast" : (
                                 <>
-                                  <FaClock size={10} className="me-1 text-warning" />
+                                  <FaClock size={10} className="tw:me-1! text-warning" />
                                   {c.scheduledFor ? new Date(c.scheduledFor).toLocaleString() : "Scheduled"}
                                 </>
                               )}
@@ -383,19 +397,19 @@ const VoiceCampaigns = () => {
                                 (c.status === "COMPLETED" ? "primary" :
                                 (c.status === "PAUSED" ? "warning" : "secondary"))
                               }
-                              className="py-1 px-2 rounded-pill font-monospace"
+                              className="tw:py-1! tw:px-2! tw:rounded-full! tw:font-mono!"
                               style={{ fontSize: "10.5px" }}
                             >
                               {c.status || "COMPLETED"}
                             </Badge>
                           </td>
-                          <td className="text-center">
-                            <div className="d-inline-flex gap-1.5 align-items-center">
+                          <td className="tw:text-center!">
+                            <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                               {c.status !== "COMPLETED" && (
                                 <Button
                                   size="sm"
                                   color="light"
-                                  className="border px-2 py-0.5 text-secondary"
+                                  className="border tw:px-2! tw:py-0.5! text-secondary"
                                   title={c.status === "RUNNING" ? "Pause Campaign" : "Resume Campaign"}
                                   onClick={() => handleToggleStatus(c._id, c.status)}
                                 >
@@ -405,7 +419,7 @@ const VoiceCampaigns = () => {
                               <Button
                                 size="sm"
                                 color="light"
-                                className="border px-2 py-0.5 text-danger"
+                                className="border tw:px-2! tw:py-0.5! text-danger"
                                 title="Delete Campaign"
                                 onClick={() => handleDelete(c._id, c.name)}
                               >
@@ -427,12 +441,12 @@ const VoiceCampaigns = () => {
       {/* LAUNCH VOICE MODAL */}
       <Modal isOpen={modal} toggle={() => setModal(false)} centered size="md">
         <ModalHeader toggle={() => setModal(false)} className="bg-dark text-white">
-          <FaPhoneAlt className="me-2 text-success" /> Launch New Voice Broadcast Campaign
+          <FaPhoneAlt className="tw:me-2! text-success" /> Launch New Voice Broadcast Campaign
         </ModalHeader>
         <Form onSubmit={handleCreate}>
-          <ModalBody className="p-4 bg-light">
+          <ModalBody className="tw:p-6! bg-light">
             <FormGroup>
-              <Label className="fw-bold small text-dark">Campaign Name *</Label>
+              <Label className="tw:font-bold! small text-dark">Campaign Name *</Label>
               <Input
                 placeholder="e.g. Appointment Reminder Voice Broadcast"
                 value={form.name}
@@ -442,7 +456,7 @@ const VoiceCampaigns = () => {
             </FormGroup>
 
             <FormGroup>
-              <Label className="fw-bold small text-dark">Caller ID (CLI Number)</Label>
+              <Label className="tw:font-bold! small text-dark">Caller ID (CLI Number)</Label>
               <Input
                 value={form.callerId}
                 onChange={(e) => setForm({ ...form, callerId: e.target.value })}
@@ -451,7 +465,7 @@ const VoiceCampaigns = () => {
             </FormGroup>
 
             <FormGroup>
-              <Label className="fw-bold small text-dark">Select Target Audience Group *</Label>
+              <Label className="tw:font-bold! small text-dark">Select Target Audience Group *</Label>
               <Input
                 type="select"
                 value={form.listId}
@@ -466,7 +480,7 @@ const VoiceCampaigns = () => {
             </FormGroup>
 
             <FormGroup>
-              <Label className="fw-bold small text-dark">Voice Template</Label>
+              <Label className="tw:font-bold! small text-dark">Voice Template</Label>
               <Input
                 type="select"
                 value={form.templateId}
@@ -479,8 +493,8 @@ const VoiceCampaigns = () => {
               </Input>
             </FormGroup>
 
-            <FormGroup className="mb-0">
-              <Label className="fw-bold small text-dark">Text-to-Speech (TTS) Message</Label>
+            <FormGroup className="tw:mb-0!">
+              <Label className="tw:font-bold! small text-dark">Text-to-Speech (TTS) Message</Label>
               <Input
                 type="textarea"
                 rows={3}
@@ -494,10 +508,10 @@ const VoiceCampaigns = () => {
             <Button color="secondary" outline onClick={() => setModal(false)}>
               Cancel
             </Button>
-            <Button color="success" type="submit" disabled={btnLoading} className="fw-bold px-4">
+            <Button color="success" type="submit" disabled={btnLoading} className="tw:font-bold! tw:px-6!">
               {btnLoading ? <Spinner size="sm" /> : (
                 <>
-                  <FaPaperPlane size={12} className="me-1.5" /> Start Voice Broadcast
+                  <FaPaperPlane size={12} className="tw:me-1.5!" /> Start Voice Broadcast
                 </>
               )}
             </Button>

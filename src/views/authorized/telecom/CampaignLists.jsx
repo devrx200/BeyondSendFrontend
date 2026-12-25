@@ -1,17 +1,41 @@
 import { useState, useEffect, useMemo } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner } from "@/components/ui/feedback";
+import { Nav, NavItem, NavLink, TabContent, TabPane } from "@/components/ui/navigation";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, InputGroup, InputGroupText,
-  Spinner, Nav, NavItem, NavLink, TabContent, TabPane
-} from "reactstrap";
+  Users as FaUsers,
+  UserPlus as FaUserPlus,
+  Plus as FaPlus,
+  Search as FaSearch,
+  FileInput as FaFileImport,
+  FileOutput as FaFileExport,
+  Trash as FaTrash,
+  Check as FaCheck,
+  TriangleAlert as FaExclamationTriangle,
+  Send as FaPaperPlane,
+  Mail as FaEnvelope,
+  MessageSquare as FaCommentAlt,
+  MessagesSquare as FaComments,
+  Filter as FaFilter,
+  Download as FaDownload,
+  SquarePen as FaEdit,
+  RefreshCw as FaSyncAlt,
+  Layers as FaLayerGroup,
+  PhoneCall as FaPhoneAlt,
+  Smartphone as FaMobileAlt,
+  Building as FaBuilding,
+  Tag as FaTag
+} from "lucide-react";
 import {
-  FaUsers, FaUserPlus, FaPlus, FaSearch, FaFileImport,
-  FaFileExport, FaTrash, FaCheck, FaExclamationTriangle,
-  FaPaperPlane, FaWhatsapp, FaEnvelope, FaCommentAlt,
-  FaComments, FaFilter, FaDownload, FaEdit, FaSyncAlt,
-  FaLayerGroup, FaPhoneAlt, FaMobileAlt, FaBuilding, FaTag
-} from "react-icons/fa";
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import * as XLSX from "xlsx";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
@@ -631,48 +655,48 @@ const CampaignLists = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* ── HEADER BANNER ── */}
-      <Card className="adm-card mb-4 border-0 shadow-sm" style={{ background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)" }}>
-        <CardHeader className="adm-card-header d-flex flex-wrap justify-content-between align-items-center gap-3 p-4">
-          <div className="d-flex align-items-center gap-3">
+      <Card className="adm-card tw:mb-6! border-0 tw:shadow-sm!">
+        <CardHeader className="adm-card-header tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4! tw:p-6!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-primary bg-opacity-20 border border-primary border-opacity-25"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-primary bg-opacity-20 border border-primary border-opacity-25"
               style={{ width: "52px", height: "52px" }}
             >
               <FaUsers size={26} className="text-primary" />
             </div>
             <div>
-              <h3 className="adm-page-title mb-1 text-white fw-bold">Audience & Contact Management</h3>
-              <p className="adm-page-subtitle mb-0 text-white-50" style={{ fontSize: "13.5px" }}>
+              <h3 className="adm-page-title tw:mb-1! text-white tw:font-bold!">Audience & Contact Management</h3>
+              <p className="adm-page-subtitle tw:mb-0! text-white-50" style={{ fontSize: "13.5px" }}>
                 Omnichannel subscriber phone books, dynamic group segmentation, direct multi-channel send (WhatsApp, SMS, RCS, Email), and CSV/Excel batch upload
               </p>
             </div>
           </div>
-          <div className="d-flex gap-2 flex-wrap">
+          <div className="tw:flex! tw:gap-2! tw:flex-wrap!">
             <Button
               color="light"
               outline
-              className="fw-semibold px-3 d-flex align-items-center gap-2 border-secondary text-white"
+              className="tw:font-semibold! tw:px-4! tw:flex! tw:items-center! tw:gap-2! border-secondary text-white"
               onClick={() => openDirectSendModal()}
             >
               <FaPaperPlane size={13} className="text-warning" /> Direct Send
             </Button>
             <Button
               color="info"
-              className="fw-bold shadow-sm px-3 d-flex align-items-center gap-2 text-white"
+              className="tw:font-bold! tw:shadow-sm! tw:px-4! tw:flex! tw:items-center! tw:gap-2! text-white"
               onClick={() => openImportModal()}
             >
               <FaFileImport size={13} /> Import CSV / Excel
             </Button>
             <Button
               color="success"
-              className="fw-bold shadow-sm px-3 d-flex align-items-center gap-2"
+              className="tw:font-bold! tw:shadow-sm! tw:px-4! tw:flex! tw:items-center! tw:gap-2!"
               onClick={() => openAddContactModal()}
             >
               <FaUserPlus size={13} /> Add Contact
             </Button>
             <Button
               color="primary"
-              className="fw-bold shadow-sm px-3.5 d-flex align-items-center gap-2"
+              className="tw:font-bold! tw:shadow-sm! tw:px-3.5! tw:flex! tw:items-center! tw:gap-2!"
               onClick={() => setCreateGroupModal(true)}
             >
               <FaLayerGroup size={13} /> Create Group
@@ -682,16 +706,16 @@ const CampaignLists = () => {
       </Card>
 
       {/* ── METRIC STATS ── */}
-      <Row className="g-3 mb-4">
+      <Row className="grid-space-4 tw:mb-6!">
         <Col xs={12} sm={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-4 h-100 bg-white">
-            <CardBody className="p-3.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:h-full! bg-white">
+            <CardBody className="tw:p-3.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted small fw-semibold text-uppercase">Total Subscribers</span>
-                <h3 className="fw-bold text-dark mb-0 mt-1">{grandTotalContacts.toLocaleString()}</h3>
-                <small className="text-success fw-semibold"><FaCheck size={10} className="me-1" />Database Verified</small>
+                <span className="text-muted small tw:font-semibold! tw:uppercase!">Total Subscribers</span>
+                <h3 className="tw:font-bold! text-dark tw:mb-0! tw:mt-1!">{grandTotalContacts.toLocaleString()}</h3>
+                <small className="text-success tw:font-semibold!"><FaCheck size={10} className="tw:me-1!" />Database Verified</small>
               </div>
-              <div className="rounded-3 bg-primary bg-opacity-10 p-3 text-primary">
+              <div className="tw:rounded-lg! bg-primary bg-opacity-10 tw:p-4! text-primary">
                 <FaUsers size={24} />
               </div>
             </CardBody>
@@ -699,14 +723,14 @@ const CampaignLists = () => {
         </Col>
 
         <Col xs={12} sm={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-4 h-100 bg-white">
-            <CardBody className="p-3.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:h-full! bg-white">
+            <CardBody className="tw:p-3.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted small fw-semibold text-uppercase">Target Groups</span>
-                <h3 className="fw-bold text-dark mb-0 mt-1">{lists.length}</h3>
-                <small className="text-primary fw-semibold"><FaLayerGroup size={10} className="me-1" />Campaign Lists</small>
+                <span className="text-muted small tw:font-semibold! tw:uppercase!">Target Groups</span>
+                <h3 className="tw:font-bold! text-dark tw:mb-0! tw:mt-1!">{lists.length}</h3>
+                <small className="text-primary tw:font-semibold!"><FaLayerGroup size={10} className="tw:me-1!" />Campaign Lists</small>
               </div>
-              <div className="rounded-3 bg-info bg-opacity-10 p-3 text-info">
+              <div className="tw:rounded-lg! bg-info bg-opacity-10 tw:p-4! text-info">
                 <FaLayerGroup size={24} />
               </div>
             </CardBody>
@@ -714,14 +738,14 @@ const CampaignLists = () => {
         </Col>
 
         <Col xs={12} sm={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-4 h-100 bg-white">
-            <CardBody className="p-3.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:h-full! bg-white">
+            <CardBody className="tw:p-3.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted small fw-semibold text-uppercase">WhatsApp Ready</span>
-                <h3 className="fw-bold text-dark mb-0 mt-1">{totalContactsCount.toLocaleString()}</h3>
-                <small className="text-success fw-semibold"><FaWhatsapp size={10} className="me-1" />WhatsApp & RCS</small>
+                <span className="text-muted small tw:font-semibold! tw:uppercase!">WhatsApp Ready</span>
+                <h3 className="tw:font-bold! text-dark tw:mb-0! tw:mt-1!">{totalContactsCount.toLocaleString()}</h3>
+                <small className="text-success tw:font-semibold!"><FaWhatsapp size={10} className="tw:me-1!" />WhatsApp & RCS</small>
               </div>
-              <div className="rounded-3 bg-success bg-opacity-10 p-3 text-success">
+              <div className="tw:rounded-lg! bg-success bg-opacity-10 tw:p-4! text-success">
                 <FaWhatsapp size={24} />
               </div>
             </CardBody>
@@ -729,14 +753,14 @@ const CampaignLists = () => {
         </Col>
 
         <Col xs={12} sm={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-4 h-100 bg-white">
-            <CardBody className="p-3.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:h-full! bg-white">
+            <CardBody className="tw:p-3.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted small fw-semibold text-uppercase">Supported Channels</span>
-                <h3 className="fw-bold text-dark mb-0 mt-1">4 Channels</h3>
-                <small className="text-secondary fw-semibold">RCS · WhatsApp · SMS · Email</small>
+                <span className="text-muted small tw:font-semibold! tw:uppercase!">Supported Channels</span>
+                <h3 className="tw:font-bold! text-dark tw:mb-0! tw:mt-1!">4 Channels</h3>
+                <small className="text-secondary tw:font-semibold!">RCS · WhatsApp · SMS · Email</small>
               </div>
-              <div className="rounded-3 bg-warning bg-opacity-10 p-3 text-warning">
+              <div className="tw:rounded-lg! bg-warning bg-opacity-10 tw:p-4! text-warning">
                 <FaPaperPlane size={24} />
               </div>
             </CardBody>
@@ -745,23 +769,23 @@ const CampaignLists = () => {
       </Row>
 
       {/* ── TABS NAVIGATION ── */}
-      <Nav tabs className="mb-3 border-bottom-0">
+      <Nav tabs className="tw:mb-4! border-bottom-0">
         <NavItem>
           <NavLink
-            className={`fw-bold px-4 py-2.5 rounded-top-3 border-0 ${activeTab === "contacts" ? "bg-white text-primary shadow-sm border-top border-primary border-3" : "text-muted bg-light me-1"}`}
+            className={`tw:font-bold! tw:px-6! tw:py-2.5! rounded-top-3 border-0 ${activeTab === "contacts" ? "bg-white text-primary tw:shadow-sm! border-top border-primary border-3" : "text-muted bg-light tw:me-1!"}`}
             style={{ cursor: "pointer", fontSize: "14px" }}
             onClick={() => setActiveTab("contacts")}
           >
-            <FaUsers className="me-2" /> All Contacts & Subscribers ({totalContactsCount})
+            <FaUsers className="tw:me-2!" /> All Contacts & Subscribers ({totalContactsCount})
           </NavLink>
         </NavItem>
         <NavItem>
           <NavLink
-            className={`fw-bold px-4 py-2.5 rounded-top-3 border-0 ${activeTab === "groups" ? "bg-white text-primary shadow-sm border-top border-primary border-3" : "text-muted bg-light"}`}
+            className={`tw:font-bold! tw:px-6! tw:py-2.5! rounded-top-3 border-0 ${activeTab === "groups" ? "bg-white text-primary tw:shadow-sm! border-top border-primary border-3" : "text-muted bg-light"}`}
             style={{ cursor: "pointer", fontSize: "14px" }}
             onClick={() => setActiveTab("groups")}
           >
-            <FaLayerGroup className="me-2" /> Target Audience Groups ({lists.length})
+            <FaLayerGroup className="tw:me-2!" /> Target Audience Groups ({lists.length})
           </NavLink>
         </NavItem>
       </Nav>
@@ -771,11 +795,11 @@ const CampaignLists = () => {
             TAB 1: CONTACTS & SUBSCRIBERS DIRECTORY
         ══════════════════════════════════════════════════════════ */}
         <TabPane tabId="contacts">
-          <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-            <CardBody className="p-0">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+            <CardBody className="tw:p-0!">
               {/* FILTER TOOLBAR */}
-              <div className="p-3 bg-light border-bottom">
-                <Row className="g-2 align-items-center">
+              <div className="tw:p-4! bg-light border-bottom">
+                <Row className="grid-space-2 tw:items-center!">
                   <Col xs={12} md={4}>
                     <InputGroup size="sm">
                       <InputGroupText className="bg-white border-end-0 text-muted">
@@ -821,12 +845,12 @@ const CampaignLists = () => {
                     </Input>
                   </Col>
 
-                  <Col xs={12} md={3} className="d-flex justify-content-md-end gap-2 flex-wrap">
+                  <Col xs={12} md={3} className="tw:flex! tw:min-[768px]:justify-end! tw:gap-2! tw:flex-wrap!">
                     {selectedContactIds.length > 0 && (
                       <Button
                         color="danger"
                         size="sm"
-                        className="fw-semibold px-2.5 d-flex align-items-center gap-1.5"
+                        className="tw:font-semibold! tw:px-2.5! tw:flex! tw:items-center! tw:gap-1.5!"
                         onClick={handleBulkDelete}
                         disabled={btnLoading}
                       >
@@ -837,7 +861,7 @@ const CampaignLists = () => {
                       color="secondary"
                       outline
                       size="sm"
-                      className="fw-semibold px-2.5 d-flex align-items-center gap-1.5 bg-white"
+                      className="tw:font-semibold! tw:px-2.5! tw:flex! tw:items-center! tw:gap-1.5! bg-white"
                       onClick={handleExportCsv}
                       disabled={btnLoading}
                       data-tt="Export contacts to CSV"
@@ -847,7 +871,7 @@ const CampaignLists = () => {
                     <Button
                       color="primary"
                       size="sm"
-                      className="fw-semibold px-2.5 d-flex align-items-center gap-1.5"
+                      className="tw:font-semibold! tw:px-2.5! tw:flex! tw:items-center! tw:gap-1.5!"
                       onClick={() => fetchContacts(page)}
                     >
                       <FaSyncAlt size={11} /> Refresh
@@ -861,7 +885,7 @@ const CampaignLists = () => {
                 {loading ? (
                   <PageLoader inline={true} />
                 ) : (
-                  <Table hover striped className="mb-0 align-middle">
+                  <Table hover striped className="tw:mb-0! tw:align-middle!">
                     <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                       <tr>
                         <th style={{ width: "35px" }}>
@@ -884,25 +908,25 @@ const CampaignLists = () => {
                         <th>Target Group / List</th>
                         <th>Channel Reach</th>
                         <th>Status</th>
-                        <th className="text-center" style={{ width: "135px" }}>Actions</th>
+                        <th className="tw:text-center!" style={{ width: "135px" }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody style={{ fontSize: "13px" }}>
                       {contacts.length === 0 ? (
                         <tr>
-                          <td colSpan="9" className="text-center py-5 text-muted">
-                            <div className="py-4">
-                              <FaUsers size={40} className="text-secondary opacity-50 mb-3" />
-                              <h6 className="fw-bold text-dark">No Contacts Found</h6>
-                              <p className="text-muted small mb-3">
+                          <td colSpan="9" className="tw:text-center! tw:py-12! text-muted">
+                            <div className="tw:py-6!">
+                              <FaUsers size={40} className="text-secondary tw:opacity-50! tw:mb-4!" />
+                              <h6 className="tw:font-bold! text-dark">No Contacts Found</h6>
+                              <p className="text-muted small tw:mb-4!">
                                 Start adding contacts manually, or import your customer list via CSV / Excel.
                               </p>
-                              <div className="d-flex justify-content-center gap-2">
+                              <div className="tw:flex! tw:justify-center! tw:gap-2!">
                                 <Button color="primary" size="sm" onClick={() => openAddContactModal()}>
-                                  <FaUserPlus size={12} className="me-1" /> Add Contact
+                                  <FaUserPlus size={12} className="tw:me-1!" /> Add Contact
                                 </Button>
                                 <Button color="info" size="sm" className="text-white" onClick={() => openImportModal()}>
-                                  <FaFileImport size={12} className="me-1" /> Import CSV
+                                  <FaFileImport size={12} className="tw:me-1!" /> Import CSV
                                 </Button>
                               </div>
                             </div>
@@ -927,22 +951,22 @@ const CampaignLists = () => {
                                 />
                               </td>
                               <td>
-                                <div className="fw-bold text-dark">{c.name || "Unnamed"}</div>
+                                <div className="tw:font-bold! text-dark">{c.name || "Unnamed"}</div>
                                 {c.company && (
-                                  <small className="text-muted d-block" style={{ fontSize: "11px" }}>
-                                    <FaBuilding size={9} className="me-1" />{c.company}
+                                  <small className="text-muted tw:block!" style={{ fontSize: "11px" }}>
+                                    <FaBuilding size={9} className="tw:me-1!" />{c.company}
                                   </small>
                                 )}
                               </td>
                               <td>
-                                <span className="font-monospace fw-semibold text-secondary">
+                                <span className="tw:font-mono! tw:font-semibold! text-secondary">
                                   {c.mobileNumber || c.phone || "—"}
                                 </span>
                               </td>
                               <td>
-                                <div className="d-flex align-items-center gap-1.5">
+                                <div className="tw:flex! tw:items-center! tw:gap-1.5!">
                                   <FaWhatsapp size={14} className="text-success" />
-                                  <span className="font-monospace fw-bold text-dark">
+                                  <span className="tw:font-mono! tw:font-bold! text-dark">
                                     {c.whatsappNumber || c.phone || "—"}
                                   </span>
                                 </div>
@@ -951,29 +975,29 @@ const CampaignLists = () => {
                                 <span className="text-muted small">
                                   {c.email ? (
                                     <>
-                                      <FaEnvelope size={11} className="me-1 text-primary" />
+                                      <FaEnvelope size={11} className="tw:me-1! text-primary" />
                                       {c.email}
                                     </>
                                   ) : "—"}
                                 </span>
                               </td>
                               <td>
-                                <Badge color="light" className="border text-dark py-1 px-2 fw-semibold">
+                                <Badge color="light" className="border text-dark tw:py-1! tw:px-2! tw:font-semibold!">
                                   {c.listId?.name || "General Audience"}
                                 </Badge>
                               </td>
                               <td>
-                                <div className="d-flex gap-1">
-                                  <span title="SMS Capable" className="badge bg-primary-subtle text-primary p-1 rounded">
+                                <div className="tw:flex! tw:gap-1!">
+                                  <span title="SMS Capable" className="badge bg-primary-subtle text-primary tw:p-1! tw:rounded-md!">
                                     <FaCommentAlt size={10} />
                                   </span>
-                                  <span title="WhatsApp Capable" className="badge bg-success-subtle text-success p-1 rounded">
+                                  <span title="WhatsApp Capable" className="badge bg-success-subtle text-success tw:p-1! tw:rounded-md!">
                                     <FaWhatsapp size={10} />
                                   </span>
-                                  <span title="RCS Capable" className="badge bg-info-subtle text-info p-1 rounded">
+                                  <span title="RCS Capable" className="badge bg-info-subtle text-info tw:p-1! tw:rounded-md!">
                                     <FaComments size={10} />
                                   </span>
-                                  <span title="Email Capable" className="badge bg-warning-subtle text-warning p-1 rounded">
+                                  <span title="Email Capable" className="badge bg-warning-subtle text-warning tw:p-1! tw:rounded-md!">
                                     <FaEnvelope size={10} />
                                   </span>
                                 </div>
@@ -981,18 +1005,18 @@ const CampaignLists = () => {
                               <td>
                                 <Badge
                                   color={c.status === "ACTIVE" || c.status === "SUBSCRIBED" ? "success" : "secondary"}
-                                  className="py-1 px-2 rounded-pill font-monospace"
+                                  className="tw:py-1! tw:px-2! tw:rounded-full! tw:font-mono!"
                                   style={{ fontSize: "10.5px" }}
                                 >
                                   {c.status || "ACTIVE"}
                                 </Badge>
                               </td>
-                              <td className="text-center">
-                                <div className="d-inline-flex gap-1.5 align-items-center">
+                              <td className="tw:text-center!">
+                                <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                                   <Button
                                     size="sm"
                                     color="light"
-                                    className="border px-2 py-0.5 text-primary"
+                                    className="border tw:px-2! tw:py-0.5! text-primary"
                                     title="Direct Send Message"
                                     onClick={() => openDirectSendModal(c)}
                                   >
@@ -1001,7 +1025,7 @@ const CampaignLists = () => {
                                   <Button
                                     size="sm"
                                     color="light"
-                                    className="border px-2 py-0.5 text-secondary"
+                                    className="border tw:px-2! tw:py-0.5! text-secondary"
                                     title="Edit Contact"
                                     onClick={() => openEditContactModal(c)}
                                   >
@@ -1010,7 +1034,7 @@ const CampaignLists = () => {
                                   <Button
                                     size="sm"
                                     color="light"
-                                    className="border px-2 py-0.5 text-danger"
+                                    className="border tw:px-2! tw:py-0.5! text-danger"
                                     title="Delete Contact"
                                     onClick={() => handleDeleteContact(c._id, c.name)}
                                   >
@@ -1028,12 +1052,12 @@ const CampaignLists = () => {
               </div>
 
               {/* PAGINATION FOOTER */}
-              <div className="p-3 bg-light border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div className="tw:p-4! bg-light border-top tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
                 <small className="text-muted">
                   Showing {contacts.length} of {totalContactsCount} total contacts
                 </small>
                 {totalPages > 1 && (
-                  <div className="d-flex gap-1 align-items-center">
+                  <div className="tw:flex! tw:gap-1! tw:items-center!">
                     <Button
                       size="sm"
                       color="light"
@@ -1043,7 +1067,7 @@ const CampaignLists = () => {
                     >
                       Previous
                     </Button>
-                    <span className="px-2 small fw-bold">Page {page} of {totalPages}</span>
+                    <span className="tw:px-2! small tw:font-bold!">Page {page} of {totalPages}</span>
                     <Button
                       size="sm"
                       color="light"
@@ -1064,10 +1088,10 @@ const CampaignLists = () => {
             TAB 2: TARGET AUDIENCE GROUPS (CAMPAIGN LISTS)
         ══════════════════════════════════════════════════════════ */}
         <TabPane tabId="groups">
-          <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-            <CardBody className="p-0">
-              <div className="p-3 bg-light border-bottom">
-                <Row className="g-2 align-items-center">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+            <CardBody className="tw:p-0!">
+              <div className="tw:p-4! bg-light border-bottom">
+                <Row className="grid-space-2 tw:items-center!">
                   <Col xs={12} md={6}>
                     <InputGroup size="sm">
                       <InputGroupText className="bg-white border-end-0 text-muted">
@@ -1081,11 +1105,11 @@ const CampaignLists = () => {
                       />
                     </InputGroup>
                   </Col>
-                  <Col xs={12} md={6} className="d-flex justify-content-md-end gap-2 flex-wrap">
+                  <Col xs={12} md={6} className="tw:flex! tw:min-[768px]:justify-end! tw:gap-2! tw:flex-wrap!">
                     <Button
                       color="primary"
                       size="sm"
-                      className="fw-bold px-3 d-flex align-items-center gap-1.5"
+                      className="tw:font-bold! tw:px-4! tw:flex! tw:items-center! tw:gap-1.5!"
                       onClick={() => setCreateGroupModal(true)}
                     >
                       <FaPlus size={11} /> Create Audience Group
@@ -1095,7 +1119,7 @@ const CampaignLists = () => {
               </div>
 
               <div className="table-responsive">
-                <Table hover striped className="mb-0 align-middle">
+                <Table hover striped className="tw:mb-0! tw:align-middle!">
                   <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                     <tr>
                       <th style={{ width: "40px" }}>#</th>
@@ -1104,13 +1128,13 @@ const CampaignLists = () => {
                       <th>Total Subscribers</th>
                       <th>Description</th>
                       <th>Created Date</th>
-                      <th className="text-center" style={{ width: "180px" }}>Actions</th>
+                      <th className="tw:text-center!" style={{ width: "180px" }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody style={{ fontSize: "13px" }}>
                     {filteredGroups.length === 0 ? (
                       <tr>
-                        <td colSpan="7" className="text-center py-5 text-muted">
+                        <td colSpan="7" className="tw:text-center! tw:py-12! text-muted">
                           No audience groups found. Click <strong>Create Audience Group</strong> to organize your subscribers.
                         </td>
                       </tr>
@@ -1119,8 +1143,8 @@ const CampaignLists = () => {
                         <tr key={g._id || idx}>
                           <td className="text-muted small">{idx + 1}</td>
                           <td>
-                            <div className="fw-bold text-dark">{g.name}</div>
-                            <div className="d-flex flex-wrap gap-1 mt-1">
+                            <div className="tw:font-bold! text-dark">{g.name}</div>
+                            <div className="tw:flex! tw:flex-wrap! tw:gap-1! tw:mt-1!">
                               {(g.tags || []).map((t, tidx) => (
                                 <span key={tidx} className="badge bg-light text-secondary border" style={{ fontSize: "10.5px" }}>
                                   #{t}
@@ -1129,26 +1153,26 @@ const CampaignLists = () => {
                             </div>
                           </td>
                           <td>
-                            <Badge color="primary" className="py-1 px-2 rounded-pill font-monospace">
+                            <Badge color="primary" className="tw:py-1! tw:px-2! tw:rounded-full! tw:font-mono!">
                               {g.channel || "ALL"}
                             </Badge>
                           </td>
                           <td>
-                            <span className="fw-bold text-dark fs-6">
+                            <span className="tw:font-bold! text-dark fs-6">
                               {(g.totalContacts || 0).toLocaleString()}
                             </span>
-                            <small className="text-muted ms-1">members</small>
+                            <small className="text-muted tw:ms-1!">members</small>
                           </td>
                           <td className="text-muted small">{g.description || "—"}</td>
                           <td className="text-muted small">
                             {g.createdAt ? new Date(g.createdAt).toLocaleDateString() : "—"}
                           </td>
-                          <td className="text-center">
-                            <div className="d-inline-flex gap-1.5 align-items-center">
+                          <td className="tw:text-center!">
+                            <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                               <Button
                                 size="sm"
                                 color="light"
-                                className="border px-2 py-1 text-primary fw-semibold"
+                                className="border tw:px-2! tw:py-1! text-primary tw:font-semibold!"
                                 title="View Contacts in this Group"
                                 onClick={() => {
                                   setSelectedGroupFilter(g._id);
@@ -1160,7 +1184,7 @@ const CampaignLists = () => {
                               <Button
                                 size="sm"
                                 color="light"
-                                className="border px-2 py-1 text-info fw-semibold"
+                                className="border tw:px-2! tw:py-1! text-info tw:font-semibold!"
                                 title="Import into Group"
                                 onClick={() => openImportModal(g._id)}
                               >
@@ -1169,7 +1193,7 @@ const CampaignLists = () => {
                               <Button
                                 size="sm"
                                 color="light"
-                                className="border px-2 py-1 text-secondary"
+                                className="border tw:px-2! tw:py-1! text-secondary"
                                 title="Edit Group"
                                 onClick={() => {
                                   setEditingGroup({
@@ -1184,7 +1208,7 @@ const CampaignLists = () => {
                               <Button
                                 size="sm"
                                 color="light"
-                                className="border px-2 py-1 text-danger"
+                                className="border tw:px-2! tw:py-1! text-danger"
                                 title="Delete Group"
                                 onClick={() => handleDeleteGroup(g._id, g.name)}
                               >
@@ -1208,15 +1232,15 @@ const CampaignLists = () => {
       ══════════════════════════════════════════════════════════ */}
       <Modal isOpen={addContactModal} toggle={() => setAddContactModal(false)} centered size="lg">
         <ModalHeader toggle={() => setAddContactModal(false)} className="bg-dark text-white">
-          <FaUserPlus className="me-2 text-primary" />
+          <FaUserPlus className="tw:me-2! text-primary" />
           {editingContact ? "Edit Subscriber Contact" : "Add New Subscriber Contact"}
         </ModalHeader>
         <Form onSubmit={handleSaveContact}>
-          <ModalBody className="p-4 bg-light">
-            <Row className="g-3">
+          <ModalBody className="tw:p-6! bg-light">
+            <Row className="grid-space-4">
               <Col xs={12} md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">Full Name *</Label>
+                  <Label className="tw:font-bold! small text-dark">Full Name *</Label>
                   <Input
                     placeholder="e.g. John Doe"
                     value={contactForm.name}
@@ -1228,7 +1252,7 @@ const CampaignLists = () => {
 
               <Col xs={12} md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">Company / Organization</Label>
+                  <Label className="tw:font-bold! small text-dark">Company / Organization</Label>
                   <Input
                     placeholder="e.g. Acme Innovations"
                     value={contactForm.company}
@@ -1239,8 +1263,8 @@ const CampaignLists = () => {
 
               <Col xs={12} md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">
-                    <FaMobileAlt className="me-1 text-primary" /> Mobile Number (Calling / SMS / RCS) *
+                  <Label className="tw:font-bold! small text-dark">
+                    <FaMobileAlt className="tw:me-1! text-primary" /> Mobile Number (Calling / SMS / RCS) *
                   </Label>
                   <Input
                     placeholder="e.g. 9876543210 or +919876543210"
@@ -1261,11 +1285,11 @@ const CampaignLists = () => {
 
               <Col xs={12} md={6}>
                 <FormGroup>
-                  <div className="d-flex justify-content-between align-items-center mb-1">
-                    <Label className="fw-bold small text-dark mb-0">
-                      <FaWhatsapp className="me-1 text-success" /> WhatsApp Number *
+                  <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-1!">
+                    <Label className="tw:font-bold! small text-dark tw:mb-0!">
+                      <FaWhatsapp className="tw:me-1! text-success" /> WhatsApp Number *
                     </Label>
-                    <div className="form-check form-check-inline mb-0" style={{ fontSize: "12px" }}>
+                    <div className="form-check form-check-inline tw:mb-0!" style={{ fontSize: "12px" }}>
                       <Input
                         type="checkbox"
                         id="sameAsMobileCheck"
@@ -1279,7 +1303,7 @@ const CampaignLists = () => {
                           }));
                         }}
                       />
-                      <Label for="sameAsMobileCheck" className="text-muted ms-1 mb-0">Same as Mobile</Label>
+                      <Label for="sameAsMobileCheck" className="text-muted tw:ms-1! tw:mb-0!">Same as Mobile</Label>
                     </div>
                   </div>
                   <Input
@@ -1302,8 +1326,8 @@ const CampaignLists = () => {
 
               <Col xs={12} md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">
-                    <FaEnvelope className="me-1 text-warning" /> Email Address
+                  <Label className="tw:font-bold! small text-dark">
+                    <FaEnvelope className="tw:me-1! text-warning" /> Email Address
                   </Label>
                   <Input
                     type="email"
@@ -1316,8 +1340,8 @@ const CampaignLists = () => {
 
               <Col xs={12} md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">
-                    <FaLayerGroup className="me-1 text-info" /> Save in Audience Group / List *
+                  <Label className="tw:font-bold! small text-dark">
+                    <FaLayerGroup className="tw:me-1! text-info" /> Save in Audience Group / List *
                   </Label>
                   <Input
                     type="select"
@@ -1338,7 +1362,7 @@ const CampaignLists = () => {
 
               <Col xs={12} md={12}>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">Tags (Comma-separated)</Label>
+                  <Label className="tw:font-bold! small text-dark">Tags (Comma-separated)</Label>
                   <Input
                     placeholder="e.g. VIP, Leads, Webinar-Attendee, Mumbai"
                     value={contactForm.tags}
@@ -1348,8 +1372,8 @@ const CampaignLists = () => {
               </Col>
 
               <Col xs={12}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Notes / Additional Attributes</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Notes / Additional Attributes</Label>
                   <Input
                     type="textarea"
                     rows={2}
@@ -1365,7 +1389,7 @@ const CampaignLists = () => {
             <Button color="secondary" outline onClick={() => setAddContactModal(false)}>
               Cancel
             </Button>
-            <Button color="primary" type="submit" disabled={btnLoading} className="fw-bold px-4">
+            <Button color="primary" type="submit" disabled={btnLoading} className="tw:font-bold! tw:px-6!">
               {btnLoading ? <Spinner size="sm" /> : (editingContact ? "Update Contact" : "Save Contact")}
             </Button>
           </ModalFooter>
@@ -1377,12 +1401,12 @@ const CampaignLists = () => {
       ══════════════════════════════════════════════════════════ */}
       <Modal isOpen={createGroupModal} toggle={() => setCreateGroupModal(false)} centered>
         <ModalHeader toggle={() => setCreateGroupModal(false)} className="bg-dark text-white">
-          <FaLayerGroup className="me-2 text-primary" /> Create Target Audience Group
+          <FaLayerGroup className="tw:me-2! text-primary" /> Create Target Audience Group
         </ModalHeader>
         <Form onSubmit={handleCreateGroup}>
-          <ModalBody className="p-4 bg-light">
+          <ModalBody className="tw:p-6! bg-light">
             <FormGroup>
-              <Label className="fw-bold small text-dark">Group / List Name *</Label>
+              <Label className="tw:font-bold! small text-dark">Group / List Name *</Label>
               <Input
                 placeholder="e.g. Diwali Flash Sale VIPs"
                 value={groupForm.name}
@@ -1392,7 +1416,7 @@ const CampaignLists = () => {
             </FormGroup>
 
             <FormGroup>
-              <Label className="fw-bold small text-dark">Channel Applicability</Label>
+              <Label className="tw:font-bold! small text-dark">Channel Applicability</Label>
               <Input
                 type="select"
                 value={groupForm.channel}
@@ -1407,7 +1431,7 @@ const CampaignLists = () => {
             </FormGroup>
 
             <FormGroup>
-              <Label className="fw-bold small text-dark">Tags (Comma-separated)</Label>
+              <Label className="tw:font-bold! small text-dark">Tags (Comma-separated)</Label>
               <Input
                 placeholder="e.g. D2C, Retail, HNI"
                 value={groupForm.tags}
@@ -1415,8 +1439,8 @@ const CampaignLists = () => {
               />
             </FormGroup>
 
-            <FormGroup className="mb-0">
-              <Label className="fw-bold small text-dark">Description</Label>
+            <FormGroup className="tw:mb-0!">
+              <Label className="tw:font-bold! small text-dark">Description</Label>
               <Input
                 type="textarea"
                 rows={2}
@@ -1430,7 +1454,7 @@ const CampaignLists = () => {
             <Button color="secondary" outline onClick={() => setCreateGroupModal(false)}>
               Cancel
             </Button>
-            <Button color="primary" type="submit" disabled={btnLoading} className="fw-bold px-4">
+            <Button color="primary" type="submit" disabled={btnLoading} className="tw:font-bold! tw:px-6!">
               {btnLoading ? <Spinner size="sm" /> : "Create Group"}
             </Button>
           </ModalFooter>
@@ -1440,14 +1464,14 @@ const CampaignLists = () => {
       {/* EDIT GROUP MODAL */}
       <Modal isOpen={editGroupModal} toggle={() => setEditGroupModal(false)} centered>
         <ModalHeader toggle={() => setEditGroupModal(false)} className="bg-dark text-white">
-          <FaEdit className="me-2 text-primary" /> Edit Audience Group
+          <FaEdit className="tw:me-2! text-primary" /> Edit Audience Group
         </ModalHeader>
         <Form onSubmit={handleUpdateGroup}>
-          <ModalBody className="p-4 bg-light">
+          <ModalBody className="tw:p-6! bg-light">
             {editingGroup && (
               <>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">Group Name *</Label>
+                  <Label className="tw:font-bold! small text-dark">Group Name *</Label>
                   <Input
                     value={editingGroup.name}
                     onChange={(e) => setEditingGroup({ ...editingGroup, name: e.target.value })}
@@ -1455,7 +1479,7 @@ const CampaignLists = () => {
                   />
                 </FormGroup>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">Channel</Label>
+                  <Label className="tw:font-bold! small text-dark">Channel</Label>
                   <Input
                     type="select"
                     value={editingGroup.channel || "ALL"}
@@ -1469,14 +1493,14 @@ const CampaignLists = () => {
                   </Input>
                 </FormGroup>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">Tags</Label>
+                  <Label className="tw:font-bold! small text-dark">Tags</Label>
                   <Input
                     value={editingGroup.tags}
                     onChange={(e) => setEditingGroup({ ...editingGroup, tags: e.target.value })}
                   />
                 </FormGroup>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Description</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Description</Label>
                   <Input
                     type="textarea"
                     rows={2}
@@ -1491,7 +1515,7 @@ const CampaignLists = () => {
             <Button color="secondary" outline onClick={() => setEditGroupModal(false)}>
               Cancel
             </Button>
-            <Button color="primary" type="submit" disabled={btnLoading} className="fw-bold px-4">
+            <Button color="primary" type="submit" disabled={btnLoading} className="tw:font-bold! tw:px-6!">
               {btnLoading ? <Spinner size="sm" /> : "Save Changes"}
             </Button>
           </ModalFooter>
@@ -1503,28 +1527,28 @@ const CampaignLists = () => {
       ══════════════════════════════════════════════════════════ */}
       <Modal isOpen={importModal} toggle={() => setImportModal(false)} centered size="lg">
         <ModalHeader toggle={() => setImportModal(false)} className="bg-dark text-white">
-          <FaFileImport className="me-2 text-info" /> Batch Import Contacts (CSV, Excel & JSON)
+          <FaFileImport className="tw:me-2! text-info" /> Batch Import Contacts (CSV, Excel & JSON)
         </ModalHeader>
-        <ModalBody className="p-4 bg-light">
-          <div className="d-flex justify-content-between align-items-center mb-3">
+        <ModalBody className="tw:p-6! bg-light">
+          <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-4!">
             <div>
-              <h6 className="fw-bold text-dark mb-0">Upload or Paste Contact File</h6>
+              <h6 className="tw:font-bold! text-dark tw:mb-0!">Upload or Paste Contact File</h6>
               <small className="text-muted">Supports .csv, .xlsx, .xls, .json with auto opt-in check</small>
             </div>
             <Button
               color="light"
               size="sm"
-              className="border text-primary fw-semibold d-flex align-items-center gap-1.5"
+              className="border text-primary tw:font-semibold! tw:flex! tw:items-center! tw:gap-1.5!"
               onClick={downloadSampleCsv}
             >
               <FaDownload size={11} /> Download Sample CSV
             </Button>
           </div>
 
-          <Row className="g-3 mb-3">
+          <Row className="grid-space-4 tw:mb-4!">
             <Col xs={12} md={6}>
               <FormGroup>
-                <Label className="fw-bold small text-dark">Select Target Audience Group *</Label>
+                <Label className="tw:font-bold! small text-dark">Select Target Audience Group *</Label>
                 <Input
                   type="select"
                   value={importForm.targetListId}
@@ -1540,7 +1564,7 @@ const CampaignLists = () => {
 
             <Col xs={12} md={6}>
               <FormGroup>
-                <Label className="fw-bold small text-dark">Or Create New Group Name</Label>
+                <Label className="tw:font-bold! small text-dark">Or Create New Group Name</Label>
                 <Input
                   placeholder="e.g. October 2026 Inbound Leads"
                   value={importForm.newGroupName}
@@ -1552,38 +1576,38 @@ const CampaignLists = () => {
 
           {/* FILE DROPZONE */}
           <div
-            className="p-4 text-center border-2 rounded-3 mb-3 bg-white"
+            className="tw:p-6! tw:text-center! border-2 tw:rounded-lg! tw:mb-4! bg-white"
             style={{ borderStyle: "dashed", borderColor: "#cbd5e1" }}
           >
-            <FaFileImport size={32} className="text-primary opacity-75 mb-2" />
-            <p className="fw-bold text-dark mb-1">Choose CSV or Excel file to upload</p>
-            <p className="text-muted small mb-3">Columns: Name, Mobile Number, WhatsApp Number, Email, Company, Tags</p>
+            <FaFileImport size={32} className="text-primary tw:opacity-75! tw:mb-2!" />
+            <p className="tw:font-bold! text-dark tw:mb-1!">Choose CSV or Excel file to upload</p>
+            <p className="text-muted small tw:mb-4!">Columns: Name, Mobile Number, WhatsApp Number, Email, Company, Tags</p>
             <input
               type="file"
               accept=".csv, .xlsx, .xls, .json, application/json"
               onChange={handleFileUpload}
-              className="d-none"
+              className="tw:hidden!"
               id="csvFileInput"
             />
-            <Label for="csvFileInput" className="btn btn-outline-primary btn-sm px-4 fw-bold mb-0">
+            <Label for="csvFileInput" className="btn btn-outline-primary btn-sm tw:px-6! tw:font-bold! tw:mb-0!">
               Browse Files
             </Label>
           </div>
 
           {/* PASTE OPTION */}
           <FormGroup>
-            <Label className="fw-bold small text-dark">Or Paste CSV, JSON, or Mobile Numbers</Label>
+            <Label className="tw:font-bold! small text-dark">Or Paste CSV, JSON, or Mobile Numbers</Label>
             <Input
               type="textarea"
               rows={4}
               placeholder={"CSV: John Doe, 9876543210, 9876543210, john@example.com, Acme\nJSON: [{\"name\":\"John\",\"phone\":\"919876543210\"}]\nOr one mobile number per line"}
               value={importForm.rawText}
               onChange={(e) => setImportForm({ ...importForm, rawText: e.target.value })}
-              className="font-monospace"
+              className="tw:font-mono!"
               style={{ fontSize: "12px" }}
             />
-            <div className="d-flex justify-content-end mt-1">
-              <Button size="sm" color="light" className="border fw-semibold" onClick={handleParseRawText}>
+            <div className="tw:flex! tw:justify-end! tw:mt-1!">
+              <Button size="sm" color="light" className="border tw:font-semibold!" onClick={handleParseRawText}>
                 Parse Text Lines
               </Button>
             </div>
@@ -1592,16 +1616,16 @@ const CampaignLists = () => {
           {/* PREVIEW STATUS & UNIFIED OPT-IN REPORT */}
           {importForm.parsedData.length > 0 && (
             <>
-              <div className="p-3 bg-white rounded-3 border">
-                <div className="d-flex justify-content-between align-items-center mb-2">
-                  <span className="fw-bold text-success small">
-                    <FaCheck size={12} className="me-1" />
+              <div className="tw:p-4! bg-white tw:rounded-lg! border">
+                <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-2!">
+                  <span className="tw:font-bold! text-success small">
+                    <FaCheck size={12} className="tw:me-1!" />
                     {importForm.parsedData.length} Contacts Extracted & Ready
                   </span>
                   <Badge color="primary">{importForm.parsedData.length} records</Badge>
                 </div>
                 <div className="table-responsive" style={{ maxHeight: "140px", overflowY: "auto" }}>
-                  <Table size="sm" className="mb-0 small">
+                  <Table size="sm" className="tw:mb-0! small">
                     <thead>
                       <tr>
                         <th>#</th>
@@ -1616,14 +1640,14 @@ const CampaignLists = () => {
                         <tr key={rIdx}>
                           <td>{rIdx + 1}</td>
                           <td>{row.name}</td>
-                          <td className="font-monospace">{row.mobileNumber}</td>
-                          <td className="font-monospace">{row.whatsappNumber}</td>
+                          <td className="tw:font-mono!">{row.mobileNumber}</td>
+                          <td className="tw:font-mono!">{row.whatsappNumber}</td>
                           <td>{row.email}</td>
                         </tr>
                       ))}
                       {importForm.parsedData.length > 5 && (
                         <tr>
-                          <td colSpan="5" className="text-center text-muted fst-italic">
+                          <td colSpan="5" className="tw:text-center! text-muted tw:italic!">
                             ... and {importForm.parsedData.length - 5} more records
                           </td>
                         </tr>
@@ -1651,7 +1675,7 @@ const CampaignLists = () => {
           </Button>
           <Button
             color="primary"
-            className="fw-bold px-4"
+            className="tw:font-bold! tw:px-6!"
             disabled={importForm.parsedData.length === 0 || btnLoading}
             onClick={handleExecuteImport}
           >
@@ -1671,13 +1695,13 @@ const CampaignLists = () => {
       ══════════════════════════════════════════════════════════ */}
       <Modal isOpen={directSendModal} toggle={() => setDirectSendModal(false)} centered size="md">
         <ModalHeader toggle={() => setDirectSendModal(false)} className="bg-dark text-white">
-          <FaPaperPlane className="me-2 text-warning" /> Direct Multi-Channel Dispatch
+          <FaPaperPlane className="tw:me-2! text-warning" /> Direct Multi-Channel Dispatch
         </ModalHeader>
         <Form onSubmit={handleDirectSend}>
-          <ModalBody className="p-4 bg-light">
+          <ModalBody className="tw:p-6! bg-light">
             <FormGroup>
-              <Label className="fw-bold small text-dark">Select Delivery Channel *</Label>
-              <div className="d-flex gap-2">
+              <Label className="tw:font-bold! small text-dark">Select Delivery Channel *</Label>
+              <div className="tw:flex! tw:gap-2!">
                 {[
                   { id: "WHATSAPP", label: "WhatsApp", icon: FaWhatsapp, color: "success" },
                   { id: "SMS", label: "SMS", icon: FaCommentAlt, color: "primary" },
@@ -1692,7 +1716,7 @@ const CampaignLists = () => {
                       type="button"
                       size="sm"
                       color={isSelected ? ch.color : "light"}
-                      className={`flex-fill fw-bold py-2 border d-flex flex-column align-items-center gap-1 ${isSelected ? "text-white shadow-sm" : "text-muted"}`}
+                      className={`tw:flex-auto! tw:font-bold! tw:py-2! border tw:flex! tw:flex-col! tw:items-center! tw:gap-1! ${isSelected ? "text-white tw:shadow-sm!" : "text-muted"}`}
                       onClick={() => setDirectSendForm({ ...directSendForm, channel: ch.id })}
                     >
                       <Icon size={16} />
@@ -1704,7 +1728,7 @@ const CampaignLists = () => {
             </FormGroup>
 
             <FormGroup>
-              <Label className="fw-bold small text-dark">
+              <Label className="tw:font-bold! small text-dark">
                 Recipient ({directSendForm.channel === "EMAIL" ? "Email Address" : (directSendForm.channel === "WHATSAPP" ? "WhatsApp Number" : "Mobile Number")}) *
               </Label>
               <Input
@@ -1714,13 +1738,13 @@ const CampaignLists = () => {
                 required
               />
               {directSendForm.recipientName && (
-                <small className="text-muted d-block mt-0.5">Contact: {directSendForm.recipientName}</small>
+                <small className="text-muted tw:block! tw:mt-0.5!">Contact: {directSendForm.recipientName}</small>
               )}
             </FormGroup>
 
             {directSendForm.channel === "EMAIL" && (
               <FormGroup>
-                <Label className="fw-bold small text-dark">Email Subject *</Label>
+                <Label className="tw:font-bold! small text-dark">Email Subject *</Label>
                 <Input
                   placeholder="e.g. Your verification code / order update"
                   value={directSendForm.subject}
@@ -1730,8 +1754,8 @@ const CampaignLists = () => {
               </FormGroup>
             )}
 
-            <FormGroup className="mb-0">
-              <Label className="fw-bold small text-dark">Message Content *</Label>
+            <FormGroup className="tw:mb-0!">
+              <Label className="tw:font-bold! small text-dark">Message Content *</Label>
               <Input
                 type="textarea"
                 rows={4}
@@ -1740,10 +1764,10 @@ const CampaignLists = () => {
                 onChange={(e) => setDirectSendForm({ ...directSendForm, message: e.target.value })}
                 required
               />
-              <div className="d-flex justify-content-between align-items-center mt-1">
+              <div className="tw:flex! tw:justify-between! tw:items-center! tw:mt-1!">
                 <small className="text-muted">{directSendForm.message.length} characters</small>
-                <small className="text-success fw-semibold">
-                  <FaCheck size={10} className="me-1" />
+                <small className="text-success tw:font-semibold!">
+                  <FaCheck size={10} className="tw:me-1!" />
                   Direct Gateway Delivery
                 </small>
               </div>
@@ -1753,10 +1777,10 @@ const CampaignLists = () => {
             <Button color="secondary" outline onClick={() => setDirectSendModal(false)}>
               Cancel
             </Button>
-            <Button color="primary" type="submit" disabled={btnLoading} className="fw-bold px-4">
+            <Button color="primary" type="submit" disabled={btnLoading} className="tw:font-bold! tw:px-6!">
               {btnLoading ? <Spinner size="sm" /> : (
                 <>
-                  <FaPaperPlane size={12} className="me-1.5" /> Send Now
+                  <FaPaperPlane size={12} className="tw:me-1.5!" /> Send Now
                 </>
               )}
             </Button>

@@ -12,7 +12,7 @@ export const handleImpersonateLogin = async (targetUser) => {
     confirmButtonColor: "#2563eb",
     denyButtonColor: "#475569",
     cancelButtonColor: "#94a3b8",
-    confirmButtonText: "🚀 Open in New Tab",
+    confirmButtonText: "Open in New Tab",
     denyButtonText: "Open in Current Tab",
     cancelButtonText: "Cancel",
   });

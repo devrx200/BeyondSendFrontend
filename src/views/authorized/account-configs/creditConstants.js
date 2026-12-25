@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { Bell as BellGlyph, Bot as BotGlyph, Clock as ClockGlyph, GalleryHorizontal as GalleryHorizontalGlyph, Globe as GlobeGlyph, Hash as HashGlyph, Headset as HeadsetGlyph, Key as KeyGlyph, Lock as LockGlyph, Mail as MailGlyph, MailOpen as MailOpenGlyph, Megaphone as MegaphoneGlyph, MessageCircle as MessageCircleGlyph, MessageSquareText as MessageSquareTextGlyph, Phone as PhoneGlyph, PhoneCall as PhoneCallGlyph, RadioTower as RadioTowerGlyph, Receipt as ReceiptGlyph, Send as SendGlyph, Shield as ShieldGlyph, Smartphone as SmartphoneGlyph, Tag as TagGlyph, Target as TargetGlyph } from "lucide-react";
 /**
  * BeyondSend Telecom Channels & Categories Definitions
  *
@@ -55,13 +57,13 @@ export const CREDIT_KEYS = [
 
 export const CHANNELS_LIST = [
   { id: "ALL", label: "All Channels", name: "All Channels" },
-  { id: "SMS", label: "SMS (DLT Routes)", name: "SMS", color: "#0ca678", icon: "✆" },
-  { id: "WHATSAPP", label: "WhatsApp (Meta API)", name: "WhatsApp", color: "#25D366", icon: "💬" },
-  { id: "RCS", label: "RCS (Google RBM)", name: "RCS", color: "#7950f2", icon: "◈" },
-  { id: "VOICE", label: "Voice / OBD", name: "Voice", color: "#fd7e14", icon: "☎" },
-  { id: "EMAIL", label: "Email (SMTP / Blast)", name: "Email", color: "#228be6", icon: "✉" },
-  { id: "PUSH", label: "Push Notifications", name: "Push Notifications", color: "#f59f00", icon: "🔔" },
-  { id: "TELEGRAM", label: "Telegram Bot", name: "Telegram Bot", color: "#0088cc", icon: "✈" },
+  { id: "SMS", label: "SMS (DLT Routes)", name: "SMS", color: "#0ca678", icon: createElement(MessageSquareTextGlyph, { size: "1em" }) },
+  { id: "WHATSAPP", label: "WhatsApp (Meta API)", name: "WhatsApp", color: "#25D366", icon: createElement(MessageCircleGlyph, { size: "1em" }) },
+  { id: "RCS", label: "RCS (Google RBM)", name: "RCS", color: "#7950f2", icon: createElement(RadioTowerGlyph, { size: "1em" }) },
+  { id: "VOICE", label: "Voice / OBD", name: "Voice", color: "#fd7e14", icon: createElement(PhoneGlyph, { size: "1em" }) },
+  { id: "EMAIL", label: "Email (SMTP / Blast)", name: "Email", color: "#228be6", icon: createElement(MailGlyph, { size: "1em" }) },
+  { id: "PUSH", label: "Push Notifications", name: "Push Notifications", color: "#f59f00", icon: createElement(BellGlyph, { size: "1em" }) },
+  { id: "TELEGRAM", label: "Telegram Bot", name: "Telegram Bot", color: "#0088cc", icon: createElement(SendGlyph, { size: "1em" }) },
 ];
 
 export const CHANNEL_META = {
@@ -73,7 +75,7 @@ export const CHANNEL_META = {
     label: "SMS OTP (24x7 Route)",
     shortName: "SMS OTP",
     color: "#0ca678",
-    icon: "🔑",
+    icon: createElement(KeyGlyph, { size: "1em" }),
     desc: "DLT Service Implicit: 24x7 OTP/2FA route",
   },
   sms_implicit_credits: {
@@ -83,7 +85,7 @@ export const CHANNEL_META = {
     label: "SMS Service Implicit",
     shortName: "SMS Implicit",
     color: "#0ca678",
-    icon: "🔔",
+    icon: createElement(BellGlyph, { size: "1em" }),
     desc: "DLT Service Implicit: Transactional notifications (bills, order updates)",
   },
   sms_explicit_credits: {
@@ -93,7 +95,7 @@ export const CHANNEL_META = {
     label: "SMS Service Explicit",
     shortName: "SMS Explicit",
     color: "#20c997",
-    icon: "🏷",
+    icon: createElement(TagGlyph, { size: "1em" }),
     desc: "DLT Service Explicit: Opt-in registered user promos/offers",
   },
   sms_promotional_credits: {
@@ -103,7 +105,7 @@ export const CHANNEL_META = {
     label: "SMS Promotional",
     shortName: "SMS Promo",
     color: "#38d9a9",
-    icon: "📣",
+    icon: createElement(MegaphoneGlyph, { size: "1em" }),
     desc: "Pure Promo (10 AM - 9 PM, Numeric Sender ID, hard DND filter)",
   },
   sms_international_credits: {
@@ -113,7 +115,7 @@ export const CHANNEL_META = {
     label: "SMS International (ILDO)",
     shortName: "SMS Intl",
     color: "#12b886",
-    icon: "🌐",
+    icon: createElement(GlobeGlyph, { size: "1em" }),
     desc: "ILDO Route (Non-+91 international destinations)",
   },
   sms_dLT_scrubbing_credits: {
@@ -123,7 +125,7 @@ export const CHANNEL_META = {
     label: "SMS DLT Scrubbing Pool",
     shortName: "DLT Scrub",
     color: "#63e6be",
-    icon: "🛡",
+    icon: createElement(ShieldGlyph, { size: "1em" }),
     desc: "Telco carrier scrubbing fee pool (optional per-message fee)",
   },
 
@@ -135,7 +137,7 @@ export const CHANNEL_META = {
     label: "WhatsApp Authentication (India)",
     shortName: "WA Auth Dom",
     color: "#25D366",
-    icon: "🔐",
+    icon: createElement(LockGlyph, { size: "1em" }),
     desc: "OTP / Account Verification (India domestic)",
   },
   whatsapp_auth_international_credits: {
@@ -145,7 +147,7 @@ export const CHANNEL_META = {
     label: "WhatsApp Authentication (International)",
     shortName: "WA Auth Intl",
     color: "#1ebe5d",
-    icon: "🌍",
+    icon: createElement(GlobeGlyph, { size: "1em" }),
     desc: "Auth OTP for international numbers",
   },
   whatsapp_utility_credits: {
@@ -155,7 +157,7 @@ export const CHANNEL_META = {
     label: "WhatsApp Utility",
     shortName: "WA Utility",
     color: "#128c7e",
-    icon: "🧾",
+    icon: createElement(ReceiptGlyph, { size: "1em" }),
     desc: "Receipts, transaction & delivery updates",
   },
   whatsapp_marketing_credits: {
@@ -165,7 +167,7 @@ export const CHANNEL_META = {
     label: "WhatsApp Marketing",
     shortName: "WA Marketing",
     color: "#075e54",
-    icon: "🎯",
+    icon: createElement(TargetGlyph, { size: "1em" }),
     desc: "Offers, catalogues, announcements, re-engagement",
   },
   whatsapp_service_credits: {
@@ -175,7 +177,7 @@ export const CHANNEL_META = {
     label: "WhatsApp Service (User-Initiated)",
     shortName: "WA Service",
     color: "#00a884",
-    icon: "💬",
+    icon: createElement(MessageCircleGlyph, { size: "1em" }),
     desc: "Customer Care (24-hr user-initiated support window)",
   },
 
@@ -187,7 +189,7 @@ export const CHANNEL_META = {
     label: "RCS OTP Verified Cards",
     shortName: "RCS OTP",
     color: "#7950f2",
-    icon: "📲",
+    icon: createElement(SmartphoneGlyph, { size: "1em" }),
     desc: "Verified RCS OTP cards",
   },
   rcs_service_credits: {
@@ -197,7 +199,7 @@ export const CHANNEL_META = {
     label: "RCS Service (Transactional)",
     shortName: "RCS Service",
     color: "#845ef7",
-    icon: "✉",
+    icon: createElement(MailGlyph, { size: "1em" }),
     desc: "Transactional text & simple rich notifications",
   },
   rcs_marketing_credits: {
@@ -207,7 +209,7 @@ export const CHANNEL_META = {
     label: "RCS Marketing & Carousels",
     shortName: "RCS Marketing",
     color: "#5f3dc4",
-    icon: "🎠",
+    icon: createElement(GalleryHorizontalGlyph, { size: "1em" }),
     desc: "Rich cards, carousels, action buttons & promo media",
   },
 
@@ -219,7 +221,7 @@ export const CHANNEL_META = {
     label: "Voice 1-15 sec Pulse (Quick Alert / OTP)",
     shortName: "Voice 15s",
     color: "#ff922b",
-    icon: "⏱",
+    icon: createElement(ClockGlyph, { size: "1em" }),
     desc: "Quick alert / Voice OTP pulse (1-15 sec)",
   },
   voice_30s_credits: {
@@ -229,7 +231,7 @@ export const CHANNEL_META = {
     label: "Voice 1-30 sec Pulse (Standard)",
     shortName: "Voice 30s",
     color: "#fd7e14",
-    icon: "📞",
+    icon: createElement(PhoneCallGlyph, { size: "1em" }),
     desc: "Standard campaign pulse (1-30 sec)",
   },
   voice_60s_credits: {
@@ -239,7 +241,7 @@ export const CHANNEL_META = {
     label: "Voice 1-60 sec Pulse (Full Announcement)",
     shortName: "Voice 60s",
     color: "#e8590c",
-    icon: "📢",
+    icon: createElement(MegaphoneGlyph, { size: "1em" }),
     desc: "Full announcement broadcast pulse (1-60 sec)",
   },
   voice_dtmf_interactive_credits: {
@@ -249,7 +251,7 @@ export const CHANNEL_META = {
     label: "Voice DTMF Interactive IVR",
     shortName: "Voice IVR",
     color: "#d9480f",
-    icon: "🔢",
+    icon: createElement(HashGlyph, { size: "1em" }),
     desc: "Inbound/Outbound IVR (Press 1 to confirm, survey responses)",
   },
 
@@ -261,7 +263,7 @@ export const CHANNEL_META = {
     label: "Email Transactional & Invoices",
     shortName: "Email Txn",
     color: "#228be6",
-    icon: "📨",
+    icon: createElement(MailOpenGlyph, { size: "1em" }),
     desc: "Dedicated IP, instant OTP & order invoices",
   },
   email_marketing_credits: {
@@ -271,7 +273,7 @@ export const CHANNEL_META = {
     label: "Email Marketing & Campaigns",
     shortName: "Email Promo",
     color: "#1c7ed6",
-    icon: "📧",
+    icon: createElement(MailGlyph, { size: "1em" }),
     desc: "Bulk campaigns, newsletters & blast lists",
   },
 
@@ -283,7 +285,7 @@ export const CHANNEL_META = {
     label: "Web & Mobile Push Notifications",
     shortName: "Push Alerts",
     color: "#f59f00",
-    icon: "🔔",
+    icon: createElement(BellGlyph, { size: "1em" }),
     desc: "Browser Web Push and native mobile app engagement notifications",
   },
 
@@ -295,7 +297,7 @@ export const CHANNEL_META = {
     label: "Telegram Gateway OTP",
     shortName: "TG OTP",
     color: "#0088cc",
-    icon: "🔐",
+    icon: createElement(LockGlyph, { size: "1em" }),
     desc: "Charged only on successful delivery (status: 'delivered')",
   },
   telegram_marketing_broadcasts: {
@@ -305,7 +307,7 @@ export const CHANNEL_META = {
     label: "Telegram Marketing Broadcasts",
     shortName: "TG Broadcast",
     color: "#229ED9",
-    icon: "📢",
+    icon: createElement(MegaphoneGlyph, { size: "1em" }),
     desc: "Charged per unique chat_id targeted in bulk broadcasts",
   },
   telegram_utility_session_credits: {
@@ -315,7 +317,7 @@ export const CHANNEL_META = {
     label: "Telegram Utility & Invoices",
     shortName: "TG Utility",
     color: "#2AABEE",
-    icon: "🧾",
+    icon: createElement(ReceiptGlyph, { size: "1em" }),
     desc: "Charged for single transactional triggers (Invoices, Alerts)",
   },
   telegram_ai_bot_credits: {
@@ -325,7 +327,7 @@ export const CHANNEL_META = {
     label: "Telegram AI Bot Queries",
     shortName: "TG AI Bot",
     color: "#179cde",
-    icon: "🤖",
+    icon: createElement(BotGlyph, { size: "1em" }),
     desc: "Charged when automated LLM processors handle user queries",
   },
   telegram_service_credits: {
@@ -335,7 +337,7 @@ export const CHANNEL_META = {
     label: "Telegram Live Agent Desk",
     shortName: "TG Live Desk",
     color: "#0077b5",
-    icon: "🎧",
+    icon: createElement(HeadsetGlyph, { size: "1em" }),
     desc: "Charged upon explicit activation of a human agent desk session",
   },
 };

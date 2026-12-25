@@ -1,27 +1,30 @@
+import { Check as CheckGlyph } from "lucide-react";
 import React, { useState } from "react";
-import { Container, Row, Col, Input, Button } from "reactstrap";
+import { Container, Row, Col } from "@/components/ui/grid";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import {
-  FaChartLine,
-  FaShieldHalved,
-  FaCode,
-  FaServer,
-  FaBolt,
-  FaReceipt,
-  FaPlus,
-  FaMinus,
-  FaCheck,
-  FaPhone,
-  FaEnvelope,
-  FaLocationDot,
-  FaArrowRight,
-  FaBuildingColumns,
-  FaCartShopping,
-  FaHeartPulse,
-  FaTruckFast,
-  FaGraduationCap,
-  FaTv,
-} from "react-icons/fa6";
+  ChartLine as FaChartLine,
+  ShieldHalf as FaShieldHalved,
+  Code as FaCode,
+  Server as FaServer,
+  Bolt as FaBolt,
+  Receipt as FaReceipt,
+  Plus as FaPlus,
+  Minus as FaMinus,
+  Check as FaCheck,
+  Phone as FaPhone,
+  Mail as FaEnvelope,
+  MapPin as FaLocationDot,
+  ArrowRight as FaArrowRight,
+  Landmark as FaBuildingColumns,
+  ShoppingCart as FaCartShopping,
+  HeartPulse as FaHeartPulse,
+  Truck as FaTruckFast,
+  GraduationCap as FaGraduationCap,
+  Tv as FaTv
+} from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import Swal from "sweetalert2";
 
@@ -285,7 +288,7 @@ const FeaturesSection = () => {
             </p>
           </div>
 
-          <Row className="g-4">
+          <Row className="grid-space-6">
             {whyFeatures.map((feat) => (
               <Col md={6} lg={4} key={feat.id}>
                 <div className="home-why-card">
@@ -326,67 +329,67 @@ const FeaturesSection = () => {
 
           {/* Active Industry Showcase Card */}
           <div className="home-industry-card">
-            <Row className="align-items-center gy-4">
+            <Row className="tw:items-center! grid-y-6">
               <Col lg={7}>
-                <div className="badge rounded-pill px-3 py-1 mb-3" style={{ background: "#fff3c4", color: "#705000", fontWeight: 700, fontSize: "0.82rem" }}>
+                <div className="badge tw:rounded-full! tw:px-4! tw:py-1! tw:mb-4!" style={{ background: "#fff3c4", color: "#705000", fontWeight: 700, fontSize: "0.82rem" }}>
                   {activeIndustryData.accentBadge}
                 </div>
-                <h3 className="fw-bold mb-3" style={{ color: "#191919", fontSize: "1.75rem", lineHeight: 1.3 }}>
+                <h3 className="tw:font-bold! tw:mb-4!" style={{ color: "#191919", fontSize: "1.75rem", lineHeight: 1.3 }}>
                   {activeIndustryData.headline}
                 </h3>
-                <p className="text-secondary mb-4" style={{ fontSize: "1.02rem", lineHeight: 1.65 }}>
+                <p className="text-secondary tw:mb-6!" style={{ fontSize: "1.02rem", lineHeight: 1.65 }}>
                   {activeIndustryData.desc}
                 </p>
-                <div className="d-flex align-items-center gap-4">
+                <div className="tw:flex! tw:items-center! tw:gap-6!">
                   <Link
                     to="/contact-us"
-                    className="home-pill-btn d-inline-flex align-items-center gap-2"
+                    className="home-pill-btn tw:inline-flex! tw:items-center! tw:gap-2!"
                   >
                     <span>{isHindi ? "और जानें" : "Learn More"}</span>
                     <FaArrowRight size={12} />
                   </Link>
-                  <div className="d-flex align-items-center gap-2 text-muted fw-semibold" style={{ fontSize: "0.92rem" }}>
-                    <span className="text-success fw-bold">✓</span>
+                  <div className="tw:flex! tw:items-center! tw:gap-2! text-muted tw:font-semibold!" style={{ fontSize: "0.92rem" }}>
+                    <span className="text-success tw:font-bold!"><CheckGlyph size="1em" /></span>
                     <span>{activeIndustryData.metrics}</span>
                   </div>
                 </div>
               </Col>
 
-              <Col lg={5} className="text-center">
+              <Col lg={5} className="tw:text-center!">
                 {/* Visual Industry Graphic Mockup */}
                 <div
-                  className="p-4 rounded-4 shadow-sm text-start"
+                  className="tw:p-6! tw:rounded-2xl! tw:shadow-sm! tw:text-start!"
                   style={{
                     background: "linear-gradient(135deg, #fffdf7 0%, #fff3c4 100%)",
                     border: "1px solid #f0dc9a",
                   }}
                 >
-                  <div className="d-flex align-items-center justify-content-between mb-3">
-                    <div className="d-flex align-items-center gap-2">
-                      <div className="rounded-circle bg-white shadow-sm p-2 text-primary" style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-4!">
+                    <div className="tw:flex! tw:items-center! tw:gap-2!">
+                      <div className="tw:rounded-full! bg-white tw:shadow-sm! tw:p-2! text-primary" style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center" }}>
                         {activeIndustryData.icon}
                       </div>
-                      <span className="fw-bold text-dark">{activeIndustryData.name} Suite</span>
+                      <span className="tw:font-bold! text-dark">{activeIndustryData.name} Suite</span>
                     </div>
-                    <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2.5 py-1">
+                    <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 tw:rounded-full! tw:px-2.5! tw:py-1!">
                       Active
                     </span>
                   </div>
-                  <div className="bg-white p-3 rounded-3 shadow-xs mb-2 border border-light">
-                    <div className="d-flex justify-content-between text-muted small mb-1">
+                  <div className="bg-white tw:p-4! tw:rounded-lg! tw:shadow-xs! tw:mb-2! border border-light">
+                    <div className="tw:flex! tw:justify-between! text-muted small tw:mb-1!">
                       <span>Live Dispatch</span>
                       <span>99.99% SLA</span>
                     </div>
-                    <div className="fw-bold text-dark" style={{ fontSize: "0.92rem" }}>
+                    <div className="tw:font-bold! text-dark" style={{ fontSize: "0.92rem" }}>
                       Transaction Alert & OTP Verified
                     </div>
                   </div>
-                  <div className="bg-white p-3 rounded-3 shadow-xs border border-light">
-                    <div className="d-flex justify-content-between text-muted small mb-1">
+                  <div className="bg-white tw:p-4! tw:rounded-lg! tw:shadow-xs! border border-light">
+                    <div className="tw:flex! tw:justify-between! text-muted small tw:mb-1!">
                       <span>Customer Journey</span>
-                      <span className="text-primary fw-bold">Conversational RCS</span>
+                      <span className="text-primary tw:font-bold!">Conversational RCS</span>
                     </div>
-                    <div className="fw-bold text-dark" style={{ fontSize: "0.92rem" }}>
+                    <div className="tw:font-bold! text-dark" style={{ fontSize: "0.92rem" }}>
                       1-Tap Action Prompt Sent
                     </div>
                   </div>
@@ -400,7 +403,7 @@ const FeaturesSection = () => {
       {/* ================= 4. IMPACT METRICS BAR ================= */}
       <section className="home-metrics-banner">
         <Container>
-          <Row className="gy-4">
+          <Row className="grid-y-6">
             <Col md={4}>
               <div className="home-metric-item">
                 <div className="home-metric-number">230bn+</div>
@@ -436,7 +439,7 @@ const FeaturesSection = () => {
             {isHindi ? "अक्सर पूछे जाने वाले प्रश्न" : "Frequently Asked Questions"}
           </h2>
 
-          <div className="max-w-800 mx-auto" style={{ maxWidth: 840 }}>
+          <div className="max-w-800 tw:mx-auto!" style={{ maxWidth: 840 }}>
             {faqs.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
@@ -463,10 +466,10 @@ const FeaturesSection = () => {
       <section className="home-demo-section" id="request-demo">
         <Container>
           <div className="home-demo-box">
-            <Row className="gy-5">
+            <Row className="grid-y-12">
               {/* Left Column: What to expect & Direct Contact */}
-              <Col lg={5} className="pe-lg-4">
-                <h3 className="fw-bold mb-4" style={{ color: "#191919", fontSize: "1.65rem" }}>
+              <Col lg={5} className="tw:min-[992px]:pe-6!">
+                <h3 className="tw:font-bold! tw:mb-6!" style={{ color: "#191919", fontSize: "1.65rem" }}>
                   {isHindi ? "आप क्या उम्मीद कर सकते हैं ?" : "What to expect ?"}
                 </h3>
 
@@ -503,25 +506,25 @@ const FeaturesSection = () => {
                   </p>
                 </div>
 
-                <hr className="my-4 text-muted opacity-25" />
+                <hr className="tw:my-6! text-muted tw:opacity-25!" />
 
-                <div className="mt-3">
-                  <h6 className="fw-bold text-dark mb-3">
+                <div className="tw:mt-4!">
+                  <h6 className="tw:font-bold! text-dark tw:mb-4!">
                     {isHindi ? "संपर्क सूत्र" : "Offices & Direct Contact"}
                   </h6>
-                  <div className="d-flex align-items-start gap-2 mb-2 text-secondary" style={{ fontSize: "0.9rem" }}>
-                    <FaLocationDot className="text-primary mt-1 flex-shrink-0" />
+                  <div className="tw:flex! tw:items-start! tw:gap-2! tw:mb-2! text-secondary" style={{ fontSize: "0.9rem" }}>
+                    <FaLocationDot className="text-primary tw:mt-1! tw:shrink-0!" />
                     <span>#6, 1st Main Rd, NS Palya, BTM 2nd Stage, Bengaluru, Karnataka 560076</span>
                   </div>
-                  <div className="d-flex align-items-center gap-2 mb-2 text-secondary" style={{ fontSize: "0.9rem" }}>
-                    <FaPhone className="text-primary flex-shrink-0" />
-                    <a href="tel:+919036880158" className="text-secondary text-decoration-none">
+                  <div className="tw:flex! tw:items-center! tw:gap-2! tw:mb-2! text-secondary" style={{ fontSize: "0.9rem" }}>
+                    <FaPhone className="text-primary tw:shrink-0!" />
+                    <a href="tel:+919036880158" className="text-secondary tw:no-underline!">
                       +91 90368 80158
                     </a>
                   </div>
-                  <div className="d-flex align-items-center gap-2 text-secondary" style={{ fontSize: "0.9rem" }}>
-                    <FaEnvelope className="text-primary flex-shrink-0" />
-                    <a href="mailto:info@beyondsend.in" className="text-secondary text-decoration-none">
+                  <div className="tw:flex! tw:items-center! tw:gap-2! text-secondary" style={{ fontSize: "0.9rem" }}>
+                    <FaEnvelope className="text-primary tw:shrink-0!" />
+                    <a href="mailto:info@beyondsend.in" className="text-secondary tw:no-underline!">
                       info@beyondsend.in
                     </a>
                   </div>
@@ -530,10 +533,10 @@ const FeaturesSection = () => {
 
               {/* Right Column: Demo Request Form */}
               <Col lg={7}>
-                <form onSubmit={handleDemoSubmit} className="p-1">
-                  <Row className="g-3">
+                <form onSubmit={handleDemoSubmit} className="tw:p-1!">
+                  <Row className="grid-space-4">
                     <Col md={6}>
-                      <label className="form-label small fw-bold text-secondary mb-1">
+                      <label className="form-label small tw:font-bold! text-secondary tw:mb-1!">
                         {isHindi ? "पूरा नाम *" : "First & Last Name *"}
                       </label>
                       <Input
@@ -543,12 +546,12 @@ const FeaturesSection = () => {
                         value={formData.firstName}
                         onChange={handleInputChange}
                         required
-                        className="py-2"
+                        className="tw:py-2!"
                         style={{ borderRadius: 10, borderColor: "#cbd5e1" }}
                       />
                     </Col>
                     <Col md={6}>
-                      <label className="form-label small fw-bold text-secondary mb-1">
+                      <label className="form-label small tw:font-bold! text-secondary tw:mb-1!">
                         {isHindi ? "कार्य ईमेल *" : "Work Email *"}
                       </label>
                       <Input
@@ -558,12 +561,12 @@ const FeaturesSection = () => {
                         value={formData.workEmail}
                         onChange={handleInputChange}
                         required
-                        className="py-2"
+                        className="tw:py-2!"
                         style={{ borderRadius: 10, borderColor: "#cbd5e1" }}
                       />
                     </Col>
                     <Col md={6}>
-                      <label className="form-label small fw-bold text-secondary mb-1">
+                      <label className="form-label small tw:font-bold! text-secondary tw:mb-1!">
                         {isHindi ? "फ़ोन नंबर" : "Phone Number"}
                       </label>
                       <Input
@@ -572,12 +575,12 @@ const FeaturesSection = () => {
                         placeholder="+91 98765 43210"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        className="py-2"
+                        className="tw:py-2!"
                         style={{ borderRadius: 10, borderColor: "#cbd5e1" }}
                       />
                     </Col>
                     <Col md={6}>
-                      <label className="form-label small fw-bold text-secondary mb-1">
+                      <label className="form-label small tw:font-bold! text-secondary tw:mb-1!">
                         {isHindi ? "कंपनी / संगठन" : "Company / Organization"}
                       </label>
                       <Input
@@ -586,12 +589,12 @@ const FeaturesSection = () => {
                         placeholder="e.g. Acme Corp"
                         value={formData.company}
                         onChange={handleInputChange}
-                        className="py-2"
+                        className="tw:py-2!"
                         style={{ borderRadius: 10, borderColor: "#cbd5e1" }}
                       />
                     </Col>
                     <Col md={12}>
-                      <label className="form-label small fw-bold text-secondary mb-1">
+                      <label className="form-label small tw:font-bold! text-secondary tw:mb-1!">
                         {isHindi ? "आपका संदेश / आवश्यकताएं" : "Your Message / Requirements"}
                       </label>
                       <Input
@@ -625,11 +628,11 @@ const FeaturesSection = () => {
                         </label>
                       </div>
                     </Col>
-                    <Col md={12} className="mt-4">
+                    <Col md={12} className="tw:mt-6!">
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="home-pill-btn w-100 py-3 fw-bold"
+                        className="home-pill-btn tw:w-full! tw:py-4! tw:font-bold!"
                       >
                         {submitting
                           ? isHindi

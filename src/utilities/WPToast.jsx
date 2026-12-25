@@ -1,6 +1,13 @@
 import React from "react";
 import { toast as rtToast, ToastContainer as RTToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import {
+  CheckCircle2,
+  AlertCircle,
+  AlertTriangle,
+  Info,
+  X,
+} from "lucide-react";
 import Swal from "sweetalert2";
 
 // Attach Swal to window so any component calling Swal.fire() directly never throws ReferenceError
@@ -10,40 +17,143 @@ if (typeof window !== "undefined") {
 
 export { Swal };
 
-/**
- * Universal dynamic toast notification interface powered by react-toastify.
- * Configured to display on bottom-right with smooth animations and hover controls.
- */
-const defaultToastOptions = {
-  position: "bottom-right",
-  autoClose: 3500,
-  hideProgressBar: false,
-  closeOnClick: true,
-  pauseOnHover: true,
-  draggable: true,
-  progress: undefined,
-  theme: "colored",
+const VARIANT_META = {
+  success: { Icon: CheckCircle2, defaultTitle: "Success", role: "status" },
+  error: { Icon: AlertCircle, defaultTitle: "Something went wrong", role: "alert" },
+  warning: { Icon: AlertTriangle, defaultTitle: "Notice", role: "alert" },
+  info: { Icon: Info, defaultTitle: "Update", role: "status" },
+  default: { Icon: Info, defaultTitle: "Notification", role: "status" },
 };
 
+const renderToastContent = (variant, message, options = {}) => {
+  const { title, description, action, actions } = options;
+  const meta = VARIANT_META[variant] || VARIANT_META.default;
+  const Icon = options.iconComponent || meta.Icon;
+  const actionList = Array.isArray(actions)
+    ? actions
+    : action?.label
+    ? [action]
+    : [];
+
+  return ({ closeToast }) => (
+    <div className={`bs-toast-card is-${variant}`} role={meta.role}>
+      <span className="bs-toast-icon" aria-hidden="true">
+        <Icon size={18} strokeWidth={2.2} />
+      </span>
+
+      <div className="bs-toast-body">
+        {title && <div className="bs-toast-title">{title}</div>}
+        <div className="bs-toast-message">{message}</div>
+        {description && <div className="bs-toast-desc">{description}</div>}
+
+        {actionList.length > 0 && (
+          <div className="bs-toast-actions">
+            {actionList.map((act, idx) => (
+              <button
+                key={`${act.label}-${idx}`}
+                type="button"
+                className={`bs-toast-action-btn ${act.secondary ? "is-secondary" : ""}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  act.onClick?.(closeToast);
+                  if (!act.keepOpen) closeToast?.();
+                }}
+              >
+                {act.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <button
+        type="button"
+        className="bs-toast-close"
+        aria-label="Close notification"
+        onClick={(e) => {
+          e.stopPropagation();
+          closeToast?.();
+        }}
+      >
+        <X size={15} />
+      </button>
+    </div>
+  );
+};
+
+const buildToastOptions = (variant, options = {}) => {
+  const {
+    title,
+    description,
+    action,
+    actions,
+    iconComponent,
+    className = "",
+    ...rest
+  } = options || {};
+
+  const hasActions = Boolean(action?.label || (Array.isArray(actions) && actions.length));
+  return {
+    position: "bottom-right",
+    autoClose: hasActions ? 6000 : variant === "error" ? 5000 : 3800,
+    hideProgressBar: false,
+    closeOnClick: !hasActions,
+    pauseOnHover: true,
+    draggable: true,
+    icon: false,
+    closeButton: false,
+    theme: "light",
+    className: `bs-toast-shell is-${variant} ${className}`.trim(),
+    ...rest,
+  };
+};
+
+const dispatch = (variant, message, options = {}) => {
+  const content = renderToastContent(variant, message, options);
+  const rtOpts = buildToastOptions(variant, options);
+  if (variant === "success") return rtToast.success(content, rtOpts);
+  if (variant === "error") return rtToast.error(content, rtOpts);
+  if (variant === "warning") return rtToast.warning(content, rtOpts);
+  if (variant === "info") return rtToast.info(content, rtOpts);
+  return rtToast(content, rtOpts);
+};
+
+/**
+ * Universal dynamic toast notification interface powered by react-toastify.
+ * Supports plain messages plus rich SaaS options:
+ *   toast.success("Saved!", { title: "Flow Updated", action: { label: "Preview", onClick: fn } })
+ *   toast.error("Sync failed", { action: { label: "Retry", onClick: fn } })
+ */
 export const toast = Object.assign(
-  (msg, options = {}) => rtToast(msg, { ...defaultToastOptions, ...options }),
+  (msg, options = {}) => dispatch(options.variant || "default", msg, options),
   {
-    success: (msg, options = {}) =>
-      rtToast.success(msg, { ...defaultToastOptions, ...options }),
-    error: (msg, options = {}) =>
-      rtToast.error(msg, { ...defaultToastOptions, ...options }),
-    warning: (msg, options = {}) =>
-      rtToast.warning(msg, { ...defaultToastOptions, ...options }),
-    warn: (msg, options = {}) =>
-      rtToast.warn(msg, { ...defaultToastOptions, ...options }),
-    info: (msg, options = {}) =>
-      rtToast.info(msg, { ...defaultToastOptions, ...options }),
+    success: (msg, options = {}) => dispatch("success", msg, options),
+    error: (msg, options = {}) => dispatch("error", msg, options),
+    warning: (msg, options = {}) => dispatch("warning", msg, options),
+    warn: (msg, options = {}) => dispatch("warning", msg, options),
+    info: (msg, options = {}) => dispatch("info", msg, options),
+    action: (msg, options = {}) =>
+      dispatch(options.variant || "info", msg, {
+        ...options,
+        action:
+          options.action ||
+          (options.actionLabel
+            ? { label: options.actionLabel, onClick: options.onAction }
+            : undefined),
+      }),
     dismiss: (id) => rtToast.dismiss(id),
     isActive: (id) => rtToast.isActive(id),
     update: (id, options) => rtToast.update(id, options),
     done: (id) => rtToast.done(id),
-    promise: (promise, msgs, options) =>
-      rtToast.promise(promise, msgs, { ...defaultToastOptions, ...options }),
+    promise: (promise, msgs, options = {}) =>
+      rtToast.promise(promise, msgs, {
+        position: "bottom-right",
+        autoClose: 3800,
+        hideProgressBar: false,
+        pauseOnHover: true,
+        draggable: true,
+        ...options,
+      }),
     remove: (id) => rtToast.dismiss(id),
   }
 );
@@ -51,17 +161,14 @@ export const toast = Object.assign(
 /**
  * Backward-compatible hook for components that destructure { toasts, toast } = useToast()
  */
-export const useToast = () => {
-  return {
-    toasts: [],
-    toast,
-  };
-};
+export const useToast = () => ({
+  toasts: [],
+  toast,
+});
 
 /**
  * Singleton Guarded ToastContainer:
- * Ensures only ONE instance is ever rendered into the DOM,
- * positioned at bottom-right with smooth, responsive behavior.
+ * Ensures only ONE instance is ever rendered into the DOM.
  */
 let isContainerMounted = false;
 
@@ -83,22 +190,23 @@ export const ToastContainer = (props) => {
   return (
     <RTToastContainer
       position="bottom-right"
-      autoClose={3500}
+      autoClose={3800}
       hideProgressBar={false}
-      newestOnTop={false}
-      closeOnClick
+      newestOnTop
+      closeOnClick={false}
       rtl={false}
       pauseOnFocusLoss
       draggable
       pauseOnHover
-      theme="colored"
+      limit={4}
+      className="bs-toast-container"
       style={{ zIndex: 9999999 }}
       {...props}
     />
   );
 };
 
-/* ── wpSwal helpers (Modern SaaS Pro dialogs) ────────────────────── */
+/* ── wpSwal helpers (Modern SaaS Pro dialogs for destructive/blocking actions) ── */
 export const wpSwal = {
   confirm: async (title, text = "", confirmLabel = "Confirm", cancelLabel = "Cancel", actionType = "auto") => {
     let type = actionType;
@@ -128,10 +236,10 @@ export const wpSwal = {
 
     const confirmClass =
       type === "danger"
-        ? "btn btn-danger px-4 py-2"
+        ? "btn btn-danger tw:px-6! tw:py-2!"
         : type === "success"
-        ? "btn btn-success px-4 py-2"
-        : "btn btn-primary px-4 py-2";
+        ? "btn btn-success tw:px-6! tw:py-2!"
+        : "btn btn-primary tw:px-6! tw:py-2!";
 
     const iconType = type === "danger" ? "warning" : type === "success" ? "question" : "info";
 
@@ -140,9 +248,9 @@ export const wpSwal = {
         popup: "adm-swal-popup",
         title: "adm-swal-title",
         htmlContainer: "adm-swal-html",
-        actions: "gap-2",
+        actions: "tw:gap-2!",
         confirmButton: confirmClass,
-        cancelButton: "btn btn-secondary px-4 py-2",
+        cancelButton: "btn btn-secondary tw:px-6! tw:py-2!",
       },
       buttonsStyling: false,
       icon: iconType,
@@ -165,8 +273,8 @@ export const wpSwal = {
         popup: "adm-swal-popup",
         title: "adm-swal-title",
         htmlContainer: "adm-swal-html",
-        actions: "gap-2",
-        confirmButton: "btn btn-primary px-4 py-2",
+        actions: "tw:gap-2!",
+        confirmButton: "btn btn-primary tw:px-6! tw:py-2!",
       },
       buttonsStyling: false,
       icon,
@@ -183,9 +291,9 @@ export const wpSwal = {
         popup: "adm-swal-popup",
         title: "adm-swal-title",
         htmlContainer: "adm-swal-html",
-        actions: "gap-2",
-        confirmButton: "btn btn-primary px-4 py-2",
-        cancelButton: "btn btn-secondary px-4 py-2",
+        actions: "tw:gap-2!",
+        confirmButton: "btn btn-primary tw:px-6! tw:py-2!",
+        cancelButton: "btn btn-secondary tw:px-6! tw:py-2!",
         input: "adm-swal-input",
       },
       buttonsStyling: false,

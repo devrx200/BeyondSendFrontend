@@ -1,36 +1,24 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Input, InputGroup } from "@/components/ui/input";
+import { Pagination, PaginationItem, PaginationLink } from "@/components/ui/navigation";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Row, Col } from "@/components/ui/grid";
+import { FormGroup, Label } from "@/components/ui/form";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Card,
-  CardBody,
-  CardHeader,
-  Button,
-  Table,
-  Badge,
-  Input,
-  InputGroup,
-  Pagination,
-  PaginationItem,
-  PaginationLink,
-  Modal,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Row,
-  Col,
-  FormGroup,
-  Label,
-  Spinner
-} from 'reactstrap';
-import {
-  FaTrashAlt,
-  FaSearch,
-  FaSyncAlt,
-  FaEye,
-  FaListAlt,
-  FaFilter,
-  FaTimes,
-  FaInfoCircle
-} from 'react-icons/fa';
+  Trash2 as FaTrashAlt,
+  Search as FaSearch,
+  RefreshCw as FaSyncAlt,
+  Eye as FaEye,
+  ListChecks as FaListAlt,
+  Filter as FaFilter,
+  X as FaTimes,
+  Info as FaInfoCircle
+} from "lucide-react";
 import apiClient from "@apiService";
 import Swal from 'sweetalert2';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -257,21 +245,21 @@ const ActivityLogManagement = () => {
 
   return (
     <>
-      <Card className="adm-card border-0 shadow-sm overflow-hidden mb-4">
+      <Card className="adm-card border-0 tw:shadow-sm! tw:overflow-hidden! tw:mb-6!">
         {/* ── UNIFIED COMMAND HEADER ── */}
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2 py-3 px-3 px-md-4">
-          <div className="d-flex align-items-center gap-2.5">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2! tw:py-4! tw:px-4! tw:min-[768px]:px-6!">
+          <div className="tw:flex! tw:items-center! tw:gap-2.5!">
             <div
-              className="rounded-3 d-flex align-items-center justify-content-center text-white shadow-xs flex-shrink-0"
+              className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! text-white tw:shadow-xs! tw:shrink-0!"
               style={{ width: "38px", height: "38px", background: "rgba(255, 255, 255, 0.15)", fontSize: "1.1rem" }}
             >
               <FaListAlt />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white fw-bold d-flex align-items-center gap-2" style={{ fontSize: "1.1rem" }}>
+              <h4 className="adm-page-title tw:mb-0! text-white tw:font-bold! tw:flex! tw:items-center! tw:gap-2!" style={{ fontSize: "1.1rem" }}>
                 <span>{isHindi ? 'गतिविधि लॉग प्रबंधन' : 'Activity Log Management'}</span>
               </h4>
-              <p className="adm-page-subtitle mb-0 text-white-50 small">
+              <p className="adm-page-subtitle tw:mb-0! text-white-50 small">
                 <span>
                   {isHindi
                     ? 'सभी API अनुरोधों, उपयोगकर्ता क्रियाओं और सिस्टम गतिविधियों को देखें और प्रबंधित करें'
@@ -281,11 +269,11 @@ const ActivityLogManagement = () => {
             </div>
           </div>
 
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <Button
               color="danger"
               size="sm"
-              className="fw-bold shadow-sm d-flex align-items-center gap-1.5 px-3 py-1.5 border-0"
+              className="tw:font-bold! tw:shadow-sm! tw:flex! tw:items-center! tw:gap-1.5! tw:px-4! tw:py-1.5! border-0"
               onClick={handleDeleteAll}
               disabled={loading || totalLogs === 0}
             >
@@ -295,7 +283,7 @@ const ActivityLogManagement = () => {
             <Button
               color="light"
               size="sm"
-              className="text-primary fw-bold shadow-sm d-flex align-items-center gap-1.5 px-3 py-1.5 border-0"
+              className="text-primary tw:font-bold! tw:shadow-sm! tw:flex! tw:items-center! tw:gap-1.5! tw:px-4! tw:py-1.5! border-0"
               onClick={fetchLogs}
               disabled={loading}
             >
@@ -306,8 +294,8 @@ const ActivityLogManagement = () => {
         </CardHeader>
 
         {/* ── Search & Filter Bar ── */}
-        <div className="bg-light border-bottom py-2.5 px-3 px-md-4">
-          <Row className="g-2 align-items-center">
+        <div className="bg-light border-bottom tw:py-2.5! tw:px-4! tw:min-[768px]:px-6!">
+          <Row className="grid-space-2 tw:items-center!">
             <Col md={5} lg={4}>
               <InputGroup size="sm">
                 <Input
@@ -315,7 +303,7 @@ const ActivityLogManagement = () => {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                  className="shadow-none bg-white"
+                  className="tw:shadow-none! bg-white"
                 />
                 <Button color="light" className="adm-icon-btn" data-tt={isHindi ? 'खोजें' : 'Search'} onClick={handleSearch}>
                   <FaSearch size={11} />
@@ -334,7 +322,7 @@ const ActivityLogManagement = () => {
                 bsSize="sm"
                 value={limit}
                 onChange={handleLimitChange}
-                className="shadow-none bg-white"
+                className="tw:shadow-none! bg-white"
               >
                 <option value={10}>10 {isHindi ? 'पंक्तियाँ' : 'Rows'}</option>
                 <option value={20}>20 {isHindi ? 'पंक्तियाँ' : 'Rows'}</option>
@@ -343,43 +331,43 @@ const ActivityLogManagement = () => {
               </Input>
             </Col>
 
-            <Col md={4} lg={6} className="text-md-end">
-              <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2.5 py-1">
+            <Col md={4} lg={6} className="tw:min-[768px]:text-end!">
+              <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 tw:px-2.5! tw:py-1!">
                 {isHindi ? 'कुल लॉग:' : 'Total Logs:'} <strong>{totalLogs.toLocaleString()}</strong>
               </span>
             </Col>
           </Row>
         </div>
 
-        <CardBody className="p-0">
+        <CardBody className="tw:p-0!">
           {loading ? (
-            <div className="py-5 text-center">
+            <div className="tw:py-12! tw:text-center!">
               <Spinner color="primary" />
             </div>
           ) : logs.length === 0 ? (
-            <div className="text-center py-5">
+            <div className="tw:text-center! tw:py-12!">
               <div
-                className="rounded-circle d-inline-flex align-items-center justify-content-center mb-2 shadow-xs"
+                className="tw:rounded-full! tw:inline-flex! tw:items-center! tw:justify-center! tw:mb-2! tw:shadow-xs!"
                 style={{ width: "54px", height: "54px", background: "#f1f5f9", color: "#64748b", fontSize: "1.5rem" }}
               >
                 <FaListAlt />
               </div>
-              <p className="text-muted fw-semibold mb-0 small">
+              <p className="text-muted tw:font-semibold! tw:mb-0! small">
                 {isHindi ? 'कोई गतिविधि लॉग नहीं मिला' : 'No activity logs found'}
               </p>
             </div>
           ) : (
             <div className="table-responsive">
-              <Table hover className="align-middle mb-0">
+              <Table hover className="tw:align-middle! tw:mb-0!">
                 <thead className="table-light">
                   <tr>
-                    <th className="py-2.5 px-3 text-secondary small fw-semibold" style={{ width: 55 }}>#</th>
-                    <th className="py-2.5 px-3 text-secondary small fw-semibold text-center" style={{ width: 90 }}>{isHindi ? 'विधि' : 'Method'}</th>
-                    <th className="py-2.5 px-3 text-secondary small fw-semibold">{isHindi ? 'URL' : 'URL'}</th>
-                    <th className="py-2.5 px-3 text-secondary small fw-semibold" style={{ width: 140 }}>{isHindi ? 'IP पता' : 'IP Address'}</th>
-                    <th className="py-2.5 px-3 text-secondary small fw-semibold" style={{ width: 180 }}>{isHindi ? 'उपयोगकर्ता' : 'User'}</th>
-                    <th className="py-2.5 px-3 text-secondary small fw-semibold" style={{ width: 170 }}>{isHindi ? 'समय' : 'Timestamp'}</th>
-                    <th className="py-2.5 px-3 text-secondary small fw-semibold text-center" style={{ width: 90 }}>{isHindi ? 'कार्य' : 'Actions'}</th>
+                    <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold!" style={{ width: 55 }}>#</th>
+                    <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold! tw:text-center!" style={{ width: 90 }}>{isHindi ? 'विधि' : 'Method'}</th>
+                    <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold!">{isHindi ? 'URL' : 'URL'}</th>
+                    <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold!" style={{ width: 140 }}>{isHindi ? 'IP पता' : 'IP Address'}</th>
+                    <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold!" style={{ width: 180 }}>{isHindi ? 'उपयोगकर्ता' : 'User'}</th>
+                    <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold!" style={{ width: 170 }}>{isHindi ? 'समय' : 'Timestamp'}</th>
+                    <th className="tw:py-2.5! tw:px-4! text-secondary small tw:font-semibold! tw:text-center!" style={{ width: 90 }}>{isHindi ? 'कार्य' : 'Actions'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -390,22 +378,22 @@ const ActivityLogManagement = () => {
                       : (isHindi ? 'अनाम / सिस्टम' : 'Anonymous / System');
                     return (
                       <tr key={log._id || idx}>
-                        <td className="px-3 text-muted small">{serial}</td>
-                        <td className="px-3 text-center">
-                          <Badge color={getMethodBadgeColor(log.method)} pill className="px-2 py-0.5">
+                        <td className="tw:px-4! text-muted small">{serial}</td>
+                        <td className="tw:px-4! tw:text-center!">
+                          <Badge color={getMethodBadgeColor(log.method)} pill className="tw:px-2! tw:py-0.5!">
                             {log.method || 'N/A'}
                           </Badge>
                         </td>
-                        <td className="px-3 font-monospace small text-break" style={{ maxWidth: 300 }}>
+                        <td className="tw:px-4! tw:font-mono! small tw:break-words!" style={{ maxWidth: 300 }}>
                           <code className="text-dark">{log.url || '-'}</code>
                         </td>
-                        <td className="px-3 small text-muted font-monospace">{log.ip || '-'}</td>
-                        <td className="px-3 small text-dark fw-medium text-truncate" style={{ maxWidth: 180 }} title={userDisplay}>
+                        <td className="tw:px-4! small text-muted tw:font-mono!">{log.ip || '-'}</td>
+                        <td className="tw:px-4! small text-dark tw:font-medium! tw:truncate!" style={{ maxWidth: 180 }} title={userDisplay}>
                           {userDisplay}
                         </td>
-                        <td className="px-3 small text-muted text-nowrap">{formatDate(log.createdAt)}</td>
-                        <td className="px-3 text-center text-nowrap">
-                          <div className="d-flex gap-1.5 justify-content-center align-items-center">
+                        <td className="tw:px-4! small text-muted tw:whitespace-nowrap!">{formatDate(log.createdAt)}</td>
+                        <td className="tw:px-4! tw:text-center! tw:whitespace-nowrap!">
+                          <div className="tw:flex! tw:gap-1.5! tw:justify-center! tw:items-center!">
                             <Button
                               size="sm"
                               color="light"
@@ -436,11 +424,11 @@ const ActivityLogManagement = () => {
 
           {/* ── Pagination ── */}
           {totalPages > 1 && (
-            <div className="p-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div className="tw:p-4! border-top tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
               <small className="text-muted">
                 {isHindi ? 'पृष्ठ' : 'Page'} <strong>{currentPage}</strong> {isHindi ? 'का' : 'of'} <strong>{totalPages}</strong>
               </small>
-              <Pagination size="sm" className="mb-0">
+              <Pagination size="sm" className="tw:mb-0!">
                 <PaginationItem disabled={!canPrevious}>
                   <PaginationLink previous onClick={() => goToPage(currentPage - 1)} />
                 </PaginationItem>
@@ -457,55 +445,55 @@ const ActivityLogManagement = () => {
       {/* ── Log Detail Modal ── */}
       <Modal isOpen={viewModal} toggle={() => setViewModal(false)} size="lg" centered>
         <ModalHeader toggle={() => setViewModal(false)} className="adm-card-header text-white">
-          <div className="d-flex align-items-center gap-2 text-white">
+          <div className="tw:flex! tw:items-center! tw:gap-2! text-white">
             <FaInfoCircle />
             <span>{isHindi ? 'लॉग विवरण' : 'Activity Log Details'}</span>
           </div>
         </ModalHeader>
-        <ModalBody className="p-4">
+        <ModalBody className="tw:p-6!">
           {viewLoading ? (
-            <div className="text-center py-4">
+            <div className="tw:text-center! tw:py-6!">
               <Spinner color="primary" />
             </div>
           ) : selectedLog ? (
             <div>
-              <Row className="mb-2">
-                <Col md={3} className="fw-bold text-secondary small">{isHindi ? 'विधि' : 'Method'}:</Col>
+              <Row className="tw:mb-2!">
+                <Col md={3} className="tw:font-bold! text-secondary small">{isHindi ? 'विधि' : 'Method'}:</Col>
                 <Col md={9}>
                   <Badge color={getMethodBadgeColor(selectedLog.method)} pill>
                     {selectedLog.method}
                   </Badge>
                 </Col>
               </Row>
-              <Row className="mb-2">
-                <Col md={3} className="fw-bold text-secondary small">URL:</Col>
-                <Col md={9} className="font-monospace text-break"><code>{selectedLog.url}</code></Col>
+              <Row className="tw:mb-2!">
+                <Col md={3} className="tw:font-bold! text-secondary small">URL:</Col>
+                <Col md={9} className="tw:font-mono! tw:break-words!"><code>{selectedLog.url}</code></Col>
               </Row>
-              <Row className="mb-2">
-                <Col md={3} className="fw-bold text-secondary small">{isHindi ? 'IP पता' : 'IP Address'}:</Col>
-                <Col md={9} className="font-monospace">{selectedLog.ip || '-'}</Col>
+              <Row className="tw:mb-2!">
+                <Col md={3} className="tw:font-bold! text-secondary small">{isHindi ? 'IP पता' : 'IP Address'}:</Col>
+                <Col md={9} className="tw:font-mono!">{selectedLog.ip || '-'}</Col>
               </Row>
-              <Row className="mb-2">
-                <Col md={3} className="fw-bold text-secondary small">{isHindi ? 'उपयोगकर्ता' : 'User'}:</Col>
+              <Row className="tw:mb-2!">
+                <Col md={3} className="tw:font-bold! text-secondary small">{isHindi ? 'उपयोगकर्ता' : 'User'}:</Col>
                 <Col md={9}>
                   {selectedLog.user
                     ? `${selectedLog.user.name || ''} (${selectedLog.user.email || ''})`
                     : (isHindi ? 'अनाम / सिस्टम' : 'Anonymous / System')}
                 </Col>
               </Row>
-              <Row className="mb-2">
-                <Col md={3} className="fw-bold text-secondary small">{isHindi ? 'यूज़र एजेंट' : 'User Agent'}:</Col>
-                <Col md={9} className="small text-muted text-break">{selectedLog.userAgent || '-'}</Col>
+              <Row className="tw:mb-2!">
+                <Col md={3} className="tw:font-bold! text-secondary small">{isHindi ? 'यूज़र एजेंट' : 'User Agent'}:</Col>
+                <Col md={9} className="small text-muted tw:break-words!">{selectedLog.userAgent || '-'}</Col>
               </Row>
-              <Row className="mb-2">
-                <Col md={3} className="fw-bold text-secondary small">{isHindi ? 'समय' : 'Timestamp'}:</Col>
+              <Row className="tw:mb-2!">
+                <Col md={3} className="tw:font-bold! text-secondary small">{isHindi ? 'समय' : 'Timestamp'}:</Col>
                 <Col md={9}>{formatDate(selectedLog.createdAt)}</Col>
               </Row>
               {selectedLog.requestBody && (
-                <Row className="mb-2">
-                  <Col md={3} className="fw-bold text-secondary small">{isHindi ? 'अनुरोध बॉडी' : 'Request Body'}:</Col>
+                <Row className="tw:mb-2!">
+                  <Col md={3} className="tw:font-bold! text-secondary small">{isHindi ? 'अनुरोध बॉडी' : 'Request Body'}:</Col>
                   <Col md={9}>
-                    <pre className="bg-light p-2.5 rounded border" style={{ fontSize: '11px', maxHeight: '180px', overflow: 'auto' }}>
+                    <pre className="bg-light tw:p-2.5! tw:rounded-md! border" style={{ fontSize: '11px', maxHeight: '180px', overflow: 'auto' }}>
                       {typeof selectedLog.requestBody === 'object'
                         ? JSON.stringify(selectedLog.requestBody, null, 2)
                         : selectedLog.requestBody || '-'}
@@ -514,8 +502,8 @@ const ActivityLogManagement = () => {
                 </Row>
               )}
               {selectedLog.responseStatus && (
-                <Row className="mb-2">
-                  <Col md={3} className="fw-bold text-secondary small">{isHindi ? 'प्रतिक्रिया स्थिति' : 'Response Status'}:</Col>
+                <Row className="tw:mb-2!">
+                  <Col md={3} className="tw:font-bold! text-secondary small">{isHindi ? 'प्रतिक्रिया स्थिति' : 'Response Status'}:</Col>
                   <Col md={9}>
                     <Badge color={selectedLog.responseStatus < 400 ? 'success' : 'danger'}>
                       {selectedLog.responseStatus}
@@ -525,10 +513,10 @@ const ActivityLogManagement = () => {
               )}
             </div>
           ) : (
-            <p className="text-muted text-center mb-0">{isHindi ? 'कोई डेटा नहीं' : 'No data available'}</p>
+            <p className="text-muted tw:text-center! tw:mb-0!">{isHindi ? 'कोई डेटा नहीं' : 'No data available'}</p>
           )}
         </ModalBody>
-        <ModalFooter className="bg-light py-2">
+        <ModalFooter className="bg-light tw:py-2!">
           <Button color="secondary" size="sm" onClick={() => setViewModal(false)}>
             {isHindi ? 'बंद करें' : 'Close'}
           </Button>

@@ -1,11 +1,24 @@
 import { useState, useEffect, useCallback } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Spinner, Alert } from "@/components/ui/feedback";
+import { UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem } from "@/components/ui/dropdown-menu";
 import {
-  Card, CardBody, CardHeader, Button, Table, Badge, Row, Col,
-  Modal, ModalHeader, ModalBody, ModalFooter, Form, FormGroup, Label,
-  Input, Spinner, Alert, UncontrolledDropdown, DropdownToggle,
-  DropdownMenu, DropdownItem,
-} from "reactstrap";
-import { FaBullhorn, FaPlus, FaEdit, FaTrash, FaSyncAlt, FaToggleOn, FaToggleOff, FaEllipsisV } from "react-icons/fa";
+  Megaphone as FaBullhorn,
+  Plus as FaPlus,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  RefreshCw as FaSyncAlt,
+  ToggleRight as FaToggleOn,
+  ToggleLeft as FaToggleOff,
+  EllipsisVertical as FaEllipsisV
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "@/utilities/WPToast";
 import { PageLoader } from "@/components";
@@ -37,24 +50,24 @@ const FieldEditor = ({ value = [], onChange }) => {
   return (
     <div>
       {value.map((field, idx) => (
-        <div key={idx} className="border rounded p-2 mb-2">
-          <Row className="g-2 align-items-end">
+        <div key={idx} className="border tw:rounded-md! tw:p-2! tw:mb-2!">
+          <Row className="grid-space-2 tw:items-end!">
             <Col md={3}>
-              <Label className="small mb-1">Name</Label>
+              <Label className="small tw:mb-1!">Name</Label>
               <Input
                 size="sm" value={field.name || ""}
                 onChange={(e) => update(idx, { name: e.target.value })}
               />
             </Col>
             <Col md={3}>
-              <Label className="small mb-1">Label</Label>
+              <Label className="small tw:mb-1!">Label</Label>
               <Input
                 size="sm" value={field.label || ""}
                 onChange={(e) => update(idx, { label: e.target.value })}
               />
             </Col>
             <Col md={2}>
-              <Label className="small mb-1">Type</Label>
+              <Label className="small tw:mb-1!">Type</Label>
               <Input
                 size="sm" type="select" value={field.type || "text"}
                 onChange={(e) => update(idx, { type: e.target.value })}
@@ -65,7 +78,7 @@ const FieldEditor = ({ value = [], onChange }) => {
               </Input>
             </Col>
             <Col md={2}>
-              <Label className="small mb-1">Options (comma)</Label>
+              <Label className="small tw:mb-1!">Options (comma)</Label>
               <Input
                 size="sm"
                 value={(field.options || []).join(",")}
@@ -76,20 +89,20 @@ const FieldEditor = ({ value = [], onChange }) => {
                 }
               />
             </Col>
-            <Col md={2} className="d-flex gap-3 align-items-center pb-1">
-              <FormGroup check className="mb-0">
+            <Col md={2} className="tw:flex! tw:gap-4! tw:items-center! tw:pb-1!">
+              <FormGroup check className="tw:mb-0!">
                 <Input
                   type="checkbox" checked={!!field.required}
                   onChange={(e) => update(idx, { required: e.target.checked })}
                 />
-                <Label className="small mb-0" check>Required</Label>
+                <Label className="small tw:mb-0!" check>Required</Label>
               </FormGroup>
-              <FormGroup check className="mb-0">
+              <FormGroup check className="tw:mb-0!">
                 <Input
                   type="checkbox" checked={!!field.secret}
                   onChange={(e) => update(idx, { secret: e.target.checked })}
                 />
-                <Label className="small mb-0" check>Secret</Label>
+                <Label className="small tw:mb-0!" check>Secret</Label>
               </FormGroup>
               <Button color="danger" outline size="sm" onClick={() => onChange(value.filter((_, i) => i !== idx))}>
                 <FaTrash />
@@ -233,40 +246,40 @@ const ChannelRegistry = () => {
   if (loading && !channels.length) return <PageLoader />;
 
   return (
-    <div className="container-fluid py-3">
+    <div className="container-fluid tw:py-4!">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:mb-4!">
         <div>
-          <h4 className="mb-1 d-flex align-items-center gap-2">
+          <h4 className="tw:mb-1! tw:flex! tw:items-center! tw:gap-2!">
             <FaBullhorn className="text-primary" /> Channels
           </h4>
           <small className="text-muted">
             Register or retire a communication channel. {channels.length} registered.
           </small>
         </div>
-        <div className="d-flex gap-2">
+        <div className="tw:flex! tw:gap-2!">
           <Button color="light" size="sm" onClick={load} disabled={loading}>
             <FaSyncAlt className={loading ? "fa-spin" : ""} /> Refresh
           </Button>
           <Button color="primary" size="sm" onClick={openNew}>
-            <FaPlus className="me-1" /> New channel
+            <FaPlus className="tw:me-1!" /> New channel
           </Button>
         </div>
       </div>
 
-      <Card className="shadow-sm border-0">
-        <CardBody className="p-0">
+      <Card className="tw:shadow-sm! border-0">
+        <CardBody className="tw:p-0!">
           {channels.length === 0 ? (
-            <Alert color="info" className="m-3">No channels registered yet.</Alert>
+            <Alert color="info" className="tw:m-4!">No channels registered yet.</Alert>
           ) : (
-            <Table responsive hover className="mb-0 align-middle">
+            <Table responsive hover className="tw:mb-0! tw:align-middle!">
               <thead>
                 <tr>
                   <th>Channel</th>
                   <th>Category</th>
                   <th>Status</th>
-                  <th className="text-end">Actions</th>
+                  <th className="tw:text-end!">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -275,10 +288,10 @@ const ChannelRegistry = () => {
                   return (
                     <tr key={c.code}>
                       <td>
-                        <div className="d-flex align-items-center gap-2">
+                        <div className="tw:flex! tw:items-center! tw:gap-2!">
                           <Icon className="text-primary" />
                           <div>
-                            <div className="fw-semibold">{c.name}</div>
+                            <div className="tw:font-semibold!">{c.name}</div>
                             <small className="text-muted">{c.code}</small>
                           </div>
                         </div>
@@ -289,20 +302,20 @@ const ChannelRegistry = () => {
                           ? <Badge color="success">Active</Badge>
                           : <Badge color="secondary">Inactive</Badge>}
                       </td>
-                      <td className="text-end">
+                      <td className="tw:text-end!">
                         <UncontrolledDropdown>
                           <DropdownToggle color="light" size="sm" className="adm-icon-btn" data-tt="Channel Actions">
                             <FaEllipsisV />
                           </DropdownToggle>
                           <DropdownMenu end>
-                            <DropdownItem onClick={() => openEdit(c)}><FaEdit className="me-2" />Edit</DropdownItem>
+                            <DropdownItem onClick={() => openEdit(c)}><FaEdit className="tw:me-2!" />Edit</DropdownItem>
                             <DropdownItem onClick={() => toggle(c)}>
-                              {c.isActive ? <FaToggleOff className="me-2" /> : <FaToggleOn className="me-2" />}
+                              {c.isActive ? <FaToggleOff className="tw:me-2!" /> : <FaToggleOn className="tw:me-2!" />}
                               {c.isActive ? "Deactivate" : "Activate"}
                             </DropdownItem>
                             <DropdownItem divider />
                             <DropdownItem className="text-danger" onClick={() => remove(c)}>
-                              <FaTrash className="me-2" />Delete
+                              <FaTrash className="tw:me-2!" />Delete
                             </DropdownItem>
                           </DropdownMenu>
                         </UncontrolledDropdown>
@@ -323,10 +336,10 @@ const ChannelRegistry = () => {
               {isNew ? "Register channel" : `Edit ${editing.code}`}
             </ModalHeader>
             <ModalBody>
-              <Row className="g-3">
+              <Row className="grid-space-4">
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-semibold">Code <span className="text-danger">*</span></Label>
+                    <Label className="small tw:font-semibold!">Code <span className="text-danger">*</span></Label>
                     <Input
                       value={editing.code} disabled={!isNew} placeholder="WHATSAPP"
                       onChange={(e) => set("code", e.target.value.toUpperCase())}
@@ -336,13 +349,13 @@ const ChannelRegistry = () => {
                 </Col>
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="small fw-semibold">Name <span className="text-danger">*</span></Label>
+                    <Label className="small tw:font-semibold!">Name <span className="text-danger">*</span></Label>
                     <Input value={editing.name} onChange={(e) => set("name", e.target.value)} />
                   </FormGroup>
                 </Col>
                 <Col xs={12}>
                   <FormGroup>
-                    <Label className="small fw-semibold">Description</Label>
+                    <Label className="small tw:font-semibold!">Description</Label>
                     <Input
                       type="textarea" rows={2} value={editing.description || ""}
                       onChange={(e) => set("description", e.target.value)}
@@ -351,7 +364,7 @@ const ChannelRegistry = () => {
                 </Col>
                 <Col md={4}>
                   <FormGroup>
-                    <Label className="small fw-semibold">Category</Label>
+                    <Label className="small tw:font-semibold!">Category</Label>
                     <Input
                       type="select" value={editing.category}
                       onChange={(e) => set("category", e.target.value)}
@@ -362,7 +375,7 @@ const ChannelRegistry = () => {
                 </Col>
                 <Col md={4}>
                   <FormGroup>
-                    <Label className="small fw-semibold">Icon key</Label>
+                    <Label className="small tw:font-semibold!">Icon key</Label>
                     <Input
                       value={editing.icon || "FaBullhorn"}
                       onChange={(e) => set("icon", e.target.value)}
@@ -376,7 +389,7 @@ const ChannelRegistry = () => {
                 </Col>
                 <Col md={4}>
                   <FormGroup>
-                    <Label className="small fw-semibold">Sort order</Label>
+                    <Label className="small tw:font-semibold!">Sort order</Label>
                     <Input
                       type="number" value={editing.sortOrder}
                       onChange={(e) => set("sortOrder", e.target.value)}
@@ -389,7 +402,7 @@ const ChannelRegistry = () => {
                       type="switch" checked={!!editing.isActive}
                       onChange={(e) => set("isActive", e.target.checked)}
                     />
-                    <Label className="small mb-0" check>Active Status</Label>
+                    <Label className="small tw:mb-0!" check>Active Status</Label>
                   </FormGroup>
                 </Col>
               </Row>

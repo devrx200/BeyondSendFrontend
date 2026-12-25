@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { FaCommentDots } from "react-icons/fa";
+import {
+  MessageCircleMore as FaCommentDots
+} from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useLanguage } from "../contexts/LanguageContext";
 

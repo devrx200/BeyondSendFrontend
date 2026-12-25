@@ -8,7 +8,7 @@ const PageLoader = ({ text, subtext, inline = false }) => {
   if (inline) {
     return (
       <div
-        className="d-flex flex-column align-items-center justify-content-center p-3 w-100"
+        className="tw:flex! tw:flex-col! tw:items-center! tw:justify-center! tw:p-4! tw:w-full!"
         style={{ minHeight: "180px" }}
         role="status"
         aria-live="polite"
@@ -20,7 +20,7 @@ const PageLoader = ({ text, subtext, inline = false }) => {
           style={{ width: "56px", height: "auto" }}
         />
         {subtext !== false && (
-          <small className="text-muted mt-2 fw-medium" style={{ fontSize: "12px" }}>
+          <small className="text-muted tw:mt-2! tw:font-medium!" style={{ fontSize: "12px" }}>
             {subtext || text || defaultSubtext}
           </small>
         )}
@@ -38,7 +38,7 @@ const PageLoader = ({ text, subtext, inline = false }) => {
       />
       {subtext !== false && (
         <span
-          className="mt-2 text-dark fw-semibold"
+          className="tw:mt-2! text-dark tw:font-semibold!"
           style={{
             fontSize: "12.5px",
             letterSpacing: "0.2px",

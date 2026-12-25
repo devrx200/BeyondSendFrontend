@@ -2,27 +2,31 @@ import { BrowserRouter as Router } from "react-router-dom";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { AccessibilityProvider } from "./contexts/AccessibilityContext";
 import { AuthProvider } from "./contexts/AuthContext";
+import { ThemeProvider } from "./contexts/ThemeContext";
 import LanguageToggleFloating from "./utilities/LanguageToggleFloating";
 import FeedbackToggleFloating from "./utilities/FeedbackToggleFloating";
 import AppRoutes from "./routes/routes";
 import GlobalLinkHandler from "./utilities/GlobalLinkHandler";
 import { ToastContainer } from "./utilities/WPToast";
+import "./assets/css/tailwind.css";
 import "./App.scss";
 import "./assets/css/BeyondSendTheme.scss";
-import "./assets/css/PublicPagesDesigen.scss";
+import "./assets/css/PublicPages.scss";
 function App() {
   return (
     <Router basename="/">
       <AuthProvider>
-        <LanguageProvider>
-          <AccessibilityProvider>
-            <AppRoutes />
-            <GlobalLinkHandler />
-            <ToastContainer />
-            <LanguageToggleFloating />
-            <FeedbackToggleFloating />
-          </AccessibilityProvider>
-        </LanguageProvider>
+        <ThemeProvider>
+          <LanguageProvider>
+            <AccessibilityProvider>
+              <AppRoutes />
+              <GlobalLinkHandler />
+              <ToastContainer />
+              <LanguageToggleFloating />
+              <FeedbackToggleFloating />
+            </AccessibilityProvider>
+          </LanguageProvider>
+        </ThemeProvider>
       </AuthProvider>
     </Router>
   );

@@ -1,4 +1,6 @@
-import { FaLanguage } from "react-icons/fa";
+import {
+  Languages as FaLanguage
+} from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useLanguage } from "../contexts/LanguageContext";
 

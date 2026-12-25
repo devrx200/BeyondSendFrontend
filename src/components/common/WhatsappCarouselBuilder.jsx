@@ -1,15 +1,20 @@
-import { Button, Badge, FormGroup, Input, Label, Row, Col, Spinner } from "reactstrap";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  FaPlus,
-  FaTrash,
-  FaCopy,
-  FaImage,
-  FaVideo,
-  FaUpload,
-  FaExternalLinkAlt,
-  FaPhone,
-  FaReply,
-} from "react-icons/fa";
+  Plus as FaPlus,
+  Trash as FaTrash,
+  Copy as FaCopy,
+  Image as FaImage,
+  Video as FaVideo,
+  Upload as FaUpload,
+  ExternalLink as FaExternalLinkAlt,
+  Phone as FaPhone,
+  Reply as FaReply
+} from "lucide-react";
 
 export const createEmptyCarouselCard = (headerType = "IMAGE", buttonTemplate = null) => ({
   headerType,
@@ -109,11 +114,11 @@ export const WhatsappCarouselBuilder = ({
   const btnCount = cards[0]?.buttons?.length || 0;
 
   return (
-    <div className="d-flex flex-column gap-2.5">
+    <div className="tw:flex! tw:flex-col! tw:gap-2.5!">
       {/* Shared Uniform Settings Bar */}
-      <div className="p-2.5 rounded border bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div className="d-flex align-items-center gap-2 flex-wrap">
-          <Label className="small fw-bold text-dark mb-0">Card Media Type (All Cards):</Label>
+      <div className="tw:p-2.5! tw:rounded-md! border bg-light tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2!">
+        <div className="tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap!">
+          <Label className="small tw:font-bold! text-dark tw:mb-0!">Card Media Type (All Cards):</Label>
           <Input
             type="select"
             bsSize="sm"
@@ -129,7 +134,7 @@ export const WhatsappCarouselBuilder = ({
           </Badge>
         </div>
 
-        <div className="d-flex align-items-center gap-1 flex-wrap">
+        <div className="tw:flex! tw:items-center! tw:gap-1! tw:flex-wrap!">
           {btnCount < 2 && (
             <>
               <Button
@@ -137,7 +142,7 @@ export const WhatsappCarouselBuilder = ({
                 size="sm"
                 color="primary"
                 outline
-                className="py-0 px-2"
+                className="tw:py-0! tw:px-2!"
                 style={{ fontSize: "10.5px" }}
                 onClick={() => addUniformButton("QUICK_REPLY")}
               >
@@ -148,7 +153,7 @@ export const WhatsappCarouselBuilder = ({
                 size="sm"
                 color="success"
                 outline
-                className="py-0 px-2"
+                className="tw:py-0! tw:px-2!"
                 style={{ fontSize: "10.5px" }}
                 onClick={() => addUniformButton("URL")}
               >
@@ -159,7 +164,7 @@ export const WhatsappCarouselBuilder = ({
                 size="sm"
                 color="warning"
                 outline
-                className="py-0 px-2"
+                className="tw:py-0! tw:px-2!"
                 style={{ fontSize: "10.5px" }}
                 onClick={() => addUniformButton("PHONE_NUMBER")}
               >
@@ -171,47 +176,47 @@ export const WhatsappCarouselBuilder = ({
             type="button"
             size="sm"
             color="success"
-            className="py-0 px-2.5 fw-semibold"
+            className="tw:py-0! tw:px-2.5! tw:font-semibold!"
             style={{ fontSize: "10.5px" }}
             disabled={cards.length >= 10}
             onClick={addCard}
           >
-            <FaPlus size={9} className="me-1" /> Add Card
+            <FaPlus size={9} className="tw:me-1!" /> Add Card
           </Button>
         </div>
       </div>
 
       {/* Individual Card Editors */}
       {cards.map((card, cardIdx) => (
-        <div key={cardIdx} className="border rounded-3 bg-white p-2.5 shadow-xs">
-          <div className="d-flex justify-content-between align-items-center pb-1.5 mb-2 border-bottom">
-            <div className="d-flex align-items-center gap-2">
+        <div key={cardIdx} className="border tw:rounded-lg! bg-white tw:p-2.5! tw:shadow-xs!">
+          <div className="tw:flex! tw:justify-between! tw:items-center! tw:pb-1.5! tw:mb-2! border-bottom">
+            <div className="tw:flex! tw:items-center! tw:gap-2!">
               <Badge color="dark" pill style={{ fontSize: "10px" }}>
                 Card {cardIdx + 1}
               </Badge>
               <span className="small text-muted">
-                {card.headerType === "VIDEO" ? <FaVideo className="me-1" /> : <FaImage className="me-1" />}
+                {card.headerType === "VIDEO" ? <FaVideo className="tw:me-1!" /> : <FaImage className="tw:me-1!" />}
                 {card.headerType} header · {(card.body || "").length}/160 chars
               </span>
             </div>
-            <div className="d-flex align-items-center gap-1">
+            <div className="tw:flex! tw:items-center! tw:gap-1!">
               <Button
                 type="button"
                 size="sm"
                 color="light"
-                className="border py-0 px-2"
+                className="border tw:py-0! tw:px-2!"
                 style={{ fontSize: "10px" }}
                 disabled={cards.length >= 10}
                 title="Duplicate Card"
                 onClick={() => duplicateCard(cardIdx)}
               >
-                <FaCopy size={9} className="me-1" /> Copy
+                <FaCopy size={9} className="tw:me-1!" /> Copy
               </Button>
               <Button
                 type="button"
                 size="sm"
                 color="light"
-                className="border py-0 px-2 text-danger"
+                className="border tw:py-0! tw:px-2! text-danger"
                 style={{ fontSize: "10px" }}
                 disabled={cards.length <= 2}
                 title={cards.length <= 2 ? "Minimum 2 cards required" : "Remove Card"}
@@ -222,35 +227,35 @@ export const WhatsappCarouselBuilder = ({
             </div>
           </div>
 
-          <Row className="g-2">
+          <Row className="grid-space-2">
             <Col xs={12}>
-              <FormGroup className="mb-0">
-                <div className="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-1">
-                  <Label className="small fw-semibold mb-0">
+              <FormGroup className="tw:mb-0!">
+                <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-1! tw:flex-wrap! tw:gap-1!">
+                  <Label className="small tw:font-semibold! tw:mb-0!">
                     Card {cardIdx + 1} {card.headerType === "VIDEO" ? "Video" : "Image"} URL *
                   </Label>
-                  <div className="d-flex gap-1">
+                  <div className="tw:flex! tw:gap-1!">
                     {onOpenLibraryForCard && (
                       <Button
                         type="button"
                         size="sm"
                         color="light"
-                        className="border py-0 px-2"
+                        className="border tw:py-0! tw:px-2!"
                         style={{ fontSize: "10px" }}
                         onClick={() => onOpenLibraryForCard(cardIdx, card.headerType)}
                       >
-                        <FaImage size={9} className="me-1" /> Library
+                        <FaImage size={9} className="tw:me-1!" /> Library
                       </Button>
                     )}
                     {onUploadCardMedia && (
                       <Label
-                        className="btn btn-sm btn-light border py-0 px-2 mb-0"
+                        className="btn btn-sm btn-light border tw:py-0! tw:px-2! tw:mb-0!"
                         style={{ fontSize: "10px", cursor: "pointer" }}
                       >
                         {uploadingCardIndex === cardIdx ? (
                           <Spinner size="sm" style={{ width: 10, height: 10 }} />
                         ) : (
-                          <FaUpload size={9} className="me-1" />
+                          <FaUpload size={9} className="tw:me-1!" />
                         )}
                         Upload
                         <Input
@@ -282,8 +287,8 @@ export const WhatsappCarouselBuilder = ({
             </Col>
 
             <Col xs={12}>
-              <FormGroup className="mb-0">
-                <Label className="small fw-semibold mb-0.5">
+              <FormGroup className="tw:mb-0!">
+                <Label className="small tw:font-semibold! tw:mb-0.5!">
                   Card {cardIdx + 1} Body Text * (max 160 chars)
                 </Label>
                 <Input
@@ -301,15 +306,15 @@ export const WhatsappCarouselBuilder = ({
             {/* Card Buttons (uniform across all cards) */}
             {(card.buttons || []).length > 0 && (
               <Col xs={12}>
-                <div className="pt-1 border-top">
-                  <div className="small fw-semibold text-muted mb-1" style={{ fontSize: "10.5px" }}>
+                <div className="tw:pt-1! border-top">
+                  <div className="small tw:font-semibold! text-muted tw:mb-1!" style={{ fontSize: "10.5px" }}>
                     Card Buttons (structure applies uniformly across all cards)
                   </div>
-                  <div className="d-flex flex-column gap-1.5">
+                  <div className="tw:flex! tw:flex-col! tw:gap-1.5!">
                     {card.buttons.map((btn, btnIdx) => (
-                      <Row key={btnIdx} className="g-1.5 align-items-center">
+                      <Row key={btnIdx} className="grid-space-1.5 tw:items-center!">
                         <Col xs={12} sm={3}>
-                          <Badge color="light" className="border text-dark w-100 py-1.5">
+                          <Badge color="light" className="border text-dark tw:w-full! tw:py-1.5!">
                             {btn.type === "URL"
                               ? "Website URL"
                               : btn.type === "PHONE_NUMBER"
@@ -349,13 +354,13 @@ export const WhatsappCarouselBuilder = ({
                             }
                           />
                         </Col>
-                        <Col xs={2} sm={1} className="text-center">
+                        <Col xs={2} sm={1} className="tw:text-center!">
                           {cardIdx === 0 && (
                             <Button
                               type="button"
                               size="sm"
                               color="link"
-                              className="text-danger p-0"
+                              className="text-danger tw:p-0!"
                               title="Remove this button from all cards"
                               onClick={() => removeUniformButton(btnIdx)}
                             >
@@ -398,7 +403,7 @@ export const WhatsappCarouselPreview = ({ cards = [] }) => {
   if (!Array.isArray(cards) || cards.length === 0) return null;
   return (
     <div
-      className="d-flex gap-2 pb-2"
+      className="tw:flex! tw:gap-2! tw:pb-2!"
       style={{
         overflowX: "auto",
         scrollSnapType: "x mandatory",
@@ -410,12 +415,12 @@ export const WhatsappCarouselPreview = ({ cards = [] }) => {
         return (
           <div
             key={idx}
-            className="bg-white rounded-3 border shadow-sm flex-shrink-0 overflow-hidden d-flex flex-column"
+            className="bg-white tw:rounded-lg! border tw:shadow-sm! tw:shrink-0! tw:overflow-hidden! tw:flex! tw:flex-col!"
             style={{ width: "188px", scrollSnapAlign: "start" }}
           >
             {/* Card Media */}
             <div
-              className="bg-light d-flex align-items-center justify-content-center border-bottom"
+              className="bg-light tw:flex! tw:items-center! tw:justify-center! border-bottom"
               style={{ height: "105px", overflow: "hidden" }}
             >
               {headerType === "IMAGE" && card.mediaUrl ? (
@@ -425,23 +430,23 @@ export const WhatsappCarouselPreview = ({ cards = [] }) => {
                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />
               ) : headerType === "VIDEO" ? (
-                <div className="w-100 h-100 d-flex flex-column align-items-center justify-content-center bg-dark text-white">
-                  <FaVideo size={18} className="mb-1" />
+                <div className="tw:w-full! tw:h-full! tw:flex! tw:flex-col! tw:items-center! tw:justify-center! bg-dark text-white">
+                  <FaVideo size={18} className="tw:mb-1!" />
                   <span style={{ fontSize: "9.5px" }}>
                     {card.mediaUrl ? "Video ready" : `Card ${idx + 1} video`}
                   </span>
                 </div>
               ) : (
-                <div className="text-center text-muted" style={{ fontSize: "10px" }}>
-                  <FaImage size={18} className="d-block mx-auto mb-1 opacity-50" />
+                <div className="tw:text-center! text-muted" style={{ fontSize: "10px" }}>
+                  <FaImage size={18} className="tw:block! tw:mx-auto! tw:mb-1! tw:opacity-50!" />
                   Card {idx + 1} image
                 </div>
               )}
             </div>
 
             {/* Card Body */}
-            <div className="p-2 flex-grow-1" style={{ fontSize: "11px", color: "#111b21", lineHeight: 1.35 }}>
-              {card.body || <span className="text-muted fst-italic">Card {idx + 1} description...</span>}
+            <div className="tw:p-2! tw:grow!" style={{ fontSize: "11px", color: "#111b21", lineHeight: 1.35 }}>
+              {card.body || <span className="text-muted tw:italic!">Card {idx + 1} description...</span>}
             </div>
 
             {/* Card Buttons */}
@@ -450,7 +455,7 @@ export const WhatsappCarouselPreview = ({ cards = [] }) => {
                 {card.buttons.map((b, bi) => (
                   <div
                     key={bi}
-                    className={`py-1.5 px-2 text-center fw-semibold d-flex align-items-center justify-content-center gap-1 ${
+                    className={`tw:py-1.5! tw:px-2! tw:text-center! tw:font-semibold! tw:flex! tw:items-center! tw:justify-center! tw:gap-1! ${
                       bi > 0 ? "border-top" : ""
                     }`}
                     style={{ fontSize: "10.5px", color: "#00a884" }}
@@ -458,7 +463,7 @@ export const WhatsappCarouselPreview = ({ cards = [] }) => {
                     {b.type === "URL" && <FaExternalLinkAlt size={9} />}
                     {b.type === "PHONE_NUMBER" && <FaPhone size={9} />}
                     {b.type === "QUICK_REPLY" && <FaReply size={9} />}
-                    <span className="text-truncate">{b.text || `Button ${bi + 1}`}</span>
+                    <span className="tw:truncate!">{b.text || `Button ${bi + 1}`}</span>
                   </div>
                 ))}
               </div>

@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Container, Row, Col } from 'reactstrap';
-import { FaPhone, FaEnvelope, FaGlobe, FaSyncAlt, FaLanguage, FaServer } from 'react-icons/fa';
+import { Container, Row, Col } from "@/components/ui/grid";
+import {
+  Phone as FaPhone,
+  Mail as FaEnvelope,
+  Globe as FaGlobe,
+  RefreshCw as FaSyncAlt,
+  Languages as FaLanguage,
+  Server as FaServer
+} from "lucide-react";
 
 const CONTENT = {
   en: {
@@ -68,24 +75,24 @@ const ServerDown = ({ onRetry, retrying }) => {
   return (
     <div className="server-down-bg" role="main">
       <Container fluid>
-        <Row className="justify-content-center w-100">
+        <Row className="tw:justify-center! tw:w-full!">
           <Col xs={12} lg={9} xl={7}>
             <div className="server-down-card">
 
               {/* Header */}
               <div className="server-down-header">
                 <div className="pub-dot-grid" aria-hidden="true" />
-                <div className="d-flex align-items-center gap-3 flex-wrap" style={{ position: 'relative', zIndex: 1 }}>
+                <div className="tw:flex! tw:items-center! tw:gap-4! tw:flex-wrap!" style={{ position: 'relative', zIndex: 1 }}>
                   <img
                     src="/beyondsend-logo.svg"
                     alt="BeyondSend"
                     style={{ height: 'clamp(36px,5vw,48px)', width: 'auto', background: 'rgba(255,255,255,0.1)', borderRadius: 10, padding: '6px 12px', border: '1px solid rgba(255,255,255,0.15)' }}
                   />
-                  <div className="min-w-0">
-                    <h1 className="mb-0 fw-bold text-white fs-6 lh-1 text-truncate" style={{ fontFamily: 'var(--pub-font)', letterSpacing: '-0.2px' }}>
+                  <div className="tw:min-w-0!">
+                    <h1 className="tw:mb-0! tw:font-bold! text-white fs-6 tw:leading-none! tw:truncate!" style={{ fontFamily: 'var(--pub-font)', letterSpacing: '-0.2px' }}>
                       {t.deptName}
                     </h1>
-                    <p className="mb-0 small text-truncate" style={{ color: 'rgba(255,255,255,0.6)' }}>{t.platformSubtitle}</p>
+                    <p className="tw:mb-0! small tw:truncate!" style={{ color: 'rgba(255,255,255,0.6)' }}>{t.platformSubtitle}</p>
                   </div>
                 </div>
               </div>
@@ -93,8 +100,8 @@ const ServerDown = ({ onRetry, retrying }) => {
               {/* Body */}
               <div className="server-down-body">
                 {/* Animated Server SVG */}
-                <div className="mx-auto mb-4" style={{ maxWidth: 150 }} aria-hidden="true">
-                  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-100" style={{ height: 'auto' }}>
+                <div className="tw:mx-auto! tw:mb-6!" style={{ maxWidth: 150 }} aria-hidden="true">
+                  <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="tw:w-full!" style={{ height: 'auto' }}>
                     <rect x="20" y="20" width="80" height="80" rx="8" fill="#191919" opacity="0.08" />
                     <rect x="28" y="28" width="64" height="64" rx="4" fill="#191919" opacity="0.04" />
                     <rect x="32" y="34" width="56" height="14" rx="3" fill="#191919" opacity="0.12" />
@@ -127,14 +134,14 @@ const ServerDown = ({ onRetry, retrying }) => {
                 </div>
 
                 {/* Status badge */}
-                <div className="d-flex justify-content-center mb-3">
+                <div className="tw:flex! tw:justify-center! tw:mb-4!">
                   <div className="server-down-badge">{t.badge}</div>
                 </div>
 
                 {/* Title */}
                 <h2 className="server-down-title">
                   {t.title}
-                  <span className="d-inline-block" style={{ minWidth: '1.2em', textAlign: 'left' }} aria-hidden="true">{dots}</span>
+                  <span className="tw:inline-block!" style={{ minWidth: '1.2em', textAlign: 'left' }} aria-hidden="true">{dots}</span>
                 </h2>
 
                 <p className="server-down-desc">{t.desc}</p>
@@ -142,25 +149,25 @@ const ServerDown = ({ onRetry, retrying }) => {
                 <hr style={{ borderColor: '#eee9dd', margin: '28px 0' }} />
 
                 {/* Info boxes */}
-                <Row className="g-3 text-start mb-4">
+                <Row className="grid-space-4 tw:text-start! tw:mb-6!">
                   {infoItems.map((item, i) => (
                     <Col xs={12} md={i === 2 ? 12 : 6} key={i}>
                       <div className="server-info-box">
                         <div className="server-info-icon">{item.icon}</div>
-                        <div className="min-w-0 w-100">
+                        <div className="tw:min-w-0! tw:w-full!">
                           <div className="small text-muted" style={{ fontFamily: 'var(--pub-font)' }}>{item.label}</div>
                           {item.href ? (
                             <a
                               href={item.href}
                               target={item.href.startsWith('http') ? '_blank' : undefined}
                               rel="noopener noreferrer"
-                              className="fw-semibold text-decoration-none d-block text-truncate small"
+                              className="tw:font-semibold! tw:no-underline! tw:block! tw:truncate! small"
                               style={{ color: 'var(--pub-navy-900)', fontFamily: 'var(--pub-font)' }}
                             >
                               {item.value}
                             </a>
                           ) : (
-                            <strong className="small d-block text-truncate" style={{ color: 'var(--pub-navy-800)', fontFamily: 'var(--pub-font)' }}>{item.value}</strong>
+                            <strong className="small tw:block! tw:truncate!" style={{ color: 'var(--pub-navy-800)', fontFamily: 'var(--pub-font)' }}>{item.value}</strong>
                           )}
                         </div>
                       </div>
@@ -169,29 +176,29 @@ const ServerDown = ({ onRetry, retrying }) => {
                 </Row>
 
                 {/* Retry button */}
-                <div className="d-flex justify-content-center">
+                <div className="tw:flex! tw:justify-center!">
                   <button
                     className="server-retry-btn"
                     onClick={onRetry}
                     disabled={retrying}
                   >
                     {retrying ? (
-                      <><FaSyncAlt className="me-2" style={{ animation: 'pubSpin 1s linear infinite' }} />{t.checking}</>
+                      <><FaSyncAlt className="tw:me-2!" style={{ animation: 'pubSpin 1s linear infinite' }} />{t.checking}</>
                     ) : (
-                      <><FaSyncAlt className="me-2" />{t.retry}</>
+                      <><FaSyncAlt className="tw:me-2!" />{t.retry}</>
                     )}
                   </button>
                 </div>
 
                 <hr style={{ borderColor: '#eee9dd', margin: '28px 0' }} />
 
-                <div className="d-flex flex-column align-items-center gap-2">
+                <div className="tw:flex! tw:flex-col! tw:items-center! tw:gap-2!">
                   <img
                     src="/beyondsend-logo.svg"
                     alt="BeyondSend"
                     style={{ height: 'clamp(28px,3.5vw,40px)', width: 'auto', maxWidth: '100%', objectFit: 'contain' }}
                   />
-                  <p className="fw-bold small mb-0" style={{ color: '#746f64', fontFamily: 'var(--pub-font)' }}>{t.managed}</p>
+                  <p className="tw:font-bold! small tw:mb-0!" style={{ color: '#746f64', fontFamily: 'var(--pub-font)' }}>{t.managed}</p>
                   <span className="small text-muted" style={{ color: '#746f64', fontFamily: 'var(--pub-font)' }}>
                     © {new Date().getFullYear()} {t.copyright}
                   </span>

@@ -1,0 +1,18 @@
+@layer theme, base, components, utilities;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source("../../");
+
+/* Shared design tokens and responsive grid breakpoints */
+@theme {
+  --font-sans: "Inter", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-brand: #00796e;
+  --color-brand-hover: #05695f;
+  --breakpoint-panel-sm: 576px;
+  --breakpoint-panel-md: 768px;
+  --breakpoint-panel-lg: 992px;
+  --breakpoint-panel-xl: 1200px;
+  --breakpoint-panel-xxl: 1400px;
+}
+
+@source inline("tw:{panel-sm:,panel-md:,panel-lg:,panel-xl:,panel-xxl:,}{w-{1..12}/12,w-auto,flex-1}!");

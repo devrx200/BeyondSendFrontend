@@ -1,16 +1,36 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Progress, Spinner, Alert } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, Progress, InputGroup, InputGroupText,
-  Spinner, Alert
-} from "reactstrap";
+  Plus as FaPlus,
+  Search as FaSearch,
+  Play as FaPlay,
+  Pause as FaPause,
+  CircleCheck as FaCheckCircle,
+  Clock as FaClock,
+  ChartColumn as FaChartBar,
+  Trash as FaTrash,
+  Check as FaCheck,
+  RefreshCw as FaSyncAlt,
+  Users as FaUsers,
+  User as FaUser,
+  FileInput as FaFileImport,
+  Smartphone as FaMobileAlt,
+  Layers as FaLayerGroup,
+  Send as FaPaperPlane,
+  Image as FaImage,
+  Upload as FaUpload
+} from "lucide-react";
 import {
-  FaWhatsapp, FaPlus, FaSearch, FaPlay, FaPause,
-  FaCheckCircle, FaClock, FaChartBar, FaTrash, FaCheck,
-  FaSyncAlt, FaUsers, FaUser, FaFileImport,
-  FaMobileAlt, FaLayerGroup, FaPaperPlane, FaImage, FaUpload
-} from "react-icons/fa";
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import * as XLSX from "xlsx";
 import { io } from "socket.io-client";
 import apiClient, { BASE_HOST, getApiResponseData } from "@apiService";
@@ -950,18 +970,18 @@ const WhatsappCampaigns = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* COMPACT HEADER BANNER */}
-      <Card className="border-0 shadow-sm rounded-3 mb-3" style={{ background: "linear-gradient(135deg, #064e3b 0%, #022c22 100%)" }}>
-        <CardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2.5 px-3 border-0 bg-transparent">
-          <div className="d-flex align-items-center gap-2.5">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-lg! tw:mb-4!">
+        <CardHeader className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:py-2.5! tw:px-4! border-0 bg-transparent">
+          <div className="tw:flex! tw:items-center! tw:gap-2.5!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-success bg-opacity-25 border border-success border-opacity-50"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-success bg-opacity-25 border border-success border-opacity-50"
               style={{ width: "38px", height: "38px" }}
             >
               <FaWhatsapp size={20} className="text-success" />
             </div>
             <div>
-              <h5 className="mb-0 text-white fw-bold" style={{ fontSize: "16px" }}>WhatsApp Bulk Campaigns</h5>
-              <p className="mb-0 text-white-50" style={{ fontSize: "12px" }}>
+              <h5 className="tw:mb-0! text-white tw:font-bold!" style={{ fontSize: "16px" }}>WhatsApp Bulk Campaigns</h5>
+              <p className="tw:mb-0! text-white-50" style={{ fontSize: "12px" }}>
                 Launch template-based campaigns and track delivery metrics
               </p>
             </div>
@@ -969,7 +989,7 @@ const WhatsappCampaigns = () => {
           <Button
             color="success"
             size="sm"
-            className="fw-bold shadow-sm px-3 d-flex align-items-center gap-1.5"
+            className="tw:font-bold! tw:shadow-sm! tw:px-4! tw:flex! tw:items-center! tw:gap-1.5!"
             onClick={() => {
               setCampaignError("");
               if (lists.length > 0 && !form.listId) {
@@ -984,20 +1004,20 @@ const WhatsappCampaigns = () => {
       </Card>
 
       {/* COMPACT METRIC CARDS (ZERO EXCESS MARGIN/PADDING) */}
-      <Row className="g-2 mb-3">
+      <Row className="grid-space-2 tw:mb-4!">
         <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-3 bg-white">
-            <CardBody className="p-2.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-lg! bg-white">
+            <CardBody className="tw:p-2.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted fw-semibold text-uppercase d-block" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
+                <span className="text-muted tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
                   Total Campaigns
                 </span>
-                <h4 className="fw-bold text-dark mb-0 mt-0.5">{campaigns.length}</h4>
-                <small className="text-success fw-semibold" style={{ fontSize: "10.5px" }}>
-                  <FaCheck size={9} className="me-1" />WABA Active
+                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{campaigns.length}</h4>
+                <small className="text-success tw:font-semibold!" style={{ fontSize: "10.5px" }}>
+                  <FaCheck size={9} className="tw:me-1!" />WABA Active
                 </small>
               </div>
-              <div className="rounded-2 bg-success bg-opacity-10 p-2 text-success">
+              <div className="tw:rounded-md! bg-success bg-opacity-10 tw:p-2! text-success">
                 <FaWhatsapp size={18} />
               </div>
             </CardBody>
@@ -1005,18 +1025,18 @@ const WhatsappCampaigns = () => {
         </Col>
 
         <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-3 bg-white">
-            <CardBody className="p-2.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-lg! bg-white">
+            <CardBody className="tw:p-2.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted fw-semibold text-uppercase d-block" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
+                <span className="text-muted tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
                   Delivered Messages
                 </span>
-                <h4 className="fw-bold text-dark mb-0 mt-0.5">{totalDelivered.toLocaleString()}</h4>
-                <small className="text-primary fw-semibold" style={{ fontSize: "10.5px" }}>
-                  <FaCheckCircle size={9} className="me-1" />Delivered to phone
+                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{totalDelivered.toLocaleString()}</h4>
+                <small className="text-primary tw:font-semibold!" style={{ fontSize: "10.5px" }}>
+                  <FaCheckCircle size={9} className="tw:me-1!" />Delivered to phone
                 </small>
               </div>
-              <div className="rounded-2 bg-primary bg-opacity-10 p-2 text-primary">
+              <div className="tw:rounded-md! bg-primary bg-opacity-10 tw:p-2! text-primary">
                 <FaChartBar size={18} />
               </div>
             </CardBody>
@@ -1024,18 +1044,18 @@ const WhatsappCampaigns = () => {
         </Col>
 
         <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-3 bg-white">
-            <CardBody className="p-2.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-lg! bg-white">
+            <CardBody className="tw:p-2.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted fw-semibold text-uppercase d-block" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
+                <span className="text-muted tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
                   Read Receipts
                 </span>
-                <h4 className="fw-bold text-dark mb-0 mt-0.5">{totalRead.toLocaleString()}</h4>
-                <small className="text-info fw-semibold" style={{ fontSize: "10.5px" }}>
-                  <FaCheckCircle size={9} className="me-1" />Blue ticks verified
+                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{totalRead.toLocaleString()}</h4>
+                <small className="text-info tw:font-semibold!" style={{ fontSize: "10.5px" }}>
+                  <FaCheckCircle size={9} className="tw:me-1!" />Blue ticks verified
                 </small>
               </div>
-              <div className="rounded-2 bg-info bg-opacity-10 p-2 text-info">
+              <div className="tw:rounded-md! bg-info bg-opacity-10 tw:p-2! text-info">
                 <FaCheckCircle size={18} />
               </div>
             </CardBody>
@@ -1043,18 +1063,18 @@ const WhatsappCampaigns = () => {
         </Col>
 
         <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-3 bg-white">
-            <CardBody className="p-2.5 d-flex align-items-center justify-content-between">
+          <Card className="border-0 tw:shadow-sm! tw:rounded-lg! bg-white">
+            <CardBody className="tw:p-2.5! tw:flex! tw:items-center! tw:justify-between!">
               <div>
-                <span className="text-muted fw-semibold text-uppercase d-block" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
+                <span className="text-muted tw:font-semibold! tw:uppercase! tw:block!" style={{ fontSize: "10.5px", letterSpacing: "0.4px" }}>
                   Target Audience
                 </span>
-                <h4 className="fw-bold text-dark mb-0 mt-0.5">{lists.length} Groups</h4>
-                <small className="text-secondary fw-semibold" style={{ fontSize: "10.5px" }}>
+                <h4 className="tw:font-bold! text-dark tw:mb-0! tw:mt-0.5!">{lists.length} Groups</h4>
+                <small className="text-secondary tw:font-semibold!" style={{ fontSize: "10.5px" }}>
                   {grandAudienceCount.toLocaleString()} Subscribers
                 </small>
               </div>
-              <div className="rounded-2 bg-warning bg-opacity-10 p-2 text-warning">
+              <div className="tw:rounded-md! bg-warning bg-opacity-10 tw:p-2! text-warning">
                 <FaUsers size={18} />
               </div>
             </CardBody>
@@ -1063,14 +1083,14 @@ const WhatsappCampaigns = () => {
       </Row>
 
       {/* COMPACT TABLE CARD */}
-      <Card className="border-0 shadow-sm rounded-3 overflow-hidden">
-        <CardBody className="p-0">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-lg! tw:overflow-hidden!">
+        <CardBody className="tw:p-0!">
           {/* TIGHT TOOLBAR */}
-          <div className="p-2.5 bg-light border-bottom">
-            <Row className="g-2 align-items-center">
+          <div className="tw:p-2.5! bg-light border-bottom">
+            <Row className="grid-space-2 tw:items-center!">
               <Col xs={12} sm={6} md={5}>
                 <InputGroup size="sm">
-                  <InputGroupText className="bg-white border-end-0 text-muted py-1">
+                  <InputGroupText className="bg-white border-end-0 text-muted tw:py-1!">
                     <FaSearch size={11} />
                   </InputGroupText>
                   <Input
@@ -1098,9 +1118,9 @@ const WhatsappCampaigns = () => {
                   <option value="FAILED">Failed</option>
                 </Input>
               </Col>
-              <Col xs={6} sm={3} md={4} className="d-flex justify-content-end gap-1.5">
-                <Button color="light" size="sm" className="border px-2.5" onClick={fetchData}>
-                  <FaSyncAlt size={10} className="me-1" /> Refresh
+              <Col xs={6} sm={3} md={4} className="tw:flex! tw:justify-end! tw:gap-1.5!">
+                <Button color="light" size="sm" className="border tw:px-2.5!" onClick={fetchData}>
+                  <FaSyncAlt size={10} className="tw:me-1!" /> Refresh
                 </Button>
               </Col>
             </Row>
@@ -1110,7 +1130,7 @@ const WhatsappCampaigns = () => {
             {loading ? (
               <PageLoader inline={true} />
             ) : (
-              <Table hover striped className="mb-0 align-middle">
+              <Table hover striped className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light" style={{ fontSize: "11px", letterSpacing: "0.3px" }}>
                   <tr>
                     <th style={{ width: "30px", padding: "8px 10px" }}>#</th>
@@ -1120,20 +1140,20 @@ const WhatsappCampaigns = () => {
                     <th style={{ padding: "8px 10px" }}>Read Receipts</th>
                     <th style={{ padding: "8px 10px" }}>Schedule</th>
                     <th style={{ padding: "8px 10px" }}>Status</th>
-                    <th className="text-center" style={{ width: "110px", padding: "8px 10px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "110px", padding: "8px 10px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody style={{ fontSize: "12.5px" }}>
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan="8" className="text-center py-4 text-muted">
-                        <FaWhatsapp size={32} className="text-success opacity-50 mb-2" />
-                        <h6 className="fw-bold text-dark mb-1">No WhatsApp Campaigns Found</h6>
-                        <p className="text-muted small mb-2">
+                      <td colSpan="8" className="tw:text-center! tw:py-6! text-muted">
+                        <FaWhatsapp size={32} className="text-success tw:opacity-50! tw:mb-2!" />
+                        <h6 className="tw:font-bold! text-dark tw:mb-1!">No WhatsApp Campaigns Found</h6>
+                        <p className="text-muted small tw:mb-2!">
                           Launch your first WhatsApp campaign targeting an Audience Group, Individual Contacts, or direct CSV.
                         </p>
                         <Button color="success" size="sm" onClick={() => setModal(true)}>
-                          <FaPlus size={10} className="me-1" /> Launch WhatsApp Campaign
+                          <FaPlus size={10} className="tw:me-1!" /> Launch WhatsApp Campaign
                         </Button>
                       </td>
                     </tr>
@@ -1150,41 +1170,41 @@ const WhatsappCampaigns = () => {
                         <tr key={c._id || idx}>
                           <td className="text-muted small" style={{ padding: "8px 10px" }}>{idx + 1}</td>
                           <td style={{ padding: "8px 10px" }}>
-                            <div className="d-flex align-items-center gap-1.5">
-                              <FaWhatsapp size={13} className="text-success flex-shrink-0" />
-                              <span className="fw-bold text-dark">{c.name}</span>
+                            <div className="tw:flex! tw:items-center! tw:gap-1.5!">
+                              <FaWhatsapp size={13} className="text-success tw:shrink-0!" />
+                              <span className="tw:font-bold! text-dark">{c.name}</span>
                             </div>
-                            <small className="text-muted font-monospace d-block" style={{ fontSize: "10.5px" }}>
+                            <small className="text-muted tw:font-mono! tw:block!" style={{ fontSize: "10.5px" }}>
                               Sender: {c.senderId || "Configured sender"}
                             </small>
                           </td>
                           <td style={{ padding: "8px 10px" }}>
-                            <Badge color="light" className="border text-dark py-0.5 px-2 fw-semibold">
-                              <FaUsers size={9} className="me-1 text-primary" />
+                            <Badge color="light" className="border text-dark tw:py-0.5! tw:px-2! tw:font-semibold!">
+                              <FaUsers size={9} className="tw:me-1! text-primary" />
                               {c.audienceName || (c.listId?.name) || "WhatsApp Audience"}
                             </Badge>
-                            <small className="text-muted d-block mt-0.5" style={{ fontSize: "10.5px" }}>
+                            <small className="text-muted tw:block! tw:mt-0.5!" style={{ fontSize: "10.5px" }}>
                               {total.toLocaleString()} recipients
                             </small>
                           </td>
                           <td style={{ minWidth: "140px", padding: "8px 10px" }}>
-                            <div className="d-flex justify-content-between small mb-0.5">
-                              <span className="fw-semibold text-dark" style={{ fontSize: "11px" }}>{sent.toLocaleString()} submitted</span>
+                            <div className="tw:flex! tw:justify-between! small tw:mb-0.5!">
+                              <span className="tw:font-semibold! text-dark" style={{ fontSize: "11px" }}>{sent.toLocaleString()} submitted</span>
                               <span className="text-muted" style={{ fontSize: "10.5px" }}>{progressPct}%</span>
                             </div>
-                            <Progress value={progressPct} color="success" style={{ height: "4px" }} className="rounded-pill" />
+                            <Progress value={progressPct} color="success" style={{ height: "4px" }} className="tw:rounded-full!" />
                           </td>
                           <td style={{ padding: "8px 10px" }}>
-                            <span className="fw-bold text-info">
+                            <span className="tw:font-bold! text-info">
                               {read.toLocaleString()}
                             </span>
-                            <small className="text-muted ms-1">({readPct}%)</small>
+                            <small className="text-muted tw:ms-1!">({readPct}%)</small>
                           </td>
                           <td style={{ padding: "8px 10px" }}>
                             <span className="text-secondary small" style={{ fontSize: "11.5px" }}>
                               {c.scheduleType === "IMMEDIATE" ? "Immediate Blast" : (
                                 <>
-                                  <FaClock size={9} className="me-1 text-warning" />
+                                  <FaClock size={9} className="tw:me-1! text-warning" />
                                   {c.scheduledFor ? new Date(c.scheduledFor).toLocaleDateString() : "Scheduled"}
                                 </>
                               )}
@@ -1200,19 +1220,19 @@ const WhatsappCampaigns = () => {
                                 (c.status === "PAUSED" ? "warning" :
                                 (c.status === "FAILED" ? "danger" : "secondary")))))
                               }
-                              className="py-0.5 px-2 rounded-pill font-monospace"
+                              className="tw:py-0.5! tw:px-2! tw:rounded-full! tw:font-mono!"
                               style={{ fontSize: "10px" }}
                             >
                               {c.status || "COMPLETED"}
                             </Badge>
                           </td>
-                          <td className="text-center" style={{ padding: "8px 10px" }}>
-                            <div className="d-inline-flex gap-1 align-items-center">
+                          <td className="tw:text-center!" style={{ padding: "8px 10px" }}>
+                            <div className="tw:inline-flex! tw:gap-1! tw:items-center!">
                               <Button
                                 size="sm"
                                 color="info"
                                 outline
-                                className="px-2 py-0.5 fw-semibold d-flex align-items-center gap-1"
+                                className="tw:px-2! tw:py-0.5! tw:font-semibold! tw:flex! tw:items-center! tw:gap-1!"
                                 style={{ fontSize: "11px" }}
                                 title="View real-time per-number delivery report & sync status"
                                 onClick={() => openCampaignReport(c._id)}
@@ -1223,7 +1243,7 @@ const WhatsappCampaigns = () => {
                                 <Button
                                   size="sm"
                                   color="light"
-                                  className="border px-1.5 py-0.5 text-secondary"
+                                  className="border tw:px-1.5! tw:py-0.5! text-secondary"
                                   title={c.status === "PAUSED" ? "Resume Campaign" : "Pause Campaign"}
                                   onClick={() => handleToggleStatus(c._id)}
                                 >
@@ -1233,7 +1253,7 @@ const WhatsappCampaigns = () => {
                               <Button
                                 size="sm"
                                 color="light"
-                                className="border px-1.5 py-0.5 text-danger"
+                                className="border tw:px-1.5! tw:py-0.5! text-danger"
                                 title="Delete Campaign"
                                 onClick={() => handleDelete(c._id, c.name)}
                               >
@@ -1256,11 +1276,11 @@ const WhatsappCampaigns = () => {
         <ModalHeader toggle={() => setMediaLibraryOpen(false)}>Select Header Media</ModalHeader>
         <ModalBody>
           {mediaLibraryFiles.length === 0 ? (
-            <Alert color="light" className="text-center mb-0">
+            <Alert color="light" className="tw:text-center! tw:mb-0!">
               No matching media found. Use Upload to add a header file.
             </Alert>
           ) : (
-            <Row className="g-2">
+            <Row className="grid-space-2">
               {mediaLibraryFiles
                 .filter((file) => {
                   const type = String(
@@ -1281,20 +1301,20 @@ const WhatsappCampaigns = () => {
                     <Col xs={6} md={3} key={file._id}>
                       <button
                         type="button"
-                        className="btn border w-100 p-2 h-100"
+                        className="btn border tw:w-full! tw:p-2! tw:h-full!"
                         onClick={() => {
                           setForm((previous) => ({ ...previous, headerMediaUrl: url }));
                           setMediaLibraryOpen(false);
                         }}
                       >
                         {["jpg", "jpeg", "png", "gif", "webp"].includes(ext) ? (
-                          <img src={url} alt={file.originalName} className="rounded mb-1" style={{ width: "100%", height: "90px", objectFit: "cover" }} />
+                          <img src={url} alt={file.originalName} className="tw:rounded-md! tw:mb-1!" style={{ width: "100%", height: "90px", objectFit: "cover" }} />
                         ) : (
-                          <div className="d-flex align-items-center justify-content-center bg-light rounded mb-1" style={{ height: "90px" }}>
+                          <div className="tw:flex! tw:items-center! tw:justify-center! bg-light tw:rounded-md! tw:mb-1!" style={{ height: "90px" }}>
                             <FaFileImport size={28} className="text-secondary" />
                           </div>
                         )}
-                        <div className="text-truncate small fw-semibold">{file.originalName || file.fileName}</div>
+                        <div className="tw:truncate! small tw:font-semibold!">{file.originalName || file.fileName}</div>
                       </button>
                     </Col>
                   );
@@ -1308,21 +1328,21 @@ const WhatsappCampaigns = () => {
           MODAL: LAUNCH WHATSAPP CAMPAIGN (WITH 4 TARGETING MODES)
       ══════════════════════════════════════════════════════════ */}
       <Modal isOpen={modal} toggle={() => setModal(false)} centered size="xl">
-        <ModalHeader toggle={() => setModal(false)} className="bg-dark text-white py-2.5 px-3">
-          <FaWhatsapp className="me-2 text-success" /> Launch WhatsApp Campaign
+        <ModalHeader toggle={() => setModal(false)} className="bg-dark text-white tw:py-2.5! tw:px-4!">
+          <FaWhatsapp className="tw:me-2! text-success" /> Launch WhatsApp Campaign
         </ModalHeader>
         <Form onSubmit={handleCreate}>
-          <ModalBody className="p-3 bg-light">
+          <ModalBody className="tw:p-4! bg-light">
             {campaignError && (
-              <Alert color="danger" className="py-2 small" role="alert">
+              <Alert color="danger" className="tw:py-2! small" role="alert">
                 <strong>Campaign was not sent.</strong> {campaignError}
               </Alert>
             )}
-            <Row className="g-3">
+            <Row className="grid-space-4">
               {/* LEFT COLUMN: CONFIG & TARGETING */}
               <Col xs={12} lg={7}>
-                <FormGroup className="mb-2">
-                  <Label className="fw-bold small text-dark mb-1">Campaign Name *</Label>
+                <FormGroup className="tw:mb-2!">
+                  <Label className="tw:font-bold! small text-dark tw:mb-1!">Campaign Name *</Label>
                   <Input
                     placeholder="e.g. Diwali Flash Sale Announcement"
                     value={form.name}
@@ -1332,18 +1352,18 @@ const WhatsappCampaigns = () => {
                   />
                 </FormGroup>
 
-                <Row className="g-2 mb-2">
+                <Row className="grid-space-2 tw:mb-2!">
                   <Col xs={12} sm={6}>
-                    <FormGroup className="mb-0">
-                      <Label className="fw-bold small text-dark mb-1">WhatsApp Sender</Label>
-                      <div className="form-control form-control-sm bg-light d-flex align-items-center justify-content-between gap-2">
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="tw:font-bold! small text-dark tw:mb-1!">WhatsApp Sender</Label>
+                      <div className="form-control form-control-sm bg-light tw:flex! tw:items-center! tw:justify-between! tw:gap-2!">
                         <span className={primaryAccount?.senderNumber ? "text-dark" : "text-danger"}>
                           {primaryAccount?.senderNumber || "Sender number not configured"}
                           {isAdminOrDevOps() && primaryAccount?.configName ? ` · ${primaryAccount.configName}` : ""}
                         </span>
                         <Badge
                           color={primaryAccount?.credentialsConfigured ? "success" : "warning"}
-                          className="flex-shrink-0"
+                          className="tw:shrink-0!"
                           title="Credentials are used from the active account and remain hidden."
                         >
                           {primaryAccount?.credentialsConfigured ? "Credentials configured" : "Check account setup"}
@@ -1352,8 +1372,8 @@ const WhatsappCampaigns = () => {
                     </FormGroup>
                   </Col>
                   <Col xs={12} sm={6}>
-                    <FormGroup className="mb-0">
-                      <Label className="fw-bold small text-dark mb-1">Category</Label>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="tw:font-bold! small text-dark tw:mb-1!">Category</Label>
                       <Input
                         type="select"
                         value={form.category}
@@ -1369,16 +1389,16 @@ const WhatsappCampaigns = () => {
                 </Row>
 
                 {/* TARGET AUDIENCE 4-MODE SWITCHER */}
-                <div className="border rounded-2 p-2.5 bg-white mb-2 shadow-xs">
-                  <Label className="fw-bold small text-dark mb-1.5 d-block">
+                <div className="border tw:rounded-md! tw:p-2.5! bg-white tw:mb-2! tw:shadow-xs!">
+                  <Label className="tw:font-bold! small text-dark tw:mb-1.5! tw:block!">
                     Select Audience Targeting Mode *
                   </Label>
-                  <div className="wa-audience-mode-grid mb-2">
+                  <div className="wa-audience-mode-grid tw:mb-2!">
                     <Button
                       type="button"
                       size="sm"
                       color={targetMode === "GROUP" ? "success" : "light"}
-                      className={`fw-semibold py-1 px-2.5 border d-flex align-items-center gap-1 ${targetMode === "GROUP" ? "text-white" : "text-muted"}`}
+                      className={`tw:font-semibold! tw:py-1! tw:px-2.5! border tw:flex! tw:items-center! tw:gap-1! ${targetMode === "GROUP" ? "text-white" : "text-muted"}`}
                       style={{ fontSize: "11px" }}
                       onClick={() => setTargetMode("GROUP")}
                     >
@@ -1388,7 +1408,7 @@ const WhatsappCampaigns = () => {
                       type="button"
                       size="sm"
                       color={targetMode === "INDIVIDUAL" ? "success" : "light"}
-                      className={`fw-semibold py-1 px-2.5 border d-flex align-items-center gap-1 ${targetMode === "INDIVIDUAL" ? "text-white" : "text-muted"}`}
+                      className={`tw:font-semibold! tw:py-1! tw:px-2.5! border tw:flex! tw:items-center! tw:gap-1! ${targetMode === "INDIVIDUAL" ? "text-white" : "text-muted"}`}
                       style={{ fontSize: "11px" }}
                       onClick={() => setTargetMode("INDIVIDUAL")}
                     >
@@ -1398,7 +1418,7 @@ const WhatsappCampaigns = () => {
                       type="button"
                       size="sm"
                       color={targetMode === "CSV" ? "success" : "light"}
-                      className={`fw-semibold py-1 px-2.5 border d-flex align-items-center gap-1 ${targetMode === "CSV" ? "text-white" : "text-muted"}`}
+                      className={`tw:font-semibold! tw:py-1! tw:px-2.5! border tw:flex! tw:items-center! tw:gap-1! ${targetMode === "CSV" ? "text-white" : "text-muted"}`}
                       style={{ fontSize: "11px" }}
                       onClick={() => setTargetMode("CSV")}
                     >
@@ -1408,7 +1428,7 @@ const WhatsappCampaigns = () => {
                       type="button"
                       size="sm"
                       color={targetMode === "DIRECT" ? "success" : "light"}
-                      className={`fw-semibold py-1 px-2.5 border d-flex align-items-center gap-1 ${targetMode === "DIRECT" ? "text-white" : "text-muted"}`}
+                      className={`tw:font-semibold! tw:py-1! tw:px-2.5! border tw:flex! tw:items-center! tw:gap-1! ${targetMode === "DIRECT" ? "text-white" : "text-muted"}`}
                       style={{ fontSize: "11px" }}
                       onClick={() => setTargetMode("DIRECT")}
                     >
@@ -1418,7 +1438,7 @@ const WhatsappCampaigns = () => {
 
                   {/* MODE 1: TARGET GROUP */}
                   {targetMode === "GROUP" && (
-                    <FormGroup className="mb-0">
+                    <FormGroup className="tw:mb-0!">
                       <Input
                         type="select"
                         bsSize="sm"
@@ -1439,8 +1459,8 @@ const WhatsappCampaigns = () => {
                   {/* MODE 2: INDIVIDUAL CONTACTS */}
                   {targetMode === "INDIVIDUAL" && (
                     <div>
-                      <InputGroup size="sm" className="mb-1.5">
-                        <InputGroupText className="bg-light py-0 px-2">
+                      <InputGroup size="sm" className="tw:mb-1.5!">
+                        <InputGroupText className="bg-light tw:py-0! tw:px-2!">
                           <FaSearch size={10} />
                         </InputGroupText>
                         <Input
@@ -1449,12 +1469,12 @@ const WhatsappCampaigns = () => {
                           onChange={(e) => setContactSearchTerm(e.target.value)}
                         />
                       </InputGroup>
-                      <div className="table-responsive border rounded-2" style={{ maxHeight: "140px", overflowY: "auto" }}>
-                        <Table size="sm" hover className="mb-0 small align-middle">
+                      <div className="table-responsive border tw:rounded-md!" style={{ maxHeight: "140px", overflowY: "auto" }}>
+                        <Table size="sm" hover className="tw:mb-0! small tw:align-middle!">
                           <tbody>
                             {filteredIndividualContacts.length === 0 ? (
                               <tr>
-                                <td colSpan="3" className="text-center text-muted py-2">
+                                <td colSpan="3" className="tw:text-center! text-muted tw:py-2!">
                                   No contacts found.
                                 </td>
                               </tr>
@@ -1487,7 +1507,7 @@ const WhatsappCampaigns = () => {
                                     <td style={{ padding: "4px 8px" }}>
                                       <strong>{c.fullName || c.name || "Subscriber"}</strong>
                                     </td>
-                                    <td className="font-monospace text-muted" style={{ padding: "4px 8px" }}>
+                                    <td className="tw:font-mono! text-muted" style={{ padding: "4px 8px" }}>
                                       {c.whatsappNumber || c.mobileNumber || c.phone || "—"}
                                     </td>
                                   </tr>
@@ -1497,16 +1517,16 @@ const WhatsappCampaigns = () => {
                           </tbody>
                         </Table>
                       </div>
-                      <div className="d-flex justify-content-between align-items-center mt-1">
-                        <small className="text-success fw-semibold" style={{ fontSize: "11px" }}>
+                      <div className="tw:flex! tw:justify-between! tw:items-center! tw:mt-1!">
+                        <small className="text-success tw:font-semibold!" style={{ fontSize: "11px" }}>
                           {effectiveRecipientCount} contact(s) selected
                         </small>
-                        <div className="d-flex gap-2">
+                        <div className="tw:flex! tw:gap-2!">
                           <Button
                             type="button"
                             color="link"
                             size="sm"
-                            className="p-0 text-success fw-semibold"
+                            className="tw:p-0! text-success tw:font-semibold!"
                             style={{ fontSize: "11px" }}
                             disabled={allEligibleContactsCount === 0}
                             onClick={() => {
@@ -1521,7 +1541,7 @@ const WhatsappCampaigns = () => {
                             type="button"
                             color="link"
                             size="sm"
-                            className="p-0 text-primary fw-semibold"
+                            className="tw:p-0! text-primary tw:font-semibold!"
                             style={{ fontSize: "11px" }}
                             onClick={() => {
                               setAllEligibleContactsSelected(false);
@@ -1536,7 +1556,7 @@ const WhatsappCampaigns = () => {
                               type="button"
                               color="link"
                               size="sm"
-                              className="p-0 text-danger fw-semibold"
+                              className="tw:p-0! text-danger tw:font-semibold!"
                               style={{ fontSize: "11px" }}
                               onClick={() => {
                                 setAllEligibleContactsSelected(false);
@@ -1556,29 +1576,29 @@ const WhatsappCampaigns = () => {
                   {targetMode === "CSV" && (
                     <div>
                       <div
-                        className="p-2.5 text-center border-2 rounded-2 bg-light"
+                        className="tw:p-2.5! tw:text-center! border-2 tw:rounded-md! bg-light"
                         style={{ borderStyle: "dashed", borderColor: "#cbd5e1" }}
                       >
-                        <FaFileImport size={18} className="text-success mb-1" />
-                        <p className="fw-bold text-dark small mb-1" style={{ fontSize: "11.5px" }}>
+                        <FaFileImport size={18} className="text-success tw:mb-1!" />
+                        <p className="tw:font-bold! text-dark small tw:mb-1!" style={{ fontSize: "11.5px" }}>
                           Upload CSV, Excel (.xlsx/.xls), or JSON (.json)
                         </p>
                         <input
                           type="file"
                           accept=".csv, .xlsx, .xls, .json, application/json"
                           onChange={handleCsvUpload}
-                          className="d-none"
+                          className="tw:hidden!"
                           id="modalCsvUpload"
                         />
-                        <div className="d-flex justify-content-center gap-2 flex-wrap">
-                          <Label for="modalCsvUpload" className="btn btn-outline-success btn-sm py-0.5 px-3 fw-bold mb-0" style={{ fontSize: "11px" }}>
+                        <div className="tw:flex! tw:justify-center! tw:gap-2! tw:flex-wrap!">
+                          <Label for="modalCsvUpload" className="btn btn-outline-success btn-sm tw:py-0.5! tw:px-4! tw:font-bold! tw:mb-0!" style={{ fontSize: "11px" }}>
                             Browse CSV / Excel / JSON
                           </Label>
                           <Button
                             type="button"
                             color="light"
                             size="sm"
-                            className="border py-0.5 px-2.5 fw-semibold"
+                            className="border tw:py-0.5! tw:px-2.5! tw:font-semibold!"
                             style={{ fontSize: "11px" }}
                             onClick={() => setShowJsonPaste((prev) => !prev)}
                           >
@@ -1587,7 +1607,7 @@ const WhatsappCampaigns = () => {
                         </div>
                       </div>
                       {showJsonPaste && (
-                        <div className="mt-2">
+                        <div className="tw:mt-2!">
                           <Input
                             type="textarea"
                             rows={3}
@@ -1597,14 +1617,14 @@ const WhatsappCampaigns = () => {
                               setJsonPasteText(e.target.value);
                               parseJsonOrTextInput(e.target.value, "JSON Paste");
                             }}
-                            className="font-monospace"
+                            className="tw:font-mono!"
                             style={{ fontSize: "11.5px" }}
                           />
                         </div>
                       )}
                       {parsedCsvContacts.length > 0 && (
-                        <div className="mt-1.5 text-success small fw-semibold" style={{ fontSize: "11px" }}>
-                          <FaCheck size={10} className="me-1" />
+                        <div className="tw:mt-1.5! text-success small tw:font-semibold!" style={{ fontSize: "11px" }}>
+                          <FaCheck size={10} className="tw:me-1!" />
                           {parsedCsvContacts.length} unique numbers ready for queued dispatch!
                         </div>
                       )}
@@ -1620,10 +1640,10 @@ const WhatsappCampaigns = () => {
                         placeholder="Enter mobile numbers separated by spaces, commas, or new lines (e.g. 919977679866 919826109650 916268071125)"
                         value={directNumbersText}
                         onChange={(e) => setDirectNumbersText(e.target.value)}
-                        className="font-monospace"
+                        className="tw:font-mono!"
                         style={{ fontSize: "11.5px" }}
                       />
-                      <small className="text-success fw-semibold d-block mt-0.5" style={{ fontSize: "10.5px" }}>
+                      <small className="text-success tw:font-semibold! tw:block! tw:mt-0.5!" style={{ fontSize: "10.5px" }}>
                         {effectiveRecipientCount} valid unique number(s) entered
                       </small>
                     </div>
@@ -1643,8 +1663,8 @@ const WhatsappCampaigns = () => {
                   />
 
                   {optInReport?.summary && (
-                    <div className="mt-2 pt-2 border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
-                      <div className="form-check mb-0">
+                    <div className="tw:mt-2! tw:pt-2! border-top tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2!">
+                      <div className="form-check tw:mb-0!">
                         <Input
                           type="checkbox"
                           id="sendOnlyOptedInToggle"
@@ -1653,7 +1673,7 @@ const WhatsappCampaigns = () => {
                         />
                         <Label
                           for="sendOnlyOptedInToggle"
-                          className="form-check-label small fw-semibold text-dark"
+                          className="form-check-label small tw:font-semibold! text-dark"
                           style={{ fontSize: "11px" }}
                         >
                           Send only to opted-in numbers ({optInReport.summary.willSend}) — Recommended & Account Safe
@@ -1666,9 +1686,9 @@ const WhatsappCampaigns = () => {
                   )}
                 </div>
 
-                <FormGroup className="mb-2">
-                  <Label className="fw-bold small text-dark mb-1">Approved WhatsApp Template *</Label>
-                  <InputGroup size="sm" className="mb-1">
+                <FormGroup className="tw:mb-2!">
+                  <Label className="tw:font-bold! small text-dark tw:mb-1!">Approved WhatsApp Template *</Label>
+                  <InputGroup size="sm" className="tw:mb-1!">
                     <InputGroupText className="bg-white">
                       <FaSearch size={11} />
                     </InputGroupText>
@@ -1692,17 +1712,17 @@ const WhatsappCampaigns = () => {
                     ))}
                   </Input>
                   {templates.length === 0 && (
-                    <small className="text-danger d-block mt-1">
+                    <small className="text-danger tw:block! tw:mt-1!">
                       No approved templates are available for the active WhatsApp account. Sync templates for this account first.
                     </small>
                   )}
                   {templates.length > 0 && filteredTemplates.length === 0 && (
-                    <small className="text-muted d-block mt-1">No templates match your search.</small>
+                    <small className="text-muted tw:block! tw:mt-1!">No templates match your search.</small>
                   )}
                 </FormGroup>
 
-                <FormGroup className="mb-2">
-                  <Label className="fw-bold small text-dark mb-1">Approved Template Content</Label>
+                <FormGroup className="tw:mb-2!">
+                  <Label className="tw:font-bold! small text-dark tw:mb-1!">Approved Template Content</Label>
                   <Input
                     type="textarea"
                     rows={3}
@@ -1720,9 +1740,9 @@ const WhatsappCampaigns = () => {
                       ""
                   ).toUpperCase()
                 ) && (
-                  <FormGroup className="mb-2">
-                  <div className="d-flex justify-content-between align-items-center mb-1">
-                    <Label className="fw-bold small text-dark mb-0">
+                  <FormGroup className="tw:mb-2!">
+                  <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-1!">
+                    <Label className="tw:font-bold! small text-dark tw:mb-0!">
                       Header Media URL (
                       {String(
                         form.selectedTemplateObj?.headerType ||
@@ -1730,12 +1750,12 @@ const WhatsappCampaigns = () => {
                       ).toUpperCase()}
                       ) *
                     </Label>
-                    <div className="d-flex gap-1">
-                      <Button size="sm" color="light" className="border py-0 px-2" onClick={openHeaderMediaLibrary}>
-                        <FaImage className="me-1" /> Library
+                    <div className="tw:flex! tw:gap-1!">
+                      <Button size="sm" color="light" className="border tw:py-0! tw:px-2!" onClick={openHeaderMediaLibrary}>
+                        <FaImage className="tw:me-1!" /> Library
                       </Button>
-                      <Label className="btn btn-sm btn-light border py-0 px-2 mb-0" style={{ cursor: "pointer" }}>
-                        <FaUpload className="me-1" /> Upload
+                      <Label className="btn btn-sm btn-light border tw:py-0! tw:px-2! tw:mb-0!" style={{ cursor: "pointer" }}>
+                        <FaUpload className="tw:me-1!" /> Upload
                         <Input
                           type="file"
                           accept={
@@ -1766,8 +1786,8 @@ const WhatsappCampaigns = () => {
                 )}
 
                 {form.templateParameters.map((value, index) => (
-                  <FormGroup className="mb-2" key={`${form.wabaTemplateId}-${index}`}>
-                    <Label className="fw-bold small text-dark mb-1">
+                  <FormGroup className="tw:mb-2!" key={`${form.wabaTemplateId}-${index}`}>
+                    <Label className="tw:font-bold! small text-dark tw:mb-1!">
                       Template variable {`{{${index + 1}}}`} *
                     </Label>
                     <Input
@@ -1783,14 +1803,14 @@ const WhatsappCampaigns = () => {
                   </FormGroup>
                 ))}
 
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark mb-1">Schedule Dispatch</Label>
-                  <div className="d-flex gap-2 mb-1.5">
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark tw:mb-1!">Schedule Dispatch</Label>
+                  <div className="tw:flex! tw:gap-2! tw:mb-1.5!">
                     <Button
                       type="button"
                       size="sm"
                       color={form.scheduleType === "IMMEDIATE" ? "success" : "light"}
-                      className={`fw-semibold py-1 px-3 border ${form.scheduleType === "IMMEDIATE" ? "text-white" : "text-muted"}`}
+                      className={`tw:font-semibold! tw:py-1! tw:px-4! border ${form.scheduleType === "IMMEDIATE" ? "text-white" : "text-muted"}`}
                       style={{ fontSize: "11px" }}
                       onClick={() => setForm({ ...form, scheduleType: "IMMEDIATE" })}
                     >
@@ -1800,7 +1820,7 @@ const WhatsappCampaigns = () => {
                       type="button"
                       size="sm"
                       color={form.scheduleType === "SCHEDULED" ? "success" : "light"}
-                      className={`fw-semibold py-1 px-3 border ${form.scheduleType === "SCHEDULED" ? "text-white" : "text-muted"}`}
+                      className={`tw:font-semibold! tw:py-1! tw:px-4! border ${form.scheduleType === "SCHEDULED" ? "text-white" : "text-muted"}`}
                       style={{ fontSize: "11px" }}
                       onClick={() => setForm({ ...form, scheduleType: "SCHEDULED" })}
                     >
@@ -1821,48 +1841,48 @@ const WhatsappCampaigns = () => {
 
               {/* RIGHT COLUMN: WHATSAPP PHONE SCREEN PREVIEW */}
               <Col xs={12} lg={5}>
-                <div className="rounded-3 p-2.5 shadow-sm border bg-white h-100 d-flex flex-column">
-                  <div className="d-flex align-items-center justify-content-between border-bottom pb-1.5 mb-2">
-                    <div className="d-flex align-items-center gap-1.5">
-                      <div className="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style={{ width: "28px", height: "28px" }}>
+                <div className="tw:rounded-lg! tw:p-2.5! tw:shadow-sm! border bg-white tw:h-full! tw:flex! tw:flex-col!">
+                  <div className="tw:flex! tw:items-center! tw:justify-between! border-bottom tw:pb-1.5! tw:mb-2!">
+                    <div className="tw:flex! tw:items-center! tw:gap-1.5!">
+                      <div className="tw:rounded-full! bg-success text-white tw:flex! tw:items-center! tw:justify-center!" style={{ width: "28px", height: "28px" }}>
                         <FaWhatsapp size={16} />
                       </div>
                       <div>
-                        <span className="fw-bold text-dark d-block" style={{ fontSize: "12px" }}>WhatsApp template preview</span>
+                        <span className="tw:font-bold! text-dark tw:block!" style={{ fontSize: "12px" }}>WhatsApp template preview</span>
                         <small className="text-muted" style={{ fontSize: "10px" }}>
                           {primaryAccount?.senderNumber || "Active WhatsApp sender"}
                         </small>
                       </div>
                     </div>
-                    <Badge color="success-subtle" className="text-success border border-success-subtle py-0.5 px-1.5" style={{ fontSize: "10px" }}>
+                    <Badge color="success-subtle" className="text-success border border-success-subtle tw:py-0.5! tw:px-1.5!" style={{ fontSize: "10px" }}>
                       Preview only
                     </Badge>
                   </div>
 
-                  <div className="flex-grow-1 p-2.5 rounded-2" style={{ background: "#e5ddd5" }}>
-                    <div className="bg-white p-2.5 rounded-2 shadow-xs" style={{ maxWidth: "250px" }}>
-                      <p className="mb-1 text-dark" style={{ whiteSpace: "pre-wrap", fontSize: "11.5px" }}>
+                  <div className="tw:grow! tw:p-2.5! tw:rounded-md!" style={{ background: "#e5ddd5" }}>
+                    <div className="bg-white tw:p-2.5! tw:rounded-md! tw:shadow-xs!" style={{ maxWidth: "250px" }}>
+                      <p className="tw:mb-1! text-dark" style={{ whiteSpace: "pre-wrap", fontSize: "11.5px" }}>
                         {form.templateParameters.reduce(
                           (message, value, index) =>
                             message.replace(new RegExp(`\\{\\{${index + 1}\\}\\}`, "g"), value || `{{${index + 1}}}`),
                           form.messageBody || "Select an approved template to preview the message."
                         )}
                       </p>
-                      <div className="d-flex justify-content-end align-items-center gap-1 text-muted" style={{ fontSize: "9.5px" }}>
+                      <div className="tw:flex! tw:justify-end! tw:items-center! tw:gap-1! text-muted" style={{ fontSize: "9.5px" }}>
                         <span>Not sent</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-2 p-1.5 bg-light rounded text-center small text-muted border" style={{ fontSize: "11px" }}>
+                  <div className="tw:mt-2! tw:p-1.5! bg-light tw:rounded-md! tw:text-center! small text-muted border" style={{ fontSize: "11px" }}>
                     Target: <strong className="text-dark">{targetMode}</strong> · Will Send: <strong className="text-success">{finalSendCount.toLocaleString()}</strong> / {effectiveRecipientCount.toLocaleString()} WhatsApp users
-                    <div className="mt-1">Preview only; delivery status appears after provider confirmation.</div>
+                    <div className="tw:mt-1!">Preview only; delivery status appears after provider confirmation.</div>
                   </div>
                 </div>
               </Col>
             </Row>
           </ModalBody>
-          <ModalFooter className="bg-white py-2 px-3">
+          <ModalFooter className="bg-white tw:py-2! tw:px-4!">
             <Button color="secondary" outline size="sm" onClick={() => setModal(false)}>
               Cancel
             </Button>
@@ -1871,11 +1891,11 @@ const WhatsappCampaigns = () => {
               type="submit"
               size="sm"
               disabled={btnLoading || effectiveRecipientCount === 0 || (sendOnlyOptedIn && optInReport?.summary && finalSendCount === 0)}
-              className="fw-bold px-3"
+              className="tw:font-bold! tw:px-4!"
             >
               {btnLoading ? <Spinner size="sm" /> : (
                 <>
-                  <FaPaperPlane size={11} className="me-1" /> Start WhatsApp Broadcast ({finalSendCount.toLocaleString()})
+                  <FaPaperPlane size={11} className="tw:me-1!" /> Start WhatsApp Broadcast ({finalSendCount.toLocaleString()})
                 </>
               )}
             </Button>
@@ -1887,32 +1907,32 @@ const WhatsappCampaigns = () => {
           MODAL: REAL-TIME PER-NUMBER CAMPAIGN DELIVERY REPORT
       ══════════════════════════════════════════════════════════ */}
       <Modal isOpen={reportModalOpen} toggle={() => setReportModalOpen(false)} centered size="xl">
-        <ModalHeader toggle={() => setReportModalOpen(false)} className="bg-dark text-white py-2.5 px-3">
-          <div className="d-flex align-items-center gap-2">
+        <ModalHeader toggle={() => setReportModalOpen(false)} className="bg-dark text-white tw:py-2.5! tw:px-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <FaChartBar className="text-info" />
             <span>Live Delivery Report — {reportData?.campaign?.name || "Campaign"}</span>
           </div>
         </ModalHeader>
-        <ModalBody className="p-3 bg-light">
+        <ModalBody className="tw:p-4! bg-light">
           {reportLoading && !reportData ? (
-            <div className="text-center py-5">
+            <div className="tw:text-center! tw:py-12!">
               <Spinner color="success" />
-              <p className="text-muted small mt-2 mb-0">Loading delivery report…</p>
+              <p className="text-muted small tw:mt-2! tw:mb-0!">Loading delivery report…</p>
             </div>
           ) : (
             <>
               {reportError && (
-                <Alert color="warning" className="py-2 small" role="status">
+                <Alert color="warning" className="tw:py-2! small" role="status">
                   {reportError}
                 </Alert>
               )}
               {/* SUMMARY BAR */}
-              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <div className="d-flex align-items-center gap-2 flex-wrap">
-                  <Badge color="dark" className="font-monospace px-2.5 py-1">
+              <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:mb-4!">
+                <div className="tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap!">
+                  <Badge color="dark" className="tw:font-mono! tw:px-2.5! tw:py-1!">
                     Sender: {reportData?.campaign?.senderId || "—"}
                   </Badge>
-                  <Badge color="secondary" className="font-monospace px-2.5 py-1">
+                  <Badge color="secondary" className="tw:font-mono! tw:px-2.5! tw:py-1!">
                     Queue: {reportData?.summary?.queueMode || reportData?.campaign?.queueMode || "DIRECT"}
                   </Badge>
                   <Badge
@@ -1923,14 +1943,14 @@ const WhatsappCampaigns = () => {
                           ? "danger"
                           : "success"
                     }
-                    className="px-2.5 py-1"
+                    className="tw:px-2.5! tw:py-1!"
                   >
                     Status: {reportData?.campaign?.status || "PROCESSING"}
                   </Badge>
                 </div>
 
-                <div className="d-flex align-items-center gap-2">
-                  <label className="small text-muted d-flex align-items-center gap-1 mb-0" style={{ cursor: "pointer" }}>
+                <div className="tw:flex! tw:items-center! tw:gap-2!">
+                  <label className="small text-muted tw:flex! tw:items-center! tw:gap-1! tw:mb-0!" style={{ cursor: "pointer" }}>
                     <Input
                       type="checkbox"
                       checked={reportAutoSync}
@@ -1941,7 +1961,7 @@ const WhatsappCampaigns = () => {
                   <Button
                     color="light"
                     size="sm"
-                    className="border fw-semibold d-flex align-items-center gap-1"
+                    className="border tw:font-semibold! tw:flex! tw:items-center! tw:gap-1!"
                     onClick={handleExportReportCsv}
                   >
                     Export CSV
@@ -1949,7 +1969,7 @@ const WhatsappCampaigns = () => {
                   <Button
                     color="primary"
                     size="sm"
-                    className="fw-semibold d-flex align-items-center gap-1"
+                    className="tw:font-semibold! tw:flex! tw:items-center! tw:gap-1!"
                     onClick={handleSyncCampaignReport}
                     disabled={reportSyncing}
                   >
@@ -1958,7 +1978,7 @@ const WhatsappCampaigns = () => {
                   </Button>
                 </div>
               </div>
-              <div className="d-flex flex-wrap justify-content-between align-items-center small text-muted mb-2">
+              <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! small text-muted tw:mb-2!">
                 <span>
                   {reportAutoSync
                     ? "Report checks every 6 seconds; provider status sync runs every 15 seconds while pending."
@@ -1972,7 +1992,7 @@ const WhatsappCampaigns = () => {
               </div>
 
               {/* 6 LIVE METRIC TILES */}
-              <Row className="g-2 mb-3">
+              <Row className="grid-space-2 tw:mb-4!">
                 {[
                   { label: "Total Numbers", val: reportData?.summary?.totalRecipients || 0, color: "dark" },
                   { label: "Sent / Submitted", val: reportData?.summary?.sent || 0, color: "primary" },
@@ -1982,9 +2002,9 @@ const WhatsappCampaigns = () => {
                   { label: "Failed", val: reportData?.summary?.failed || 0, color: "danger" },
                 ].map((m) => (
                   <Col xs={6} sm={4} md={2} key={m.label}>
-                    <Card className="border-0 shadow-xs text-center h-100">
-                      <CardBody className="p-2">
-                        <div className={`fw-bold fs-5 text-${m.color}`}>{Number(m.val).toLocaleString()}</div>
+                    <Card className="border-0 tw:shadow-xs! tw:text-center! tw:h-full!">
+                      <CardBody className="tw:p-2!">
+                        <div className={`tw:font-bold! fs-5 text-${m.color}`}>{Number(m.val).toLocaleString()}</div>
                         <small className="text-muted" style={{ fontSize: "11px" }}>{m.label}</small>
                       </CardBody>
                     </Card>
@@ -1993,7 +2013,7 @@ const WhatsappCampaigns = () => {
               </Row>
 
               {/* FILTERS & SEARCH */}
-              <Row className="g-2 mb-2 align-items-center">
+              <Row className="grid-space-2 tw:mb-2! tw:items-center!">
                 <Col sm={6}>
                   <InputGroup size="sm">
                     <InputGroupText className="bg-white">
@@ -2041,14 +2061,14 @@ const WhatsappCampaigns = () => {
                     <option value="UNDELIVERED">Undelivered</option>
                   </Input>
                 </Col>
-                <Col sm={2} className="text-end small text-muted">
+                <Col sm={2} className="tw:text-end! small text-muted">
                   {(reportData?.pagination?.total || 0).toLocaleString()} logs
                 </Col>
               </Row>
 
               {/* PER-NUMBER REPORT TABLE */}
-              <div className="table-responsive bg-white rounded border" style={{ maxHeight: "340px", overflowY: "auto" }}>
-                <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "12px" }}>
+              <div className="table-responsive bg-white tw:rounded-md! border" style={{ maxHeight: "340px", overflowY: "auto" }}>
+                <Table hover size="sm" className="tw:mb-0! tw:align-middle!" style={{ fontSize: "12px" }}>
                   <thead className="table-light sticky-top">
                     <tr>
                       <th>#</th>
@@ -2063,7 +2083,7 @@ const WhatsappCampaigns = () => {
                   <tbody>
                     {(reportData?.logs || []).length === 0 ? (
                       <tr>
-                        <td colSpan="7" className="text-center text-muted py-4">
+                        <td colSpan="7" className="tw:text-center! text-muted tw:py-6!">
                           No recipient log entries match the selected filter.
                         </td>
                       </tr>
@@ -2071,7 +2091,7 @@ const WhatsappCampaigns = () => {
                       (reportData?.logs || []).map((row, idx) => (
                         <tr key={row._id || idx}>
                           <td className="text-muted">{((reportPage - 1) * 25) + idx + 1}</td>
-                          <td className="font-monospace fw-semibold text-dark">{row.recipient}</td>
+                          <td className="tw:font-mono! tw:font-semibold! text-dark">{row.recipient}</td>
                           <td className="text-muted">{row.recipientName || "—"}</td>
                           <td>
                             <Badge
@@ -2094,7 +2114,7 @@ const WhatsappCampaigns = () => {
                               {row.status}
                             </Badge>
                           </td>
-                          <td className="font-monospace text-muted" style={{ fontSize: "11px" }}>
+                          <td className="tw:font-mono! text-muted" style={{ fontSize: "11px" }}>
                             {row.providerMessageId || "—"}
                           </td>
                           <td className="text-muted" style={{ fontSize: "11px" }}>
@@ -2116,11 +2136,11 @@ const WhatsappCampaigns = () => {
 
               {/* PAGINATION */}
               {(reportData?.pagination?.totalPages || 1) > 1 && (
-                <div className="d-flex justify-content-between align-items-center mt-2">
+                <div className="tw:flex! tw:justify-between! tw:items-center! tw:mt-2!">
                   <small className="text-muted">
                     Page {reportPage} of {reportData.pagination.totalPages}
                   </small>
-                  <div className="d-flex gap-2">
+                  <div className="tw:flex! tw:gap-2!">
                     <Button
                       size="sm"
                       color="light"
@@ -2145,7 +2165,7 @@ const WhatsappCampaigns = () => {
             </>
           )}
         </ModalBody>
-        <ModalFooter className="bg-white py-2 px-3">
+        <ModalFooter className="bg-white tw:py-2! tw:px-4!">
           <Button color="secondary" outline size="sm" onClick={() => setReportModalOpen(false)}>
             Close
           </Button>

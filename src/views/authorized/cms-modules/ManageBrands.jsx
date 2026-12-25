@@ -1,11 +1,20 @@
 import { useEffect, useState } from "react";
-import {
-  Card, CardBody, CardHeader, Button, Form, FormGroup, Label,
-  Input, Table, Spinner, Row, Col, Badge,
-  Modal, ModalHeader, ModalBody, ModalFooter
-} from "reactstrap";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Table } from "@/components/ui/table";
+import { Spinner } from "@/components/ui/feedback";
+import { Row, Col } from "@/components/ui/grid";
+import { Badge } from "@/components/ui/badge";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
 import apiClient, { BASE_HOST } from "@apiService";
-import { FaPlus, FaList, FaEdit, FaTrash } from "react-icons/fa";
+import {
+  Plus as FaPlus,
+  List as FaList,
+  SquarePen as FaEdit,
+  Trash as FaTrash
+} from "lucide-react";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { PageLoader } from "@/components";
 
@@ -133,11 +142,11 @@ const ManageBrands = () => {
     <>
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
           <div>
-            <h4 className="adm-page-title mb-1"><FaList className="me-2" /> Footer Brands</h4>
-            <p className="adm-page-subtitle mb-0 text-white">Manage footer brand logos and display order</p>
+            <h4 className="adm-page-title tw:mb-1!"><FaList className="tw:me-2!" /> Footer Brands</h4>
+            <p className="adm-page-subtitle tw:mb-0! text-white">Manage footer brand logos and display order</p>
           </div>
         </CardHeader>
       </Card>
@@ -146,23 +155,23 @@ const ManageBrands = () => {
         <Col md={4}>
           <Card className="wp-card">
             <CardHeader className="bg-primary text-white font-weight-bold">
-              <FaPlus className="me-2" /> Add Brand
+              <FaPlus className="tw:me-2!" /> Add Brand
             </CardHeader>
-            <CardBody className="p-3">
+            <CardBody className="tw:p-4!">
               <Form onSubmit={handleSubmit}>
                 <FormGroup>
-                  <Label className="fw-semibold">Name</Label>
+                  <Label className="tw:font-semibold!">Name</Label>
                   <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Partner" />
                 </FormGroup>
                 <FormGroup>
-                  <Label className="fw-semibold">Position Order</Label>
+                  <Label className="tw:font-semibold!">Position Order</Label>
                   <Input type="number" value={position} onChange={e => setPosition(e.target.value)} placeholder="e.g. 1" />
                 </FormGroup>
                 <FormGroup>
-                  <Label className="fw-semibold">Logo Image</Label>
+                  <Label className="tw:font-semibold!">Logo Image</Label>
                   <Input type="file" onChange={e => setImage(e.target.files[0])} />
                 </FormGroup>
-                <Button block color="primary" disabled={btnLoading} className="mt-3">
+                <Button block color="primary" disabled={btnLoading} className="tw:mt-4!">
                   {btnLoading ? <Spinner size="sm" /> : "Create Brand"}
                 </Button>
               </Form>
@@ -173,13 +182,13 @@ const ManageBrands = () => {
         <Col md={8}>
           <Card className="wp-card">
             <CardHeader className="bg-dark text-white font-weight-bold">
-              <FaList className="me-2" /> Brand List
+              <FaList className="tw:me-2!" /> Brand List
             </CardHeader>
-            <CardBody className="p-0">
+            <CardBody className="tw:p-0!">
               {loading ? (
                 <PageLoader inline={true} />
               ) : (
-                <Table bordered hover responsive className="mb-0 wp-table">
+                <Table bordered hover responsive className="tw:mb-0! wp-table">
                   <thead className="table-light">
                     <tr>
                       <th style={{ width: "50px" }}>#</th>
@@ -187,7 +196,7 @@ const ManageBrands = () => {
                       <th>Name</th>
                       <th style={{ width: "90px" }}>Position</th>
                       <th style={{ width: "100px" }}>Status</th>
-                      <th style={{ width: "100px" }} className="text-end">Action</th>
+                      <th style={{ width: "100px" }} className="tw:text-end!">Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -199,15 +208,15 @@ const ManageBrands = () => {
                             <img src={`${BASE_HOST}${b.image}`} alt={b.name} style={{ height: "36px", objectFit: "contain" }} />
                           ) : "—"}
                         </td>
-                        <td className="fw-medium">{b.name}</td>
+                        <td className="tw:font-medium!">{b.name}</td>
                         <td>{b.position}</td>
                         <td>
-                          <Badge color={b.isActive ? "success" : "danger"} className="px-2 py-1">
+                          <Badge color={b.isActive ? "success" : "danger"} className="tw:px-2! tw:py-1!">
                             {b.isActive ? "Active" : "Inactive"}
                           </Badge>
                         </td>
-                        <td className="text-end">
-                          <div className="d-inline-flex gap-1.5 align-items-center">
+                        <td className="tw:text-end!">
+                          <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                             <Button size="sm" color="light" className="adm-icon-btn is-warning" data-tt="Edit Brand" onClick={() => openEditModal(b)}>
                               <FaEdit />
                             </Button>
@@ -219,10 +228,10 @@ const ManageBrands = () => {
                       </tr>
                     )) : (
                       <tr>
-                        <td colSpan="6" className="p-0">
+                        <td colSpan="6" className="tw:p-0!">
                           <div className="adm-empty-state">
                             <div className="adm-empty-title">No Brands Found</div>
-                            <p className="adm-empty-sub mb-0">
+                            <p className="adm-empty-sub tw:mb-0!">
                               Footer brand logos will appear here once added.
                             </p>
                           </div>
@@ -241,15 +250,15 @@ const ManageBrands = () => {
         <ModalHeader toggle={() => setEditModal(false)}>Edit Brand</ModalHeader>
         <ModalBody>
           <FormGroup>
-            <Label className="fw-semibold">Name</Label>
+            <Label className="tw:font-semibold!">Name</Label>
             <Input value={editName} onChange={e => setEditName(e.target.value)} />
           </FormGroup>
           <FormGroup>
-            <Label className="fw-semibold">Position Order</Label>
+            <Label className="tw:font-semibold!">Position Order</Label>
             <Input type="number" value={editPosition} onChange={e => setEditPosition(e.target.value)} />
           </FormGroup>
           <FormGroup>
-            <Label className="fw-semibold">Status</Label>
+            <Label className="tw:font-semibold!">Status</Label>
             <Input
               type="select"
               value={editStatus}
@@ -260,7 +269,7 @@ const ManageBrands = () => {
             </Input>
           </FormGroup>
           <FormGroup>
-            <Label className="fw-semibold">Image (Optional, leave blank to keep current)</Label>
+            <Label className="tw:font-semibold!">Image (Optional, leave blank to keep current)</Label>
             <Input type="file" onChange={e => setEditImage(e.target.files[0])} />
           </FormGroup>
         </ModalBody>

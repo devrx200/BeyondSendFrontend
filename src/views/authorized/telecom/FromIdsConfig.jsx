@@ -1,14 +1,31 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Nav, NavItem, NavLink } from "@/components/ui/navigation";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, Nav, NavItem, NavLink, Spinner
-} from "reactstrap";
+  Settings as FaCogs,
+  Plus as FaPlus,
+  CircleCheck as FaCheckCircle,
+  Trash as FaTrash,
+  SquarePen as FaEdit,
+  ShieldCheck as FaShieldAlt,
+  Mail as FaEnvelope,
+  MessageSquare as FaCommentAlt,
+  PhoneCall as FaPhoneAlt,
+  Star as FaStar,
+  Star as FaRegStar
+} from "lucide-react";
 import {
-  FaCogs, FaPlus, FaCheckCircle, FaTrash, FaEdit,
-  FaShieldAlt, FaWhatsapp, FaEnvelope, FaCommentAlt, FaPhoneAlt, FaStar, FaRegStar
-} from "react-icons/fa";
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { PageLoader } from "@/components";
@@ -159,17 +176,17 @@ const FromIdsConfig = () => {
   const getChannelBadge = (ch) => {
     switch (ch) {
       case "SMS":
-        return <Badge color="primary" pill className="px-2.5 py-1"><FaCommentAlt className="me-1" /> SMS</Badge>;
+        return <Badge color="primary" pill className="tw:px-2.5! tw:py-1!"><FaCommentAlt className="tw:me-1!" /> SMS</Badge>;
       case "WHATSAPP":
-        return <Badge color="success" pill className="px-2.5 py-1"><FaWhatsapp className="me-1" /> WhatsApp</Badge>;
+        return <Badge color="success" pill className="tw:px-2.5! tw:py-1!"><FaWhatsapp className="tw:me-1!" /> WhatsApp</Badge>;
       case "EMAIL":
-        return <Badge color="info" pill className="px-2.5 py-1"><FaEnvelope className="me-1" /> Email</Badge>;
+        return <Badge color="info" pill className="tw:px-2.5! tw:py-1!"><FaEnvelope className="tw:me-1!" /> Email</Badge>;
       case "VOICE":
-        return <Badge color="warning" pill className="px-2.5 py-1"><FaPhoneAlt className="me-1" /> Voice</Badge>;
+        return <Badge color="warning" pill className="tw:px-2.5! tw:py-1!"><FaPhoneAlt className="tw:me-1!" /> Voice</Badge>;
       case "RCS":
-        return <Badge color="secondary" pill className="px-2.5 py-1"><FaShieldAlt className="me-1" /> RCS</Badge>;
+        return <Badge color="secondary" pill className="tw:px-2.5! tw:py-1!"><FaShieldAlt className="tw:me-1!" /> RCS</Badge>;
       default:
-        return <Badge color="dark" pill className="px-2.5 py-1">{ch}</Badge>;
+        return <Badge color="dark" pill className="tw:px-2.5! tw:py-1!">{ch}</Badge>;
     }
   };
 
@@ -182,25 +199,25 @@ const FromIdsConfig = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* ── HEADER ── */}
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div className="d-flex align-items-center gap-3">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20"
               style={{ width: "44px", height: "44px" }}
             >
               <FaCogs size={22} className="text-white" />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white">From IDs & Sender Routing</h4>
-              <p className="adm-page-subtitle mb-0 text-white-50">
+              <h4 className="adm-page-title tw:mb-0! text-white">From IDs & Sender Routing</h4>
+              <p className="adm-page-subtitle tw:mb-0! text-white-50">
                 Manage approved DLT SMS Headers, WABA Business Numbers, Email Sending Domains & Caller CLIs
               </p>
             </div>
           </div>
           <Button
             color="primary"
-            className="fw-bold shadow-sm px-3.5 d-flex align-items-center gap-1.5"
+            className="tw:font-bold! tw:shadow-sm! tw:px-3.5! tw:flex! tw:items-center! tw:gap-1.5!"
             onClick={() => setModal(true)}
           >
             <FaPlus size={12} /> Add Sender Identifier
@@ -209,15 +226,15 @@ const FromIdsConfig = () => {
       </Card>
 
       {/* ── MAIN TABLE CARD ── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardBody className="p-0">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+        <CardBody className="tw:p-0!">
           {/* TABS */}
-          <div className="p-3 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <Nav pills className="gap-2">
+          <div className="tw:p-4! bg-light border-bottom tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2!">
+            <Nav pills className="tw:gap-2!">
               {["ALL", "SMS", "WHATSAPP", "EMAIL", "VOICE", "RCS"].map((tab) => (
                 <NavItem key={tab}>
                   <NavLink
-                    className={`cursor-pointer fw-semibold py-1.5 px-3 rounded-pill ${
+                    className={`tw:cursor-pointer! tw:font-semibold! tw:py-1.5! tw:px-4! tw:rounded-full! ${
                       activeTab === tab
                         ? "active bg-primary text-white"
                         : "bg-white text-dark border"
@@ -230,7 +247,7 @@ const FromIdsConfig = () => {
               ))}
             </Nav>
 
-            <span className="small text-muted fw-semibold">
+            <span className="small text-muted tw:font-semibold!">
               Total Active: {filtered.filter((f) => f.status === "ACTIVE").length} / {filtered.length}
             </span>
           </div>
@@ -239,7 +256,7 @@ const FromIdsConfig = () => {
             {loading ? (
               <PageLoader inline={true} />
             ) : (
-              <Table hover striped className="mb-0 align-middle">
+              <Table hover striped className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                   <tr>
                     <th style={{ width: "40px" }}>#</th>
@@ -250,7 +267,7 @@ const FromIdsConfig = () => {
                     <th>Default Route</th>
                     <th>Status</th>
                     <th>Registered</th>
-                    <th className="text-center" style={{ width: "110px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "110px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody style={{ fontSize: "13px" }}>
@@ -260,7 +277,7 @@ const FromIdsConfig = () => {
                         <td className="text-muted small">{idx + 1}</td>
                         <td>{getChannelBadge(f.channel)}</td>
                         <td>
-                          <span className="fw-bold font-monospace text-dark px-2 py-1 bg-light border rounded">
+                          <span className="tw:font-bold! tw:font-mono! text-dark tw:px-2! tw:py-1! bg-light border tw:rounded-md!">
                             {f.identifier}
                           </span>
                         </td>
@@ -279,16 +296,16 @@ const FromIdsConfig = () => {
                           <Button
                             size="sm"
                             color="link"
-                            className="p-0 text-decoration-none"
+                            className="tw:p-0! tw:no-underline!"
                             onClick={() => handleToggleDefault(f)}
                             data-tt="Click to toggle default route"
                           >
                             {f.isDefault ? (
-                              <span className="badge bg-success bg-opacity-10 text-success fw-bold d-inline-flex align-items-center gap-1">
+                              <span className="badge bg-success bg-opacity-10 text-success tw:font-bold! tw:inline-flex! tw:items-center! tw:gap-1!">
                                 <FaStar size={11} /> Default
                               </span>
                             ) : (
-                              <span className="text-muted small d-inline-flex align-items-center gap-1">
+                              <span className="text-muted small tw:inline-flex! tw:items-center! tw:gap-1!">
                                 <FaRegStar size={11} /> Set Default
                               </span>
                             )}
@@ -298,7 +315,7 @@ const FromIdsConfig = () => {
                           <Badge
                             color={f.status === "ACTIVE" ? "success" : "secondary"}
                             pill
-                            className="px-2.5 py-1"
+                            className="tw:px-2.5! tw:py-1!"
                           >
                             {f.status}
                           </Badge>
@@ -306,8 +323,8 @@ const FromIdsConfig = () => {
                         <td className="small text-muted">
                           {f.createdAt ? new Date(f.createdAt).toLocaleDateString() : "—"}
                         </td>
-                        <td className="text-center">
-                          <div className="d-inline-flex gap-1.5 align-items-center">
+                        <td className="tw:text-center!">
+                          <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                             <Button
                               size="sm"
                               color="light"
@@ -332,10 +349,10 @@ const FromIdsConfig = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="9" className="p-0">
+                      <td colSpan="9" className="tw:p-0!">
                         <div className="adm-empty-state">
                           <div className="adm-empty-title">No sender identifiers</div>
-                          <p className="adm-empty-sub mb-0">
+                          <p className="adm-empty-sub tw:mb-0!">
                             No sender identifiers registered for this filter. Click <strong>Add Sender Identifier</strong> to configure one.
                           </p>
                         </div>
@@ -358,11 +375,11 @@ const FromIdsConfig = () => {
           Add New Sender Identifier
         </ModalHeader>
         <Form onSubmit={handleCreate}>
-          <ModalBody className="p-4 bg-light">
+          <ModalBody className="tw:p-6! bg-light">
             <Row>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">Channel Type *</Label>
+                  <Label className="tw:font-bold! small text-dark">Channel Type *</Label>
                   <Input
                     type="select"
                     value={form.channel}
@@ -379,7 +396,7 @@ const FromIdsConfig = () => {
 
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">
+                  <Label className="tw:font-bold! small text-dark">
                     {form.channel === "SMS" && "Sender Header (6 Alpha) *"}
                     {form.channel === "WHATSAPP" && "WhatsApp Business Phone *"}
                     {form.channel === "EMAIL" && "From Email Address *"}
@@ -407,7 +424,7 @@ const FromIdsConfig = () => {
             <Row>
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">Sender / Display Name</Label>
+                  <Label className="tw:font-bold! small text-dark">Sender / Display Name</Label>
                   <Input
                     placeholder="e.g. BeyondSend Alerts"
                     value={form.senderName}
@@ -418,8 +435,8 @@ const FromIdsConfig = () => {
 
               <Col md={6}>
                 <FormGroup>
-                  <Label className="fw-bold small text-dark">Default Routing</Label>
-                  <div className="pt-2">
+                  <Label className="tw:font-bold! small text-dark">Default Routing</Label>
+                  <div className="tw:pt-2!">
                     <div className="form-check">
                       <Input
                         type="checkbox"
@@ -427,7 +444,7 @@ const FromIdsConfig = () => {
                         checked={form.isDefault}
                         onChange={(e) => setForm({ ...form, isDefault: e.target.checked })}
                       />
-                      <Label for="defRoute" className="small fw-semibold text-dark">
+                      <Label for="defRoute" className="small tw:font-semibold! text-dark">
                         Set as primary default for {form.channel}
                       </Label>
                     </div>
@@ -437,10 +454,10 @@ const FromIdsConfig = () => {
             </Row>
 
             {form.channel === "SMS" && (
-              <Row className="p-3 bg-white rounded border mb-3">
+              <Row className="tw:p-4! bg-white tw:rounded-md! border tw:mb-4!">
                 <Col md={6}>
-                  <FormGroup className="mb-0">
-                    <Label className="fw-bold small text-dark">DLT Principal Entity ID</Label>
+                  <FormGroup className="tw:mb-0!">
+                    <Label className="tw:font-bold! small text-dark">DLT Principal Entity ID</Label>
                     <Input
                       placeholder="e.g. 140129000000001"
                       value={form.dltEntityId}
@@ -449,8 +466,8 @@ const FromIdsConfig = () => {
                   </FormGroup>
                 </Col>
                 <Col md={6}>
-                  <FormGroup className="mb-0">
-                    <Label className="fw-bold small text-dark">DLT Header Registration ID</Label>
+                  <FormGroup className="tw:mb-0!">
+                    <Label className="tw:font-bold! small text-dark">DLT Header Registration ID</Label>
                     <Input
                       placeholder="e.g. 140129000000002"
                       value={form.dltHeaderId}
@@ -462,7 +479,7 @@ const FromIdsConfig = () => {
             )}
 
             <FormGroup>
-              <Label className="fw-bold small text-dark">Description & Compliance Notes</Label>
+              <Label className="tw:font-bold! small text-dark">Description & Compliance Notes</Label>
               <Input
                 type="textarea"
                 rows="2"
@@ -490,11 +507,11 @@ const FromIdsConfig = () => {
             Edit Sender Identifier: {editingItem.identifier}
           </ModalHeader>
           <Form onSubmit={handleUpdate}>
-            <ModalBody className="p-4 bg-light">
+            <ModalBody className="tw:p-6! bg-light">
               <Row>
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="fw-bold small text-dark">Sender / Display Name</Label>
+                    <Label className="tw:font-bold! small text-dark">Sender / Display Name</Label>
                     <Input
                       value={editingItem.senderName || ""}
                       onChange={(e) =>
@@ -505,7 +522,7 @@ const FromIdsConfig = () => {
                 </Col>
                 <Col md={6}>
                   <FormGroup>
-                    <Label className="fw-bold small text-dark">Status</Label>
+                    <Label className="tw:font-bold! small text-dark">Status</Label>
                     <Input
                       type="select"
                       value={editingItem.status || "ACTIVE"}
@@ -522,10 +539,10 @@ const FromIdsConfig = () => {
               </Row>
 
               {editingItem.channel === "SMS" && (
-                <Row className="p-3 bg-white rounded border mb-3">
+                <Row className="tw:p-4! bg-white tw:rounded-md! border tw:mb-4!">
                   <Col md={6}>
-                    <FormGroup className="mb-0">
-                      <Label className="fw-bold small text-dark">DLT Principal Entity ID</Label>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="tw:font-bold! small text-dark">DLT Principal Entity ID</Label>
                       <Input
                         value={editingItem.dltEntityId || ""}
                         onChange={(e) =>
@@ -535,8 +552,8 @@ const FromIdsConfig = () => {
                     </FormGroup>
                   </Col>
                   <Col md={6}>
-                    <FormGroup className="mb-0">
-                      <Label className="fw-bold small text-dark">DLT Header Registration ID</Label>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="tw:font-bold! small text-dark">DLT Header Registration ID</Label>
                       <Input
                         value={editingItem.dltHeaderId || ""}
                         onChange={(e) =>
@@ -549,7 +566,7 @@ const FromIdsConfig = () => {
               )}
 
               <FormGroup>
-                <Label className="fw-bold small text-dark">Description</Label>
+                <Label className="tw:font-bold! small text-dark">Description</Label>
                 <Input
                   type="textarea"
                   rows="2"
@@ -569,7 +586,7 @@ const FromIdsConfig = () => {
                     setEditingItem({ ...editingItem, isDefault: e.target.checked })
                   }
                 />
-                <Label for="editDefRoute" className="small fw-semibold text-dark">
+                <Label for="editDefRoute" className="small tw:font-semibold! text-dark">
                   Set as default sender identifier for {editingItem.channel}
                 </Label>
               </div>

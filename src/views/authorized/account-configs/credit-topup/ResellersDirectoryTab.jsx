@@ -1,6 +1,16 @@
 import React, { useMemo } from "react";
-import { Table, Button, Badge, ButtonGroup, Input } from "reactstrap";
-import { FaPlus, FaMinus, FaHistory, FaTag, FaUserTie, FaUser } from "react-icons/fa";
+import { Table } from "@/components/ui/table";
+import { Button, ButtonGroup } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Plus as FaPlus,
+  Minus as FaMinus,
+  History as FaHistory,
+  Tag as FaTag,
+  UserRound as FaUserTie,
+  User as FaUser
+} from "lucide-react";
 import { CHANNEL_CATEGORIES_BY_CHANNEL, getWalletCredit } from "../creditConstants";
 
 const ResellersDirectoryTab = ({
@@ -43,8 +53,8 @@ const ResellersDirectoryTab = ({
 
   return (
     <>
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div className="d-flex align-items-center gap-2 flex-grow-1" style={{ maxWidth: 540 }}>
+      <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:mb-4!">
+        <div className="tw:flex! tw:items-center! tw:gap-2! tw:grow!" style={{ maxWidth: 540 }}>
           <Input
             size="sm"
             placeholder="Search accounts by name, email, mobile…"
@@ -84,28 +94,28 @@ const ResellersDirectoryTab = ({
       </div>
 
       <div className="table-responsive">
-        <Table hover bordered size="sm" className="align-middle small">
-          <thead className="table-light text-nowrap">
+        <Table hover bordered size="sm" className="tw:align-middle! small">
+          <thead className="table-light tw:whitespace-nowrap!">
             <tr>
               <th>Account Name / Email</th>
               <th>Role</th>
               <th>Parent Client Details</th>
               <th>Pricing Plan</th>
-              <th className="text-end">SMS ({CHANNEL_CATEGORIES_BY_CHANNEL.SMS.length})</th>
-              <th className="text-end">WhatsApp ({CHANNEL_CATEGORIES_BY_CHANNEL.WHATSAPP.length})</th>
-              <th className="text-end">RCS ({CHANNEL_CATEGORIES_BY_CHANNEL.RCS.length})</th>
-              <th className="text-end">Voice ({CHANNEL_CATEGORIES_BY_CHANNEL.VOICE.length})</th>
-              <th className="text-end">Email ({CHANNEL_CATEGORIES_BY_CHANNEL.EMAIL.length})</th>
-              <th className="text-end">Push ({CHANNEL_CATEGORIES_BY_CHANNEL.PUSH.length})</th>
-              <th className="text-end">Telegram ({CHANNEL_CATEGORIES_BY_CHANNEL.TELEGRAM.length})</th>
-              <th className="text-end fw-bold">Total Credits</th>
-              <th className="text-center">Actions</th>
+              <th className="tw:text-end!">SMS ({CHANNEL_CATEGORIES_BY_CHANNEL.SMS.length})</th>
+              <th className="tw:text-end!">WhatsApp ({CHANNEL_CATEGORIES_BY_CHANNEL.WHATSAPP.length})</th>
+              <th className="tw:text-end!">RCS ({CHANNEL_CATEGORIES_BY_CHANNEL.RCS.length})</th>
+              <th className="tw:text-end!">Voice ({CHANNEL_CATEGORIES_BY_CHANNEL.VOICE.length})</th>
+              <th className="tw:text-end!">Email ({CHANNEL_CATEGORIES_BY_CHANNEL.EMAIL.length})</th>
+              <th className="tw:text-end!">Push ({CHANNEL_CATEGORIES_BY_CHANNEL.PUSH.length})</th>
+              <th className="tw:text-end!">Telegram ({CHANNEL_CATEGORIES_BY_CHANNEL.TELEGRAM.length})</th>
+              <th className="tw:text-end! tw:font-bold!">Total Credits</th>
+              <th className="tw:text-center!">Actions</th>
             </tr>
           </thead>
           <tbody>
             {filteredUsers.length === 0 ? (
               <tr>
-                <td colSpan={13} className="text-center text-muted py-4">
+                <td colSpan={13} className="tw:text-center! text-muted tw:py-6!">
                   No accounts found matching your query.
                 </td>
               </tr>
@@ -129,7 +139,7 @@ const ResellersDirectoryTab = ({
                 return (
                   <tr key={u._id} className={u._id === selectedUserId ? "table-active" : ""}>
                     <td>
-                      <div className="fw-bold text-dark d-flex align-items-center gap-1">
+                      <div className="tw:font-bold! text-dark tw:flex! tw:items-center! tw:gap-1!">
                         {u.role === "RESELLER" ? (
                           <FaUserTie className="text-primary" />
                         ) : (
@@ -159,7 +169,7 @@ const ResellersDirectoryTab = ({
                     <td>
                       {u.parentClientId ? (
                         <div>
-                          <div className="fw-semibold text-dark small">
+                          <div className="tw:font-semibold! text-dark small">
                             {u.parentClientName || "Parent Client"}
                           </div>
                           <div className="text-muted small" style={{ fontSize: "11px" }}>
@@ -173,10 +183,10 @@ const ResellersDirectoryTab = ({
                     <td>
                       {u.myCreditPlan?.creditPlanId ? (
                         <div>
-                          <Badge color="primary" className="fw-semibold px-2 py-1">
+                          <Badge color="primary" className="tw:font-semibold! tw:px-2! tw:py-1!">
                             {u.myCreditPlan.creditPlanId.planName || "Custom Plan"}
                           </Badge>
-                          <div className="d-flex gap-1 mt-1">
+                          <div className="tw:flex! tw:gap-1! tw:mt-1!">
                             <Badge
                               color={u.myCreditPlan.isActive ? "success" : "secondary"}
                               pill
@@ -192,41 +202,41 @@ const ResellersDirectoryTab = ({
                           </div>
                         </div>
                       ) : (
-                        <Badge color="light" className="text-muted border fw-normal px-2 py-1">
+                        <Badge color="light" className="text-muted border tw:font-normal! tw:px-2! tw:py-1!">
                           Base Master Rates
                         </Badge>
                       )}
                     </td>
-                    <td className="text-end fw-semibold text-success">{smsTotal.toLocaleString()}</td>
-                    <td className="text-end fw-semibold text-primary">{waTotal.toLocaleString()}</td>
-                    <td className="text-end fw-semibold" style={{ color: "#7950f2" }}>
+                    <td className="tw:text-end! tw:font-semibold! text-success">{smsTotal.toLocaleString()}</td>
+                    <td className="tw:text-end! tw:font-semibold! text-primary">{waTotal.toLocaleString()}</td>
+                    <td className="tw:text-end! tw:font-semibold!" style={{ color: "#7950f2" }}>
                       {rcsTotal.toLocaleString()}
                     </td>
-                    <td className="text-end fw-semibold text-warning">{voiceTotal.toLocaleString()}</td>
-                    <td className="text-end fw-semibold text-info">{emailTotal.toLocaleString()}</td>
-                    <td className="text-end fw-semibold" style={{ color: "#f59f00" }}>
+                    <td className="tw:text-end! tw:font-semibold! text-warning">{voiceTotal.toLocaleString()}</td>
+                    <td className="tw:text-end! tw:font-semibold! text-info">{emailTotal.toLocaleString()}</td>
+                    <td className="tw:text-end! tw:font-semibold!" style={{ color: "#f59f00" }}>
                       {pushTotal.toLocaleString()}
                     </td>
-                    <td className="text-end fw-semibold" style={{ color: "#0088cc" }}>
+                    <td className="tw:text-end! tw:font-semibold!" style={{ color: "#0088cc" }}>
                       {tgTotal.toLocaleString()}
                     </td>
-                    <td className="text-end fw-bold text-dark">{userTotal.toLocaleString()}</td>
-                    <td className="text-center text-nowrap">
+                    <td className="tw:text-end! tw:font-bold! text-dark">{userTotal.toLocaleString()}</td>
+                    <td className="tw:text-center! tw:whitespace-nowrap!">
                       {isAdminOrDevops && (
                         <Button
                           color="info"
                           size="sm"
-                          className="py-0 px-2 me-1 text-white"
+                          className="tw:py-0! tw:px-2! tw:me-1! text-white"
                           onClick={() => onOpenPlanModal(u)}
                           title="Assign or edit Pricing Plan for this user"
                         >
-                          <FaTag size={10} className="me-1" /> Plan
+                          <FaTag size={10} className="tw:me-1!" /> Plan
                         </Button>
                       )}
                       <Button
                         color="success"
                         size="sm"
-                        className="py-0 px-2 me-1"
+                        className="tw:py-0! tw:px-2! tw:me-1!"
                         onClick={() => onOpenTopupModal("topup", u)}
                         title="Topup Credits for this account"
                       >
@@ -235,7 +245,7 @@ const ResellersDirectoryTab = ({
                       <Button
                         color="danger"
                         size="sm"
-                        className="py-0 px-2 me-1"
+                        className="tw:py-0! tw:px-2! tw:me-1!"
                         onClick={() => onOpenTopupModal("deduct", u)}
                         title="Deduct Credits from this account"
                       >
@@ -244,7 +254,7 @@ const ResellersDirectoryTab = ({
                       <Button
                         color="light"
                         size="sm"
-                        className="py-0 px-2 border"
+                        className="tw:py-0! tw:px-2! border"
                         onClick={() => onSelectUserForHistory(u._id)}
                         title="View this account's transactions & deductions"
                       >

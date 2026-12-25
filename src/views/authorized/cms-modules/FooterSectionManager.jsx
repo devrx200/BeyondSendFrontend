@@ -1,37 +1,30 @@
 import { useEffect, useState } from "react";
+import { Row, Col } from "@/components/ui/grid";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FormGroup, Label, FormFeedback } from "@/components/ui/form";
+import { Table } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Row,
-  Col,
-  Card,
-  CardBody,
-  Button,
-  Input,
-  FormGroup,
-  Label,
-  Table,
-  FormFeedback,
-  CardHeader,
-  Badge,
-  Spinner
-} from "reactstrap";
-import {
-  FaPhoneAlt,
-  FaEnvelope,
-  FaMapMarkerAlt,
-  FaTrash,
-  FaPlus,
-  FaLink,
-  FaEdit,
-  FaSave,
-  FaTimes,
-  FaUser,
-  FaBuilding,
-  FaShareAlt,
-  FaExternalLinkAlt,
-  FaCheckCircle,
-  FaUpload,
-  FaGlobe
-} from "react-icons/fa";
+  PhoneCall as FaPhoneAlt,
+  Mail as FaEnvelope,
+  MapPin as FaMapMarkerAlt,
+  Trash as FaTrash,
+  Plus as FaPlus,
+  Link as FaLink,
+  SquarePen as FaEdit,
+  Save as FaSave,
+  X as FaTimes,
+  User as FaUser,
+  Building as FaBuilding,
+  Share2 as FaShareAlt,
+  ExternalLink as FaExternalLinkAlt,
+  CircleCheck as FaCheckCircle,
+  Upload as FaUpload,
+  Globe as FaGlobe
+} from "lucide-react";
 import apiClient, { BASE_HOST } from "@apiService";
 import Swal from "sweetalert2";
 import { useLanguage } from "../../../contexts/LanguageContext";
@@ -486,20 +479,20 @@ const FooterSection = () => {
   return (
     <>
       {/* ── Main Unified Card ────────────────────────────────────────── */}
-      <Card className="adm-card border-0 shadow-sm overflow-hidden mb-4">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2 py-3 px-3 px-md-4">
-          <div className="d-flex align-items-center gap-2.5">
+      <Card className="adm-card border-0 tw:shadow-sm! tw:overflow-hidden! tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2! tw:py-4! tw:px-4! tw:min-[768px]:px-6!">
+          <div className="tw:flex! tw:items-center! tw:gap-2.5!">
             <div
-              className="rounded-3 d-flex align-items-center justify-content-center text-white shadow-xs flex-shrink-0"
+              className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! text-white tw:shadow-xs! tw:shrink-0!"
               style={{ width: "38px", height: "38px", background: "rgba(255, 255, 255, 0.15)", fontSize: "1.1rem" }}
             >
               <FaGlobe />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white fw-bold d-flex align-items-center gap-2" style={{ fontSize: "1.1rem" }}>
+              <h4 className="adm-page-title tw:mb-0! text-white tw:font-bold! tw:flex! tw:items-center! tw:gap-2!" style={{ fontSize: "1.1rem" }}>
                 <span>{isHindi ? "पाद अनुभाग प्रबंधक" : "Footer Section Manager"}</span>
               </h4>
-              <p className="adm-page-subtitle mb-0 text-white-50 small">
+              <p className="adm-page-subtitle tw:mb-0! text-white-50 small">
                 <span>
                   {isHindi
                     ? "फ़ूटर लिंक, संपर्क विवरण, सोशल मीडिया और सार्वजनिक पोर्टल सामग्री प्रबंधित करें"
@@ -512,7 +505,7 @@ const FooterSection = () => {
           <Button
             color="light"
             size="sm"
-            className="text-primary fw-bold shadow-sm d-flex align-items-center gap-1.5 px-3 py-1.5 border-0"
+            className="text-primary tw:font-bold! tw:shadow-sm! tw:flex! tw:items-center! tw:gap-1.5! tw:px-4! tw:py-1.5! border-0"
             onClick={saveFooter}
             disabled={saving}
           >
@@ -521,20 +514,20 @@ const FooterSection = () => {
           </Button>
         </CardHeader>
 
-        <CardBody className="p-3 p-md-4">
+        <CardBody className="tw:p-4! tw:min-[768px]:p-6!">
           {/* ── Section 1: Contact Information & Organizer ───────────────── */}
-          <div className="border rounded-3 p-3 mb-4 bg-white shadow-xs">
-            <div className="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+          <div className="border tw:rounded-lg! tw:p-4! tw:mb-6! bg-white tw:shadow-xs!">
+            <div className="tw:flex! tw:items-center! tw:gap-2! tw:mb-4! tw:pb-2! border-bottom">
               <FaBuilding className="text-primary" />
-              <h6 className="mb-0 fw-bold text-dark fs-6">
+              <h6 className="tw:mb-0! tw:font-bold! text-dark fs-6">
                 {isHindi ? "संपर्क जानकारी और आयोजक विवरण" : "Contact Information & Organizer Details"}
               </h6>
             </div>
-            <Row className="g-3">
+            <Row className="grid-space-4">
             {/* Department Name EN */}
             <Col md="6" lg="4">
-              <FormGroup className="mb-0">
-                <Label className="fw-semibold text-secondary small">
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-semibold! text-secondary small">
                   {isHindi ? "कंपनी / संस्था का नाम (अंग्रेज़ी) *" : "Company / Entity Name (English) *"}
                 </Label>
                 <Input
@@ -543,7 +536,7 @@ const FooterSection = () => {
                   value={footer.contactInfo.departmentNameEn}
                   onChange={e => handleChange("departmentNameEn", e.target.value)}
                   invalid={!!errors.departmentNameEn}
-                  className="shadow-none"
+                  className="tw:shadow-none!"
                 />
                 {errors.departmentNameEn && (
                   <FormFeedback>{errors.departmentNameEn}</FormFeedback>
@@ -553,8 +546,8 @@ const FooterSection = () => {
 
             {/* Department Name HI */}
             <Col md="6" lg="4">
-              <FormGroup className="mb-0">
-                <Label className="fw-semibold text-secondary small">
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-semibold! text-secondary small">
                   {isHindi ? "कंपनी / संस्था का नाम (हिंदी) *" : "Company / Entity Name (Hindi) *"}
                 </Label>
                 <Input
@@ -563,7 +556,7 @@ const FooterSection = () => {
                   value={footer.contactInfo.departmentNameHi}
                   onChange={e => handleChange("departmentNameHi", e.target.value, { isFieldHindi: true })}
                   invalid={!!errors.departmentNameHi}
-                  className="shadow-none"
+                  className="tw:shadow-none!"
                 />
                 {errors.departmentNameHi && (
                   <FormFeedback>{errors.departmentNameHi}</FormFeedback>
@@ -573,8 +566,8 @@ const FooterSection = () => {
 
             {/* Phone */}
             <Col md="6" lg="4">
-              <FormGroup className="mb-0">
-                <Label className="fw-semibold text-secondary small d-flex align-items-center gap-1">
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-semibold! text-secondary small tw:flex! tw:items-center! tw:gap-1!">
                   <FaPhoneAlt className="text-muted" style={{ fontSize: "11px" }} />
                   <span>{isHindi ? "फ़ोन / मोबाइल नंबर *" : "Phone / Mobile *"}</span>
                 </Label>
@@ -594,7 +587,7 @@ const FooterSection = () => {
                     }));
                   }}
                   invalid={!!errors.phone}
-                  className="shadow-none"
+                  className="tw:shadow-none!"
                 />
                 {errors.phone && <FormFeedback>{errors.phone}</FormFeedback>}
               </FormGroup>
@@ -602,8 +595,8 @@ const FooterSection = () => {
 
             {/* Email */}
             <Col md="6" lg="4">
-              <FormGroup className="mb-0">
-                <Label className="fw-semibold text-secondary small d-flex align-items-center gap-1">
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-semibold! text-secondary small tw:flex! tw:items-center! tw:gap-1!">
                   <FaEnvelope className="text-muted" style={{ fontSize: "11px" }} />
                   <span>{isHindi ? "ईमेल पता *" : "Email Address *"}</span>
                 </Label>
@@ -624,7 +617,7 @@ const FooterSection = () => {
                     }));
                   }}
                   invalid={!!errors.email}
-                  className="shadow-none"
+                  className="tw:shadow-none!"
                 />
                 {errors.email && <FormFeedback>{errors.email}</FormFeedback>}
               </FormGroup>
@@ -632,8 +625,8 @@ const FooterSection = () => {
 
             {/* Address EN */}
             <Col md="6" lg="4">
-              <FormGroup className="mb-0">
-                <Label className="fw-semibold text-secondary small d-flex align-items-center gap-1">
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-semibold! text-secondary small tw:flex! tw:items-center! tw:gap-1!">
                   <FaMapMarkerAlt className="text-muted" style={{ fontSize: "11px" }} />
                   <span>{isHindi ? "पता (अंग्रेज़ी) *" : "Address (English) *"}</span>
                 </Label>
@@ -645,7 +638,7 @@ const FooterSection = () => {
                   value={footer.contactInfo.addressEn}
                   onChange={e => handleChange("addressEn", e.target.value, { isTextarea: true })}
                   invalid={!!errors.addressEn}
-                  className="shadow-none"
+                  className="tw:shadow-none!"
                 />
                 {errors.addressEn && <FormFeedback>{errors.addressEn}</FormFeedback>}
               </FormGroup>
@@ -653,8 +646,8 @@ const FooterSection = () => {
 
             {/* Address HI */}
             <Col md="6" lg="4">
-              <FormGroup className="mb-0">
-                <Label className="fw-semibold text-secondary small d-flex align-items-center gap-1">
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-semibold! text-secondary small tw:flex! tw:items-center! tw:gap-1!">
                   <FaMapMarkerAlt className="text-muted" style={{ fontSize: "11px" }} />
                   <span>{isHindi ? "पता (हिंदी) *" : "Address (Hindi) *"}</span>
                 </Label>
@@ -666,7 +659,7 @@ const FooterSection = () => {
                   value={footer.contactInfo.addressHi}
                   onChange={e => handleChange("addressHi", e.target.value, { isFieldHindi: true, isTextarea: true })}
                   invalid={!!errors.addressHi}
-                  className="shadow-none"
+                  className="tw:shadow-none!"
                 />
                 {errors.addressHi && <FormFeedback>{errors.addressHi}</FormFeedback>}
               </FormGroup>
@@ -674,8 +667,8 @@ const FooterSection = () => {
 
             {/* Organizer Name EN */}
             <Col md="6" lg="4">
-              <FormGroup className="mb-0">
-                <Label className="fw-semibold text-secondary small d-flex align-items-center gap-1">
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-semibold! text-secondary small tw:flex! tw:items-center! tw:gap-1!">
                   <FaUser className="text-muted" style={{ fontSize: "11px" }} />
                   <span>{isHindi ? "आयोजक का नाम (अंग्रेज़ी) *" : "Organizer Name (English) *"}</span>
                 </Label>
@@ -695,7 +688,7 @@ const FooterSection = () => {
                     }));
                   }}
                   invalid={!!errors.organizerNameEn}
-                  className="shadow-none"
+                  className="tw:shadow-none!"
                 />
                 {errors.organizerNameEn && <FormFeedback>{errors.organizerNameEn}</FormFeedback>}
               </FormGroup>
@@ -703,8 +696,8 @@ const FooterSection = () => {
 
             {/* Organizer Name HI */}
             <Col md="6" lg="4">
-              <FormGroup className="mb-0">
-                <Label className="fw-semibold text-secondary small d-flex align-items-center gap-1">
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-semibold! text-secondary small tw:flex! tw:items-center! tw:gap-1!">
                   <FaUser className="text-muted" style={{ fontSize: "11px" }} />
                   <span>{isHindi ? "आयोजक का नाम (हिंदी) *" : "Organizer Name (Hindi) *"}</span>
                 </Label>
@@ -724,7 +717,7 @@ const FooterSection = () => {
                     }));
                   }}
                   invalid={!!errors.organizerNameHi}
-                  className="shadow-none"
+                  className="tw:shadow-none!"
                 />
                 {errors.organizerNameHi && <FormFeedback>{errors.organizerNameHi}</FormFeedback>}
               </FormGroup>
@@ -732,8 +725,8 @@ const FooterSection = () => {
 
             {/* Organizer Logo Upload */}
             <Col md="6" lg="4">
-              <FormGroup className="mb-0">
-                <Label className="fw-semibold text-secondary small d-flex align-items-center gap-1">
+              <FormGroup className="tw:mb-0!">
+                <Label className="tw:font-semibold! text-secondary small tw:flex! tw:items-center! tw:gap-1!">
                   <FaUpload className="text-muted" style={{ fontSize: "11px" }} />
                   <span>{isHindi ? "आयोजक का लोगो (अपलोड)" : "Organizer Logo (Upload)"}</span>
                 </Label>
@@ -750,10 +743,10 @@ const FooterSection = () => {
                       }));
                     }
                   }}
-                  className="shadow-none"
+                  className="tw:shadow-none!"
                 />
                 {footer?.contactInfo?.organizerLogo && (
-                  <div className="mt-2 d-flex align-items-center gap-2">
+                  <div className="tw:mt-2! tw:flex! tw:items-center! tw:gap-2!">
                     <img
                       src={
                         footer.contactInfo.organizerLogo instanceof File
@@ -762,7 +755,7 @@ const FooterSection = () => {
                       }
                       alt="Organizer Logo Preview"
                       style={{ maxHeight: "48px", maxWidth: "120px", objectFit: "contain" }}
-                      className="border rounded p-1 bg-white shadow-xs"
+                      className="border tw:rounded-md! tw:p-1! bg-white tw:shadow-xs!"
                     />
                     <Badge color="light" className="text-secondary border">
                       {isHindi ? "वर्तमान लोगो" : "Current Logo"}
@@ -775,26 +768,26 @@ const FooterSection = () => {
         </div>
 
         {/* ── Section 2: Footer Links Manager ──────────────────────────── */}
-        <div className="border rounded-3 p-3 mb-4 bg-white shadow-xs">
-          <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
-            <div className="d-flex align-items-center gap-2">
+        <div className="border tw:rounded-lg! tw:p-4! tw:mb-6! bg-white tw:shadow-xs!">
+          <div className="tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2! tw:mb-4! tw:pb-2! border-bottom">
+            <div className="tw:flex! tw:items-center! tw:gap-2!">
               <FaLink className="text-primary" />
-              <h6 className="mb-0 fw-bold text-dark fs-6">
+              <h6 className="tw:mb-0! tw:font-bold! text-dark fs-6">
                 {isHindi ? "फ़ूटर लिंक्स प्रबंधक (त्वरित एवं महत्वपूर्ण लिंक्स)" : "Footer Links Manager (Quick & Important Links)"}
               </h6>
             </div>
             {editRow.data && editRow.type !== "social" && (
-              <Badge color="warning" className="px-2 py-1 fs-xs">
+              <Badge color="warning" className="tw:px-2! tw:py-1! fs-xs">
                 {isHindi ? "संपादन मोड चालू" : "Editing Mode Active"}
               </Badge>
             )}
           </div>
           {/* Add / Update Link Form Bar */}
-          <div className="p-3 border rounded-3 bg-light bg-opacity-50 mb-4">
-            <Row className="g-3 align-items-end">
+          <div className="tw:p-4! border tw:rounded-lg! bg-light bg-opacity-50 tw:mb-6!">
+            <Row className="grid-space-4 tw:items-end!">
               <Col md="6" lg="3">
-                <FormGroup className="mb-0">
-                  <Label className="fw-semibold text-secondary small">
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-semibold! text-secondary small">
                     {isHindi ? "लिंक शीर्षक (अंग्रेज़ी) *" : "Link Title (English) *"}
                   </Label>
                   <Input
@@ -806,15 +799,15 @@ const FooterSection = () => {
                       setNewLink(prev => ({ ...prev, titleEn: value }));
                       setErrors(prev => ({ ...prev, newLinkTitle: validateEnglish(value) }));
                     }}
-                    className="shadow-none bg-white"
+                    className="tw:shadow-none! bg-white"
                   />
                   {errors.newLinkTitle && <FormFeedback>{errors.newLinkTitle}</FormFeedback>}
                 </FormGroup>
               </Col>
 
               <Col md="6" lg="3">
-                <FormGroup className="mb-0">
-                  <Label className="fw-semibold text-secondary small">
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-semibold! text-secondary small">
                     {isHindi ? "लिंक शीर्षक (हिंदी) *" : "Link Title (Hindi) *"}
                   </Label>
                   <Input
@@ -826,15 +819,15 @@ const FooterSection = () => {
                       setNewLink(prev => ({ ...prev, titleHin: value }));
                       setErrors(prev => ({ ...prev, newLinkTitleHin: validateHindiInput(value) }));
                     }}
-                    className="shadow-none bg-white"
+                    className="tw:shadow-none! bg-white"
                   />
                   {errors.newLinkTitleHin && <FormFeedback>{errors.newLinkTitleHin}</FormFeedback>}
                 </FormGroup>
               </Col>
 
               <Col md="6" lg="3">
-                <FormGroup className="mb-0">
-                  <Label className="fw-semibold text-secondary small">
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-semibold! text-secondary small">
                     {isHindi ? "लक्ष्य URL / पाथ *" : "Target URL / Path *"}
                   </Label>
                   <Input
@@ -846,22 +839,22 @@ const FooterSection = () => {
                       setNewLink(prev => ({ ...prev, url: value }));
                       setErrors(prev => ({ ...prev, newLinkUrl: validateRequired(value) }));
                     }}
-                    className="shadow-none bg-white"
+                    className="tw:shadow-none! bg-white"
                   />
                   {errors.newLinkUrl && <FormFeedback>{errors.newLinkUrl}</FormFeedback>}
                 </FormGroup>
               </Col>
 
               <Col md="6" lg="2">
-                <FormGroup className="mb-0">
-                  <Label className="fw-semibold text-secondary small">
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-semibold! text-secondary small">
                     {isHindi ? "लिंक प्रकार *" : "Link Type *"}
                   </Label>
                   <Input
                     type="select"
                     value={newLink.type}
                     onChange={e => setNewLink(prev => ({ ...prev, type: e.target.value }))}
-                    className="shadow-none bg-white"
+                    className="tw:shadow-none! bg-white"
                     disabled={!!editRow.data}
                   >
                     <option value="quick">{isHindi ? "त्वरित लिंक" : "Quick Links"}</option>
@@ -870,11 +863,11 @@ const FooterSection = () => {
                 </FormGroup>
               </Col>
 
-              <Col md="12" lg="1" className="d-flex gap-2">
+              <Col md="12" lg="1" className="tw:flex! tw:gap-2!">
                 <Button
                   color={editRow.data && editRow.type !== "social" ? "warning" : "primary"}
                   onClick={addOrUpdateLink}
-                  className="w-100 fw-semibold d-flex align-items-center justify-content-center gap-1 shadow-sm"
+                  className="tw:w-full! tw:font-semibold! tw:flex! tw:items-center! tw:justify-center! tw:gap-1! tw:shadow-sm!"
                   style={{ minHeight: "38px" }}
                 >
                   {editRow.data && editRow.type !== "social" ? (
@@ -893,7 +886,7 @@ const FooterSection = () => {
                     outline
                     onClick={cancelEdit}
                     title={isHindi ? "रद्द करें" : "Cancel"}
-                    className="px-2"
+                    className="tw:px-2!"
                   >
                     <FaTimes />
                   </Button>
@@ -903,44 +896,44 @@ const FooterSection = () => {
           </div>
 
           {/* Quick & Important Tables Grid */}
-          <Row className="g-4">
+          <Row className="grid-space-6">
             {/* Quick Links Table */}
             <Col lg="6">
-              <div className="d-flex align-items-center justify-content-between mb-2">
-                <h6 className="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
-                  <span className="badge bg-primary bg-opacity-10 text-primary px-2 py-1 rounded">
+              <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-2!">
+                <h6 className="tw:font-bold! tw:mb-0! text-dark tw:flex! tw:items-center! tw:gap-2!">
+                  <span className="badge bg-primary bg-opacity-10 text-primary tw:px-2! tw:py-1! tw:rounded-md!">
                     {footer.quickLinks.length}
                   </span>
                   <span>{isHindi ? "त्वरित लिंक्स (Quick Links)" : "Quick Links"}</span>
                 </h6>
               </div>
-              <div className="table-responsive border rounded-3 overflow-hidden">
-                <Table hover className="mb-0 align-middle">
+              <div className="table-responsive border tw:rounded-lg! tw:overflow-hidden!">
+                <Table hover className="tw:mb-0! tw:align-middle!">
                   <thead className="table-light">
                     <tr>
-                      <th className="fw-semibold text-secondary small py-2 px-3">{isHindi ? "शीर्षक (EN)" : "Title (EN)"}</th>
-                      <th className="fw-semibold text-secondary small py-2 px-3">{isHindi ? "शीर्षक (HI)" : "Title (HI)"}</th>
-                      <th className="fw-semibold text-secondary small py-2 px-3">{isHindi ? "URL" : "URL"}</th>
-                      <th className="fw-semibold text-secondary small py-2 px-3 text-center" style={{ width: "110px" }}>{isHindi ? "कार्रवाई" : "Action"}</th>
+                      <th className="tw:font-semibold! text-secondary small tw:py-2! tw:px-4!">{isHindi ? "शीर्षक (EN)" : "Title (EN)"}</th>
+                      <th className="tw:font-semibold! text-secondary small tw:py-2! tw:px-4!">{isHindi ? "शीर्षक (HI)" : "Title (HI)"}</th>
+                      <th className="tw:font-semibold! text-secondary small tw:py-2! tw:px-4!">{isHindi ? "URL" : "URL"}</th>
+                      <th className="tw:font-semibold! text-secondary small tw:py-2! tw:px-4! tw:text-center!" style={{ width: "110px" }}>{isHindi ? "कार्रवाई" : "Action"}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {footer.quickLinks.length === 0 ? (
                       <tr>
-                        <td colSpan="4" className="text-center text-muted py-4 small">
+                        <td colSpan="4" className="tw:text-center! text-muted tw:py-6! small">
                           {isHindi ? "कोई त्वरित लिंक उपलब्ध नहीं है" : "No quick links added yet"}
                         </td>
                       </tr>
                     ) : (
                       footer.quickLinks.map((link, idx) => (
                         <tr key={link._id || idx}>
-                          <td className="fw-medium text-dark px-3 py-2">{link.titleEn}</td>
-                          <td className="text-muted px-3 py-2">{link.titleHin}</td>
-                          <td className="px-3 py-2 small text-truncate" style={{ maxWidth: "120px" }}>
+                          <td className="tw:font-medium! text-dark tw:px-4! tw:py-2!">{link.titleEn}</td>
+                          <td className="text-muted tw:px-4! tw:py-2!">{link.titleHin}</td>
+                          <td className="tw:px-4! tw:py-2! small tw:truncate!" style={{ maxWidth: "120px" }}>
                             <code className="text-primary">{link.url}</code>
                           </td>
-                          <td className="px-3 py-2 text-center">
-                            <div className="d-flex gap-1.5 justify-content-center align-items-center">
+                          <td className="tw:px-4! tw:py-2! tw:text-center!">
+                            <div className="tw:flex! tw:gap-1.5! tw:justify-center! tw:items-center!">
                               <Button
                                 size="sm"
                                 color="light"
@@ -971,41 +964,41 @@ const FooterSection = () => {
 
             {/* Important Links Table */}
             <Col lg="6">
-              <div className="d-flex align-items-center justify-content-between mb-2">
-                <h6 className="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
-                  <span className="badge bg-info bg-opacity-10 text-info px-2 py-1 rounded">
+              <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-2!">
+                <h6 className="tw:font-bold! tw:mb-0! text-dark tw:flex! tw:items-center! tw:gap-2!">
+                  <span className="badge bg-info bg-opacity-10 text-info tw:px-2! tw:py-1! tw:rounded-md!">
                     {footer.importantLinks.length}
                   </span>
                   <span>{isHindi ? "महत्वपूर्ण लिंक्स (Important Links)" : "Important Links"}</span>
                 </h6>
               </div>
-              <div className="table-responsive border rounded-3 overflow-hidden">
-                <Table hover className="mb-0 align-middle">
+              <div className="table-responsive border tw:rounded-lg! tw:overflow-hidden!">
+                <Table hover className="tw:mb-0! tw:align-middle!">
                   <thead className="table-light">
                     <tr>
-                      <th className="fw-semibold text-secondary small py-2 px-3">{isHindi ? "शीर्षक (EN)" : "Title (EN)"}</th>
-                      <th className="fw-semibold text-secondary small py-2 px-3">{isHindi ? "शीर्षक (HI)" : "Title (HI)"}</th>
-                      <th className="fw-semibold text-secondary small py-2 px-3">{isHindi ? "URL" : "URL"}</th>
-                      <th className="fw-semibold text-secondary small py-2 px-3 text-center" style={{ width: "110px" }}>{isHindi ? "कार्रवाई" : "Action"}</th>
+                      <th className="tw:font-semibold! text-secondary small tw:py-2! tw:px-4!">{isHindi ? "शीर्षक (EN)" : "Title (EN)"}</th>
+                      <th className="tw:font-semibold! text-secondary small tw:py-2! tw:px-4!">{isHindi ? "शीर्षक (HI)" : "Title (HI)"}</th>
+                      <th className="tw:font-semibold! text-secondary small tw:py-2! tw:px-4!">{isHindi ? "URL" : "URL"}</th>
+                      <th className="tw:font-semibold! text-secondary small tw:py-2! tw:px-4! tw:text-center!" style={{ width: "110px" }}>{isHindi ? "कार्रवाई" : "Action"}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {footer.importantLinks.length === 0 ? (
                       <tr>
-                        <td colSpan="4" className="text-center text-muted py-4 small">
+                        <td colSpan="4" className="tw:text-center! text-muted tw:py-6! small">
                           {isHindi ? "कोई महत्वपूर्ण लिंक उपलब्ध नहीं है" : "No important links added yet"}
                         </td>
                       </tr>
                     ) : (
                       footer.importantLinks.map((link, idx) => (
                         <tr key={link._id || idx}>
-                          <td className="fw-medium text-dark px-3 py-2">{link.titleEn}</td>
-                          <td className="text-muted px-3 py-2">{link.titleHin}</td>
-                          <td className="px-3 py-2 small text-truncate" style={{ maxWidth: "120px" }}>
+                          <td className="tw:font-medium! text-dark tw:px-4! tw:py-2!">{link.titleEn}</td>
+                          <td className="text-muted tw:px-4! tw:py-2!">{link.titleHin}</td>
+                          <td className="tw:px-4! tw:py-2! small tw:truncate!" style={{ maxWidth: "120px" }}>
                             <code className="text-info">{link.url}</code>
                           </td>
-                          <td className="px-3 py-2 text-center">
-                            <div className="d-flex gap-1.5 justify-content-center align-items-center">
+                          <td className="tw:px-4! tw:py-2! tw:text-center!">
+                            <div className="tw:flex! tw:gap-1.5! tw:justify-center! tw:items-center!">
                               <Button
                                 size="sm"
                                 color="light"
@@ -1037,26 +1030,26 @@ const FooterSection = () => {
         </div>
 
         {/* ── Section 3: Social Media Links ────────────────────────────── */}
-        <div className="border rounded-3 p-3 bg-white shadow-xs">
-          <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-2 border-bottom">
-            <div className="d-flex align-items-center gap-2">
+        <div className="border tw:rounded-lg! tw:p-4! bg-white tw:shadow-xs!">
+          <div className="tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2! tw:mb-4! tw:pb-2! border-bottom">
+            <div className="tw:flex! tw:items-center! tw:gap-2!">
               <FaShareAlt className="text-primary" />
-              <h6 className="mb-0 fw-bold text-dark fs-6">
+              <h6 className="tw:mb-0! tw:font-bold! text-dark fs-6">
                 {isHindi ? "सोशल मीडिया लिंक्स (Social Media Channels)" : "Social Media Links"}
               </h6>
             </div>
             {editRow.data && editRow.type === "social" && (
-              <Badge color="warning" className="px-2 py-1 fs-xs">
+              <Badge color="warning" className="tw:px-2! tw:py-1! fs-xs">
                 {isHindi ? "सोशल लिंक संपादन मोड" : "Editing Social Link"}
               </Badge>
             )}
           </div>
           {/* Add / Update Social Form Bar */}
-          <div className="p-3 border rounded-3 bg-light bg-opacity-50 mb-4">
-            <Row className="g-3 align-items-end">
+          <div className="tw:p-4! border tw:rounded-lg! bg-light bg-opacity-50 tw:mb-6!">
+            <Row className="grid-space-4 tw:items-end!">
               <Col md="6" lg="4">
-                <FormGroup className="mb-0">
-                  <Label className="fw-semibold text-secondary small">
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-semibold! text-secondary small">
                     {isHindi ? "प्लेटफ़ॉर्म नाम *" : "Platform Name *"}
                   </Label>
                   <Input
@@ -1068,15 +1061,15 @@ const FooterSection = () => {
                       setNewSocial(prev => ({ ...prev, platform: value }));
                       setErrors(prev => ({ ...prev, socialPlatform: validateRequired(value) }));
                     }}
-                    className="shadow-none bg-white"
+                    className="tw:shadow-none! bg-white"
                   />
                   {errors.socialPlatform && <FormFeedback>{errors.socialPlatform}</FormFeedback>}
                 </FormGroup>
               </Col>
 
               <Col md="6" lg="6">
-                <FormGroup className="mb-0">
-                  <Label className="fw-semibold text-secondary small">
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-semibold! text-secondary small">
                     {isHindi ? "पूरा प्रोफ़ाइल URL *" : "Full Profile URL *"}
                   </Label>
                   <Input
@@ -1088,17 +1081,17 @@ const FooterSection = () => {
                       setNewSocial(prev => ({ ...prev, url: value }));
                       setErrors(prev => ({ ...prev, socialUrl: validateSocialUrl(value) }));
                     }}
-                    className="shadow-none bg-white"
+                    className="tw:shadow-none! bg-white"
                   />
                   {errors.socialUrl && <FormFeedback>{errors.socialUrl}</FormFeedback>}
                 </FormGroup>
               </Col>
 
-              <Col md="12" lg="2" className="d-flex gap-2">
+              <Col md="12" lg="2" className="tw:flex! tw:gap-2!">
                 <Button
                   color={editRow.data && editRow.type === "social" ? "warning" : "primary"}
                   onClick={addOrUpdateLink}
-                  className="w-100 fw-semibold d-flex align-items-center justify-content-center gap-1 shadow-sm"
+                  className="tw:w-full! tw:font-semibold! tw:flex! tw:items-center! tw:justify-center! tw:gap-1! tw:shadow-sm!"
                   style={{ minHeight: "38px" }}
                 >
                   {editRow.data && editRow.type === "social" ? (
@@ -1117,7 +1110,7 @@ const FooterSection = () => {
                     outline
                     onClick={cancelEdit}
                     title={isHindi ? "रद्द करें" : "Cancel"}
-                    className="px-2"
+                    className="tw:px-2!"
                   >
                     <FaTimes />
                   </Button>
@@ -1127,17 +1120,17 @@ const FooterSection = () => {
           </div>
 
           {/* Social Links Table */}
-          <div className="table-responsive border rounded-3 overflow-hidden">
-            <Table hover className="mb-0 align-middle">
+          <div className="table-responsive border tw:rounded-lg! tw:overflow-hidden!">
+            <Table hover className="tw:mb-0! tw:align-middle!">
               <thead className="table-light">
                 <tr>
-                  <th className="fw-semibold text-secondary small py-2 px-3" style={{ width: "220px" }}>
+                  <th className="tw:font-semibold! text-secondary small tw:py-2! tw:px-4!" style={{ width: "220px" }}>
                     {isHindi ? "प्लेटफ़ॉर्म" : "Platform"}
                   </th>
-                  <th className="fw-semibold text-secondary small py-2 px-3">
+                  <th className="tw:font-semibold! text-secondary small tw:py-2! tw:px-4!">
                     {isHindi ? "URL लिंक" : "Target URL"}
                   </th>
-                  <th className="fw-semibold text-secondary small py-2 px-3 text-center" style={{ width: "120px" }}>
+                  <th className="tw:font-semibold! text-secondary small tw:py-2! tw:px-4! tw:text-center!" style={{ width: "120px" }}>
                     {isHindi ? "कार्रवाई" : "Action"}
                   </th>
                 </tr>
@@ -1145,31 +1138,31 @@ const FooterSection = () => {
               <tbody>
                 {footer.socialLinks.length === 0 ? (
                   <tr>
-                    <td colSpan="3" className="text-center text-muted py-4 small">
+                    <td colSpan="3" className="tw:text-center! text-muted tw:py-6! small">
                       {isHindi ? "कोई सोशल मीडिया लिंक उपलब्ध नहीं है" : "No social media links added yet"}
                     </td>
                   </tr>
                 ) : (
                   footer.socialLinks.map((item, idx) => (
                     <tr key={item._id || idx}>
-                      <td className="fw-medium text-dark px-3 py-2 d-flex align-items-center gap-2">
-                        <span className="badge bg-secondary bg-opacity-10 text-secondary border px-2 py-1 rounded">
+                      <td className="tw:font-medium! text-dark tw:px-4! tw:py-2! tw:flex! tw:items-center! tw:gap-2!">
+                        <span className="badge bg-secondary bg-opacity-10 text-secondary border tw:px-2! tw:py-1! tw:rounded-md!">
                           {item.platform}
                         </span>
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="tw:px-4! tw:py-2!">
                         <a
                           href={item.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-decoration-none text-primary d-inline-flex align-items-center gap-1 small"
+                          className="tw:no-underline! text-primary tw:inline-flex! tw:items-center! tw:gap-1! small"
                         >
-                          <span className="text-break">{item.url}</span>
+                          <span className="tw:break-words!">{item.url}</span>
                           <FaExternalLinkAlt style={{ fontSize: "10px" }} />
                         </a>
                       </td>
-                      <td className="px-3 py-2 text-center">
-                        <div className="d-flex gap-1.5 justify-content-center align-items-center">
+                      <td className="tw:px-4! tw:py-2! tw:text-center!">
+                        <div className="tw:flex! tw:gap-1.5! tw:justify-center! tw:items-center!">
                           <Button
                             size="sm"
                             color="light"

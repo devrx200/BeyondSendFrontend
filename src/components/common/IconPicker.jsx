@@ -1,11 +1,7 @@
-import { useState } from "react";
+import { createElement, useState } from "react";
 
-import {
-  Modal,
-  ModalBody,
-  ModalHeader,
-  Input
-} from "reactstrap";
+import { Modal, ModalBody, ModalHeader } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { ICONS } from "@/utilities/icons";
 
 const IconPicker = ({ isOpen, toggle, onSelect }) => {
@@ -31,15 +27,15 @@ const IconPicker = ({ isOpen, toggle, onSelect }) => {
       <ModalBody>
         {/* SEARCH */}
         <Input
-          placeholder="Search icon (FaLink, FaBell...)"
-          className="mb-3"
+          aria-label="Search icons" placeholder="Search icons"
+          className="tw:mb-4!"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
 
         {/* ICON GRID */}
         <div
-          className="d-grid"
+          className="tw:grid!"
           style={{
             gridTemplateColumns: "repeat(auto-fill, minmax(90px, 1fr))",
             gap: "12px",
@@ -48,23 +44,23 @@ const IconPicker = ({ isOpen, toggle, onSelect }) => {
           }}
         >
           {icons.map(([name, Icon]) => (
-            <div
+            <button type="button"
               key={name}
               onClick={() => {
                 onSelect(name);
                 toggle();
               }}
-              className="border rounded text-center p-2"
+              className="border tw:rounded-md! tw:text-center! tw:p-2!"
               style={{ cursor: "pointer" }}
             >
-              <Icon size={22} className="mb-1" />
+              {createElement(Icon, { size: 22, className: "tw:mb-1!" })}
               <div
                 className="text-muted"
                 style={{ fontSize: 10, wordBreak: "break-all" }}
               >
-                {name}
+                {name.slice(2)}
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </ModalBody>

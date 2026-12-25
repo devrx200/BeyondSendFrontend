@@ -1,10 +1,20 @@
 import { useState, useEffect, useCallback } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, Spinner
-} from "reactstrap";
-import { FaCalendarCheck, FaPlus, FaTrash, FaEdit, FaSyncAlt } from "react-icons/fa";
+  CalendarCheck as FaCalendarCheck,
+  Plus as FaPlus,
+  Trash as FaTrash,
+  SquarePen as FaEdit,
+  RefreshCw as FaSyncAlt
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "@/utilities/WPToast";
 import { PageLoader } from "@/components";
@@ -132,17 +142,17 @@ const SubscriptionsManagement = () => {
   const today = new Date();
 
   return (
-    <div className="container-fluid py-3">
+    <div className="container-fluid tw:py-4!">
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:mb-4!">
         <div>
-          <h4 className="mb-1 d-flex align-items-center gap-2">
+          <h4 className="tw:mb-1! tw:flex! tw:items-center! tw:gap-2!">
             <FaCalendarCheck className="text-primary" /> Subscriptions
           </h4>
           <small className="text-muted">Client subscription periods and payment status</small>
         </div>
-        <div className="d-flex gap-2">
+        <div className="tw:flex! tw:gap-2!">
           <Button color="light" size="sm" onClick={loadRecords} disabled={loading}>
             <FaSyncAlt className={loading ? "fa-spin" : ""} /> Refresh
           </Button>
@@ -154,26 +164,26 @@ const SubscriptionsManagement = () => {
         </div>
       </div>
 
-      <Card className="shadow-sm border-0">
+      <Card className="tw:shadow-sm! border-0">
         <CardBody>
           <div className="table-responsive">
-            <Table hover bordered size="sm" className="align-middle">
+            <Table hover bordered size="sm" className="tw:align-middle!">
               <thead className="table-light">
                 <tr>
                   <th>Account</th>
                   <th>From</th>
                   <th>To</th>
-                  <th className="text-end">Amount</th>
+                  <th className="tw:text-end!">Amount</th>
                   <th>Payment</th>
                   <th>Status</th>
                   <th>Comments</th>
-                  {canManage && <th className="text-end">Actions</th>}
+                  {canManage && <th className="tw:text-end!">Actions</th>}
                 </tr>
               </thead>
               <tbody>
                 {records.length === 0 ? (
                   <tr>
-                    <td colSpan={canManage ? 8 : 7} className="text-center text-muted py-4">
+                    <td colSpan={canManage ? 8 : 7} className="tw:text-center! text-muted tw:py-6!">
                       No subscriptions found
                     </td>
                   </tr>
@@ -183,18 +193,18 @@ const SubscriptionsManagement = () => {
                     return (
                       <tr key={rec._id}>
                         <td>
-                          <div className="fw-semibold small">
+                          <div className="tw:font-semibold! small">
                             {rec.user?.name || "—"}
                           </div>
                           <div className="small text-muted">{rec.user?.email}</div>
                         </td>
-                        <td className="small text-nowrap">
+                        <td className="small tw:whitespace-nowrap!">
                           {rec.fromDate ? new Date(rec.fromDate).toLocaleDateString() : "—"}
                         </td>
-                        <td className="small text-nowrap">
+                        <td className="small tw:whitespace-nowrap!">
                           {rec.toDate ? new Date(rec.toDate).toLocaleDateString() : "—"}
                         </td>
-                        <td className="text-end fw-semibold">₹{rec.amount ?? 0}</td>
+                        <td className="tw:text-end! tw:font-semibold!">₹{rec.amount ?? 0}</td>
                         <td>
                           <Badge
                             color={
@@ -219,7 +229,7 @@ const SubscriptionsManagement = () => {
                         </td>
                         <td className="small text-muted">{rec.comments || "—"}</td>
                         {canManage && (
-                          <td className="text-end text-nowrap">
+                          <td className="tw:text-end! tw:whitespace-nowrap!">
                             <Button color="light" size="sm" onClick={() => openEdit(rec)} disabled={actionLoading}>
                               <FaEdit />
                             </Button>{" "}
@@ -245,7 +255,7 @@ const SubscriptionsManagement = () => {
           </ModalHeader>
           <ModalBody>
             {users.length > 0 && (
-              <FormGroup className="mb-3">
+              <FormGroup className="tw:mb-4!">
                 <Label>Account</Label>
                 <Input
                   type="select"
@@ -263,7 +273,7 @@ const SubscriptionsManagement = () => {
               </FormGroup>
             )}
 
-            <Row className="g-2">
+            <Row className="grid-space-2">
               <Col md={6}>
                 <FormGroup>
                   <Label>From Date</Label>

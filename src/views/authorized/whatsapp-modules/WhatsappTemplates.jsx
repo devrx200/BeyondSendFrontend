@@ -1,18 +1,43 @@
 import { useState, useEffect, useMemo } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner, Alert } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, FormGroup,
-  Label, Input, Badge, Row, Col, InputGroup, InputGroupText, Spinner,
-  Alert
-} from "reactstrap";
+  Plus as FaPlus,
+  Search as FaSearch,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Smartphone as FaMobileAlt,
+  RefreshCw as FaSyncAlt,
+  ExternalLink as FaExternalLinkAlt,
+  Phone as FaPhone,
+  Copy as FaCopy,
+  Reply as FaReply,
+  Image as FaImage,
+  Video as FaVideo,
+  FileText as FaFileAlt,
+  Info as FaInfoCircle,
+  Save as FaSave,
+  Send as FaPaperPlane,
+  ShieldCheck as FaShieldAlt,
+  Bolt as FaBolt,
+  X as FaTimes,
+  CircleCheck as FaCheckCircle,
+  TriangleAlert as FaExclamationTriangle,
+  Clock as FaClock,
+  Undo as FaUndo,
+  Calendar as FaCalendarAlt,
+  Upload as FaUpload
+} from "lucide-react";
 import {
-  FaWhatsapp, FaPlus, FaSearch, FaEdit, FaTrash,
-  FaMobileAlt, FaSyncAlt,
-  FaExternalLinkAlt, FaPhone, FaCopy, FaReply, FaImage,
-  FaVideo, FaFileAlt, FaInfoCircle, FaSave, FaPaperPlane,
-  FaShieldAlt, FaBolt, FaTimes, FaCheckCircle,
-  FaExclamationTriangle, FaClock, FaUndo, FaCalendarAlt, FaUpload
-} from "react-icons/fa";
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import apiClient, { BASE_HOST, getApiResponseData } from "@apiService";
 import { useToast, ToastContainer, wpSwal, Swal } from "../../../utilities/WPToast";
 import { isAdminOrDevOps } from "../../../utilities/authRole";
@@ -103,34 +128,34 @@ const renderStatusBadge = (status) => {
   const s = String(status || "UNKNOWN").toUpperCase();
   if (s === "APPROVED" || s === "ACTIVE") {
     return (
-      <span className="badge rounded-pill bg-success text-white fw-bold px-2 py-1 text-uppercase text-nowrap d-inline-flex align-items-center gap-1" style={{ fontSize: "10.5px", letterSpacing: "0.3px" }}>
+      <span className="badge tw:rounded-full! bg-success text-white tw:font-bold! tw:px-2! tw:py-1! tw:uppercase! tw:whitespace-nowrap! tw:inline-flex! tw:items-center! tw:gap-1!" style={{ fontSize: "10.5px", letterSpacing: "0.3px" }}>
         <FaCheckCircle size={10} /> APPROVED
       </span>
     );
   }
   if (s === "REJECTED" || s === "FAILED") {
     return (
-      <span className="badge rounded-pill bg-danger text-white fw-bold px-2 py-1 text-uppercase text-nowrap d-inline-flex align-items-center gap-1" style={{ fontSize: "10.5px", letterSpacing: "0.3px" }}>
+      <span className="badge tw:rounded-full! bg-danger text-white tw:font-bold! tw:px-2! tw:py-1! tw:uppercase! tw:whitespace-nowrap! tw:inline-flex! tw:items-center! tw:gap-1!" style={{ fontSize: "10.5px", letterSpacing: "0.3px" }}>
         <FaTimes size={10} /> REJECTED
       </span>
     );
   }
   if (s === "PENDING" || s === "PENDING_APPROVAL" || s === "SUBMITTED" || s === "UNDER_REVIEW") {
     return (
-      <span className="badge rounded-pill bg-warning text-dark fw-bold px-2 py-1 text-uppercase text-nowrap d-inline-flex align-items-center gap-1" style={{ fontSize: "10.5px", letterSpacing: "0.3px" }}>
+      <span className="badge tw:rounded-full! bg-warning text-dark tw:font-bold! tw:px-2! tw:py-1! tw:uppercase! tw:whitespace-nowrap! tw:inline-flex! tw:items-center! tw:gap-1!" style={{ fontSize: "10.5px", letterSpacing: "0.3px" }}>
         <FaClock size={10} /> PENDING
       </span>
     );
   }
   if (s === "DRAFT") {
     return (
-      <span className="badge rounded-pill bg-secondary text-white fw-bold px-2 py-1 text-uppercase text-nowrap d-inline-flex align-items-center gap-1" style={{ fontSize: "10.5px", letterSpacing: "0.3px" }}>
+      <span className="badge tw:rounded-full! bg-secondary text-white tw:font-bold! tw:px-2! tw:py-1! tw:uppercase! tw:whitespace-nowrap! tw:inline-flex! tw:items-center! tw:gap-1!" style={{ fontSize: "10.5px", letterSpacing: "0.3px" }}>
         <FaSave size={10} /> DRAFT
       </span>
     );
   }
   return (
-    <span className="badge rounded-pill bg-secondary text-white fw-bold px-2 py-1 text-uppercase text-nowrap" style={{ fontSize: "10.5px" }}>
+    <span className="badge tw:rounded-full! bg-secondary text-white tw:font-bold! tw:px-2! tw:py-1! tw:uppercase! tw:whitespace-nowrap!" style={{ fontSize: "10.5px" }}>
       {s}
     </span>
   );
@@ -148,7 +173,7 @@ const renderFormattedText = (rawText = "") => {
     .replace(/\*([^*]+)\*/g, "<strong>$1</strong>")
     .replace(/_([^_]+)_/g, "<em>$1</em>")
     .replace(/~([^~]+)~/g, "<del>$1</del>")
-    .replace(/```([^`]+)```/g, "<code class='bg-light px-1 rounded text-dark'>$1</code>");
+    .replace(/```([^`]+)```/g, "<code class='bg-light tw:px-1! tw:rounded-md! text-dark'>$1</code>");
 };
 
 /* ── Date/Time Formatter for Table Displays ── */
@@ -922,16 +947,16 @@ const WhatsappTemplates = () => {
     const swalObj = Swal || wpSwal;
     const res = await swalObj.fire({
       title: "Delete WhatsApp Template?",
-      html: `<div class="text-start">
-        <p class="mb-2">Are you sure you want to delete template <strong class="text-danger font-monospace">${name}</strong>?</p>
-        <p class="text-muted small mb-0">This action will permanently delete the template from your database and synchronize deletion with your active WhatsApp provider.</p>
+      html: `<div class="tw:text-start!">
+        <p class="tw:mb-2!">Are you sure you want to delete template <strong class="text-danger tw:font-mono!">${name}</strong>?</p>
+        <p class="text-muted small tw:mb-0!">This action will permanently delete the template from your database and synchronize deletion with your active WhatsApp provider.</p>
       </div>`,
       icon: "warning",
       showCancelButton: true,
       customClass: {
-        confirmButton: "btn btn-danger px-4 py-2",
-        cancelButton: "btn btn-secondary px-4 py-2",
-        actions: "gap-2"
+        confirmButton: "btn btn-danger tw:px-6! tw:py-2!",
+        cancelButton: "btn btn-secondary tw:px-6! tw:py-2!",
+        actions: "tw:gap-2!"
       },
       buttonsStyling: false,
       confirmButtonText: "Yes, Delete Template",
@@ -1011,36 +1036,36 @@ const WhatsappTemplates = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* ── PRO HEADER BANNER ── */}
-      <Card className="adm-card mb-3 border-0 shadow-sm rounded-4 overflow-hidden wa-banner-card">
-        <CardHeader className="adm-card-header bg-transparent border-0 d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 px-4">
-          <div className="d-flex align-items-center gap-3">
-            <div className="rounded-3 d-flex align-items-center justify-content-center shadow-sm wa-banner-icon">
+      <Card className="adm-card tw:mb-4! border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! wa-banner-card">
+        <CardHeader className="adm-card-header bg-transparent border-0 tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4! tw:p-4! tw:px-6!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
+            <div className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! tw:shadow-sm! wa-banner-icon">
               <FaWhatsapp size={24} className="text-white" />
             </div>
             <div>
-              <div className="d-flex align-items-center gap-2 flex-wrap">
-                <h4 className="mb-0 text-white fw-bold wa-banner-title">WhatsApp Templates</h4>
-                <Badge pill color="dark" className="bg-opacity-50 text-white fw-semibold px-2 py-1 wa-banner-badge">
+              <div className="tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap!">
+                <h4 className="tw:mb-0! text-white tw:font-bold! wa-banner-title">WhatsApp Templates</h4>
+                <Badge pill color="dark" className="bg-opacity-50 text-white tw:font-semibold! tw:px-2! tw:py-1! wa-banner-badge">
                   {totalCount} Total
                 </Badge>
                 {primarySenderNumber && (
-                  <Badge pill color="light" className="text-dark fw-semibold px-2.5 py-1 d-inline-flex align-items-center gap-1">
+                  <Badge pill color="light" className="text-dark tw:font-semibold! tw:px-2.5! tw:py-1! tw:inline-flex! tw:items-center! tw:gap-1!">
                     <FaCheckCircle className="text-success" size={11} />
                     <span>{primaryConfigName || "WhatsApp Business"} · +{primarySenderNumber}</span>
                   </Badge>
                 )}
               </div>
-              <p className="mb-0 mt-1 text-white-50 small">
+              <p className="tw:mb-0! tw:mt-1! text-white-50 small">
                 Create, review, and manage templates for WhatsApp approval.
               </p>
             </div>
           </div>
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             {hasSavedDraft && (
               <Button
                 color="warning"
                 size="sm"
-                className="fw-bold px-3 d-flex align-items-center gap-2 shadow-sm text-dark"
+                className="tw:font-bold! tw:px-4! tw:flex! tw:items-center! tw:gap-2! tw:shadow-sm! text-dark"
                 onClick={handleRestoreDraft}
                 title="Restore unsaved draft from local storage"
               >
@@ -1051,14 +1076,14 @@ const WhatsappTemplates = () => {
               color="light"
               outline
               size="sm"
-              className="fw-bold px-3 d-flex align-items-center gap-2 text-white border-white border-opacity-50"
+              className="tw:font-bold! tw:px-4! tw:flex! tw:items-center! tw:gap-2! text-white border-white border-opacity-50"
               onClick={handleSyncProvider}
               disabled={syncingProvider}
               title="Synchronize registered templates from your WhatsApp gateway"
             >
               {syncingProvider ? (
                 <>
-                  <Spinner size="sm" className="me-1" /> Syncing...
+                  <Spinner size="sm" className="tw:me-1!" /> Syncing...
                 </>
               ) : (
                 <>
@@ -1069,7 +1094,7 @@ const WhatsappTemplates = () => {
             <Button
               color="light"
               size="sm"
-              className="fw-bold shadow-sm px-3 d-flex align-items-center gap-2 text-dark"
+              className="tw:font-bold! tw:shadow-sm! tw:px-4! tw:flex! tw:items-center! tw:gap-2! text-dark"
               onClick={() => handleOpenModal()}
             >
               <FaPlus size={12} className="text-success" /> New Template
@@ -1079,11 +1104,11 @@ const WhatsappTemplates = () => {
       </Card>
 
       {/* ── MAIN TABLE CARD ── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardBody className="p-0">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+        <CardBody className="tw:p-0!">
           {/* STATS & FILTER STRIP */}
-          <div className="p-3 bg-light border-bottom">
-            <Row className="g-2 align-items-center">
+          <div className="tw:p-4! bg-light border-bottom">
+            <Row className="grid-space-2 tw:items-center!">
               <Col lg={3} md={6}>
                 <InputGroup size="sm">
                   <InputGroupText className="bg-white border-end-0 text-muted" aria-label="Search templates">
@@ -1100,7 +1125,7 @@ const WhatsappTemplates = () => {
                   {search && (
                     <Button
                       close
-                      className="p-1 pe-2 bg-white border-start-0"
+                      className="tw:p-1! tw:pe-2! bg-white border-start-0"
                       onClick={() => setSearch("")}
                     />
                   )}
@@ -1136,7 +1161,7 @@ const WhatsappTemplates = () => {
               </Col>
               <Col lg={2} md={3} xs={6}>
                 <InputGroup size="sm">
-                  <InputGroupText className="bg-white px-2 text-muted" title="From Date">
+                  <InputGroupText className="bg-white tw:px-2! text-muted" title="From Date">
                     <FaCalendarAlt size={11} />
                   </InputGroupText>
                   <Input
@@ -1150,7 +1175,7 @@ const WhatsappTemplates = () => {
               </Col>
               <Col lg={2} md={3} xs={6}>
                 <InputGroup size="sm">
-                  <InputGroupText className="bg-white px-2 text-muted" title="To Date">
+                  <InputGroupText className="bg-white tw:px-2! text-muted" title="To Date">
                     <FaCalendarAlt size={11} />
                   </InputGroupText>
                   <Input
@@ -1162,19 +1187,19 @@ const WhatsappTemplates = () => {
                   />
                 </InputGroup>
               </Col>
-              <Col lg={1} md={12} className="d-flex align-items-center justify-content-end gap-1">
+              <Col lg={1} md={12} className="tw:flex! tw:items-center! tw:justify-end! tw:gap-1!">
                 {(search || filterCat !== "ALL" || filterStatus !== "ALL" || fromDate || toDate) && (
                   <Button
                     size="sm"
                     color="light"
-                    className="border text-danger fw-semibold px-2"
+                    className="border text-danger tw:font-semibold! tw:px-2!"
                     onClick={handleResetFilters}
                     title="Reset all filters"
                   >
                     <FaTimes size={11} /> Clear
                   </Button>
                 )}
-                <span className="badge bg-white border text-dark fw-bold px-2 py-1 ms-auto" style={{ whiteSpace: "nowrap" }}>
+                <span className="badge bg-white border text-dark tw:font-bold! tw:px-2! tw:py-1! tw:ms-auto!" style={{ whiteSpace: "nowrap" }}>
                   {templates.length} / {totalCount}
                 </span>
               </Col>
@@ -1184,11 +1209,11 @@ const WhatsappTemplates = () => {
           {/* TABLE */}
           <div className="table-responsive">
             {loading ? (
-              <div className="p-5 text-center">
+              <div className="tw:p-12! tw:text-center!">
                 <PageLoader />
               </div>
             ) : (
-              <Table hover striped className="mb-0 align-middle">
+              <Table hover striped className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                   <tr>
                     <th style={{ width: "40px" }}>#</th>
@@ -1200,30 +1225,30 @@ const WhatsappTemplates = () => {
                     <th>Status</th>
                     <th style={{ minWidth: "120px" }}>Created At</th>
                     <th style={{ minWidth: "120px" }}>Updated At</th>
-                    <th className="text-center" style={{ width: "140px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "140px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody style={{ fontSize: "13px" }}>
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan="10" className="text-center py-5">
-                        <div className="d-flex flex-column align-items-center gap-2">
+                      <td colSpan="10" className="tw:text-center! tw:py-12!">
+                        <div className="tw:flex! tw:flex-col! tw:items-center! tw:gap-2!">
                           <span className="wa-template-empty-icon">
                             <FaWhatsapp size={22} />
                           </span>
-                          <span className="fw-semibold text-dark">No templates found</span>
+                          <span className="tw:font-semibold! text-dark">No templates found</span>
                           <span className="text-muted small">
                             {search || filterCat !== "ALL" || filterStatus !== "ALL" || fromDate || toDate
                               ? "Try changing or clearing your filters."
                               : "Create a template to get started."}
                           </span>
                           {search || filterCat !== "ALL" || filterStatus !== "ALL" || fromDate || toDate ? (
-                            <Button size="sm" color="light" className="border mt-1" onClick={handleResetFilters}>
+                            <Button size="sm" color="light" className="border tw:mt-1!" onClick={handleResetFilters}>
                               Clear filters
                             </Button>
                           ) : (
-                            <Button size="sm" color="success" className="mt-1" onClick={() => handleOpenModal()}>
-                              <FaPlus className="me-1" /> Create template
+                            <Button size="sm" color="success" className="tw:mt-1!" onClick={() => handleOpenModal()}>
+                              <FaPlus className="tw:me-1!" /> Create template
                             </Button>
                           )}
                         </div>
@@ -1234,9 +1259,9 @@ const WhatsappTemplates = () => {
                       <tr key={t._id || idx}>
                         <td className="text-muted small">{idx + 1}</td>
                         <td>
-                          <div className="fw-bold text-success font-monospace small">{t.name}</div>
+                          <div className="tw:font-bold! text-success tw:font-mono! small">{t.name}</div>
                           {t.wabaTemplateId && t.wabaTemplateId !== t.name ? (
-                            <small className="text-muted font-monospace" style={{ fontSize: "10.5px" }}>
+                            <small className="text-muted tw:font-mono!" style={{ fontSize: "10.5px" }}>
                               ID: {t.wabaTemplateId}
                             </small>
                           ) : (
@@ -1246,38 +1271,38 @@ const WhatsappTemplates = () => {
                           )}
                         </td>
                         <td>
-                          <small className="text-muted text-truncate d-block" style={{ maxWidth: "280px" }}>
+                          <small className="text-muted tw:truncate! tw:block!" style={{ maxWidth: "280px" }}>
                             {t.body || "No message content"}
                           </small>
                           {t.templateType === "CAROUSEL" && (
-                            <span className="badge badge-soft-info badge-sm me-1" style={{ fontSize: "9.5px" }}>
+                            <span className="badge badge-soft-info badge-sm tw:me-1!" style={{ fontSize: "9.5px" }}>
                               CAROUSEL · {t.carouselCards?.length || 0} CARDS
                             </span>
                           )}
                           {t.templateType === "LIMITED_TIME_OFFER" && (
-                            <span className="badge badge-soft-warning badge-sm me-1" style={{ fontSize: "9.5px" }}>
+                            <span className="badge badge-soft-warning badge-sm tw:me-1!" style={{ fontSize: "9.5px" }}>
                               LTO OFFER
                             </span>
                           )}
                           {(t.templateType === "AUTHENTICATION" || t.category === "AUTHENTICATION") && (
-                            <span className="badge badge-soft-primary badge-sm me-1" style={{ fontSize: "9.5px" }}>
+                            <span className="badge badge-soft-primary badge-sm tw:me-1!" style={{ fontSize: "9.5px" }}>
                               OTP · {t.otpType || "COPY_CODE"}
                             </span>
                           )}
                           {["CATALOG", "MPM", "ORDER_DETAILS", "FLOW"].includes(t.templateType) && (
-                            <span className="badge badge-soft-neutral badge-sm me-1" style={{ fontSize: "9.5px" }}>
+                            <span className="badge badge-soft-neutral badge-sm tw:me-1!" style={{ fontSize: "9.5px" }}>
                               {t.templateType.replace("_", " ")}
                             </span>
                           )}
                           {t.headerType && t.headerType !== "NONE" && (
-                            <span className="badge bg-light text-dark border me-1" style={{ fontSize: "9.5px" }}>
+                            <span className="badge bg-light text-dark border tw:me-1!" style={{ fontSize: "9.5px" }}>
                               {t.headerType} HEADER
                             </span>
                           )}
                         </td>
                         <td>
                           <span
-                            className="px-2 py-1 rounded-pill fw-semibold"
+                            className="tw:px-2! tw:py-1! tw:rounded-full! tw:font-semibold!"
                             style={{
                               fontSize: "11px",
                               background:
@@ -1299,7 +1324,7 @@ const WhatsappTemplates = () => {
                         </td>
 
                         <td>
-                          <span className="badge bg-light border text-muted font-monospace">
+                          <span className="badge bg-light border text-muted tw:font-mono!">
                             {t.language || "—"}
                           </span>
                         </td>
@@ -1314,9 +1339,9 @@ const WhatsappTemplates = () => {
                             const { date, time } = formatTableDateTime(t.createdAt);
                             return (
                               <div>
-                                <div className="small fw-semibold text-dark text-nowrap">{date}</div>
+                                <div className="small tw:font-semibold! text-dark tw:whitespace-nowrap!">{date}</div>
                                 {time && (
-                                  <div className="text-muted font-monospace" style={{ fontSize: "10.5px" }}>
+                                  <div className="text-muted tw:font-mono!" style={{ fontSize: "10.5px" }}>
                                     {time}
                                   </div>
                                 )}
@@ -1329,9 +1354,9 @@ const WhatsappTemplates = () => {
                             const { date, time } = formatTableDateTime(t.updatedAt || t.createdAt);
                             return (
                               <div>
-                                <div className="small fw-semibold text-dark text-nowrap">{date}</div>
+                                <div className="small tw:font-semibold! text-dark tw:whitespace-nowrap!">{date}</div>
                                 {time && (
-                                  <div className="text-muted font-monospace" style={{ fontSize: "10.5px" }}>
+                                  <div className="text-muted tw:font-mono!" style={{ fontSize: "10.5px" }}>
                                     {time}
                                   </div>
                                 )}
@@ -1339,11 +1364,11 @@ const WhatsappTemplates = () => {
                             );
                           })()}
                         </td>
-                        <td className="text-center">
-                          <div className="d-flex align-items-center justify-content-center gap-2">
+                        <td className="tw:text-center!">
+                          <div className="tw:flex! tw:items-center! tw:justify-center! tw:gap-2!">
                             <button
                               type="button"
-                              className="btn btn-sm btn-light border shadow-sm d-inline-flex align-items-center justify-content-center rounded-2 p-0"
+                              className="btn btn-sm btn-light border tw:shadow-sm! tw:inline-flex! tw:items-center! tw:justify-center! tw:rounded-md! tw:p-0!"
                               style={{ width: "32px", height: "32px" }}
                               title="WhatsApp Mobile Preview"
                               onClick={() => setPreviewTemplate(t)}
@@ -1352,7 +1377,7 @@ const WhatsappTemplates = () => {
                             </button>
                             <button
                               type="button"
-                              className="btn btn-sm btn-outline-success bg-success bg-opacity-10 border border-success border-opacity-25 text-success shadow-sm d-inline-flex align-items-center justify-content-center rounded-2 p-0"
+                              className="btn btn-sm btn-outline-success bg-success bg-opacity-10 border border-success border-opacity-25 text-success tw:shadow-sm! tw:inline-flex! tw:items-center! tw:justify-center! tw:rounded-md! tw:p-0!"
                               style={{ width: "32px", height: "32px" }}
                               title="Edit Template"
                               onClick={() => handleOpenModal(t)}
@@ -1361,7 +1386,7 @@ const WhatsappTemplates = () => {
                             </button>
                             <button
                               type="button"
-                              className="btn btn-sm btn-outline-danger bg-danger bg-opacity-10 border border-danger border-opacity-25 text-danger shadow-sm d-inline-flex align-items-center justify-content-center rounded-2 p-0"
+                              className="btn btn-sm btn-outline-danger bg-danger bg-opacity-10 border border-danger border-opacity-25 text-danger tw:shadow-sm! tw:inline-flex! tw:items-center! tw:justify-center! tw:rounded-md! tw:p-0!"
                               style={{ width: "32px", height: "32px" }}
                               title="Delete Template"
                               onClick={() => handleDelete(t._id, t.name)}
@@ -1380,8 +1405,8 @@ const WhatsappTemplates = () => {
 
           {/* ── SERVER PAGINATION BAR ── */}
           {!loading && templates.length > 0 && (
-            <div className="p-3 bg-white border-top d-flex flex-wrap justify-content-between align-items-center gap-3">
-              <div className="d-flex align-items-center gap-2 text-muted small">
+            <div className="tw:p-4! bg-white border-top tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4!">
+              <div className="tw:flex! tw:items-center! tw:gap-2! text-muted small">
                 <span>Rows per page:</span>
                 <Input
                   type="select"
@@ -1395,7 +1420,7 @@ const WhatsappTemplates = () => {
                   <option value={50}>50</option>
                   <option value={100}>100</option>
                 </Input>
-                <span className="ms-2">
+                <span className="tw:ms-2!">
                   Showing{" "}
                   <strong className="text-dark">
                     {totalCount === 0 ? 0 : (page - 1) * limit + 1}
@@ -1408,11 +1433,11 @@ const WhatsappTemplates = () => {
                 </span>
               </div>
 
-              <div className="d-flex align-items-center gap-2">
+              <div className="tw:flex! tw:items-center! tw:gap-2!">
                 <Button
                   size="sm"
                   color="light"
-                  className="border px-2 fw-semibold"
+                  className="border tw:px-2! tw:font-semibold!"
                   disabled={page <= 1 || loading}
                   onClick={() => handlePageChange(1)}
                   title="First Page"
@@ -1422,19 +1447,19 @@ const WhatsappTemplates = () => {
                 <Button
                   size="sm"
                   color="light"
-                  className="border px-3 fw-semibold"
+                  className="border tw:px-4! tw:font-semibold!"
                   disabled={page <= 1 || loading}
                   onClick={() => handlePageChange(page - 1)}
                 >
                   Previous
                 </Button>
-                <span className="px-2 small fw-bold text-dark">
+                <span className="tw:px-2! small tw:font-bold! text-dark">
                   Page {page} of {totalPages || 1}
                 </span>
                 <Button
                   size="sm"
                   color="light"
-                  className="border px-3 fw-semibold"
+                  className="border tw:px-4! tw:font-semibold!"
                   disabled={page >= totalPages || loading}
                   onClick={() => handlePageChange(page + 1)}
                 >
@@ -1443,7 +1468,7 @@ const WhatsappTemplates = () => {
                 <Button
                   size="sm"
                   color="light"
-                  className="border px-2 fw-semibold"
+                  className="border tw:px-2! tw:font-semibold!"
                   disabled={page >= totalPages || loading}
                   onClick={() => handlePageChange(totalPages)}
                   title="Last Page"
@@ -1469,48 +1494,48 @@ const WhatsappTemplates = () => {
       >
         <ModalHeader
           toggle={() => setModal(false)}
-          className="text-white border-0 py-3 px-4"
+          className="text-white border-0 tw:py-4! tw:px-6!"
         >
-          <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 w-100 pe-2">
-            <div className="d-flex align-items-center gap-2">
-              <div className="bg-white p-2 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0">
+          <div className="tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2! tw:w-full! tw:pe-2!">
+            <div className="tw:flex! tw:items-center! tw:gap-2!">
+              <div className="bg-white tw:p-2! tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! tw:shrink-0!">
                 <FaWhatsapp size={18} className="text-success" />
               </div>
               <div>
-                <h5 className="mb-0 fw-bold">
+                <h5 className="tw:mb-0! tw:font-bold!">
                   {editingId ? "Edit WhatsApp template" : "Create WhatsApp template"}
                 </h5>
                 <small className="text-white-50">Configure the message, then review it before saving.</small>
               </div>
             </div>
-            <div className="d-flex align-items-center gap-1.5 flex-wrap">
-              <Badge color="light" className="text-dark fw-bold px-2 py-1">
+            <div className="tw:flex! tw:items-center! tw:gap-1.5! tw:flex-wrap!">
+              <Badge color="light" className="text-dark tw:font-bold! tw:px-2! tw:py-1!">
                 {form.category}
               </Badge>
-              <Badge color="info" className="text-dark fw-bold px-2 py-1">
+              <Badge color="info" className="text-dark tw:font-bold! tw:px-2! tw:py-1!">
                 {String(form.templateType || "STANDARD").replace("_", " ")}
               </Badge>
-              <Badge color="success" className="fw-bold px-2 py-1">
+              <Badge color="success" className="tw:font-bold! tw:px-2! tw:py-1!">
                 {form.language}
               </Badge>
             </div>
           </div>
         </ModalHeader>
 
-        <ModalBody className="p-0 bg-light">
-          <Row className="g-0">
+        <ModalBody className="tw:p-0! bg-light">
+          <Row className="grid-space-0">
             {/* ── LEFT PANE: CONFIGURATION & BUILDER (COMPACT & CLEAN) ── */}
-            <Col lg={7} md={12} className="p-3 border-end bg-white wa-template-builder-pane">
+            <Col lg={7} md={12} className="tw:p-4! border-end bg-white wa-template-builder-pane">
               {/* SECTION 1: IDENTITY, CATEGORY & LANGUAGE */}
               <div className="wa-template-section">
-                <div className="d-flex align-items-center gap-2 mb-2 pb-1 border-bottom">
+                <div className="tw:flex! tw:items-center! tw:gap-2! tw:mb-2! tw:pb-1! border-bottom">
                   <FaShieldAlt className="text-success" size={13} />
-                  <span className="fw-bold small text-dark">1. Template Identity & Categorization</span>
+                  <span className="tw:font-bold! small text-dark">1. Template Identity & Categorization</span>
                 </div>
-                <Row className="g-2">
+                <Row className="grid-space-2">
                   <Col md={5}>
-                    <FormGroup className="mb-0">
-                      <Label className="fw-semibold small text-dark mb-1">
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="tw:font-semibold! small text-dark tw:mb-1!">
                         Identifier Name *
                       </Label>
                       <Input
@@ -1524,13 +1549,13 @@ const WhatsappTemplates = () => {
                           })
                         }
                         required
-                        className="font-monospace"
+                        className="tw:font-mono!"
                       />
                     </FormGroup>
                   </Col>
                   <Col md={3}>
-                    <FormGroup className="mb-0">
-                      <Label className="fw-semibold small text-dark mb-1">Category *</Label>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="tw:font-semibold! small text-dark tw:mb-1!">Category *</Label>
                       <Input
                         type="select"
                         bsSize="sm"
@@ -1558,8 +1583,8 @@ const WhatsappTemplates = () => {
                     </FormGroup>
                   </Col>
                   <Col md={4}>
-                    <FormGroup className="mb-0">
-                      <Label className="fw-semibold small text-dark mb-1">Language *</Label>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="tw:font-semibold! small text-dark tw:mb-1!">Language *</Label>
                       <Input
                         type="select"
                         bsSize="sm"
@@ -1584,9 +1609,9 @@ const WhatsappTemplates = () => {
                     </FormGroup>
                   </Col>
                   <Col xs={12}>
-                    <div className="pt-2 mt-1 border-top">
-                      <div className="d-flex justify-content-between align-items-center mb-1.5">
-                        <span className="small fw-bold text-dark">Template Type</span>
+                    <div className="tw:pt-2! tw:mt-1! border-top">
+                      <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-1.5!">
+                        <span className="small tw:font-bold! text-dark">Template Type</span>
                         <span className="text-muted" style={{ fontSize: "10.5px" }}>
                           All 14 Route Mobile / Meta formats supported
                         </span>
@@ -1654,14 +1679,14 @@ const WhatsappTemplates = () => {
               {/* SECTION 1B: AUTHENTICATION (OTP) OPTIONS */}
               {form.templateType === "AUTHENTICATION" && (
                 <div className="wa-template-section">
-                  <div className="d-flex align-items-center gap-2 mb-2 pb-1 border-bottom">
+                  <div className="tw:flex! tw:items-center! tw:gap-2! tw:mb-2! tw:pb-1! border-bottom">
                     <FaShieldAlt className="text-primary" size={13} />
-                    <span className="fw-bold small text-dark">OTP / Authentication Settings (Route Mobile &amp; Meta)</span>
+                    <span className="tw:font-bold! small text-dark">OTP / Authentication Settings (Route Mobile &amp; Meta)</span>
                   </div>
-                  <Row className="g-2">
+                  <Row className="grid-space-2">
                     <Col md={4}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold small mb-1">OTP Variant</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! small tw:mb-1!">OTP Variant</Label>
                         <Input
                           type="select"
                           bsSize="sm"
@@ -1675,8 +1700,8 @@ const WhatsappTemplates = () => {
                       </FormGroup>
                     </Col>
                     <Col md={4}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold small mb-1">Code Expiry (mins)</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! small tw:mb-1!">Code Expiry (mins)</Label>
                         <Input
                           type="number"
                           min={1}
@@ -1688,8 +1713,8 @@ const WhatsappTemplates = () => {
                       </FormGroup>
                     </Col>
                     <Col md={4}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold small mb-1">Message TTL (secs)</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! small tw:mb-1!">Message TTL (secs)</Label>
                         <Input
                           type="number"
                           min={60}
@@ -1701,8 +1726,8 @@ const WhatsappTemplates = () => {
                       </FormGroup>
                     </Col>
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold small mb-1">OTP Button Label</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! small tw:mb-1!">OTP Button Label</Label>
                         <Input
                           bsSize="sm"
                           maxLength={25}
@@ -1712,8 +1737,8 @@ const WhatsappTemplates = () => {
                         />
                       </FormGroup>
                     </Col>
-                    <Col md={6} className="d-flex align-items-end">
-                      <div className="form-check mb-1">
+                    <Col md={6} className="tw:flex! tw:items-end!">
+                      <div className="form-check tw:mb-1!">
                         <Input
                           type="checkbox"
                           id="addSecRecCheck"
@@ -1728,8 +1753,8 @@ const WhatsappTemplates = () => {
                     {["ONE_TAP", "ZERO_TAP"].includes(form.otpType) && (
                       <>
                         <Col md={4}>
-                          <FormGroup className="mb-0">
-                            <Label className="fw-semibold small mb-1">Autofill Text</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="tw:font-semibold! small tw:mb-1!">Autofill Text</Label>
                             <Input
                               bsSize="sm"
                               value={form.autofillText || ""}
@@ -1739,8 +1764,8 @@ const WhatsappTemplates = () => {
                           </FormGroup>
                         </Col>
                         <Col md={4}>
-                          <FormGroup className="mb-0">
-                            <Label className="fw-semibold small mb-1">Android Package Name *</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="tw:font-semibold! small tw:mb-1!">Android Package Name *</Label>
                             <Input
                               bsSize="sm"
                               value={form.packageName || ""}
@@ -1750,8 +1775,8 @@ const WhatsappTemplates = () => {
                           </FormGroup>
                         </Col>
                         <Col md={4}>
-                          <FormGroup className="mb-0">
-                            <Label className="fw-semibold small mb-1">Signature Hash (11 chars) *</Label>
+                          <FormGroup className="tw:mb-0!">
+                            <Label className="tw:font-semibold! small tw:mb-1!">Signature Hash (11 chars) *</Label>
                             <Input
                               bsSize="sm"
                               maxLength={11}
@@ -1770,14 +1795,14 @@ const WhatsappTemplates = () => {
               {/* SECTION 1C: LIMITED-TIME OFFER OPTIONS */}
               {form.templateType === "LIMITED_TIME_OFFER" && (
                 <div className="wa-template-section">
-                  <div className="d-flex align-items-center gap-2 mb-2 pb-1 border-bottom">
+                  <div className="tw:flex! tw:items-center! tw:gap-2! tw:mb-2! tw:pb-1! border-bottom">
                     <FaClock className="text-warning" size={13} />
-                    <span className="fw-bold small text-dark">Limited-Time Offer Settings (MARKETING only · No Footer)</span>
+                    <span className="tw:font-bold! small text-dark">Limited-Time Offer Settings (MARKETING only · No Footer)</span>
                   </div>
-                  <Row className="g-2 align-items-end">
+                  <Row className="grid-space-2 tw:items-end!">
                     <Col md={7}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold small mb-1">
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! small tw:mb-1!">
                           Offer Text * ({(form.limitedTimeOffer?.text || "").length}/16 chars)
                         </Label>
                         <Input
@@ -1799,7 +1824,7 @@ const WhatsappTemplates = () => {
                       </FormGroup>
                     </Col>
                     <Col md={5}>
-                      <div className="form-check mb-1">
+                      <div className="form-check tw:mb-1!">
                         <Input
                           type="checkbox"
                           id="ltoExpirationCheck"
@@ -1826,19 +1851,19 @@ const WhatsappTemplates = () => {
 
               {/* SECTION 2: HEADER COMPONENT (OPTIONAL) */}
               <div className="wa-template-section">
-                <div className="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
-                  <div className="d-flex align-items-center gap-2">
+                <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-2! tw:pb-1! border-bottom">
+                  <div className="tw:flex! tw:items-center! tw:gap-2!">
                     <FaImage className="text-info" size={13} />
-                    <span className="fw-bold small text-dark">2. Header Component (Optional)</span>
+                    <span className="tw:font-bold! small text-dark">2. Header Component (Optional)</span>
                   </div>
                   <Badge color="light" className="text-muted border" style={{ fontSize: "10px" }}>
                     {form.headerType}
                   </Badge>
                 </div>
-                <Row className="g-2">
+                <Row className="grid-space-2">
                   <Col md={4}>
-                    <FormGroup className="mb-0">
-                      <Label className="fw-semibold small text-dark mb-1">Header Type</Label>
+                    <FormGroup className="tw:mb-0!">
+                      <Label className="tw:font-semibold! small text-dark tw:mb-1!">Header Type</Label>
                       <Input
                         type="select"
                         bsSize="sm"
@@ -1864,7 +1889,7 @@ const WhatsappTemplates = () => {
 
                   {form.headerType === "LOCATION" && (
                     <Col md={8}>
-                      <div className="p-2 rounded bg-light border small text-muted mt-md-4">
+                      <div className="tw:p-2! tw:rounded-md! bg-light border small text-muted tw:min-[768px]:mt-6!">
                         Pinned map location header — actual latitude/longitude &amp; place name are supplied when sending the message.
                       </div>
                     </Col>
@@ -1872,9 +1897,9 @@ const WhatsappTemplates = () => {
 
                   {form.headerType === "TEXT" && (
                     <Col md={8}>
-                      <FormGroup className="mb-0">
-                        <div className="d-flex justify-content-between align-items-center mb-1">
-                          <Label className="fw-semibold small text-dark mb-0">Header Text</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-1!">
+                          <Label className="tw:font-semibold! small text-dark tw:mb-0!">Header Text</Label>
                           <small className="text-muted" style={{ fontSize: "10.5px" }}>
                             {form.headerContent.length}/60 chars
                           </small>
@@ -1892,26 +1917,26 @@ const WhatsappTemplates = () => {
 
                   {["IMAGE", "VIDEO", "DOCUMENT"].includes(form.headerType) && (
                     <Col md={8}>
-                      <FormGroup className="mb-0">
-                        <div className="d-flex justify-content-between align-items-center mb-1">
-                          <Label className="fw-semibold small text-dark mb-0">Sample Media URL</Label>
-                          <div className="d-flex gap-1">
+                      <FormGroup className="tw:mb-0!">
+                        <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-1!">
+                          <Label className="tw:font-semibold! small text-dark tw:mb-0!">Sample Media URL</Label>
+                          <div className="tw:flex! tw:gap-1!">
                             <Button
                               size="sm"
                               color="light"
-                              className="border py-0 px-2"
+                              className="border tw:py-0! tw:px-2!"
                               style={{ fontSize: "10.5px" }}
                               onClick={() => openMediaLibrary(null)}
                               disabled={mediaLibraryLoading}
                             >
-                              <FaImage className="me-1" /> Media Library
+                              <FaImage className="tw:me-1!" /> Media Library
                             </Button>
                             <Label
                               size="sm"
-                              className="btn btn-sm btn-light border py-0 px-2 mb-0"
+                              className="btn btn-sm btn-light border tw:py-0! tw:px-2! tw:mb-0!"
                               style={{ fontSize: "10.5px", cursor: "pointer" }}
                             >
-                              {headerFileUploading ? <Spinner size="sm" /> : <FaUpload className="me-1" />}
+                              {headerFileUploading ? <Spinner size="sm" /> : <FaUpload className="tw:me-1!" />}
                               Upload
                               <Input
                                 type="file"
@@ -1949,17 +1974,17 @@ const WhatsappTemplates = () => {
 
               {/* SECTION 3: MESSAGE BODY & DYNAMIC VARIABLES */}
               <div className="wa-template-section">
-                <div className="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
-                  <div className="d-flex align-items-center gap-2">
+                <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-2! tw:pb-1! border-bottom">
+                  <div className="tw:flex! tw:items-center! tw:gap-2!">
                     <FaBolt className="text-warning" size={13} />
-                    <span className="fw-bold small text-dark">3. Message Body *</span>
+                    <span className="tw:font-bold! small text-dark">3. Message Body *</span>
                   </div>
-                  <small className="text-muted fw-semibold" style={{ fontSize: "11px" }}>
+                  <small className="text-muted tw:font-semibold!" style={{ fontSize: "11px" }}>
                     {form.body.length}/1024 chars
                   </small>
                 </div>
 
-                <FormGroup className="mb-2">
+                <FormGroup className="tw:mb-2!">
                   <Input
                     type="textarea"
                     rows={3}
@@ -1971,12 +1996,12 @@ const WhatsappTemplates = () => {
                   />
 
                   {/* QUICK FORMATTING TOOLBAR */}
-                  <div className="d-flex flex-wrap gap-1 mt-2 align-items-center">
+                  <div className="tw:flex! tw:flex-wrap! tw:gap-1! tw:mt-2! tw:items-center!">
                     <Button
                       size="sm"
                       color="primary"
                       outline
-                      className="py-1 px-2 fw-semibold d-flex align-items-center gap-1"
+                      className="tw:py-1! tw:px-2! tw:font-semibold! tw:flex! tw:items-center! tw:gap-1!"
                       style={{ fontSize: "10.5px" }}
                       onClick={() => {
                         const count = (form.body.match(/\{\{\d+\}\}/g) || []).length + 1;
@@ -1988,7 +2013,7 @@ const WhatsappTemplates = () => {
                     <Button
                       size="sm"
                       color="light"
-                      className="border py-1 px-2 fw-bold"
+                      className="border tw:py-1! tw:px-2! tw:font-bold!"
                       style={{ fontSize: "10.5px" }}
                       onClick={() => setForm({ ...form, body: form.body + " *bold*" })}
                     >
@@ -1997,7 +2022,7 @@ const WhatsappTemplates = () => {
                     <Button
                       size="sm"
                       color="light"
-                      className="border py-1 px-2 fst-italic"
+                      className="border tw:py-1! tw:px-2! tw:italic!"
                       style={{ fontSize: "10.5px" }}
                       onClick={() => setForm({ ...form, body: form.body + " _italic_" })}
                     >
@@ -2006,7 +2031,7 @@ const WhatsappTemplates = () => {
                     <Button
                       size="sm"
                       color="light"
-                      className="border py-1 px-2 text-decoration-line-through"
+                      className="border tw:py-1! tw:px-2! text-decoration-line-through"
                       style={{ fontSize: "10.5px" }}
                       onClick={() => setForm({ ...form, body: form.body + " ~strike~" })}
                     >
@@ -2017,20 +2042,20 @@ const WhatsappTemplates = () => {
 
                 {/* DYNAMIC VARIABLE TEST VALUES */}
                 {detectedVariables.length > 0 && (
-                  <div className="p-2 rounded bg-white border mt-2">
-                    <div className="d-flex align-items-center justify-content-between mb-1">
-                      <span className="fw-semibold small text-muted" style={{ fontSize: "11px" }}>
+                  <div className="tw:p-2! tw:rounded-md! bg-white border tw:mt-2!">
+                    <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-1!">
+                      <span className="tw:font-semibold! small text-muted" style={{ fontSize: "11px" }}>
                         Sample values for dynamic variables:
                       </span>
                       <Badge color="info" pill style={{ fontSize: "9.5px" }}>
                         {detectedVariables.length} Variable(s)
                       </Badge>
                     </div>
-                    <Row className="g-1.5">
+                    <Row className="grid-space-1.5">
                       {detectedVariables.map((num) => (
                         <Col md={6} key={num}>
                           <InputGroup size="sm">
-                            <InputGroupText className="bg-light font-monospace fw-bold text-primary py-0 px-2" style={{ fontSize: "10.5px" }}>
+                            <InputGroupText className="bg-light tw:font-mono! tw:font-bold! text-primary tw:py-0! tw:px-2!" style={{ fontSize: "10.5px" }}>
                               &#123;&#123;{num}&#125;&#125;
                             </InputGroupText>
                             <Input
@@ -2055,8 +2080,8 @@ const WhatsappTemplates = () => {
               {/* SECTION 4B: CAROUSEL CARDS BUILDER (2–10 UNIFORM CARDS) */}
               {form.templateType === "CAROUSEL" && (
                 <div className="wa-template-section">
-                  <div className="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
-                    <span className="fw-bold small text-dark">4. Carousel Cards (2–10 Uniform Cards)</span>
+                  <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-2! tw:pb-1! border-bottom">
+                    <span className="tw:font-bold! small text-dark">4. Carousel Cards (2–10 Uniform Cards)</span>
                     <Badge color="info" pill style={{ fontSize: "10px" }}>
                       {form.carouselCards?.length || 0} cards
                     </Badge>
@@ -2074,10 +2099,10 @@ const WhatsappTemplates = () => {
               {/* SECTION 4: FOOTER COMPONENT (OPTIONAL — Hidden for Carousel & LTO) */}
               {form.templateType !== "CAROUSEL" && form.templateType !== "LIMITED_TIME_OFFER" && (
               <div className="wa-template-section">
-                <div className="d-flex align-items-center justify-content-between mb-1.5 pb-1 border-bottom">
-                  <div className="d-flex align-items-center gap-2">
+                <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-1.5! tw:pb-1! border-bottom">
+                  <div className="tw:flex! tw:items-center! tw:gap-2!">
                     <FaInfoCircle className="text-secondary" size={13} />
-                    <span className="fw-bold small text-dark">4. Footer (Optional)</span>
+                    <span className="tw:font-bold! small text-dark">4. Footer (Optional)</span>
                   </div>
                   <small className="text-muted" style={{ fontSize: "10.5px" }}>
                     {form.footer.length}/60 chars
@@ -2092,7 +2117,7 @@ const WhatsappTemplates = () => {
                   />
                   <Button
                     color="light"
-                    className="border text-primary fw-semibold"
+                    className="border text-primary tw:font-semibold!"
                     style={{ fontSize: "11px" }}
                     onClick={() =>
                       setForm({
@@ -2109,16 +2134,16 @@ const WhatsappTemplates = () => {
 
               {/* SECTION 5: INTERACTIVE ACTION BUTTONS (Standard & LTO) */}
               {form.templateType !== "CAROUSEL" && form.templateType !== "AUTHENTICATION" && (
-              <div className="wa-template-section mb-0">
-                <div className="d-flex justify-content-between align-items-center mb-1.5 pb-1 border-bottom flex-wrap gap-1">
-                  <span className="fw-bold small text-dark">5. Interactive Action Buttons ({form.buttons.length}/10)</span>
+              <div className="wa-template-section tw:mb-0!">
+                <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-1.5! tw:pb-1! border-bottom tw:flex-wrap! tw:gap-1!">
+                  <span className="tw:font-bold! small text-dark">5. Interactive Action Buttons ({form.buttons.length}/10)</span>
                   {form.buttons.length < 10 && (
-                    <div className="d-flex gap-1 flex-wrap">
+                    <div className="tw:flex! tw:gap-1! tw:flex-wrap!">
                       <Button
                         size="sm"
                         color="success"
                         outline
-                        className="py-1 px-2 fw-semibold d-flex align-items-center gap-1"
+                        className="tw:py-1! tw:px-2! tw:font-semibold! tw:flex! tw:items-center! tw:gap-1!"
                         style={{ fontSize: "10.5px" }}
                         onClick={() =>
                           setForm({
@@ -2136,7 +2161,7 @@ const WhatsappTemplates = () => {
                         size="sm"
                         color="primary"
                         outline
-                        className="py-1 px-2 fw-semibold d-flex align-items-center gap-1"
+                        className="tw:py-1! tw:px-2! tw:font-semibold! tw:flex! tw:items-center! tw:gap-1!"
                         style={{ fontSize: "10.5px" }}
                         onClick={() =>
                           setForm({
@@ -2154,7 +2179,7 @@ const WhatsappTemplates = () => {
                         size="sm"
                         color="warning"
                         outline
-                        className="py-1 px-2 fw-semibold d-flex align-items-center gap-1"
+                        className="tw:py-1! tw:px-2! tw:font-semibold! tw:flex! tw:items-center! tw:gap-1!"
                         style={{ fontSize: "10.5px" }}
                         onClick={() =>
                           setForm({
@@ -2173,14 +2198,14 @@ const WhatsappTemplates = () => {
                 </div>
 
                 {form.buttons.length === 0 ? (
-                  <div className="py-2 text-center text-muted small fst-italic" style={{ fontSize: "11px" }}>
+                  <div className="tw:py-2! tw:text-center! text-muted small tw:italic!" style={{ fontSize: "11px" }}>
                     No buttons added. Click buttons above to attach URL, Call, or Quick Reply.
                   </div>
                 ) : (
-                  <div className="d-flex flex-column gap-2">
+                  <div className="tw:flex! tw:flex-col! tw:gap-2!">
                     {form.buttons.map((btn, idx) => (
-                      <div key={idx} className="bg-white p-2 rounded border">
-                        <Row className="g-1.5 align-items-center">
+                      <div key={idx} className="bg-white tw:p-2! tw:rounded-md! border">
+                        <Row className="grid-space-1.5 tw:items-center!">
                           <Col md={3}>
                             <Input
                               type="select"
@@ -2237,11 +2262,11 @@ const WhatsappTemplates = () => {
                               style={{ fontSize: "11px" }}
                             />
                           </Col>
-                          <Col md={1} className="text-center">
+                          <Col md={1} className="tw:text-center!">
                             <Button
                               size="sm"
                               color="link"
-                              className="text-danger p-0"
+                              className="text-danger tw:p-0!"
                               title="Delete Button"
                               onClick={() => {
                                 const updated = form.buttons.filter((_, i) => i !== idx);
@@ -2252,7 +2277,7 @@ const WhatsappTemplates = () => {
                             </Button>
                           </Col>
                           {btn.type === "URL" && /\{\{\d+\}\}/.test(btn.value || "") && (
-                            <Col xs={12} className="mt-1">
+                            <Col xs={12} className="tw:mt-1!">
                               <Input
                                 size="sm"
                                 placeholder="Dynamic URL sample (website_example), e.g. https://example.com/client"
@@ -2267,8 +2292,8 @@ const WhatsappTemplates = () => {
                             </Col>
                           )}
                           {btn.type === "FLOW" && (
-                            <Col xs={12} className="mt-1">
-                              <Row className="g-1.5">
+                            <Col xs={12} className="tw:mt-1!">
+                              <Row className="grid-space-1.5">
                                 <Col sm={4}>
                                   <Input
                                     size="sm"
@@ -2324,9 +2349,9 @@ const WhatsappTemplates = () => {
             </Col>
 
             {/* ── RIGHT PANE: LIVE PREVIEW & META GUIDELINES COMPLIANCE AUDIT ── */}
-            <Col lg={5} md={12} className="p-3 bg-light d-flex flex-column align-items-center justify-content-start wa-template-preview-pane">
-              <div className="w-100 d-flex align-items-center justify-content-between mb-2">
-                <span className="small fw-bold text-dark d-flex align-items-center gap-2">
+            <Col lg={5} md={12} className="tw:p-4! bg-light tw:flex! tw:flex-col! tw:items-center! tw:justify-start! wa-template-preview-pane">
+              <div className="tw:w-full! tw:flex! tw:items-center! tw:justify-between! tw:mb-2!">
+                <span className="small tw:font-bold! text-dark tw:flex! tw:items-center! tw:gap-2!">
                   <FaWhatsapp className="text-success" size={15} /> Message Preview
                 </span>
                 <Badge color="light" className="text-muted border" style={{ fontSize: "10px" }}>
@@ -2336,7 +2361,7 @@ const WhatsappTemplates = () => {
 
               {/* COMPACT CLEAN PREVIEW CARD */}
               <div
-                className="w-100 rounded-3 shadow-sm overflow-hidden wa-template-preview-shell"
+                className="tw:w-full! tw:rounded-lg! tw:shadow-sm! tw:overflow-hidden! wa-template-preview-shell"
                 style={{
                   background: "#efeae2",
                   border: "1px solid #d1d7db",
@@ -2344,18 +2369,18 @@ const WhatsappTemplates = () => {
               >
                 {/* Preview identity */}
                 <div
-                  className="px-3 py-2 text-white d-flex align-items-center justify-content-between"
+                  className="tw:px-4! tw:py-2! text-white tw:flex! tw:items-center! tw:justify-between!"
                   style={{ background: "#008069" }}
                 >
-                  <div className="d-flex align-items-center gap-2">
+                  <div className="tw:flex! tw:items-center! tw:gap-2!">
                     <div
-                      className="rounded-circle bg-white d-flex align-items-center justify-content-center text-success fw-bold shadow-sm"
+                      className="tw:rounded-full! bg-white tw:flex! tw:items-center! tw:justify-center! text-success tw:font-bold! tw:shadow-sm!"
                       style={{ width: "26px", height: "26px" }}
                     >
                       <FaWhatsapp size={14} />
                     </div>
                     <div>
-                      <div className="fw-bold small d-flex align-items-center gap-1 leading-none" style={{ fontSize: "12px" }}>
+                      <div className="tw:font-bold! small tw:flex! tw:items-center! tw:gap-1! leading-none" style={{ fontSize: "12px" }}>
                         <span>WhatsApp template</span>
                       </div>
                       <div className="text-white-50" style={{ fontSize: "9px" }}>
@@ -2367,7 +2392,7 @@ const WhatsappTemplates = () => {
 
                 {/* Conversation Body */}
                 <div
-                  className="p-3"
+                  className="tw:p-4!"
                   style={{
                     backgroundImage:
                       "radial-gradient(#d4cbbe 1px, transparent 1px), radial-gradient(#d4cbbe 1px, #ece5dd 1px)",
@@ -2377,7 +2402,7 @@ const WhatsappTemplates = () => {
                 >
                   {(form.body.trim() || form.footer.trim() || form.headerType !== "NONE") ? (
                     <div
-                    className="bg-white rounded-3 p-3 shadow-sm mb-2"
+                    className="bg-white tw:rounded-lg! tw:p-4! tw:shadow-sm! tw:mb-2!"
                     style={{
                       borderRadius: "8px 8px 8px 0px",
                       border: "1px solid rgba(0,0,0,0.06)",
@@ -2385,27 +2410,27 @@ const WhatsappTemplates = () => {
                   >
                     {/* Header */}
                     {form.headerType === "TEXT" && form.headerContent && (
-                      <div className="fw-bold text-dark mb-1 pb-1 border-bottom" style={{ fontSize: "12px" }}>
+                      <div className="tw:font-bold! text-dark tw:mb-1! tw:pb-1! border-bottom" style={{ fontSize: "12px" }}>
                         {renderedHeaderText}
                       </div>
                     )}
                     {form.headerType === "TEXT" && !form.headerContent.trim() && (
-                      <div className="small text-muted mb-2">Enter header text to preview it.</div>
+                      <div className="small text-muted tw:mb-2!">Enter header text to preview it.</div>
                     )}
                     {form.headerType === "IMAGE" && (
-                      <div className="mb-2 rounded overflow-hidden bg-light text-center border">
+                      <div className="tw:mb-2! tw:rounded-md! tw:overflow-hidden! bg-light tw:text-center! border">
                         {form.mediaUrl ? (
                           <img
                             src={form.mediaUrl}
                             alt="Header"
-                            className="img-fluid w-100"
+                            className="img-fluid tw:w-full!"
                             style={{ maxHeight: "110px", objectFit: "cover" }}
                             onError={(e) => {
                               e.target.style.display = "none";
                             }}
                           />
                         ) : (
-                          <div className="py-3 text-muted small d-flex flex-column align-items-center gap-1" style={{ fontSize: "11px" }}>
+                          <div className="tw:py-4! text-muted small tw:flex! tw:flex-col! tw:items-center! tw:gap-1!" style={{ fontSize: "11px" }}>
                             <FaImage size={18} className="text-secondary" />
                             <span>Select an image URL to preview it</span>
                           </div>
@@ -2414,19 +2439,19 @@ const WhatsappTemplates = () => {
                     )}
                     {form.headerType === "VIDEO" && (
                       <div
-                        className="mb-2 rounded text-white p-2 text-center d-flex flex-column align-items-center justify-content-center"
+                        className="tw:mb-2! tw:rounded-md! text-white tw:p-2! tw:text-center! tw:flex! tw:flex-col! tw:items-center! tw:justify-center!"
                         style={{ background: "#334155", minHeight: "60px" }}
                       >
-                        <FaVideo size={14} className="mb-1" />
+                        <FaVideo size={14} className="tw:mb-1!" />
                         <span style={{ fontSize: "10px" }}>
                           {form.mediaUrl ? "Video header selected" : "Select a video URL to preview it"}
                         </span>
                       </div>
                     )}
                     {form.headerType === "DOCUMENT" && (
-                      <div className="mb-2 p-2 rounded bg-light border d-flex align-items-center gap-2">
+                      <div className="tw:mb-2! tw:p-2! tw:rounded-md! bg-light border tw:flex! tw:items-center! tw:gap-2!">
                         <FaFileAlt size={16} className="text-danger" />
-                        <span className="fw-semibold text-truncate" style={{ fontSize: "11px" }}>
+                        <span className="tw:font-semibold! tw:truncate!" style={{ fontSize: "11px" }}>
                           {form.mediaUrl ? form.mediaUrl.split("/").pop()?.split("?")[0] : "Select a PDF URL to preview it"}
                         </span>
                       </div>
@@ -2434,8 +2459,8 @@ const WhatsappTemplates = () => {
 
                     {/* LTO Countdown Badge inside Builder Preview */}
                     {form.templateType === "LIMITED_TIME_OFFER" && (
-                      <div className="mb-2 px-2.5 py-1.5 rounded-2 d-flex align-items-center justify-content-between" style={{ background: "#fff8e1", border: "1px solid #ffe082" }}>
-                        <span className="fw-bold text-dark" style={{ fontSize: "11px" }}>
+                      <div className="tw:mb-2! tw:px-2.5! tw:py-1.5! tw:rounded-md! tw:flex! tw:items-center! tw:justify-between!" style={{ background: "#fff8e1", border: "1px solid #ffe082" }}>
+                        <span className="tw:font-bold! text-dark" style={{ fontSize: "11px" }}>
                           {form.limitedTimeOffer?.text || "Limited-Time Offer"}
                         </span>
                         {form.limitedTimeOffer?.hasExpiration !== false && (
@@ -2448,8 +2473,8 @@ const WhatsappTemplates = () => {
 
                     {/* Location Header inside Builder Preview */}
                     {form.headerType === "LOCATION" && (
-                      <div className="mb-2 p-2.5 rounded bg-light border text-center">
-                        <div className="fw-bold text-dark" style={{ fontSize: "11px" }}>Pinned Location Header</div>
+                      <div className="tw:mb-2! tw:p-2.5! tw:rounded-md! bg-light border tw:text-center!">
+                        <div className="tw:font-bold! text-dark" style={{ fontSize: "11px" }}>Pinned Location Header</div>
                         <small className="text-muted" style={{ fontSize: "10px" }}>Map pin sent with message coordinates</small>
                       </div>
                     )}
@@ -2473,7 +2498,7 @@ const WhatsappTemplates = () => {
                     {/* Footer */}
                     {form.footer.trim() && (
                       <div
-                        className="mt-2 pt-1 border-top text-muted"
+                        className="tw:mt-2! tw:pt-1! border-top text-muted"
                         style={{ fontSize: "10px", color: "#667781" }}
                       >
                         {form.footer}
@@ -2481,10 +2506,10 @@ const WhatsappTemplates = () => {
                     )}
                   </div>
                   ) : (
-                    <div className="wa-template-preview-empty text-center bg-white rounded-3 p-4 shadow-sm">
-                      <FaWhatsapp size={24} className="text-success mb-2" />
-                      <div className="fw-semibold text-dark small">Your message preview</div>
-                      <div className="text-muted mt-1" style={{ fontSize: "11px" }}>
+                    <div className="wa-template-preview-empty tw:text-center! bg-white tw:rounded-lg! tw:p-6! tw:shadow-sm!">
+                      <FaWhatsapp size={24} className="text-success tw:mb-2!" />
+                      <div className="tw:font-semibold! text-dark small">Your message preview</div>
+                      <div className="text-muted tw:mt-1!" style={{ fontSize: "11px" }}>
                         Add message content or a header to see the preview here.
                       </div>
                     </div>
@@ -2492,9 +2517,9 @@ const WhatsappTemplates = () => {
 
                   {/* Carousel Cards Preview inside Builder */}
                   {form.templateType === "CAROUSEL" && (
-                    <div className="mt-2">
-                      <div className="d-flex justify-content-between align-items-center mb-1">
-                        <span className="fw-semibold text-muted" style={{ fontSize: "10px" }}>
+                    <div className="tw:mt-2!">
+                      <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-1!">
+                        <span className="tw:font-semibold! text-muted" style={{ fontSize: "10px" }}>
                           Carousel ({form.carouselCards?.length || 0} cards)
                         </span>
                         <span className="text-muted" style={{ fontSize: "9.5px" }}>
@@ -2507,11 +2532,11 @@ const WhatsappTemplates = () => {
 
                   {/* Buttons */}
                   {form.templateType !== "CAROUSEL" && form.buttons && form.buttons.some((button) => button.text || button.value) && (
-                    <div className="d-flex flex-column gap-1">
+                    <div className="tw:flex! tw:flex-col! tw:gap-1!">
                       {form.buttons.filter((button) => button.text || button.value).map((b, bIdx) => (
                         <div
                           key={bIdx}
-                          className="bg-white text-center py-2 px-2 rounded-2 shadow-sm border fw-semibold d-flex align-items-center justify-content-center gap-1"
+                          className="bg-white tw:text-center! tw:py-2! tw:px-2! tw:rounded-md! tw:shadow-sm! border tw:font-semibold! tw:flex! tw:items-center! tw:justify-center! tw:gap-1!"
                           style={{
                             fontSize: "11px",
                             color: "#00a884",
@@ -2521,7 +2546,7 @@ const WhatsappTemplates = () => {
                           {b.type === "PHONE_NUMBER" && <FaPhone size={9} />}
                           {b.type === "QUICK_REPLY" && <FaReply size={9} />}
                           {b.type === "COPY_CODE" && <FaCopy size={9} />}
-                          <span className="text-truncate">{b.text || b.value}</span>
+                          <span className="tw:truncate!">{b.text || b.value}</span>
                         </div>
                       ))}
                     </div>
@@ -2529,11 +2554,11 @@ const WhatsappTemplates = () => {
 
                   {/* Variable Pills */}
                   {detectedVariables.some((num) => sampleVariables[num]?.trim()) && (
-                    <div className="mt-2 p-2 bg-white rounded border text-center">
-                      <div className="text-muted fw-semibold" style={{ fontSize: "9.5px" }}>
+                    <div className="tw:mt-2! tw:p-2! bg-white tw:rounded-md! border tw:text-center!">
+                      <div className="text-muted tw:font-semibold!" style={{ fontSize: "9.5px" }}>
                         Sample values
                       </div>
-                      <div className="d-flex flex-wrap justify-content-center gap-1 mt-1">
+                      <div className="tw:flex! tw:flex-wrap! tw:justify-center! tw:gap-1! tw:mt-1!">
                         {detectedVariables.filter((num) => sampleVariables[num]?.trim()).map((num) => (
                           <span
                             key={num}
@@ -2550,44 +2575,44 @@ const WhatsappTemplates = () => {
               </div>
 
               {/* ── META GUIDELINES COMPLIANCE LIVE AUDIT (MOVED INTO RIGHT PANE BLANK AREA) ── */}
-              <div className="w-100 bg-white rounded-3 border shadow-sm p-3 mt-3 wa-template-audit">
-                <div className="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
-                  <div className="d-flex align-items-center gap-2">
+              <div className="tw:w-full! bg-white tw:rounded-lg! border tw:shadow-sm! tw:p-4! tw:mt-4! wa-template-audit">
+                <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-2! tw:pb-1! border-bottom">
+                  <div className="tw:flex! tw:items-center! tw:gap-2!">
                     <FaShieldAlt className="text-success" size={13} />
-                    <span className="fw-bold small text-dark">Compliance Live Audit</span>
+                    <span className="tw:font-bold! small text-dark">Compliance Live Audit</span>
                   </div>
                   <Badge
                     color={metaCompliance.every((c) => c.valid) ? "success" : "warning"}
                     pill
-                    className="fw-bold"
+                    className="tw:font-bold!"
                     style={{ fontSize: "10px" }}
                   >
                     {metaCompliance.filter((c) => c.valid).length}/{metaCompliance.length} Passed
                   </Badge>
                 </div>
-                <div className="d-flex flex-column gap-2">
+                <div className="tw:flex! tw:flex-col! tw:gap-2!">
                   {metaCompliance.map((chk, cIdx) => (
                     <div
                       key={cIdx}
-                      className="d-flex align-items-start gap-2 p-2 rounded"
+                      className="tw:flex! tw:items-start! tw:gap-2! tw:p-2! tw:rounded-md!"
                       style={{
                         background: chk.valid ? "#f2fcf5" : chk.critical ? "#fff5f5" : "#fffbf0",
                         border: `1px solid ${chk.valid ? "#b7ebc7" : chk.critical ? "#fed7d7" : "#feebc8"}`
                       }}
                     >
                       {chk.valid ? (
-                        <FaCheckCircle className="text-success mt-1 flex-shrink-0" size={12} />
+                        <FaCheckCircle className="text-success tw:mt-1! tw:shrink-0!" size={12} />
                       ) : chk.critical ? (
-                        <FaExclamationTriangle className="text-danger mt-1 flex-shrink-0" size={12} />
+                        <FaExclamationTriangle className="text-danger tw:mt-1! tw:shrink-0!" size={12} />
                       ) : (
-                        <FaInfoCircle className="text-warning mt-1 flex-shrink-0" size={12} />
+                        <FaInfoCircle className="text-warning tw:mt-1! tw:shrink-0!" size={12} />
                       )}
-                      <div className="flex-grow-1 overflow-hidden">
-                        <div className="fw-semibold text-dark" style={{ fontSize: "11px", lineHeight: "1.3" }}>
+                      <div className="tw:grow! tw:overflow-hidden!">
+                        <div className="tw:font-semibold! text-dark" style={{ fontSize: "11px", lineHeight: "1.3" }}>
                           {chk.label}
                         </div>
                         <div
-                          className={`small ${chk.valid ? "text-success" : chk.critical ? "text-danger" : "fw-semibold"}`}
+                          className={`small ${chk.valid ? "text-success" : chk.critical ? "text-danger" : "tw:font-semibold!"}`}
                           style={{
                             fontSize: "10px",
                             lineHeight: "1.2",
@@ -2605,16 +2630,16 @@ const WhatsappTemplates = () => {
           </Row>
         </ModalBody>
 
-        <ModalFooter className="bg-white d-flex justify-content-between align-items-center py-3 px-4">
-          <div className="d-flex align-items-center gap-2">
-            <span className="small text-muted d-flex align-items-center gap-1">
+        <ModalFooter className="bg-white tw:flex! tw:justify-between! tw:items-center! tw:py-4! tw:px-6!">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
+            <span className="small text-muted tw:flex! tw:items-center! tw:gap-1!">
               <FaSave className="text-secondary" /> Auto-saved locally
             </span>
             {hasSavedDraft && (
               <Button
                 color="link"
                 size="sm"
-                className="text-danger p-0 ms-2"
+                className="text-danger tw:p-0! tw:ms-2!"
                 style={{ fontSize: "11px" }}
                 onClick={handleClearDraft}
               >
@@ -2623,8 +2648,8 @@ const WhatsappTemplates = () => {
             )}
           </div>
 
-          <div className="d-flex align-items-center gap-2">
-            <Button color="light" outline onClick={() => setModal(false)} className="px-3">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
+            <Button color="light" outline onClick={() => setModal(false)} className="tw:px-4!">
               Cancel
             </Button>
 
@@ -2634,7 +2659,7 @@ const WhatsappTemplates = () => {
               outline
               disabled={btnLoading}
               onClick={() => handleSave("DRAFT")}
-              className="fw-bold px-3 d-flex align-items-center gap-2"
+              className="tw:font-bold! tw:px-4! tw:flex! tw:items-center! tw:gap-2!"
             >
               {btnLoading ? <Spinner size="sm" /> : <FaSave size={12} />}
               <span>Save as Draft</span>
@@ -2645,7 +2670,7 @@ const WhatsappTemplates = () => {
               color="success"
               disabled={btnLoading}
               onClick={() => handleSave("SUBMIT_META")}
-              className="fw-bold px-4 d-flex align-items-center gap-2 shadow-sm text-white"
+              className="tw:font-bold! tw:px-6! tw:flex! tw:items-center! tw:gap-2! tw:shadow-sm! text-white"
               style={{ background: "#008069", borderColor: "#008069" }}
             >
               {btnLoading ? <Spinner size="sm" /> : <FaPaperPlane size={12} />}
@@ -2666,17 +2691,17 @@ const WhatsappTemplates = () => {
         </ModalHeader>
         <ModalBody>
           {mediaLibraryLoading ? (
-            <div className="text-center py-4"><Spinner size="sm" /></div>
+            <div className="tw:text-center! tw:py-6!"><Spinner size="sm" /></div>
           ) : mediaLibraryFiles.length === 0 ? (
-            <Alert color="light" className="text-center mb-0">
+            <Alert color="light" className="tw:text-center! tw:mb-0!">
               No uploaded media found. Use the Upload button to add a header file.
             </Alert>
           ) : compatibleMediaFiles.length === 0 ? (
-            <Alert color="light" className="text-center mb-0">
+            <Alert color="light" className="tw:text-center! tw:mb-0!">
               No media matches this header type. Upload a compatible file to continue.
             </Alert>
           ) : (
-            <Row className="g-2">
+            <Row className="grid-space-2">
               {compatibleMediaFiles.map((file) => {
                   const url = toAbsoluteMediaUrl(file.filePath);
                   const ext = String(file.originalName || "").split(".").pop()?.toLowerCase();
@@ -2684,22 +2709,22 @@ const WhatsappTemplates = () => {
                     <Col xs={6} md={3} key={file._id}>
                       <button
                         type="button"
-                        className="btn border w-100 p-2 h-100"
+                        className="btn border tw:w-full! tw:p-2! tw:h-full!"
                         onClick={() => selectLibraryMedia(file)}
                       >
                         {["jpg", "jpeg", "png", "gif", "webp"].includes(ext) ? (
                           <img
                             src={url}
                             alt={file.originalName}
-                            className="rounded mb-1"
+                            className="tw:rounded-md! tw:mb-1!"
                             style={{ width: "100%", height: "90px", objectFit: "cover" }}
                           />
                         ) : (
-                          <div className="d-flex align-items-center justify-content-center bg-light rounded mb-1" style={{ height: "90px" }}>
+                          <div className="tw:flex! tw:items-center! tw:justify-center! bg-light tw:rounded-md! tw:mb-1!" style={{ height: "90px" }}>
                             <FaFileAlt size={28} className="text-secondary" />
                           </div>
                         )}
-                        <div className="text-truncate small fw-semibold">{file.originalName || file.fileName}</div>
+                        <div className="tw:truncate! small tw:font-semibold!">{file.originalName || file.fileName}</div>
                       </button>
                     </Col>
                   );
@@ -2714,15 +2739,16 @@ const WhatsappTemplates = () => {
         isOpen={!!previewTemplate}
         toggle={() => setPreviewTemplate(null)}
         centered
+        aria-label="WhatsApp template preview"
         modalClassName="wa-phone-modal-wrapper"
         className="wa-phone-modal-dialog"
         contentClassName="wa-phone-modal-content"
       >
-        <ModalBody className="wa-phone-modal-body p-0 d-flex justify-content-center">
+        <ModalBody className="wa-phone-modal-body tw:p-0! tw:flex! tw:justify-center!">
           {/* ── PHONE FRAME ── */}
-          <div className="mx-auto position-relative wa-phone-frame">
+          <div className="tw:mx-auto! tw:relative! wa-phone-frame">
             {/* ── Notch ── */}
-            <div className="d-flex justify-content-center wa-phone-notch-area">
+            <div className="tw:flex! tw:justify-center! wa-phone-notch-area">
               <div className="wa-phone-notch">
                 <div className="wa-phone-notch-camera"></div>
                 <div className="wa-phone-notch-speaker"></div>
@@ -2730,12 +2756,12 @@ const WhatsappTemplates = () => {
             </div>
 
             {/* ── WhatsApp Chat Header ── */}
-            <div className="d-flex align-items-center gap-2 px-3 wa-phone-chat-header">
-              <div className="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0 wa-phone-avatar">
+            <div className="tw:flex! tw:items-center! tw:gap-2! tw:px-4! wa-phone-chat-header">
+              <div className="tw:flex! tw:items-center! tw:justify-center! tw:rounded-full! tw:shrink-0! wa-phone-avatar">
                 <FaWhatsapp size={18} className="text-white" />
               </div>
-              <div className="flex-grow-1 overflow-hidden">
-                <div className="text-white fw-bold text-truncate wa-phone-contact-name">
+              <div className="tw:grow! tw:overflow-hidden!">
+                <div className="text-white tw:font-bold! tw:truncate! wa-phone-contact-name">
                   {previewTemplate?.name || "WhatsApp template"}
                 </div>
                 <div className="wa-phone-contact-status">
@@ -2745,7 +2771,7 @@ const WhatsappTemplates = () => {
               <button
                 type="button"
                 onClick={() => setPreviewTemplate(null)}
-                className="btn btn-sm p-0 rounded-circle d-flex align-items-center justify-content-center wa-phone-close-btn"
+                className="btn btn-sm tw:p-0! tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! wa-phone-close-btn"
                 title="Close Preview"
                 aria-label="Close"
               >
@@ -2754,29 +2780,29 @@ const WhatsappTemplates = () => {
             </div>
 
             {/* ── Chat Area (WhatsApp Background) ── */}
-            <div className="flex-grow-1 p-3 wa-phone-chat-area">
+            <div className="tw:grow! tw:p-4! wa-phone-chat-area">
               {/* ── Chat Bubble ── */}
-              <div className="d-flex justify-content-start mb-2">
-                <div className="position-relative wa-phone-bubble">
+              <div className="tw:flex! tw:justify-start! tw:mb-2!">
+                <div className="tw:relative! wa-phone-bubble">
                   {/* Bubble tail */}
                   <div className="wa-phone-bubble-tail"></div>
 
                   {/* Header */}
                   {previewHeaderType !== "NONE" && (
-                    <div className="mb-1 pb-1 wa-phone-header-sep">
+                    <div className="tw:mb-1! tw:pb-1! wa-phone-header-sep">
                       {previewHeaderType === "TEXT" ? (
-                        <div className="fw-bold wa-phone-header-text">
+                        <div className="tw:font-bold! wa-phone-header-text">
                           {previewTemplate.headerText || previewTemplate?.header?.text || previewTemplate?.headerContent}
                         </div>
                       ) : previewHeaderType === "IMAGE" && previewHeaderUrl ? (
                         <img
                           src={previewHeaderUrl}
                           alt="Template header"
-                          className="img-fluid rounded w-100"
+                          className="img-fluid tw:rounded-md! tw:w-full!"
                           style={{ maxHeight: "140px", objectFit: "cover" }}
                         />
                       ) : (
-                        <div className="d-flex align-items-center justify-content-center rounded wa-phone-media-placeholder">
+                        <div className="tw:flex! tw:items-center! tw:justify-center! tw:rounded-md! wa-phone-media-placeholder">
                           {previewHeaderType === "VIDEO"
                             ? "Video header"
                             : previewHeaderType === "LOCATION"
@@ -2803,7 +2829,7 @@ const WhatsappTemplates = () => {
 
                   {/* Footer */}
                   {(previewTemplate?.footer || previewTemplate?.footer?.text) && (
-                    <div className="mt-1 wa-phone-footer">
+                    <div className="tw:mt-1! wa-phone-footer">
                       {typeof previewTemplate.footer === "object"
                         ? previewTemplate.footer.text
                         : previewTemplate.footer}
@@ -2815,19 +2841,19 @@ const WhatsappTemplates = () => {
 
               {/* ── Carousel Preview inside Standalone Phone Frame ── */}
               {previewTemplate?.templateType === "CAROUSEL" && Array.isArray(previewTemplate.carouselCards) && previewTemplate.carouselCards.length > 0 && (
-                <div className="mb-2">
+                <div className="tw:mb-2!">
                   <WhatsappCarouselPreview cards={previewTemplate.carouselCards} />
                 </div>
               )}
 
               {/* ── Action Buttons ── */}
               {previewTemplate?.buttons?.some((button) => button.text || button.value || button.url) && (
-                <div className="d-flex justify-content-start mb-2" style={{ maxWidth: "85%" }}>
-                  <div className="w-100 d-flex flex-column gap-1">
+                <div className="tw:flex! tw:justify-start! tw:mb-2!" style={{ maxWidth: "85%" }}>
+                  <div className="tw:w-full! tw:flex! tw:flex-col! tw:gap-1!">
                     {previewTemplate.buttons.filter((button) => button.text || button.value || button.url).map((b, i) => (
                       <div
                         key={i}
-                        className="d-flex align-items-center justify-content-center gap-1 w-100 wa-phone-action-btn"
+                        className="tw:flex! tw:items-center! tw:justify-center! tw:gap-1! tw:w-full! wa-phone-action-btn"
                       >
                         {b.type === "URL" && <FaExternalLinkAlt size={10} />}
                         {b.type === "PHONE_NUMBER" && <FaPhone size={10} />}
@@ -2842,7 +2868,7 @@ const WhatsappTemplates = () => {
             </div>
 
             {/* ── Home indicator ── */}
-            <div className="d-flex justify-content-center wa-phone-home-indicator">
+            <div className="tw:flex! tw:justify-center! wa-phone-home-indicator">
               <div className="wa-phone-home-bar"></div>
             </div>
           </div>

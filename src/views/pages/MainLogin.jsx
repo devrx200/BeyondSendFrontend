@@ -1,15 +1,28 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Container, Row, Col, Card, Form, FormGroup, Label,
-  Input, Button, InputGroup, InputGroupText, Spinner
-} from "reactstrap";
+import { Container, Row, Col } from "@/components/ui/grid";
+import { Card } from "@/components/ui/card";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/feedback";
 import Swal from "sweetalert2";
 import {
-  FaUser, FaLock, FaSignInAlt, FaEye, FaEyeSlash,
-  FaSyncAlt, FaShieldAlt, FaTimes, FaSms, FaEnvelope,
-  FaMobileAlt, FaChartBar, FaHeadset, FaBullhorn
-} from "react-icons/fa";
+  User as FaUser,
+  LockKeyhole as FaLock,
+  LogIn as FaSignInAlt,
+  Eye as FaEye,
+  EyeOff as FaEyeSlash,
+  RefreshCw as FaSyncAlt,
+  ShieldCheck as FaShieldAlt,
+  X as FaTimes,
+  MessageSquareText as FaSms,
+  Mail as FaEnvelope,
+  Smartphone as FaMobileAlt,
+  ChartColumn as FaChartBar,
+  Headset as FaHeadset,
+  Megaphone as FaBullhorn
+} from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { AdminLoginIllustration, SEOHead } from "@/components";
 import apiClient from "@apiService";
@@ -159,17 +172,17 @@ const MainLogin = () => {
         descriptionHi="बियॉन्डसेंड प्लेटफॉर्म व्यवस्थापकों, पुनर्विक्रेताओं और ग्राहकों के लिए सुरक्षित प्रमाणीकरण पोर्टल।"
         noindex={true}
       />
-      <div className="admin-login-wrapper d-flex align-items-center justify-content-center py-4 py-lg-5">
+      <div className="admin-login-wrapper tw:flex! tw:items-center! tw:justify-center! tw:py-6! tw:min-[992px]:py-12!">
       <Container>
-        <Row className="justify-content-center">
+        <Row className="tw:justify-center!">
           <Col xs={12} lg={11} xl={10}>
             <Card className="admin-login-card border-0">
               {/* Animated accent strip */}
               <div className="admin-login-accent-strip" />
 
-              <Row className="g-0 align-items-stretch">
+              <Row className="grid-space-0 tw:items-stretch!">
                 {/* ── LEFT: Brand + Features Panel ── */}
-                <Col xs={12} md={6} className="admin-login-illustration-panel d-none d-md-flex flex-column justify-content-between">
+                <Col xs={12} md={6} className="admin-login-illustration-panel tw:hidden! tw:min-[768px]:flex! tw:flex-col! tw:justify-between!">
                   {/* SVG Illustration */}
                   <div style={{ position: "relative", zIndex: 1 }}>
                     <AdminLoginIllustration isHindi={isHindi} />
@@ -188,7 +201,7 @@ const MainLogin = () => {
                   </div>
 
                   {/* Feature pills */}
-                  <div className="d-flex flex-wrap justify-content-center pb-4" style={{ position: "relative", zIndex: 1 }}>
+                  <div className="tw:flex! tw:flex-wrap! tw:justify-center! tw:pb-6!" style={{ position: "relative", zIndex: 1 }}>
                     {FEATURES.map((f, i) => (
                       <span key={i} className="admin-feature-pill">
                         {f.icon}
@@ -199,30 +212,30 @@ const MainLogin = () => {
                 </Col>
 
                 {/* ── RIGHT: Login Form ── */}
-                <Col xs={12} md={6} className="admin-login-form-panel p-4 p-md-5 d-flex flex-column justify-content-center">
+                <Col xs={12} md={6} className="admin-login-form-panel tw:p-6! tw:min-[768px]:p-12! tw:flex! tw:flex-col! tw:justify-center!">
                   {/* Brand header */}
-                  <div className="text-center mb-4">
-                    <div className="d-inline-flex align-items-center justify-content-center mb-3">
+                  <div className="tw:text-center! tw:mb-6!">
+                    <div className="tw:inline-flex! tw:items-center! tw:justify-center! tw:mb-4!">
                       <img
                         src="/beyondsend-logo.svg"
                         alt="BeyondSend Logo"
-                        className="img-fluid rounded p-1 bg-white"
+                        className="img-fluid tw:rounded-md! tw:p-1! bg-white"
                         style={{ maxHeight: "56px" }}
                         onError={(e) => { e.target.src = "/beyondsend-logo.svg"; }}
                       />
                     </div>
-                    <h2 className="fw-bold mb-1">
+                    <h2 className="tw:font-bold! tw:mb-1!">
                       {isHindi ? "लॉगिन करें" : "Welcome Back"}
                     </h2>
-                    <p className="text-muted small mb-0">
+                    <p className="text-muted small tw:mb-0!">
                       {isHindi ? "अपने खाते में प्रवेश करें" : "Sign in to your BeyondSend account"}
                     </p>
                   </div>
 
                   <Form onSubmit={handleSubmit} noValidate>
                     {/* Email / Mobile */}
-                    <FormGroup className="mb-3">
-                      <Label className="form-label">
+                    <FormGroup className="tw:mb-4!">
+                      <Label for="login-identifier">
                         {isHindi ? "ईमेल आईडी / मोबाइल नंबर" : "Email / Mobile Number"}{" "}
                         <span className="text-danger">*</span>
                       </Label>
@@ -230,7 +243,7 @@ const MainLogin = () => {
                         <InputGroupText><FaUser /></InputGroupText>
                         <Input
                           type="text"
-                          value={identifier}
+                          id="login-identifier" value={identifier}
                           onChange={(e) => {
                             const val = e.target.value;
                             if (/^\d*$/.test(val)) {
@@ -247,8 +260,8 @@ const MainLogin = () => {
                     </FormGroup>
 
                     {/* Password */}
-                    <FormGroup className="mb-3">
-                      <Label className="form-label">
+                    <FormGroup className="tw:mb-4!">
+                      <Label for="login-password">
                         {isHindi ? "पासवर्ड" : "Password"}{" "}
                         <span className="text-danger">*</span>
                       </Label>
@@ -256,48 +269,48 @@ const MainLogin = () => {
                         <InputGroupText><FaLock /></InputGroupText>
                         <Input
                           type={showPassword ? "text" : "password"}
-                          value={password}
+                          id="login-password" value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder={isHindi ? "पासवर्ड दर्ज करें" : "Enter password"}
                           autoComplete="current-password"
                           required
                         />
-                        <InputGroupText
+                        <button type="button" className="input-group-text" aria-label={showPassword ? "Hide password" : "Show password"}
                           onClick={() => setShowPassword(!showPassword)}
                           style={{ cursor: "pointer" }}
                           title={showPassword ? "Hide password" : "Show password"}
                         >
                           {showPassword ? <FaEyeSlash /> : <FaEye />}
-                        </InputGroupText>
+                        </button>
                       </InputGroup>
                     </FormGroup>
 
                     {/* Captcha */}
-                    <FormGroup className="mb-4">
-                      <Label className="form-label">
+                    <FormGroup className="tw:mb-6!">
+                      <Label for="login-captcha">
                         {isHindi ? "सुरक्षा कोड (कैप्चा)" : "Security Code (Captcha)"}{" "}
                         <span className="text-danger">*</span>
                       </Label>
-                      <div className="d-flex align-items-center gap-2">
-                        <div className="captcha-display-box flex-shrink-0">{captcha}</div>
+                      <div className="tw:flex! tw:items-center! tw:gap-2!">
+                        <div className="captcha-display-box tw:shrink-0!">{captcha}</div>
 
                         <button
                           type="button"
-                          className="captcha-refresh-btn flex-shrink-0"
+                          className="captcha-refresh-btn tw:shrink-0!"
                           onClick={generateCaptcha}
                           title={isHindi ? "नया कोड लोड करें" : "Refresh Captcha"}
                         >
                           <FaSyncAlt />
                         </button>
 
-                        <div className="captcha-input-wrapper position-relative flex-grow-1">
+                        <div className="captcha-input-wrapper tw:relative! tw:grow!">
                           <Input
                             type="text"
                             placeholder={isHindi ? "कैप्चा कोड दर्ज करें" : "Enter Captcha"}
-                            value={userCaptcha}
+                            id="login-captcha" value={userCaptcha}
                             maxLength={6}
                             onChange={(e) => setUserCaptcha(e.target.value.replace(/\s/g, "").slice(0, 6))}
-                            className="captcha-input w-100"
+                            className="captcha-input tw:w-full!"
                             autoComplete="off"
                             required
                           />
@@ -320,17 +333,17 @@ const MainLogin = () => {
                     {/* Submit */}
                     <Button
                       type="submit"
-                      className="btn-theme-login w-100"
+                      className="btn-theme-login tw:w-full!"
                       disabled={loading}
                     >
                       {loading ? (
                         <>
-                          <Spinner size="sm" className="me-2" />
+                          <Spinner size="sm" className="tw:me-2!" />
                           {isHindi ? "सत्यापन हो रहा है..." : "Authenticating..."}
                         </>
                       ) : (
                         <>
-                          <FaSignInAlt className="me-2" />
+                          <FaSignInAlt className="tw:me-2!" />
                           {isHindi ? "लॉगिन करें" : "Secure Login"}
                         </>
                       )}
@@ -338,7 +351,7 @@ const MainLogin = () => {
                   </Form>
 
                   {/* Security footer */}
-                  <div className="admin-security-note mt-4 pt-3 border-top">
+                  <div className="admin-security-note tw:mt-6! tw:pt-4! border-top">
                     <FaShieldAlt className="text-success" />
                     <span>
                       {isHindi ? "256-बिट एसएसएल सुरक्षित व्यवस्थापक गेटवे" : "256-Bit SSL Encrypted Admin Gateway"}

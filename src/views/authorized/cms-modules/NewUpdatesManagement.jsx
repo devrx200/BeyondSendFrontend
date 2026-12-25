@@ -1,16 +1,24 @@
+import { Megaphone as MegaphoneGlyph } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Col, Row } from "@/components/ui/grid";
+import { Pagination, PaginationItem, PaginationLink, Nav, NavItem, NavLink, TabContent, TabPane } from "@/components/ui/navigation";
 import {
-  Card,
-  CardBody,
-  Button,
-  Table,
-  Form,
-  FormGroup,
-  Label,
-  Input,
-  Badge, Col, Row, CardHeader, Pagination, PaginationItem, PaginationLink, Nav, NavItem, NavLink, TabContent, TabPane
-} from "reactstrap";
-import { FaPlus, FaEdit, FaTrash, FaSave, FaTimes, FaBullhorn, FaList, FaPlusCircle, FaArrowLeft } from "react-icons/fa";
+  Plus as FaPlus,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Save as FaSave,
+  X as FaTimes,
+  Megaphone as FaBullhorn,
+  List as FaList,
+  CirclePlus as FaPlusCircle,
+  ArrowLeft as FaArrowLeft
+} from "lucide-react";
 import Swal from "sweetalert2";
 import apiClient from "@apiService";
 
@@ -221,14 +229,14 @@ const NewUpdates = () => {
   return (
     <Card>
       {/* HEADER */}
-      <CardHeader className="bg-adm-dark text-white p-3 p-md-4">
-        <div className="d-flex justify-content-between align-items-center flex-wrap gap-3">
-          <div className="d-flex align-items-center gap-3">
-            <div className="rounded-3 d-flex align-items-center justify-content-center bg-white bg-opacity-10 text-white p-2.5 fs-5 flex-shrink-0">
+      <CardHeader className="bg-adm-dark text-white tw:p-4! tw:min-[768px]:p-6!">
+        <div className="tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
+            <div className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-10 text-white tw:p-2.5! fs-5 tw:shrink-0!">
               <FaBullhorn />
             </div>
             <div>
-              <h4 className="mb-0 text-white fw-bold d-flex align-items-center gap-2">
+              <h4 className="tw:mb-0! text-white tw:font-bold! tw:flex! tw:items-center! tw:gap-2!">
                 <span>Notice Ticker Management</span>
               </h4>
               <small className="text-white-50">
@@ -236,10 +244,10 @@ const NewUpdates = () => {
               </small>
             </div>
           </div>
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <Badge
               pill
-              className="bg-white bg-opacity-10 text-white px-3 py-2 fw-semibold"
+              className="bg-white bg-opacity-10 text-white tw:px-4! tw:py-2! tw:font-semibold!"
             >
               Total: {list.length}
             </Badge>
@@ -247,7 +255,7 @@ const NewUpdates = () => {
               <Button
                 color="primary"
                 onClick={handleAddNew}
-                className="d-flex align-items-center gap-1.5 shadow-sm"
+                className="tw:flex! tw:items-center! tw:gap-1.5! tw:shadow-sm!"
               >
                 <FaPlus size={11} />
                 <span>Add Notice</span>
@@ -258,14 +266,14 @@ const NewUpdates = () => {
       </CardHeader>
 
       {/* TABS */}
-      <Nav tabs className="px-3 pt-3">
+      <Nav tabs className="tw:px-4! tw:pt-4!">
         <NavItem>
           <NavLink
             active={activeTab === "1"}
             onClick={() => handleTabChange("1")}
             style={{ cursor: "pointer" }}
           >
-            <FaList className="me-2" />
+            <FaList className="tw:me-2!" />
             List View
           </NavLink>
         </NavItem>
@@ -275,7 +283,7 @@ const NewUpdates = () => {
             onClick={() => handleTabChange("2")}
             style={{ cursor: "pointer" }}
           >
-            <FaPlusCircle className="me-2" />
+            <FaPlusCircle className="tw:me-2!" />
             {editingId ? "Edit Notice" : "Add Notice"}
           </NavLink>
         </NavItem>
@@ -286,31 +294,31 @@ const NewUpdates = () => {
         <TabPane tabId="1">
           <CardBody>
             <div className="table-responsive">
-              <Table responsive hover className="align-middle mb-0">
+              <Table responsive hover className="tw:align-middle! tw:mb-0!">
                 <thead className="bg-light border-bottom border-2">
                   <tr>
-                    <th className="py-3 px-3 text-secondary-emphasis small fw-semibold">S.No</th>
-                    <th className="py-3 text-secondary-emphasis small fw-semibold">Title</th>
-                    <th className="py-3 text-center text-secondary-emphasis small fw-semibold">Order</th>
-                    <th className="py-3 text-center text-secondary-emphasis small fw-semibold">Type</th>
-                    <th className="py-3 text-center text-secondary-emphasis small fw-semibold">Status</th>
-                    <th className="py-3 text-center text-secondary-emphasis small fw-semibold">Actions</th>
+                    <th className="tw:py-4! tw:px-4! text-secondary-emphasis small tw:font-semibold!">S.No</th>
+                    <th className="tw:py-4! text-secondary-emphasis small tw:font-semibold!">Title</th>
+                    <th className="tw:py-4! tw:text-center! text-secondary-emphasis small tw:font-semibold!">Order</th>
+                    <th className="tw:py-4! tw:text-center! text-secondary-emphasis small tw:font-semibold!">Type</th>
+                    <th className="tw:py-4! tw:text-center! text-secondary-emphasis small tw:font-semibold!">Status</th>
+                    <th className="tw:py-4! tw:text-center! text-secondary-emphasis small tw:font-semibold!">Actions</th>
                   </tr>
                 </thead>
 
                 <tbody>
                   {currentData.length === 0 ? (
                     <tr>
-                      <td colSpan="6" className="text-center py-5">
-                        <div className="py-4 text-muted">
-                          <span className="display-4 d-block mb-3">📢</span>
-                          <p className="mb-0">No notices found</p>
+                      <td colSpan="6" className="tw:text-center! tw:py-12!">
+                        <div className="tw:py-6! text-muted">
+                          <span className="display-4 tw:block! tw:mb-4!"><MegaphoneGlyph size="1em" /></span>
+                          <p className="tw:mb-0!">No notices found</p>
                           <Button
                             color="primary"
-                            className="mt-3"
+                            className="tw:mt-4!"
                             onClick={handleAddNew}
                           >
-                            <FaPlus className="me-2" />
+                            <FaPlus className="tw:me-2!" />
                             Add Your First Notice
                           </Button>
                         </div>
@@ -319,42 +327,42 @@ const NewUpdates = () => {
                   ) : (
                     currentData.map((n, i) => (
                       <tr key={n._id} className="border-bottom">
-                        <td className="py-3 px-3 align-middle">
+                        <td className="tw:py-4! tw:px-4! tw:align-middle!">
                           <strong>{indexOfFirstItem + i + 1}</strong>
                         </td>
 
-                        <td className="py-3 align-middle">
-                          <div className="text-truncate fw-semibold" style={{ maxWidth: "400px" }}>
+                        <td className="tw:py-4! tw:align-middle!">
+                          <div className="tw:truncate! tw:font-semibold!" style={{ maxWidth: "400px" }}>
                             {n.titleEng}
                           </div>
                           {n.titleHin && (
-                            <div className="text-truncate text-muted small mt-1" style={{ maxWidth: "400px" }}>
+                            <div className="tw:truncate! text-muted small tw:mt-1!" style={{ maxWidth: "400px" }}>
                               {n.titleHin}
                             </div>
                           )}
                         </td>
 
-                        <td className="py-3 align-middle text-center">
-                          <span className="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2 fw-bold border border-warning">
+                        <td className="tw:py-4! tw:align-middle! tw:text-center!">
+                          <span className="badge bg-warning-subtle text-warning-emphasis tw:rounded-full! tw:px-4! tw:py-2! tw:font-bold! border border-warning">
                             {n.displayOrder || 'N/A'}
                           </span>
                         </td>
 
-                        <td className="py-3 align-middle text-center">
+                        <td className="tw:py-4! tw:align-middle! tw:text-center!">
                           {isNoticeNew(n.createdAt) ? (
-                            <span className="badge bg-primary rounded-pill px-3 py-2 fw-bold shadow-sm">
+                            <span className="badge bg-primary tw:rounded-full! tw:px-4! tw:py-2! tw:font-bold! tw:shadow-sm!">
                               NEW
                             </span>
                           ) : (
-                            <span className="badge bg-secondary rounded-pill px-3 py-2 fw-bold">
+                            <span className="badge bg-secondary tw:rounded-full! tw:px-4! tw:py-2! tw:font-bold!">
                               OLD
                             </span>
                           )}
                         </td>
 
-                        <td className="text-center align-middle">
+                        <td className="tw:text-center! tw:align-middle!">
                           <span
-                            className={`badge rounded-pill px-3 py-2 fw-semibold small ${n.isActive
+                            className={`badge tw:rounded-full! tw:px-4! tw:py-2! tw:font-semibold! small ${n.isActive
                                 ? "bg-success-subtle text-success border border-success-subtle"
                                 : "bg-secondary-subtle text-secondary border border-secondary-subtle"
                               }`}
@@ -363,8 +371,8 @@ const NewUpdates = () => {
                           </span>
                         </td>
 
-                        <td className="py-2.5 align-middle text-center text-nowrap">
-                          <div className="d-inline-flex gap-1.5 align-items-center justify-content-center">
+                        <td className="tw:py-2.5! tw:align-middle! tw:text-center! tw:whitespace-nowrap!">
+                          <div className="tw:inline-flex! tw:gap-1.5! tw:items-center! tw:justify-center!">
                             <Button
                               color="light"
                               size="sm"
@@ -394,7 +402,7 @@ const NewUpdates = () => {
             </div>
 
             {list.length > 0 && (
-              <div className="d-flex justify-content-between align-items-center mt-3 flex-wrap">
+              <div className="tw:flex! tw:justify-between! tw:items-center! tw:mt-4! tw:flex-wrap!">
                 <div className="text-muted small">
                   Showing {indexOfFirstItem + 1} -
                   {Math.min(indexOfLastItem, list.length)} of {list.length}
@@ -437,14 +445,14 @@ const NewUpdates = () => {
         <TabPane tabId="2">
           <CardBody>
             {/* Back to List Button */}
-            <div className="mb-4 d-flex justify-content-between align-items-center">
+            <div className="tw:mb-6! tw:flex! tw:justify-between! tw:items-center!">
               <Button
                 color="link"
                 onClick={goBackToList}
-                className="text-decoration-none p-0"
+                className="tw:no-underline! tw:p-0!"
                 style={{ fontWeight: 500 }}
               >
-                <FaArrowLeft className="me-2" />
+                <FaArrowLeft className="tw:me-2!" />
                 Back to List
               </Button>
               {editingId && (
@@ -453,24 +461,24 @@ const NewUpdates = () => {
                   size="sm"
                   onClick={handleAddNew}
                 >
-                  <FaPlus className="me-1" />
+                  <FaPlus className="tw:me-1!" />
                   Add New
                 </Button>
               )}
             </div>
 
             <Form onSubmit={handleSubmit}>
-              <div className="p-4">
-                <h5 className="mb-4">
-                  {editingId ? "✏️ Edit Notice" : "➕ Add New Notice"}
+              <div className="tw:p-6!">
+                <h5 className="tw:mb-6!">
+                  {editingId ? "Edit Notice" : "Add New Notice"}
                 </h5>
 
                 {/* Title Section */}
-                <div className="mb-4">
+                <div className="tw:mb-6!">
                   <Row>
                     <Col md={6}>
-                      <FormGroup className="mb-3">
-                        <Label className="fw-semibold mb-2">
+                      <FormGroup className="tw:mb-4!">
+                        <Label className="tw:font-semibold! tw:mb-2!">
                           Title (English) <span className="text-danger">*</span>
                         </Label>
                         <Input
@@ -479,15 +487,15 @@ const NewUpdates = () => {
                           value={formData.titleEng}
                           onChange={e => setFormData({ ...formData, titleEng: e.target.value })}
                           required
-                          className="border-2 rounded-3 py-2"
+                          className="border-2 tw:rounded-lg! tw:py-2!"
                           style={{ borderColor: "#e2e8f0" }}
                         />
                         <small className="text-muted">English title will be displayed on website</small>
                       </FormGroup>
                     </Col>
                     <Col md={6}>
-                      <FormGroup className="mb-3">
-                        <Label className="fw-semibold mb-2">
+                      <FormGroup className="tw:mb-4!">
+                        <Label className="tw:font-semibold! tw:mb-2!">
                           Title (Hindi) <span className="text-muted">(Optional)</span>
                         </Label>
                         <Input
@@ -495,7 +503,7 @@ const NewUpdates = () => {
                           placeholder="हिंदी शीर्षक दर्ज करें"
                           value={formData.titleHin}
                           onChange={e => setFormData({ ...formData, titleHin: e.target.value })}
-                          className="border-2 rounded-3 py-2"
+                          className="border-2 tw:rounded-lg! tw:py-2!"
                           style={{ borderColor: "#e2e8f0" }}
                         />
                         <small className="text-muted">Hindi title for bilingual support</small>
@@ -505,11 +513,11 @@ const NewUpdates = () => {
                 </div>
 
                 {/* Link Section */}
-                <div className="mb-4">
+                <div className="tw:mb-6!">
                   <Row>
                     <Col md={6}>
-                      <FormGroup className="mb-3">
-                        <Label className="fw-semibold mb-2">
+                      <FormGroup className="tw:mb-4!">
+                        <Label className="tw:font-semibold! tw:mb-2!">
                           Link URL <span className="text-danger">*</span>
                         </Label>
                         <Input
@@ -518,15 +526,15 @@ const NewUpdates = () => {
                           value={formData.link}
                           onChange={e => setFormData({ ...formData, link: e.target.value })}
                           required
-                          className="border-2 rounded-3 py-2"
+                          className="border-2 tw:rounded-lg! tw:py-2!"
                           style={{ borderColor: "#e2e8f0" }}
                         />
                         <small className="text-muted">Enter full URL including https://</small>
                       </FormGroup>
                     </Col>
                     <Col md={6}>
-                      <FormGroup className="mb-3">
-                        <Label className="fw-semibold mb-2">
+                      <FormGroup className="tw:mb-4!">
+                        <Label className="tw:font-semibold! tw:mb-2!">
                           Display Order
                         </Label>
                         <Input
@@ -534,7 +542,7 @@ const NewUpdates = () => {
                           placeholder="Enter display order"
                           value={formData.displayOrder}
                           onChange={e => setFormData({ ...formData, displayOrder: e.target.value })}
-                          className="border-2 rounded-3 py-2"
+                          className="border-2 tw:rounded-lg! tw:py-2!"
                           style={{ borderColor: "#e2e8f0" }}
                         />
                         <small className="text-muted">Lower numbers appear first</small>
@@ -544,11 +552,11 @@ const NewUpdates = () => {
                   <Row>
                     {/* External Link Radio Buttons */}
                     <Col md={6}>
-                      <div className="mb-3">
-                        <Label className="fw-semibold mb-2 d-block">External Link</Label>
-                        <div className="d-flex gap-4">
-                          <FormGroup check className="me-4">
-                            <Label check className="d-flex align-items-center gap-2 cursor-pointer">
+                      <div className="tw:mb-4!">
+                        <Label className="tw:font-semibold! tw:mb-2! tw:block!">External Link</Label>
+                        <div className="tw:flex! tw:gap-6!">
+                          <FormGroup check className="tw:me-6!">
+                            <Label check className="tw:flex! tw:items-center! tw:gap-2! tw:cursor-pointer!">
                               <Input
                                 type="radio"
                                 name="isExternal"
@@ -562,13 +570,13 @@ const NewUpdates = () => {
                                 }
                                 className="form-check-input"
                               />
-                              <span className="badge bg-light text-dark px-3 py-2 rounded-pill">
+                              <span className="badge bg-light text-dark tw:px-4! tw:py-2! tw:rounded-full!">
                                 No
                               </span>
                             </Label>
                           </FormGroup>
                           <FormGroup check>
-                            <Label check className="d-flex align-items-center gap-2 cursor-pointer">
+                            <Label check className="tw:flex! tw:items-center! tw:gap-2! tw:cursor-pointer!">
                               <Input
                                 type="radio"
                                 name="isExternal"
@@ -581,7 +589,7 @@ const NewUpdates = () => {
                                 }
                                 className="form-check-input"
                               />
-                              <span className="badge bg-primary px-3 py-2 rounded-pill">
+                              <span className="badge bg-primary tw:px-4! tw:py-2! tw:rounded-full!">
                                 Yes
                               </span>
                             </Label>
@@ -593,11 +601,11 @@ const NewUpdates = () => {
                     {/* Open in New Tab - Only shows when External Link is Yes */}
                     {formData.isExternal && (
                       <Col md={6}>
-                        <div className="mb-3">
-                          <Label className="fw-semibold mb-2 d-block">Open in New Tab</Label>
-                          <div className="d-flex gap-4">
-                            <FormGroup check className="me-4">
-                              <Label check className="d-flex align-items-center gap-2 cursor-pointer">
+                        <div className="tw:mb-4!">
+                          <Label className="tw:font-semibold! tw:mb-2! tw:block!">Open in New Tab</Label>
+                          <div className="tw:flex! tw:gap-6!">
+                            <FormGroup check className="tw:me-6!">
+                              <Label check className="tw:flex! tw:items-center! tw:gap-2! tw:cursor-pointer!">
                                 <Input
                                   type="radio"
                                   name="openInNewTab"
@@ -610,13 +618,13 @@ const NewUpdates = () => {
                                   }
                                   className="form-check-input"
                                 />
-                                <span className="badge bg-secondary px-3 py-2 rounded-pill">
+                                <span className="badge bg-secondary tw:px-4! tw:py-2! tw:rounded-full!">
                                   No
                                 </span>
                               </Label>
                             </FormGroup>
                             <FormGroup check>
-                              <Label check className="d-flex align-items-center gap-2 cursor-pointer">
+                              <Label check className="tw:flex! tw:items-center! tw:gap-2! tw:cursor-pointer!">
                                 <Input
                                   type="radio"
                                   name="openInNewTab"
@@ -629,7 +637,7 @@ const NewUpdates = () => {
                                   }
                                   className="form-check-input"
                                 />
-                                <span className="badge bg-info px-3 py-2 rounded-pill text-white">
+                                <span className="badge bg-info tw:px-4! tw:py-2! tw:rounded-full! text-white">
                                   Yes
                                 </span>
                               </Label>
@@ -639,11 +647,11 @@ const NewUpdates = () => {
                       </Col>
                     )}
                     <Col md={6}>
-                      <FormGroup className="mb-3">
-                        <Label className="fw-semibold mb-2 d-block">Status</Label>
-                        <div className="d-flex gap-4">
-                          <FormGroup check className="me-4">
-                            <Label check className="d-flex align-items-center gap-2 cursor-pointer">
+                      <FormGroup className="tw:mb-4!">
+                        <Label className="tw:font-semibold! tw:mb-2! tw:block!">Status</Label>
+                        <div className="tw:flex! tw:gap-6!">
+                          <FormGroup check className="tw:me-6!">
+                            <Label check className="tw:flex! tw:items-center! tw:gap-2! tw:cursor-pointer!">
                               <Input
                                 type="radio"
                                 name="isActive"
@@ -656,13 +664,13 @@ const NewUpdates = () => {
                                 }
                                 className="form-check-input"
                               />
-                              <span className="badge bg-success px-3 py-2 rounded-pill">
-                                ✅ Active
+                              <span className="badge bg-success tw:px-4! tw:py-2! tw:rounded-full!">
+                                Active
                               </span>
                             </Label>
                           </FormGroup>
                           <FormGroup check>
-                            <Label check className="d-flex align-items-center gap-2 cursor-pointer">
+                            <Label check className="tw:flex! tw:items-center! tw:gap-2! tw:cursor-pointer!">
                               <Input
                                 type="radio"
                                 name="isActive"
@@ -675,8 +683,8 @@ const NewUpdates = () => {
                                 }
                                 className="form-check-input"
                               />
-                              <span className="badge bg-danger px-3 py-2 rounded-pill">
-                                ⛔ Inactive
+                              <span className="badge bg-danger tw:px-4! tw:py-2! tw:rounded-full!">
+                                Inactive
                               </span>
                             </Label>
                           </FormGroup>
@@ -687,13 +695,13 @@ const NewUpdates = () => {
                 </div>
 
                 {/* Form Actions */}
-                <div className="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">
+                <div className="tw:flex! tw:justify-end! tw:gap-4! tw:mt-6! tw:pt-4! border-top">
                   <Button color="secondary" onClick={goBackToList}>
-                    <FaTimes className="me-2" />
+                    <FaTimes className="tw:me-2!" />
                     Cancel
                   </Button>
                   <Button color="primary" type="submit">
-                    <FaSave className="me-2" />
+                    <FaSave className="tw:me-2!" />
                     {editingId ? "Update Notice" : "Save Notice"}
                   </Button>
                 </div>

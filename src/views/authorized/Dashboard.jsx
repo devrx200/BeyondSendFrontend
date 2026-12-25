@@ -1,39 +1,37 @@
 import React, { useEffect, useState, useMemo } from "react";
-import {
-  Row,
-  Col,
-  Card,
-  CardBody,
-  Badge,
-  Button
-} from "reactstrap";
+import { Row, Col } from "@/components/ui/grid";
+import { Card, CardBody } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { PageLoader } from "@/components";
 import {
-  FaUsers,
-  FaHandshake,
-  FaBuilding,
-  FaBullhorn,
-  FaBars,
-  FaDownload,
-  FaListAlt,
-  FaTags,
-  FaAddressBook,
-  FaFolderOpen,
-  FaBolt,
-  FaArrowRight,
-  FaArrowUp,
-  FaSyncAlt,
-  FaCheckCircle,
-  FaSignal,
-  FaWhatsapp,
-  FaCommentDots,
-  FaEnvelope,
-  FaPhoneAlt,
-  FaShieldAlt,
-  FaServer,
-  FaPaperPlane,
-  FaDatabase
-} from "react-icons/fa";
+  Users as FaUsers,
+  Handshake as FaHandshake,
+  Building as FaBuilding,
+  Megaphone as FaBullhorn,
+  Menu as FaBars,
+  Download as FaDownload,
+  ListChecks as FaListAlt,
+  Tags as FaTags,
+  Contact as FaAddressBook,
+  FolderOpen as FaFolderOpen,
+  Bolt as FaBolt,
+  ArrowRight as FaArrowRight,
+  ArrowUp as FaArrowUp,
+  RefreshCw as FaSyncAlt,
+  CircleCheck as FaCheckCircle,
+  Signal as FaSignal,
+  MessageCircleMore as FaCommentDots,
+  Mail as FaEnvelope,
+  PhoneCall as FaPhoneAlt,
+  ShieldCheck as FaShieldAlt,
+  Server as FaServer,
+  Send as FaPaperPlane,
+  Database as FaDatabase
+} from "lucide-react";
+import {
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import { useNavigate } from "react-router-dom";
 import apiClient from "@apiService";
 
@@ -118,9 +116,6 @@ const Dashboard = () => {
       value: (usersData.total || 0).toLocaleString(),
       change: `${usersData.active || 0} active`,
       subtitle: "Within your login scope",
-      bgGradient: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
-      shadowColor: "rgba(59, 130, 246, 0.28)",
-      sparkline: "M0,25 Q15,8 30,18 T60,10 T90,22 T120,4"
     },
     {
       title: "Total Resellers",
@@ -128,9 +123,6 @@ const Dashboard = () => {
       value: (usersData.resellers || 0).toLocaleString(),
       change: "Current scope",
       subtitle: "Reseller hierarchy",
-      bgGradient: "linear-gradient(135deg, #10b981 0%, #047857 100%)",
-      shadowColor: "rgba(16, 185, 129, 0.28)",
-      sparkline: "M0,22 Q20,15 40,24 T80,12 T100,16 T120,6"
     },
     {
       title: "Total Clients",
@@ -138,9 +130,6 @@ const Dashboard = () => {
       value: (usersData.clients || 0).toLocaleString(),
       change: "Current scope",
       subtitle: "Client organizations",
-      bgGradient: "linear-gradient(135deg, #f43f5e 0%, #be123c 100%)",
-      shadowColor: "rgba(244, 63, 94, 0.28)",
-      sparkline: "M0,28 Q25,20 50,12 T85,16 T105,8 T120,2"
     },
     {
       title: "Dispatched Volume",
@@ -148,9 +137,6 @@ const Dashboard = () => {
       value: formatDispatch(dispatchData.totalSent),
       change: `${dispatchData.deliveryRate || 0}% delivery`,
       subtitle: `${dispatchData.campaignCount || 0} campaigns`,
-      bgGradient: "linear-gradient(135deg, #f97316 0%, #c2410c 100%)",
-      shadowColor: "rgba(249, 115, 22, 0.28)",
-      sparkline: "M0,24 Q20,28 40,16 T80,18 T100,8 T120,3"
     }
   ];
 
@@ -263,35 +249,35 @@ const Dashboard = () => {
   ];
 
   return (
-    <main className="dashboard-container pb-4" aria-label="BeyondSend Telecom Command Center">
+    <main className="dashboard-container tw:pb-6!" aria-label="BeyondSend Telecom Command Center">
       {/* ================= PAGE HEADER & LIVE CONTROLS ================= */}
-      <header className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3.5 pb-2.5 border-bottom">
+      <header className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-4! tw:mb-3.5! tw:pb-2.5! border-bottom">
         <div>
-          <div className="d-flex align-items-center gap-2 mb-1">
-            <h1 className="fw-bold mb-0 text-dark" style={{ fontSize: "1.25rem", letterSpacing: "-0.3px" }}>
+          <div className="tw:flex! tw:items-center! tw:gap-2! tw:mb-1!">
+            <h1 className="tw:font-bold! tw:mb-0! text-dark" style={{ fontSize: "1.25rem", letterSpacing: "-0.3px" }}>
               Telecom & Omnichannel Command Center
             </h1>
-            <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-0.5" style={{ fontSize: "11px" }}>
+            <span className="badge tw:rounded-full! bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 tw:px-2! tw:py-0.5!" style={{ fontSize: "11px" }}>
               v1.0 Pro
             </span>
           </div>
-          <p className="text-muted mb-0" style={{ fontSize: "0.8rem" }}>
+          <p className="text-muted tw:mb-0!" style={{ fontSize: "0.8rem" }}>
             Real-time multi-gateway delivery analytics, carrier route latency, and enterprise broadcast controls.
           </p>
         </div>
 
         {/* Action Toolbar */}
-        <div className="d-flex align-items-center flex-wrap gap-2">
+        <div className="tw:flex! tw:items-center! tw:flex-wrap! tw:gap-2!">
           {/* Live Network Status Indicator */}
-          <div className="pro-pulse-container bg-white border rounded-pill px-3 py-1 shadow-xs">
+          <div className="pro-pulse-container bg-white border tw:rounded-full! tw:px-4! tw:py-1! tw:shadow-xs!">
             <span className="pro-pulse-dot" />
-            <span className="fw-semibold text-dark" style={{ fontSize: "11.5px" }}>
+            <span className="tw:font-semibold! text-dark" style={{ fontSize: "11.5px" }}>
               {(statsData?.routes?.length || 0)} Configured Gateway Accounts
             </span>
           </div>
 
           {/* Timeframe Filters */}
-          <div className="d-inline-flex bg-white border rounded-pill p-0.5 shadow-xs">
+          <div className="tw:inline-flex! bg-white border tw:rounded-full! tw:p-0.5! tw:shadow-xs!">
             {["today", "7d", "30d", "quarter"].map((tf) => (
               <button
                 key={tf}
@@ -311,20 +297,20 @@ const Dashboard = () => {
             size="sm"
             onClick={fetchStats}
             disabled={refreshing}
-            className="border shadow-xs rounded-pill px-3 py-1 d-inline-flex align-items-center gap-1.5 fw-semibold text-secondary"
+            className="border tw:shadow-xs! tw:rounded-full! tw:px-4! tw:py-1! tw:inline-flex! tw:items-center! tw:gap-1.5! tw:font-semibold! text-secondary"
             style={{ fontSize: "12px" }}
           >
-            <FaSyncAlt className={refreshing ? "fa-spin text-primary" : ""} size={11} />
+            <FaSyncAlt className={refreshing ? "tw:animate-spin text-primary" : ""} size={11} />
             {refreshing ? "Refreshing..." : "Refresh"}
           </Button>
         </div>
       </header>
 
       {/* ================= SECTION 1: PRO METRIC CARDS ================= */}
-      <section aria-label="Enterprise Metrics" className="mb-3.5">
-        <Row className="g-3">
+      <section aria-label="Enterprise Metrics" className="tw:mb-3.5!">
+        <Row className="grid-space-4">
           {loading ? (
-            <Col xs={12} className="py-4 bg-white rounded-3 shadow-xs text-center">
+            <Col xs={12} className="tw:py-6! bg-white tw:rounded-lg! tw:shadow-xs! tw:text-center!">
               <PageLoader inline={true} />
             </Col>
           ) : (
@@ -332,60 +318,17 @@ const Dashboard = () => {
               const Icon = item.icon;
               return (
                 <Col xl={3} lg={6} md={6} sm={6} xs={12} key={i}>
-                  <div
-                    className="pro-stat-tile"
-                    style={{
-                      background: item.bgGradient,
-                      boxShadow: `0 8px 20px -3px ${item.shadowColor}`
-                    }}
-                  >
-                    {/* Top Row: Title & Icon */}
-                    <div className="d-flex align-items-center justify-content-between mb-2">
-                      <span className="text-white text-opacity-80 fw-bold text-uppercase" style={{ fontSize: "11px", letterSpacing: "0.5px" }}>
-                        {item.title}
-                      </span>
-                      <div
-                        className="rounded-circle d-flex align-items-center justify-content-center"
-                        style={{ width: 32, height: 32, background: "rgba(255, 255, 255, 0.2)", backdropFilter: "blur(4px)" }}
-                      >
-                        <Icon size={15} />
-                      </div>
+                  <article className="pro-stat-tile">
+                    <div className="tw:flex tw:items-center tw:justify-between tw:gap-2">
+                      <span>{item.title}</span>
+                      <span className="metric-symbol"><Icon size={18} /></span>
                     </div>
-
-                    {/* Middle Row: Value & Mini Sparkline */}
-                    <div className="d-flex align-items-end justify-content-between mb-2">
-                      <div>
-                        <div className="fw-bold text-white" style={{ fontSize: "24px", lineHeight: "1.1", letterSpacing: "-0.5px" }}>
-                          {item.value}
-                        </div>
-                        <div className="text-white text-opacity-75 small mt-0.5" style={{ fontSize: "11.5px" }}>
-                          {item.subtitle}
-                        </div>
-                      </div>
-
-                      {/* Mini Sparkline Chart */}
-                      <svg width="70" height="30" viewBox="0 0 120 30" fill="none" style={{ overflow: "visible" }}>
-                        <path
-                          d={item.sparkline}
-                          stroke="#ffffff"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          fill="none"
-                        />
-                      </svg>
+                    <strong>{item.value}</strong>
+                    <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+                      <span className="metric-detail">{item.change}</span>
+                      <small>{item.subtitle}</small>
                     </div>
-
-                    {/* Bottom Row: Trend Badge */}
-                    <div className="d-flex align-items-center gap-1.5 pt-1.5 border-top border-white border-opacity-15">
-                      <span className="badge rounded-pill bg-white bg-opacity-25 text-white fw-bold d-inline-flex align-items-center gap-1" style={{ fontSize: "10.5px", padding: "2px 7px" }}>
-                        <FaArrowUp size={8} /> {item.change}
-                      </span>
-                      <span className="text-white text-opacity-75" style={{ fontSize: "11px" }}>
-                        current login scope
-                      </span>
-                    </div>
-                  </div>
+                  </article>
                 </Col>
               );
             })
@@ -394,13 +337,13 @@ const Dashboard = () => {
       </section>
 
       {/* ================= SECTION 2: INTERACTIVE TRAFFIC & DISPATCH CHART ================= */}
-      <section aria-label="Traffic Analytics" className="mb-3.5">
+      <section aria-label="Traffic Analytics" className="tw:mb-3.5!">
         <Card className="pro-dash-card">
-          <CardBody className="p-3.5">
+          <CardBody className="tw:p-3.5!">
             {/* Header: Title + Channel Switcher */}
-            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2.5 border-bottom">
+            <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-2! tw:mb-4! tw:pb-2.5! border-bottom">
               <div>
-                <h2 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2" style={{ fontSize: "0.95rem" }}>
+                <h2 className="tw:font-bold! text-dark tw:mb-0! tw:flex! tw:items-center! tw:gap-2!" style={{ fontSize: "0.95rem" }}>
                   <FaSignal className="text-primary" /> Multi-Channel Dispatch Volume & Throughput
                 </h2>
                 <small className="text-muted" style={{ fontSize: "0.75rem" }}>
@@ -409,7 +352,7 @@ const Dashboard = () => {
               </div>
 
               {/* Channel Tabs */}
-              <div className="d-inline-flex bg-light p-1 rounded-3 border">
+              <div className="tw:inline-flex! bg-light tw:p-1! tw:rounded-lg! border">
                 {[
                   { id: "all", label: "All Channels" },
                   { id: "whatsapp", label: "WhatsApp", icon: FaWhatsapp },
@@ -434,35 +377,35 @@ const Dashboard = () => {
             </div>
 
             {/* Top KPI Stream Band */}
-            <Row className="g-2 mb-3 text-center">
+            <Row className="grid-space-2 tw:mb-4! tw:text-center!">
               <Col xs={6} md={3}>
-                <div className="p-2 rounded-2 bg-light border">
-                  <span className="text-muted d-block small" style={{ fontSize: "11px" }}>Peak Throughput</span>
-                  <span className="fw-bold text-dark fs-6">{formatDispatch(dispatchData.totalSent)} dispatched</span>
+                <div className="tw:p-2! tw:rounded-md! bg-light border">
+                  <span className="text-muted tw:block! small" style={{ fontSize: "11px" }}>Peak Throughput</span>
+                  <span className="tw:font-bold! text-dark fs-6">{formatDispatch(dispatchData.totalSent)} dispatched</span>
                 </div>
               </Col>
               <Col xs={6} md={3}>
-                <div className="p-2 rounded-2 bg-light border">
-                  <span className="text-muted d-block small" style={{ fontSize: "11px" }}>Average Gateway Latency</span>
-                  <span className="fw-bold text-success fs-6">Not measured</span>
+                <div className="tw:p-2! tw:rounded-md! bg-light border">
+                  <span className="text-muted tw:block! small" style={{ fontSize: "11px" }}>Average Gateway Latency</span>
+                  <span className="tw:font-bold! text-success fs-6">Not measured</span>
                 </div>
               </Col>
               <Col xs={6} md={3}>
-                <div className="p-2 rounded-2 bg-light border">
-                  <span className="text-muted d-block small" style={{ fontSize: "11px" }}>Success Delivery Ratio</span>
-                  <span className="fw-bold text-primary fs-6">{dispatchData.deliveryRate || 0}%</span>
+                <div className="tw:p-2! tw:rounded-md! bg-light border">
+                  <span className="text-muted tw:block! small" style={{ fontSize: "11px" }}>Success Delivery Ratio</span>
+                  <span className="tw:font-bold! text-primary fs-6">{dispatchData.deliveryRate || 0}%</span>
                 </div>
               </Col>
               <Col xs={6} md={3}>
-                <div className="p-2 rounded-2 bg-light border">
-                  <span className="text-muted d-block small" style={{ fontSize: "11px" }}>DND / Filtered Rate</span>
-                  <span className="fw-bold text-secondary fs-6">{dispatchData.failureRate || 0}%</span>
+                <div className="tw:p-2! tw:rounded-md! bg-light border">
+                  <span className="text-muted tw:block! small" style={{ fontSize: "11px" }}>DND / Filtered Rate</span>
+                  <span className="tw:font-bold! text-secondary fs-6">{dispatchData.failureRate || 0}%</span>
                 </div>
               </Col>
             </Row>
 
             {/* Interactive SVG Area Chart */}
-            <div className="position-relative" style={{ width: "100%", height: "200px" }}>
+            <div className="tw:relative!" style={{ width: "100%", height: "200px" }}>
               <svg
                 viewBox="0 0 600 170"
                 preserveAspectRatio="none"
@@ -538,7 +481,7 @@ const Dashboard = () => {
               {/* Floating Tooltip */}
               {hoveredPoint && (
                 <div
-                  className="position-absolute bg-dark text-white rounded-2 px-2.5 py-1.5 shadow-lg border border-secondary"
+                  className="tw:absolute! bg-dark text-white tw:rounded-md! tw:px-2.5! tw:py-1.5! tw:shadow-lg! border border-secondary"
                   style={{
                     left: `${(hoveredPoint.x / 600) * 100}%`,
                     top: `${(hoveredPoint.y / 170) * 100 - 30}%`,
@@ -548,7 +491,7 @@ const Dashboard = () => {
                     whiteSpace: "nowrap"
                   }}
                 >
-                  <div className="fw-bold" style={{ fontSize: "11px" }}>{hoveredPoint.time} UTC</div>
+                  <div className="tw:font-bold!" style={{ fontSize: "11px" }}>{hoveredPoint.time} UTC</div>
                   <div className="text-warning small" style={{ fontSize: "10.5px" }}>
                     Dispatched: <strong>{hoveredPoint.label}</strong>
                   </div>
@@ -563,22 +506,22 @@ const Dashboard = () => {
       </section>
 
       {/* ================= SECTION 3: GATEWAY HEALTH & CHANNEL DISTRIBUTION ================= */}
-      <section aria-label="Route Performance and Channels" className="mb-3.5">
-        <Row className="g-3">
+      <section aria-label="Route Performance and Channels" className="tw:mb-3.5!">
+        <Row className="grid-space-4">
           {/* Left: Telecom Carrier Gateway Health */}
           <Col lg={7} md={12}>
-            <Card className="pro-dash-card h-100">
-              <CardBody className="p-3.5">
-                <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+            <Card className="pro-dash-card tw:h-full!">
+              <CardBody className="tw:p-3.5!">
+                <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-4! tw:pb-2! border-bottom">
                   <div>
-                    <h2 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2" style={{ fontSize: "0.95rem" }}>
+                    <h2 className="tw:font-bold! text-dark tw:mb-0! tw:flex! tw:items-center! tw:gap-2!" style={{ fontSize: "0.95rem" }}>
                       <FaServer className="text-primary" /> Telecom Gateway Latency & Route Health
                     </h2>
                     <small className="text-muted" style={{ fontSize: "0.75rem" }}>
                       Direct DLT operator interconnects, cloud WhatsApp graph, and fallback clusters
                     </small>
                   </div>
-                  <span className="badge rounded-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 small">
+                  <span className="badge tw:rounded-full! bg-success bg-opacity-10 text-success border border-success border-opacity-25 tw:px-2! tw:py-1! small">
                     {(statsData?.routes?.length || 0)} Active Configurations
                   </span>
                 </div>
@@ -586,33 +529,33 @@ const Dashboard = () => {
                 <div className="carrier-route-list">
                   {carrierRoutes.map((route, idx) => (
                     <div key={idx} className="pro-route-row">
-                      <div className="d-flex align-items-center gap-2.5">
+                      <div className="tw:flex! tw:items-center! tw:gap-2.5!">
                         <div
-                          className="rounded-circle d-flex align-items-center justify-content-center text-primary"
+                          className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! text-primary"
                           style={{ width: 28, height: 28, background: "rgba(37, 99, 235, 0.08)" }}
                         >
                           <FaCheckCircle size={13} className="text-success" />
                         </div>
                         <div>
-                          <div className="fw-bold text-dark" style={{ fontSize: "12.5px" }}>
+                          <div className="tw:font-bold! text-dark" style={{ fontSize: "12.5px" }}>
                             {route.name}
                           </div>
                           <div className="text-muted" style={{ fontSize: "11px" }}>
-                            {route.provider} · <span className="fw-semibold text-secondary">{route.tps}</span>
+                            {route.provider} · <span className="tw:font-semibold! text-secondary">{route.tps}</span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="d-flex align-items-center gap-3">
-                        <div className="text-end">
-                          <span className="fw-bold text-dark d-block" style={{ fontSize: "12px" }}>
+                      <div className="tw:flex! tw:items-center! tw:gap-4!">
+                        <div className="tw:text-end!">
+                          <span className="tw:font-bold! text-dark tw:block!" style={{ fontSize: "12px" }}>
                             {route.latency}
                           </span>
-                          <span className="text-success small fw-semibold" style={{ fontSize: "10.5px" }}>
+                          <span className="text-success small tw:font-semibold!" style={{ fontSize: "10.5px" }}>
                             {route.deliveryRate} Deliv.
                           </span>
                         </div>
-                        <Badge color={route.badgeColor} pill className="px-2.5 py-1" style={{ fontSize: "10.5px" }}>
+                        <Badge color={route.badgeColor} pill className="tw:px-2.5! tw:py-1!" style={{ fontSize: "10.5px" }}>
                           {route.status}
                         </Badge>
                       </div>
@@ -625,11 +568,11 @@ const Dashboard = () => {
 
           {/* Right: Omnichannel Distribution & Delivery Breakdown */}
           <Col lg={5} md={12}>
-            <Card className="pro-dash-card h-100">
-              <CardBody className="p-3.5">
-                <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+            <Card className="pro-dash-card tw:h-full!">
+              <CardBody className="tw:p-3.5!">
+                <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-4! tw:pb-2! border-bottom">
                   <div>
-                    <h2 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2" style={{ fontSize: "0.95rem" }}>
+                    <h2 className="tw:font-bold! text-dark tw:mb-0! tw:flex! tw:items-center! tw:gap-2!" style={{ fontSize: "0.95rem" }}>
                       <FaPaperPlane className="text-primary" /> Channel Volume Share
                     </h2>
                     <small className="text-muted" style={{ fontSize: "0.75rem" }}>
@@ -640,7 +583,7 @@ const Dashboard = () => {
                 </div>
 
                 {/* Progress Distribution Bars */}
-                <div className="d-flex flex-column gap-3 mb-3">
+                <div className="tw:flex! tw:flex-col! tw:gap-4! tw:mb-4!">
                   {Object.entries(statsData?.channels || {}).map(([channel, metrics], idx) => {
                     const meta = {
                       WHATSAPP: { name: "WhatsApp", color: "#25d366", icon: FaWhatsapp },
@@ -656,15 +599,15 @@ const Dashboard = () => {
                     const Icon = ch.icon;
                     return (
                       <div key={idx}>
-                        <div className="d-flex justify-content-between align-items-center mb-1">
-                          <span className="fw-semibold text-dark d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
+                        <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-1!">
+                          <span className="tw:font-semibold! text-dark tw:flex! tw:items-center! tw:gap-1.5!" style={{ fontSize: "12px" }}>
                             <Icon style={{ color: ch.color }} size={13} /> {ch.name}
                           </span>
                           <span className="text-muted small" style={{ fontSize: "11px" }}>
                             <strong className="text-dark">{ch.share}</strong> ({ch.count})
                           </span>
                         </div>
-                        <div className="w-100 bg-light rounded-pill overflow-hidden" style={{ height: 6 }}>
+                        <div className="tw:w-full! bg-light tw:rounded-full! tw:overflow-hidden!" style={{ height: 6 }}>
                           <div
                             style={{
                               width: ch.share,
@@ -680,19 +623,19 @@ const Dashboard = () => {
                 </div>
 
                 {/* Delivery Quality Mini Box */}
-                <div className="p-2.5 rounded-3 bg-light border d-flex justify-content-around text-center mt-2">
+                <div className="tw:p-2.5! tw:rounded-lg! bg-light border tw:flex! tw:justify-around! tw:text-center! tw:mt-2!">
                   <div>
-                    <span className="d-block text-success fw-bold" style={{ fontSize: "14px" }}>{dispatchData.deliveryRate || 0}%</span>
+                    <span className="tw:block! text-success tw:font-bold!" style={{ fontSize: "14px" }}>{dispatchData.deliveryRate || 0}%</span>
                     <span className="text-muted small" style={{ fontSize: "10.5px" }}>Delivered</span>
                   </div>
                   <div style={{ width: 1, background: "#cbd5e1" }} />
                   <div>
-                    <span className="d-block text-warning fw-bold" style={{ fontSize: "14px" }}>{dispatchData.campaignCount || 0}</span>
+                    <span className="tw:block! text-warning tw:font-bold!" style={{ fontSize: "14px" }}>{dispatchData.campaignCount || 0}</span>
                     <span className="text-muted small" style={{ fontSize: "10.5px" }}>Campaigns</span>
                   </div>
                   <div style={{ width: 1, background: "#cbd5e1" }} />
                   <div>
-                    <span className="d-block text-danger fw-bold" style={{ fontSize: "14px" }}>{dispatchData.failureRate || 0}%</span>
+                    <span className="tw:block! text-danger tw:font-bold!" style={{ fontSize: "14px" }}>{dispatchData.failureRate || 0}%</span>
                     <span className="text-muted small" style={{ fontSize: "10.5px" }}>Failed</span>
                   </div>
                 </div>
@@ -703,25 +646,25 @@ const Dashboard = () => {
       </section>
 
       {/* ================= SECTION 4: RECENT CAMPAIGN LIVE STREAM ================= */}
-      <section aria-label="Recent Campaigns" className="mb-3.5">
+      <section aria-label="Recent Campaigns" className="tw:mb-3.5!">
         <Card className="pro-dash-card">
-          <CardBody className="p-3.5">
-            <div className="d-flex align-items-center justify-content-between mb-2.5 pb-2 border-bottom">
+          <CardBody className="tw:p-3.5!">
+            <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-2.5! tw:pb-2! border-bottom">
               <div>
-                <h2 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2" style={{ fontSize: "0.95rem" }}>
+                <h2 className="tw:font-bold! text-dark tw:mb-0! tw:flex! tw:items-center! tw:gap-2!" style={{ fontSize: "0.95rem" }}>
                   <FaListAlt className="text-primary" /> Live Dispatch & Campaign Broadcast Stream
                 </h2>
                 <small className="text-muted" style={{ fontSize: "0.75rem" }}>
                   Real-time broadcast execution pipeline and recipient fulfillment rates
                 </small>
               </div>
-              <span className="badge rounded-pill bg-light text-muted border px-2.5 py-1">
+              <span className="badge tw:rounded-full! bg-light text-muted border tw:px-2.5! tw:py-1!">
                 Real-time Monitor
               </span>
             </div>
 
             <div className="table-responsive">
-              <table className="table pro-table-activity align-middle mb-0">
+              <table className="table pro-table-activity tw:align-middle! tw:mb-0!">
                 <thead>
                   <tr>
                     <th>Campaign ID & Name</th>
@@ -739,12 +682,12 @@ const Dashboard = () => {
                     return (
                       <tr key={cmp.id}>
                         <td>
-                          <div className="fw-bold text-dark">{cmp.name}</div>
-                          <small className="text-muted font-monospace">{cmp.id}</small>
+                          <div className="tw:font-bold! text-dark">{cmp.name}</div>
+                          <small className="text-muted tw:font-mono!">{cmp.id}</small>
                         </td>
                         <td>
                           <span
-                            className="badge px-2 py-1 rounded-pill d-inline-flex align-items-center gap-1"
+                            className="badge tw:px-2! tw:py-1! tw:rounded-full! tw:inline-flex! tw:items-center! tw:gap-1!"
                             style={{
                               background: `${cmp.channelColor}15`,
                               color: cmp.channelColor,
@@ -756,14 +699,14 @@ const Dashboard = () => {
                           </span>
                         </td>
                         <td>
-                          <span className="fw-bold">{cmp.recipients}</span>
+                          <span className="tw:font-bold!">{cmp.recipients}</span>
                         </td>
                         <td>
                           <span className="text-muted">{cmp.delivered}</span>
                         </td>
                         <td>
-                          <div className="d-flex align-items-center gap-2" style={{ minWidth: 100 }}>
-                            <div className="w-100 bg-light rounded-pill overflow-hidden" style={{ height: 6 }}>
+                          <div className="tw:flex! tw:items-center! tw:gap-2!" style={{ minWidth: 100 }}>
+                            <div className="tw:w-full! bg-light tw:rounded-full! tw:overflow-hidden!" style={{ height: 6 }}>
                               <div
                                 style={{
                                   width: cmp.rate,
@@ -772,11 +715,11 @@ const Dashboard = () => {
                                 }}
                               />
                             </div>
-                            <span className="fw-bold text-dark small" style={{ fontSize: "11px" }}>{cmp.rate}</span>
+                            <span className="tw:font-bold! text-dark small" style={{ fontSize: "11px" }}>{cmp.rate}</span>
                           </div>
                         </td>
                         <td>
-                          <Badge color={cmp.badgeColor} pill className="px-2 py-1" style={{ fontSize: "10px" }}>
+                          <Badge color={cmp.badgeColor} pill className="tw:px-2! tw:py-1!" style={{ fontSize: "10px" }}>
                             {cmp.status}
                           </Badge>
                         </td>
@@ -797,22 +740,22 @@ const Dashboard = () => {
       {quickActions.length > 0 && (
         <section aria-labelledby="quick-actions-heading">
           <Card className="pro-dash-card">
-            <CardBody className="p-3.5">
-              <div className="d-flex align-items-center justify-content-between mb-2.5 pb-2 border-bottom">
-                <div className="d-flex align-items-center gap-2">
+            <CardBody className="tw:p-3.5!">
+              <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-2.5! tw:pb-2! border-bottom">
+                <div className="tw:flex! tw:items-center! tw:gap-2!">
                   <div
-                    className="p-1 rounded-2 d-flex align-items-center justify-content-center text-primary"
+                    className="tw:p-1! tw:rounded-md! tw:flex! tw:items-center! tw:justify-center! text-primary"
                     style={{ background: "rgba(59, 130, 246, 0.12)", width: 24, height: 24 }}
                   >
                     <FaBolt size={11} />
                   </div>
-                  <h2 id="quick-actions-heading" className="fw-bold mb-0 text-dark" style={{ fontSize: "0.95rem" }}>
+                  <h2 id="quick-actions-heading" className="tw:font-bold! tw:mb-0! text-dark" style={{ fontSize: "0.95rem" }}>
                     Quick Launch & Management Hub
                   </h2>
                 </div>
                 <Badge
                   color="light"
-                  className="text-muted fw-semibold border px-2.5 py-0.5 rounded-pill"
+                  className="text-muted tw:font-semibold! border tw:px-2.5! tw:py-0.5! tw:rounded-full!"
                   style={{ fontSize: "11px", background: "#f8fafc" }}
                 >
                   {quickActions.length} Shortcuts
@@ -836,11 +779,11 @@ const Dashboard = () => {
                           <Icon />
                         </div>
                         <div>
-                          <span className="adm-quick-label d-block">
+                          <span className="adm-quick-label tw:block!">
                             {action.label}
                           </span>
                           {action.tag && (
-                            <span className="badge rounded-pill bg-light text-muted border px-1.5 py-0.5" style={{ fontSize: "9px" }}>
+                            <span className="badge tw:rounded-full! bg-light text-muted border tw:px-1.5! tw:py-0.5!" style={{ fontSize: "9px" }}>
                               {action.tag}
                             </span>
                           )}

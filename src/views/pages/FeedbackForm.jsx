@@ -1,14 +1,21 @@
 import { useState, useEffect } from 'react';
-import { Row, Col } from 'reactstrap';
+import { Row, Col } from "@/components/ui/grid";
 import Swal from 'sweetalert2';
 import { PageLayout } from "@/components";
 import { useLanguage } from '../../contexts/LanguageContext';
 import apiClient from "@apiService";
 import {
-  FaUser, FaEnvelope, FaPhone, FaCommentDots,
-  FaShieldAlt, FaCheckCircle, FaBullhorn, FaSms,
-  FaHeadset, FaChartLine,
-} from 'react-icons/fa';
+  User as FaUser,
+  Mail as FaEnvelope,
+  Phone as FaPhone,
+  MessageCircleMore as FaCommentDots,
+  ShieldCheck as FaShieldAlt,
+  CircleCheck as FaCheckCircle,
+  Megaphone as FaBullhorn,
+  MessageSquareText as FaSms,
+  Headset as FaHeadset,
+  ChartLine as FaChartLine
+} from "lucide-react";
 
 const initialState = { fullName: '', email: '', phone: '', feedback: '', captcha: '' };
 
@@ -131,11 +138,11 @@ const FeedbackForm = () => {
       showBreadcrumb
     >
       <div className="feedback-page-wrap">
-        <Row className="align-items-stretch justify-content-center g-4">
+        <Row className="tw:items-stretch! tw:justify-center! grid-space-6">
 
           {/* ── Left Illustration Panel ── */}
-          <Col lg={5} className="d-none d-lg-flex">
-            <div className="feedback-illustration w-100">
+          <Col lg={5} className="tw:hidden! tw:min-[992px]:flex!">
+            <div className="feedback-illustration tw:w-full!">
               {/* Floating icons */}
               <div className="fb-float-icon"><FaBullhorn /></div>
               <div className="fb-float-icon"><FaSms /></div>
@@ -145,11 +152,11 @@ const FeedbackForm = () => {
               {/* Centre content */}
               <div style={{ position: 'relative', zIndex: 1 }}>
                 {/* Corporate Feedback Image */}
-                <div className="d-flex justify-content-center mb-4">
+                <div className="tw:flex! tw:justify-center! tw:mb-6!">
                   <img
                     src="/feedback.png"
                     alt="Customer Feedback & Satisfaction"
-                    className="img-fluid rounded-4 shadow-sm"
+                    className="img-fluid tw:rounded-2xl! tw:shadow-sm!"
                     style={{ maxHeight: 220, width: "auto", objectFit: "contain", border: "2px solid rgba(255, 255, 255, 0.25)" }}
                   />
                 </div>
@@ -178,7 +185,7 @@ const FeedbackForm = () => {
 
           {/* ── Right Form Card ── */}
           <Col lg={7}>
-            <div className="feedback-form-card h-100">
+            <div className="feedback-form-card tw:h-full!">
               <h2 className="feedback-form-title">
                 {isHindi ? 'अपनी प्रतिक्रिया भेजें' : 'Send Us Your Feedback'}
               </h2>
@@ -189,7 +196,7 @@ const FeedbackForm = () => {
               <form onSubmit={handleSubmit} noValidate aria-label={isHindi ? 'प्रतिक्रिया फ़ॉर्म' : 'Feedback form'}>
 
                 {/* Name + Email */}
-                <Row className="g-3 mb-3">
+                <Row className="grid-space-4 tw:mb-4!">
                   <Col xs={12} md={6}>
                     <div className="fb-form-group">
                       <label className="fb-form-label" htmlFor="fb-fullName">
@@ -207,7 +214,7 @@ const FeedbackForm = () => {
                         onChange={handleChange}
                         autoComplete="name"
                       />
-                      {errors.fullName && <div className="invalid-feedback d-block" style={{ fontSize: '0.8rem' }}>{errors.fullName}</div>}
+                      {errors.fullName && <div className="invalid-feedback tw:block!" style={{ fontSize: '0.8rem' }}>{errors.fullName}</div>}
                     </div>
                   </Col>
                   <Col xs={12} md={6}>
@@ -227,7 +234,7 @@ const FeedbackForm = () => {
                         onChange={handleChange}
                         autoComplete="email"
                       />
-                      {errors.email && <div className="invalid-feedback d-block" style={{ fontSize: '0.8rem' }}>{errors.email}</div>}
+                      {errors.email && <div className="invalid-feedback tw:block!" style={{ fontSize: '0.8rem' }}>{errors.email}</div>}
                     </div>
                   </Col>
                 </Row>
@@ -249,7 +256,7 @@ const FeedbackForm = () => {
                     onChange={handleChange}
                     autoComplete="tel"
                   />
-                  {errors.phone && <div className="invalid-feedback d-block" style={{ fontSize: '0.8rem' }}>{errors.phone}</div>}
+                  {errors.phone && <div className="invalid-feedback tw:block!" style={{ fontSize: '0.8rem' }}>{errors.phone}</div>}
                 </div>
 
                 {/* Feedback */}
@@ -268,16 +275,16 @@ const FeedbackForm = () => {
                     value={values.feedback}
                     onChange={handleChange}
                   />
-                  {errors.feedback && <div className="invalid-feedback d-block" style={{ fontSize: '0.8rem' }}>{errors.feedback}</div>}
+                  {errors.feedback && <div className="invalid-feedback tw:block!" style={{ fontSize: '0.8rem' }}>{errors.feedback}</div>}
                 </div>
 
                 {/* Captcha */}
-                <div className="fb-form-group mb-4">
+                <div className="fb-form-group tw:mb-6!">
                   <label className="fb-form-label" htmlFor="fb-captcha">
                     <FaShieldAlt size={12} />
                     {isHindi ? 'सुरक्षा जांच:' : 'Security Check:'}
                   </label>
-                  <div className="d-flex align-items-center gap-3 flex-wrap mb-2">
+                  <div className="tw:flex! tw:items-center! tw:gap-4! tw:flex-wrap! tw:mb-2!">
                     <div className="fb-captcha-box">
                       {num1} + {num2} = ?
                     </div>
@@ -295,7 +302,7 @@ const FeedbackForm = () => {
                     onChange={handleChange}
                     autoComplete="off"
                   />
-                  {errors.captcha && <div className="invalid-feedback d-block" style={{ fontSize: '0.8rem' }}>{errors.captcha}</div>}
+                  {errors.captcha && <div className="invalid-feedback tw:block!" style={{ fontSize: '0.8rem' }}>{errors.captcha}</div>}
                 </div>
 
                 {/* Submit */}
@@ -306,7 +313,7 @@ const FeedbackForm = () => {
                 </button>
 
                 {/* Trust note */}
-                <div className="d-flex align-items-center justify-content-center gap-2 mt-3" style={{ fontSize: '0.78rem', color: '#746f64' }}>
+                <div className="tw:flex! tw:items-center! tw:justify-center! tw:gap-2! tw:mt-4!" style={{ fontSize: '0.78rem', color: '#746f64' }}>
                   <FaCheckCircle style={{ color: '#10b981' }} />
                   {isHindi ? 'आपका डेटा सुरक्षित है' : 'Your data is secure & private'}
                 </div>

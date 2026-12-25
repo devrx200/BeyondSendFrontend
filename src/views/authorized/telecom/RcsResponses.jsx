@@ -1,12 +1,20 @@
 import { useState, useEffect, useCallback } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { InputGroup, InputGroupText, Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Badge,
-  Row, Col, InputGroup, InputGroupText, Input, Spinner
-} from "reactstrap";
-import {
-  FaComments, FaSearch, FaCheckCircle, FaMousePointer,
-  FaReply, FaMobileAlt, FaSyncAlt
-} from "react-icons/fa";
+  MessagesSquare as FaComments,
+  Search as FaSearch,
+  CircleCheck as FaCheckCircle,
+  MousePointer as FaMousePointer,
+  Reply as FaReply,
+  Smartphone as FaMobileAlt,
+  RefreshCw as FaSyncAlt
+} from "lucide-react";
 import apiClient, { getApiResponseData } from "@apiService";
 import { isAdminOrDevOps } from "../../../utilities/authRole";
 
@@ -44,20 +52,19 @@ const RcsResponses = () => {
   return (
     <div className="telecom-module-wrapper">
       {/* ── HEADER ── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
         <CardHeader
-          className="border-0 py-3.5 px-4 text-white d-flex flex-wrap justify-content-between align-items-center gap-3"
-          style={{ background: "linear-gradient(135deg, #1e293b 0%, #334155 100%)" }}
+          className="border-0 tw:py-3.5! tw:px-6! text-white tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4!"
         >
-          <div className="d-flex align-items-center gap-3">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20"
               style={{ width: "44px", height: "44px" }}
             >
               <FaComments size={20} className="text-white" />
             </div>
             <div>
-              <h5 className="fw-bold mb-0 text-white">RCS Interactive User Responses</h5>
+              <h5 className="tw:font-bold! tw:mb-0! text-white">RCS Interactive User Responses</h5>
               <small className="text-white-50" style={{ fontSize: "12px" }}>
                 {isAdminOrDevOps()
                   ? "Real-time stream of chip clicks, call actions, and text replies from Google Messages RCS users via JioCX & Google RBM"
@@ -65,15 +72,14 @@ const RcsResponses = () => {
               </small>
             </div>
           </div>
-          <div className="d-flex align-items-center gap-2">
-            <Badge color="info" className="py-2 px-3 rounded-pill fw-semibold d-flex align-items-center gap-1.5">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
+            <Badge color="info" className="tw:py-2! tw:px-4! tw:rounded-full! tw:font-semibold! tw:flex! tw:items-center! tw:gap-1.5!">
               <FaCheckCircle size={11} /> {isAdminOrDevOps() ? "JioCX & Google RBM Stream Active" : "RCS Stream Active"}
             </Badge>
             <Button
               color="light"
               size="sm"
-              outline
-              className="text-white border-white border-opacity-50 fw-semibold d-flex align-items-center gap-1"
+              className="border tw:font-semibold! tw:inline-flex! tw:items-center! tw:gap-1!"
               onClick={fetchResponses}
               disabled={loading}
             >
@@ -83,9 +89,9 @@ const RcsResponses = () => {
           </div>
         </CardHeader>
 
-        <CardBody className="p-0">
-          <div className="p-3 bg-light border-bottom">
-            <Row className="g-2 align-items-center">
+        <CardBody className="tw:p-0!">
+          <div className="tw:p-4! bg-light border-bottom">
+            <Row className="grid-space-2 tw:items-center!">
               <Col xs={12} md={5}>
                 <InputGroup size="sm">
                   <InputGroupText className="bg-white border-end-0 text-muted">
@@ -99,11 +105,11 @@ const RcsResponses = () => {
                   />
                 </InputGroup>
               </Col>
-              <Col xs={12} md={7} className="d-flex justify-content-md-end gap-2 flex-wrap">
-                <Badge color="primary" className="py-1.5 px-2.5 rounded-pill shadow-xs">
+              <Col xs={12} md={7} className="tw:flex! tw:min-[768px]:justify-end! tw:gap-2! tw:flex-wrap!">
+                <Badge color="primary" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   Captured Responses: {responses.length}
                 </Badge>
-                <Badge color="success" className="py-1.5 px-2.5 rounded-pill shadow-xs">
+                <Badge color="success" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   Avg Action Latency: 1.2s
                 </Badge>
               </Col>
@@ -111,7 +117,7 @@ const RcsResponses = () => {
           </div>
 
           <div className="table-responsive">
-            <Table hover striped className="mb-0 align-middle">
+            <Table hover striped className="tw:mb-0! tw:align-middle!">
               <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                 <tr>
                   <th style={{ width: "120px" }}>Response ID</th>
@@ -126,17 +132,17 @@ const RcsResponses = () => {
               <tbody style={{ fontSize: "13px" }}>
                 {filtered.map((r) => (
                   <tr key={r.id}>
-                    <td className="fw-bold text-primary font-monospace">{r.id}</td>
-                    <td className="fw-semibold font-monospace text-dark">{r.customer}</td>
+                    <td className="tw:font-bold! text-primary tw:font-mono!">{r.id}</td>
+                    <td className="tw:font-semibold! tw:font-mono! text-dark">{r.customer}</td>
                     <td className="small text-muted">{r.campaign}</td>
                     <td>
-                      <span className="badge bg-light border text-primary font-monospace">
-                        <FaMousePointer size={10} className="me-1" />
+                      <span className="badge bg-light border text-primary tw:font-mono!">
+                        <FaMousePointer size={10} className="tw:me-1!" />
                         {r.actionType}
                       </span>
                     </td>
                     <td>
-                      <code className="text-dark bg-light px-2 py-0.5 rounded border fw-bold">
+                      <code className="text-dark bg-light tw:px-2! tw:py-0.5! tw:rounded-md! border tw:font-bold!">
                         {r.responsePayload}
                       </code>
                     </td>

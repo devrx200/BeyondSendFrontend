@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Table, Button, Modal, ModalHeader, ModalBody, Card, CardBody, CardHeader } from "reactstrap";
-import { FaComments, FaEye, FaTrash, FaInbox } from "react-icons/fa";
+import { Table } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Modal, ModalHeader, ModalBody } from "@/components/ui/dialog";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import {
+  MessagesSquare as FaComments,
+  Eye as FaEye,
+  Trash as FaTrash,
+  Inbox as FaInbox
+} from "lucide-react";
 import apiClient from "@apiService";
 import Swal from "sweetalert2";
 import { PageLoader } from "@/components";
@@ -120,7 +128,7 @@ const FeedbackList = () => {
 
   if (error) {
     return (
-      <Container className="py-4 text-center">
+      <Container className="tw:py-6! tw:text-center!">
         <p className="text-danger">{error}</p>
         <Button color="primary" onClick={fetchFeedbacks}>
           Retry
@@ -131,34 +139,34 @@ const FeedbackList = () => {
   return (
     <>
       {/* PAGE HEADER */}
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div className="d-flex align-items-center gap-2.5">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
+          <div className="tw:flex! tw:items-center! tw:gap-2.5!">
             <span
-              className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20"
               style={{ width: "40px", height: "40px" }}
             >
               <FaComments className="text-white" />
             </span>
             <div>
-              <h3 className="adm-page-title mb-0">
+              <h3 className="adm-page-title tw:mb-0!">
                 All Users Feedback List
               </h3>
-              <p className="adm-page-subtitle mb-0 text-white-50">
+              <p className="adm-page-subtitle tw:mb-0! text-white-50">
                 View and manage feedback submitted by site visitors
               </p>
             </div>
           </div>
-          <span className="badge bg-light text-dark px-3 py-2 fw-semibold">
+          <span className="badge bg-light text-dark tw:px-4! tw:py-2! tw:font-semibold!">
             {feedbacks.length} Entries
           </span>
         </CardHeader>
       </Card>
 
-      <Card className="adm-card shadow-sm border-0 mb-4">
-        <CardBody className="p-0">
+      <Card className="adm-card tw:shadow-sm! border-0 tw:mb-6!">
+        <CardBody className="tw:p-0!">
           <div className="table-responsive">
-            <Table hover className="align-middle mb-0">
+            <Table hover className="tw:align-middle! tw:mb-0!">
               <thead className="table-light">
                 <tr>
                   <th style={{ width: "60px" }}>#</th>
@@ -167,19 +175,19 @@ const FeedbackList = () => {
                   <th>Phone</th>
                   <th>Message</th>
                   <th>Date</th>
-                  <th className="text-center" style={{ width: "110px" }}>Actions</th>
+                  <th className="tw:text-center!" style={{ width: "110px" }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {feedbacks.length === 0 ? (
                   <tr>
-                    <td colSpan="7" className="p-0">
+                    <td colSpan="7" className="tw:p-0!">
                       <div className="adm-empty-state">
                         <span className="adm-empty-icon">
                           <FaInbox size={24} />
                         </span>
                         <div className="adm-empty-title">No feedback available</div>
-                        <p className="adm-empty-sub mb-0">
+                        <p className="adm-empty-sub tw:mb-0!">
                           Feedback submitted by site visitors will appear here in real time.
                         </p>
                       </div>
@@ -189,11 +197,11 @@ const FeedbackList = () => {
                   feedbacks.map((item, index) => (
                     <tr key={item._id}>
                       <td className="text-muted small">{index + 1}</td>
-                      <td className="fw-semibold">{item.name}</td>
+                      <td className="tw:font-semibold!">{item.name}</td>
                       <td>{item.email}</td>
                       <td>{item.phone}</td>
                       <td>
-                        <span className="text-truncate d-block" style={{ maxWidth: "320px" }} title={item.message}>
+                        <span className="tw:truncate! tw:block!" style={{ maxWidth: "320px" }} title={item.message}>
                           {item.message && item.message.length > 40
                             ? item.message.slice(0, 40) + "…"
                             : item.message || "—"}
@@ -204,8 +212,8 @@ const FeedbackList = () => {
                           ? new Date(item.createdAt).toLocaleDateString()
                           : "—"}
                       </td>
-                      <td className="text-center text-nowrap">
-                        <div className="d-inline-flex gap-1.5 align-items-center">
+                      <td className="tw:text-center! tw:whitespace-nowrap!">
+                        <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                           <Button
                             size="sm"
                             color="light"
@@ -238,12 +246,12 @@ const FeedbackList = () => {
       {/* ------------------ View Modal ------------------ */}
       <Modal isOpen={modalOpen} toggle={toggleModal} centered>
         <ModalHeader toggle={toggleModal} className="text-white bg-dark">
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <FaComments />
             <span>Feedback Details</span>
           </div>
           {selectedFeedback?.createdAt && (
-            <small className="text-white-50 d-block mt-1">
+            <small className="text-white-50 tw:block! tw:mt-1!">
               {new Date(selectedFeedback.createdAt).toLocaleString()}
             </small>
           )}
@@ -252,36 +260,36 @@ const FeedbackList = () => {
           {detailLoading ? (
             <PageLoader inline={true} />
           ) : selectedFeedback ? (
-            <div className="d-flex flex-column gap-3">
-              <div className="d-flex flex-column gap-1">
-                <span className="text-muted small fw-bold text-uppercase" style={{ fontSize: "0.72rem", letterSpacing: "0.5px" }}>
+            <div className="tw:flex! tw:flex-col! tw:gap-4!">
+              <div className="tw:flex! tw:flex-col! tw:gap-1!">
+                <span className="text-muted small tw:font-bold! tw:uppercase!" style={{ fontSize: "0.72rem", letterSpacing: "0.5px" }}>
                   Name
                 </span>
-                <span className="fw-semibold">{selectedFeedback.name || "—"}</span>
+                <span className="tw:font-semibold!">{selectedFeedback.name || "—"}</span>
               </div>
-              <div className="d-flex flex-column gap-1">
-                <span className="text-muted small fw-bold text-uppercase" style={{ fontSize: "0.72rem", letterSpacing: "0.5px" }}>
+              <div className="tw:flex! tw:flex-col! tw:gap-1!">
+                <span className="text-muted small tw:font-bold! tw:uppercase!" style={{ fontSize: "0.72rem", letterSpacing: "0.5px" }}>
                   Email
                 </span>
-                <span className="fw-semibold">{selectedFeedback.email || "—"}</span>
+                <span className="tw:font-semibold!">{selectedFeedback.email || "—"}</span>
               </div>
-              <div className="d-flex flex-column gap-1">
-                <span className="text-muted small fw-bold text-uppercase" style={{ fontSize: "0.72rem", letterSpacing: "0.5px" }}>
+              <div className="tw:flex! tw:flex-col! tw:gap-1!">
+                <span className="text-muted small tw:font-bold! tw:uppercase!" style={{ fontSize: "0.72rem", letterSpacing: "0.5px" }}>
                   Phone
                 </span>
-                <span className="fw-semibold">{selectedFeedback.phone || "—"}</span>
+                <span className="tw:font-semibold!">{selectedFeedback.phone || "—"}</span>
               </div>
-              <div className="d-flex flex-column gap-1">
-                <span className="text-muted small fw-bold text-uppercase" style={{ fontSize: "0.72rem", letterSpacing: "0.5px" }}>
+              <div className="tw:flex! tw:flex-col! tw:gap-1!">
+                <span className="text-muted small tw:font-bold! tw:uppercase!" style={{ fontSize: "0.72rem", letterSpacing: "0.5px" }}>
                   Message
                 </span>
-                <div className="border p-3 bg-light rounded-3" style={{ fontSize: "0.875rem", lineHeight: 1.6 }}>
+                <div className="border tw:p-4! bg-light tw:rounded-lg!" style={{ fontSize: "0.875rem", lineHeight: 1.6 }}>
                   {selectedFeedback.message || "No message provided"}
                 </div>
               </div>
             </div>
           ) : (
-            <p className="text-center text-muted">No feedback data available.</p>
+            <p className="tw:text-center! text-muted">No feedback data available.</p>
           )}
         </ModalBody>
       </Modal>

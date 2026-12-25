@@ -1,17 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  Col,
-  FormGroup,
-  Input,
-  Label,
-  Row,
-} from "reactstrap";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Col, Row } from "@/components/ui/grid";
+import { FormGroup, Label } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { MessageSquare, Plus } from "lucide-react";
 import Swal from "sweetalert2";
+import { toast } from "@/utilities/WPToast";
 import apiClient, { API_BASE_URL, getApiResponseData } from "@apiService";
 
 const EMPTY_FORM = {
@@ -88,9 +84,9 @@ const WhatsappWidgets = () => {
       else await apiClient.post("/whatsapp/widgets", payload);
       setForm(null);
       await loadData();
-      Swal.fire({ icon: "success", title: "Website chat saved", timer: 1300, showConfirmButton: false });
+      toast.success("Widget changes are live.", { title: "Website chat saved" });
     } catch (error) {
-      Swal.fire({ icon: "error", title: "Widget was not saved", text: error?.message || "Check the website origins and retry." });
+      toast.error(error?.message || "Check the website origins and retry.", { title: "Widget was not saved" });
     }
   };
 
@@ -109,7 +105,10 @@ const WhatsappWidgets = () => {
     const code = `<script async src="${API_BASE_URL}/whatsapp/widgets/${widget.publicId}/embed.js"></script>`;
     try {
       await navigator.clipboard.writeText(code);
-      Swal.fire({ icon: "success", title: "Embed code copied", timer: 1200, showConfirmButton: false });
+      toast.success("Paste the script before </body> on your site.", {
+        title: "Embed code copied",
+        action: { label: "Copy again", onClick: () => navigator.clipboard.writeText(code) },
+      });
     } catch {
       Swal.fire({ icon: "info", title: "Embed code", text: code });
     }
@@ -139,30 +138,41 @@ const WhatsappWidgets = () => {
 
   return (
     <div className="telecom-module-wrapper">
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardHeader className="bg-success text-white d-flex justify-content-between align-items-center">
+      <header className="bs-page-bar">
+        <div className="bs-page-bar-left">
+          <span className="bs-page-bar-icon" aria-hidden="true">
+            <MessageSquare size={18} />
+          </span>
           <div>
-            <h4 className="mb-1">Website Chat & Leads</h4>
-            <div className="small text-white-50">Create embeddable widgets and reply to website visitors.</div>
+            <h1 className="bs-page-bar-title">Website Chat &amp; Leads</h1>
+            <p className="bs-page-bar-sub">Create embeddable widgets and reply to website visitors.</p>
           </div>
-          <Button color="success" onClick={() => setForm({ ...EMPTY_FORM })}>Create widget</Button>
-        </CardHeader>
+        </div>
+        <div className="bs-page-bar-actions">
+          <Button color="success" size="sm" onClick={() => setForm({ ...EMPTY_FORM })}>
+            <Plus size={13} />
+            <span>Create widget</span>
+          </Button>
+        </div>
+      </header>
+
+      <Card className="border tw:shadow-xs! tw:rounded-xl! tw:overflow-hidden! tw:mb-3!">
         <CardBody>
           {loading && <div className="text-muted">Loading website chat…</div>}
           {!loading && widgets.length === 0 && <div className="text-muted">No website chat widgets yet.</div>}
-          <Row className="g-3">
+          <Row className="grid-space-4">
             {widgets.map((widget) => (
               <Col md={6} xl={4} key={widget._id}>
-                <Card className="h-100 border">
+                <Card className="tw:h-full! border">
                   <CardBody>
-                    <div className="d-flex justify-content-between align-items-start">
+                    <div className="tw:flex! tw:justify-between! tw:items-start!">
                       <strong>{widget.name}</strong>
                       <Badge color={widget.enabled ? "success" : "secondary"}>{widget.enabled ? "Enabled" : "Disabled"}</Badge>
                     </div>
-                    <div className="small text-muted my-2">{widget.allowedOrigins.join(", ")}</div>
+                    <div className="small text-muted tw:my-2!">{widget.allowedOrigins.join(", ")}</div>
                     <Button size="sm" color="primary" onClick={() => copyEmbed(widget)}>Copy embed code</Button>
-                    <Button size="sm" color="secondary" outline className="ms-2" onClick={() => editWidget(widget)}>Edit</Button>
-                    <Button size="sm" color="danger" outline className="ms-2" onClick={() => deleteWidget(widget._id)}>Delete</Button>
+                    <Button size="sm" color="secondary" outline className="tw:ms-2!" onClick={() => editWidget(widget)}>Edit</Button>
+                    <Button size="sm" color="danger" outline className="tw:ms-2!" onClick={() => deleteWidget(widget._id)}>Delete</Button>
                   </CardBody>
                 </Card>
               </Col>
@@ -172,8 +182,8 @@ const WhatsappWidgets = () => {
       </Card>
 
       {form && (
-        <Card className="border-0 shadow-sm rounded-4 mb-4">
-          <CardHeader className="d-flex justify-content-between align-items-center">
+        <Card className="border tw:shadow-xs! tw:rounded-xl! tw:mb-3!">
+          <CardHeader className="tw:flex! tw:justify-between! tw:items-center!">
             <strong>{form._id ? "Edit widget" : "New widget"}</strong>
             <Button color="light" onClick={() => setForm(null)}>Close</Button>
           </CardHeader>
@@ -191,7 +201,7 @@ const WhatsappWidgets = () => {
                   <FormGroup><Label>Conversation agents</Label><Input type="select" multiple value={form.teamMembers} onChange={(event) => setForm({ ...form, teamMembers: Array.from(event.target.selectedOptions, (option) => option.value) })}>{agents.map((agent) => <option key={agent._id} value={agent._id}>{agent.name || agent.fullName || agent.email || agent._id}</option>)}</Input><div className="small text-muted">Leave empty to assign to an active account user.</div></FormGroup>
                 </Col>
               </Row>
-              <div className="d-flex flex-wrap gap-3 mb-3">
+              <div className="tw:flex! tw:flex-wrap! tw:gap-4! tw:mb-4!">
                 {[["enabled", "Widget enabled"], ["aiEnabled", "AI replies enabled"], ["captureName", "Capture name"], ["captureEmail", "Capture email"], ["capturePhone", "Capture phone"]].map(([key, label]) => (
                   <FormGroup check key={key}><Input type="checkbox" checked={Boolean(form[key])} onChange={(event) => setForm({ ...form, [key]: event.target.checked })} /><Label check>{label}</Label></FormGroup>
                 ))}
@@ -202,17 +212,17 @@ const WhatsappWidgets = () => {
         </Card>
       )}
 
-      <Card className="border-0 shadow-sm rounded-4">
+      <Card className="border tw:shadow-xs! tw:rounded-xl!">
         <CardHeader className="bg-white"><strong>Website conversations</strong></CardHeader>
         <CardBody>
           <Row>
             <Col md={4} className="border-end">
-              <div className="d-flex flex-column gap-2">
+              <div className="tw:flex! tw:flex-col! tw:gap-2!">
                 {conversations.map((conversation) => (
                   <Button
                     key={conversation._id}
                     color={conversation._id === selectedConversationId ? "primary" : "light"}
-                    className="text-start"
+                    className="tw:text-start!"
                     onClick={() => setSelectedConversationId(conversation._id)}
                   >
                     <strong>{conversation.name || conversation.email || conversation.phone || "Website visitor"}</strong>
@@ -226,20 +236,20 @@ const WhatsappWidgets = () => {
             <Col md={8}>
               {selectedConversation ? (
                 <>
-                  <div className="d-flex justify-content-between align-items-center mb-3">
+                  <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-4!">
                     <div><strong>{selectedConversation.name || "Website visitor"}</strong><div className="small text-muted">{selectedConversation.email} {selectedConversation.phone}</div></div>
                     <Input type="select" value={selectedConversation.status} onChange={(event) => updateConversationStatus(event.target.value)} style={{ maxWidth: 150 }}>
                       <option value="OPEN">Open</option><option value="PENDING">Pending</option><option value="RESOLVED">Resolved</option>
                     </Input>
                   </div>
-                  <div style={{ maxHeight: 380, minHeight: 180, overflowY: "auto" }} className="border rounded p-3 mb-3">
+                  <div style={{ maxHeight: 380, minHeight: 180, overflowY: "auto" }} className="border tw:rounded-md! tw:p-4! tw:mb-4!">
                     {(selectedConversation.messages || []).map((message) => (
-                      <div key={message._id} className={`mb-2 ${message.sender === "visitor" ? "text-start" : "text-end"}`}>
-                        <span className={`d-inline-block rounded px-3 py-2 ${message.sender === "visitor" ? "bg-light" : "bg-success text-white"}`} style={{ maxWidth: "85%", whiteSpace: "pre-wrap" }}>{message.text}</span>
+                      <div key={message._id} className={`tw:mb-2! ${message.sender === "visitor" ? "tw:text-start!" : "tw:text-end!"}`}>
+                        <span className={`tw:inline-block! tw:rounded-md! tw:px-4! tw:py-2! ${message.sender === "visitor" ? "bg-light" : "bg-success text-white"}`} style={{ maxWidth: "85%", whiteSpace: "pre-wrap" }}>{message.text}</span>
                       </div>
                     ))}
                   </div>
-                  <form className="d-flex gap-2" onSubmit={sendReply}>
+                  <form className="tw:flex! tw:gap-2!" onSubmit={sendReply}>
                     <Input value={reply} maxLength={4000} onChange={(event) => setReply(event.target.value)} placeholder="Reply to visitor…" />
                     <Button color="success" type="submit">Send</Button>
                   </form>

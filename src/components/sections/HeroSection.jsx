@@ -1,21 +1,26 @@
+import { Zap as ZapGlyph } from "lucide-react";
 import React from "react";
-import { Container, Row, Col } from "reactstrap";
+import { Container, Row, Col } from "@/components/ui/grid";
 import { Link } from "react-router-dom";
 import {
-  FaArrowRight,
-  FaCommentSms,
-  FaEnvelopeOpenText,
-  FaWhatsapp,
-  FaHeadset,
-  FaEllipsisVertical,
-  FaCheck,
-  FaCheckDouble,
-  FaArrowLeft,
-  FaUser,
-  FaEnvelope,
-  FaServer,
-} from "react-icons/fa6";
-import { FaChevronRight } from "react-icons/fa";
+  ArrowRight as FaArrowRight,
+  MessageSquareText as FaCommentSms,
+  MailOpen as FaEnvelopeOpenText,
+  Headset as FaHeadset,
+  EllipsisVertical as FaEllipsisVertical,
+  Check as FaCheck,
+  CheckCheck as FaCheckDouble,
+  ArrowLeft as FaArrowLeft,
+  User as FaUser,
+  Mail as FaEnvelope,
+  Server as FaServer
+} from "lucide-react";
+import {
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
+import {
+  ChevronRight as FaChevronRight
+} from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const HeroSection = () => {
@@ -82,11 +87,11 @@ const HeroSection = () => {
     <>
       <section className="home-hero-section">
         <Container>
-          <Row className="align-items-center gy-5">
+          <Row className="tw:items-center! grid-y-12">
             {/* Left Content */}
-            <Col lg={7} className="text-start">
+            <Col lg={7} className="tw:text-start!">
               <div className="home-hero-badge">
-                <span>⚡</span>
+                <span><ZapGlyph size="1em" /></span>
                 <span>{isHindi ? "नेक्स्ट-जेन एंटरप्राइज सीपीएएस" : "Next-Gen Enterprise CPaaS"}</span>
               </div>
 
@@ -116,7 +121,7 @@ const HeroSection = () => {
                   : <>Simplify engagement, optimize communication costs, improve delivery reliability, and build lasting trust with <strong>seamless communication, dependable delivery, real-time insights, and secure enterprise-grade infrastructure</strong>.</>}
               </p>
 
-              <div className="d-flex flex-wrap align-items-center gap-3">
+              <div className="hero-actions tw:flex! tw:flex-wrap! tw:items-center! tw:gap-4">
                 <Link to="/contact-us" className="home-pill-btn home-pill-btn-lg" id="hero-request-demo-btn">
                   {isHindi ? "डेमो का अनुरोध करें" : "Request a Demo"}
                 </Link>
@@ -127,7 +132,7 @@ const HeroSection = () => {
             </Col>
 
             {/* Right Interactive Phone Mockup */}
-            <Col lg={5} className="text-center position-relative">
+            <Col lg={5} className="tw:text-center! tw:relative!">
               <div className="hero-phone-mockup-wrapper">
                 {/* Radial Aura Glow */}
                 <div className="hero-glow-aura" />
@@ -166,15 +171,15 @@ const HeroSection = () => {
                 </div>
 
                 {/* Floating Card: Delivery Update (Top Right) */}
-                <div className="hero-float-card hero-float-top shadow-sm">
+                <div className="hero-float-card hero-float-top tw:shadow-sm!">
                   <div className="hero-fc-title">
                     <span>Delivery Update</span>
                     <span className="hero-fc-time">2:15 PM</span>
                   </div>
                   <p className="hero-fc-desc">Your package will arrive</p>
-                  <div className="d-flex align-items-center justify-content-end mt-1">
+                  <div className="tw:flex! tw:items-center! tw:justify-end! tw:mt-1!">
                     <div
-                      className="rounded-circle text-white d-flex align-items-center justify-content-center"
+                      className="tw:rounded-full! text-white tw:flex! tw:items-center! tw:justify-center!"
                       style={{ width: 17, height: 17, fontSize: 9, background: "#16805d" }}
                     >
                       <FaCheck />
@@ -183,12 +188,12 @@ const HeroSection = () => {
                 </div>
 
                 {/* Floating Card: Verification Code (Mid Left) */}
-                <div className="hero-float-card hero-float-mid shadow-sm">
+                <div className="hero-float-card hero-float-mid tw:shadow-sm!">
                   <div className="hero-fc-title">
                     <span>Verification Code</span>
                     <span className="hero-fc-time">10:23 AM</span>
                   </div>
-                  <p className="hero-fc-desc mb-1">
+                  <p className="hero-fc-desc tw:mb-1!">
                     Your OTP is <strong style={{ color: "#191919" }}>492018</strong>
                   </p>
                   <small className="text-muted" style={{ fontSize: "0.68rem" }}>
@@ -197,7 +202,7 @@ const HeroSection = () => {
                 </div>
 
                 {/* Floating Card: Morning Offers (Bottom Left) */}
-                <div className="hero-float-card hero-float-bottom shadow-sm">
+                <div className="hero-float-card hero-float-bottom tw:shadow-sm!">
                   <div className="hero-fc-title" style={{ color: "#ea580c" }}>
                     <span>Morning Offers</span>
                     <span className="hero-fc-time">8:00 AM</span>
@@ -282,7 +287,7 @@ const HeroSection = () => {
           <div className="home-products-box">
             <h2 className="home-products-title">OUR SERVICES </h2>
             <hr/>
-            <Row className="g-4">
+            <Row className="grid-space-6">
               {products.map((p) => (
                 <Col md={6} lg={6} key={p.id}>
                   <Link to={p.link} className="home-product-card">

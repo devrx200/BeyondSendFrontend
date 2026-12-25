@@ -1,58 +1,49 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  Col,
-  FormGroup,
-  Input,
-  InputGroup,
-  InputGroupText,
-  Label,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-  Nav,
-  NavItem,
-  NavLink,
-  Row,
-  Spinner,
-  Table,
-} from "reactstrap";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Col, Row } from "@/components/ui/grid";
+import { FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Nav, NavItem, NavLink } from "@/components/ui/navigation";
+import { Spinner } from "@/components/ui/feedback";
+import { Table } from "@/components/ui/table";
 import Swal from "sweetalert2";
+import { toast } from "@/utilities/WPToast";
+import WhatsappFlowCanvas from "./WhatsappFlowCanvas";
 import {
-  FaArrowLeft,
-  FaArrowRight,
-  FaCalendarAlt,
-  FaCheck,
-  FaCheckCircle,
-  FaChevronRight,
-  FaCode,
-  FaCopy,
-  FaDownload,
-  FaEdit,
-  FaExclamationTriangle,
-  FaEye,
-  FaFileAlt,
-  FaList,
-  FaMobileAlt,
-  FaPaperPlane,
-  FaPlay,
-  FaPlus,
-  FaRegCheckCircle,
-  FaRegDotCircle,
-  FaRocket,
-  FaSearch,
-  FaShareAlt,
-  FaShieldAlt,
-  FaSyncAlt,
-  FaTrash,
-  FaUserCheck,
-  FaWhatsapp,
-} from "react-icons/fa";
+  ArrowLeft as FaArrowLeft,
+  ArrowRight as FaArrowRight,
+  Calendar as FaCalendarAlt,
+  Check as FaCheck,
+  CircleCheck as FaCheckCircle,
+  ChevronRight as FaChevronRight,
+  Code as FaCode,
+  Copy as FaCopy,
+  Download as FaDownload,
+  SquarePen as FaEdit,
+  TriangleAlert as FaExclamationTriangle,
+  Eye as FaEye,
+  FileText as FaFileAlt,
+  GitBranch,
+  List as FaList,
+  Smartphone as FaMobileAlt,
+  Send as FaPaperPlane,
+  Play as FaPlay,
+  Plus as FaPlus,
+  CircleCheck as FaRegCheckCircle,
+  CircleDot as FaRegDotCircle,
+  Rocket as FaRocket,
+  Search as FaSearch,
+  Share2 as FaShareAlt,
+  ShieldCheck as FaShieldAlt,
+  RefreshCw as FaSyncAlt,
+  Trash as FaTrash,
+  UserCheck as FaUserCheck
+} from "lucide-react";
+import {
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import apiClient, { getApiResponseData } from "@apiService";
 import { isAdminOrDevOps } from "../../../utilities/authRole";
 
@@ -69,7 +60,10 @@ export default function WhatsappAutomations() {
   const [flows, setFlows] = useState([]);
   const [channelHealth, setChannelHealth] = useState(null);
   const [selectedFlow, setSelectedFlow] = useState(null);
-  const [activeTab, setActiveTab] = useState("builder"); // 'builder' | 'json' | 'settings' | 'submissions'
+  const [activeTab, setActiveTab] = useState("canvas"); // 'canvas' | 'builder' | 'json' | 'settings' | 'leads'
+  const [showFlowList, setShowFlowList] = useState(true);
+  const [showSimulator, setShowSimulator] = useState(false);
+  const [canvasFullscreen, setCanvasFullscreen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -89,8 +83,7 @@ export default function WhatsappAutomations() {
   const [sendRecipient, setSendRecipient] = useState("");
   const [sendLoading, setSendLoading] = useState(false);
 
-  // Submissions Modal State
-  const [submissionsModal, setSubmissionsModal] = useState(false);
+  // Submissions / Leads State (in-page Leads tab)
   const [flowSubmissions, setFlowSubmissions] = useState([]);
   const [loadingSubmissions, setLoadingSubmissions] = useState(false);
 
@@ -119,10 +112,9 @@ export default function WhatsappAutomations() {
       if (flowList.length && !selectedFlow) initSelectedFlow(flowList[0]);
     } catch (error) {
       console.error("Failed to load WhatsApp Flows:", error);
-      Swal.fire({
-        icon: "error",
-        title: "Unable to load Flows",
-        text: error?.response?.data?.message || error?.message || "Please check backend connection.",
+      toast.error(error?.response?.data?.message || error?.message || "Please check backend connection.", {
+        title: "Unable to load flows",
+        action: { label: "Retry", onClick: () => loadFlows() },
       });
     } finally {
       setLoading(false);
@@ -143,6 +135,7 @@ export default function WhatsappAutomations() {
   const initSelectedFlow = (flowDoc) => {
     if (!flowDoc) return;
     setSelectedFlow(flowDoc);
+    setFlowSubmissions([]);
     setJsonText(JSON.stringify(flowDoc.flowJson || {}, null, 2));
     setJsonError("");
 
@@ -169,12 +162,9 @@ export default function WhatsappAutomations() {
     try {
       setLoading(true);
       await loadFlows();
-      Swal.fire({
-        icon: "success",
+      toast.success("Flow list refreshed from server.", {
         title: "Flows Synced",
-        text: "Flow list refreshed.",
-        timer: 1500,
-        showConfirmButton: false,
+        action: { label: "View Canvas", onClick: () => setActiveTab("canvas") },
       });
     } finally {
       setLoading(false);
@@ -323,30 +313,25 @@ export default function WhatsappAutomations() {
       const updated = getApiResponseData(response) || response.data?.data;
       if (updated) setSelectedFlow(updated);
       setJsonError("");
-      Swal.fire({
-        icon: "success",
+      toast.success("Flow JSON updated successfully.", {
         title: "Flow Saved",
-        text: "Flow JSON updated successfully.",
-        timer: 1500,
-        showConfirmButton: false,
+        action: { label: "View Canvas", onClick: () => setActiveTab("canvas") },
       });
     } catch (err) {
       setJsonError(err.message);
-      Swal.fire({
-        icon: "error",
+      toast.error("Please verify JSON syntax before saving: " + err.message, {
         title: "Invalid JSON",
-        text: "Please verify JSON syntax before saving: " + err.message,
       });
     } finally {
       setSaving(false);
     }
   };
 
-  // View Submissions
+  // View Submissions (in-page Leads tab — no modal)
   const handleOpenSubmissions = async (flowDoc) => {
     const target = flowDoc || selectedFlow;
     if (!target) return;
-    setSubmissionsModal(true);
+    setActiveTab("leads");
     setLoadingSubmissions(true);
     try {
       const response = await apiClient.get(`/whatsapp/flows/${target._id || target.flowId}/responses`);
@@ -357,6 +342,212 @@ export default function WhatsappAutomations() {
       setFlowSubmissions([]);
     } finally {
       setLoadingSubmissions(false);
+    }
+  };
+
+  // Sync updated screens & flowJson into local studio state
+  const syncFlowScreens = useCallback((updater, extra = {}) => {
+    setSelectedFlow((prev) => {
+      if (!prev) return prev;
+      const nextScreens = typeof updater === "function" ? updater(prev.screens || []) : updater;
+      const nextFlowJson = {
+        ...(prev.flowJson || { version: "7.1" }),
+        screens: nextScreens,
+      };
+      setJsonText(JSON.stringify(nextFlowJson, null, 2));
+      setJsonError("");
+      return {
+        ...prev,
+        ...extra,
+        screens: nextScreens,
+        flowJson: nextFlowJson,
+      };
+    });
+  }, []);
+
+  const handleRenameFlow = (newName) => {
+    setSelectedFlow((prev) => (prev ? { ...prev, name: newName } : prev));
+  };
+
+  const handleAddComponentToScreen = (screenId, component) => {
+    syncFlowScreens((current) =>
+      current.map((scr) => {
+        if (scr.id !== screenId) return scr;
+        const existing = Array.isArray(scr.layout?.children) ? scr.layout.children : [];
+        return {
+          ...scr,
+          layout: {
+            ...(scr.layout || { type: "SingleColumnLayout" }),
+            children: [...existing, component],
+          },
+        };
+      })
+    );
+    setSimulatorScreenId(screenId);
+  };
+
+  const handleAddScreen = () => {
+    const nextIdx = (selectedFlow?.screens?.length || 0) + 1;
+    const newId = `SCREEN_${nextIdx}`;
+    const newScreen = {
+      id: newId,
+      title: `Step ${nextIdx}`,
+      terminal: false,
+      layout: {
+        type: "SingleColumnLayout",
+        children: [
+          { type: "TextHeading", text: `Step ${nextIdx}` },
+          { type: "TextBody", text: "Add instructions or fields from the left component palette." },
+        ],
+      },
+    };
+    syncFlowScreens((current) => [...current, newScreen]);
+    setSimulatorScreenId(newId);
+    setSimulatorScreenHistory((h) => [...h, newId]);
+  };
+
+  const handleAddNodeFromDrop = ({ id, title, kind, component, sourceId }) => {
+    const newScreen = {
+      id,
+      title,
+      terminal: false,
+      meta: { kind },
+      layout: {
+        type: "SingleColumnLayout",
+        children: component ? [component] : [{ type: "TextBody", text: title }],
+      },
+    };
+    setSelectedFlow((prev) => {
+      if (!prev) return prev;
+      const nextScreens = [...(prev.screens || []), newScreen];
+      const nextRouting = { ...(prev.routingModel || prev.flowJson?.routing_model || {}) };
+      if (sourceId && nextScreens.some((s) => s.id === sourceId)) {
+        nextRouting[sourceId] = Array.from(new Set([...(nextRouting[sourceId] || []), id]));
+      }
+      const nextFlowJson = {
+        ...(prev.flowJson || { version: "7.1" }),
+        routing_model: nextRouting,
+        screens: nextScreens,
+      };
+      setJsonText(JSON.stringify(nextFlowJson, null, 2));
+      setJsonError("");
+      return { ...prev, screens: nextScreens, routingModel: nextRouting, flowJson: nextFlowJson };
+    });
+    setSimulatorScreenId(id);
+    return id;
+  };
+
+  const handleDuplicateScreen = (screenId) => {
+    const original = (selectedFlow?.screens || []).find((s) => s.id === screenId);
+    if (!original) return;
+    const copyId = `${screenId}_COPY_${Date.now().toString(36).slice(-3).toUpperCase()}`;
+    const cloned = {
+      ...JSON.parse(JSON.stringify(original)),
+      id: copyId,
+      title: `${original.title || original.id} (Copy)`,
+    };
+    syncFlowScreens((current) => [...current, cloned]);
+    setSimulatorScreenId(copyId);
+    toast.success("Node duplicated on canvas.", { title: "Duplicated" });
+  };
+
+  const handleConnectScreens = (sourceId, targetId) => {
+    if (!sourceId || !targetId || sourceId === targetId) return;
+    setSelectedFlow((prev) => {
+      if (!prev) return prev;
+      const nextRouting = { ...(prev.routingModel || prev.flowJson?.routing_model || {}) };
+      nextRouting[sourceId] = Array.from(new Set([...(nextRouting[sourceId] || []), targetId]));
+      const nextFlowJson = { ...(prev.flowJson || { version: "7.1" }), routing_model: nextRouting };
+      setJsonText(JSON.stringify(nextFlowJson, null, 2));
+      return { ...prev, routingModel: nextRouting, flowJson: nextFlowJson };
+    });
+    toast.success(`Connected ${sourceId} → ${targetId}`, { title: "Edge Created" });
+  };
+
+  const handleDisconnectScreens = (sourceId, targetId) => {
+    setSelectedFlow((prev) => {
+      if (!prev) return prev;
+      const nextRouting = { ...(prev.routingModel || prev.flowJson?.routing_model || {}) };
+      if (Array.isArray(nextRouting[sourceId])) {
+        nextRouting[sourceId] = nextRouting[sourceId].filter((t) => t !== targetId);
+      }
+      const nextScreens = (prev.screens || []).map((scr) => {
+        if (scr.id !== sourceId) return scr;
+        const children = (scr.layout?.children || []).map((comp) => {
+          if (comp?.["on-click-action"]?.next?.name === targetId) {
+            return { ...comp, "on-click-action": { ...comp["on-click-action"], next: undefined } };
+          }
+          return comp;
+        });
+        return { ...scr, layout: { ...(scr.layout || {}), children } };
+      });
+      const nextFlowJson = { ...(prev.flowJson || { version: "7.1" }), routing_model: nextRouting, screens: nextScreens };
+      setJsonText(JSON.stringify(nextFlowJson, null, 2));
+      return { ...prev, screens: nextScreens, routingModel: nextRouting, flowJson: nextFlowJson };
+    });
+  };
+
+  const handleUpdateComponent = (screenId, compIdx, updatedComp) => {
+    syncFlowScreens((current) =>
+      current.map((scr) => {
+        if (scr.id !== screenId) return scr;
+        const nextChildren = [...(scr.layout?.children || [])];
+        nextChildren[compIdx] = updatedComp;
+        return { ...scr, layout: { ...(scr.layout || { type: "SingleColumnLayout" }), children: nextChildren } };
+      })
+    );
+  };
+
+  const handleDeleteScreen = (screenId) => {
+    const current = selectedFlow?.screens || [];
+    if (current.length <= 1) return;
+    const remaining = current.filter((s) => s.id !== screenId);
+    syncFlowScreens(remaining);
+    if (simulatorScreenId === screenId && remaining[0]) {
+      setSimulatorScreenId(remaining[0].id);
+      setSimulatorScreenHistory([remaining[0].id]);
+    }
+  };
+
+  const handleSaveCurrentFlow = async () => {
+    if (!selectedFlow) return;
+    try {
+      setSaving(true);
+      const parsedJson = jsonText ? JSON.parse(jsonText) : selectedFlow.flowJson;
+      const response = await apiClient.put(`/whatsapp/flows/${selectedFlow._id || selectedFlow.flowId}`, {
+        name: selectedFlow.name,
+        flowJson: { ...(parsedJson || {}), screens: selectedFlow.screens },
+        screens: selectedFlow.screens,
+        routingModel: parsedJson?.routing_model || selectedFlow.routingModel,
+        headerText: selectedFlow.headerText,
+        bodyText: selectedFlow.bodyText,
+        footerText: selectedFlow.footerText,
+        ctaText: selectedFlow.ctaText,
+        endpointUri: selectedFlow.endpointUri,
+      });
+      const updated = getApiResponseData(response) || response.data?.data;
+      if (updated) {
+        setSelectedFlow(updated);
+        setFlows((prev) => prev.map((f) => (String(f._id) === String(updated._id) ? updated : f)));
+      }
+      setJsonError("");
+      toast.success("Canvas, screens, and settings saved.", {
+        title: "Flow Saved",
+        action: {
+          label: "Preview Phone",
+          onClick: () => {
+            setShowSimulator(true);
+            setActiveTab("builder");
+          },
+        },
+      });
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || "Please verify your flow before saving.", {
+        title: "Save Failed",
+        action: { label: "Retry", onClick: () => handleSaveCurrentFlow() },
+      });
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -378,9 +569,14 @@ export default function WhatsappAutomations() {
       setNewFlowForm({ name: "", description: "", category: "LEAD_GENERATION", template: "cs_mutual" });
       await loadFlows();
       if (created) initSelectedFlow(created);
-      Swal.fire({ icon: "success", title: "Flow Created", text: "New WhatsApp Flow created as DRAFT." });
+      toast.success("New WhatsApp Flow created as DRAFT.", {
+        title: "Flow Created",
+        action: { label: "Open Canvas", onClick: () => setActiveTab("canvas") },
+      });
     } catch (err) {
-      Swal.fire({ icon: "error", title: "Creation Failed", text: err?.response?.data?.message || err?.message });
+      toast.error(err?.response?.data?.message || err?.message || "Failed to create flow.", {
+        title: "Creation Failed",
+      });
     } finally {
       setSaving(false);
     }
@@ -412,135 +608,221 @@ export default function WhatsappAutomations() {
   }, [selectedFlow, simulatorScreenId]);
 
   return (
-    <div className="telecom-module-wrapper pb-5">
-      {/* ── HEADER BANNER ────────────────────────────────────────── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-success text-white">
-        <CardBody className="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div className="d-flex align-items-center gap-3">
-            <div className="p-2.5 bg-white bg-opacity-20 rounded-circle text-white shadow-sm">
-              <FaWhatsapp size={36} />
+    <div className="telecom-module-wrapper tw:pb-4!">
+      {/* ── COMPACT UNIFIED HEADER BAR ────────────────────────────── */}
+      <header className="bs-page-bar">
+        <div className="bs-page-bar-left">
+          <span className="bs-page-bar-icon" aria-hidden="true">
+            <FaWhatsapp size={19} />
+          </span>
+          <div className="tw:min-w-0!">
+            <div className="bs-page-bar-title-row">
+              <h1 className="bs-page-bar-title">WhatsApp Flows</h1>
+              <Badge color="light" className="border text-secondary tw:font-semibold!" style={{ fontSize: "10.5px" }}>
+                Meta Spec v7.1
+              </Badge>
             </div>
-            <div>
-              <div className="d-flex align-items-center gap-2">
-                <h3 className="fw-bold text-white mb-0">WhatsApp Flows</h3>
-                <Badge color="light" className="text-dark fw-bold px-2.5 py-1 shadow-xs" style={{ fontSize: "11px" }}>
-                  Meta Spec v7.1
-                </Badge>
-              </div>
-              <div className="small text-white opacity-85 mt-1">
-                Interactive multi-screen native forms, quote calculators &amp; customer surveys on WhatsApp Business.
-              </div>
+            <p className="bs-page-bar-sub">
+              Interactive multi-screen native forms, quote calculators &amp; customer surveys on WhatsApp Business.
+            </p>
+          </div>
+        </div>
+
+        <div className="bs-page-bar-actions">
+          <span className={`bs-conn-pill ${channelHealth?.status === "CONNECTED" ? "" : "is-offline"}`}>
+            <FaCheckCircle size={12} />
+            <span>
+              {isAdminOrDevOps() && channelHealth?.provider
+                ? channelHealth.provider
+                : channelHealth?.verifiedName || "WhatsApp Business"}
+              {channelHealth?.senderNumber ? ` · +${channelHealth.senderNumber}` : ""}
+              {channelHealth?.status === "CONNECTED" ? " · Connected" : " · Not connected"}
+            </span>
+          </span>
+
+          <Button
+            color="light"
+            size="sm"
+            className="border"
+            onClick={handleSyncFlows}
+            disabled={loading}
+          >
+            <FaSyncAlt size={12} className={loading ? "tw:animate-spin" : ""} />
+            <span>Sync with Meta</span>
+          </Button>
+
+          <Button
+            color="success"
+            size="sm"
+            onClick={() => setCreateModal((open) => !open)}
+          >
+            <FaPlus size={12} />
+            <span>{createModal ? "Close Form" : "Create Flow"}</span>
+          </Button>
+        </div>
+      </header>
+
+      {/* ── IN-PAGE CREATE FLOW FORM (No Modal) ─────────────────── */}
+      {createModal && (
+        <Card className="border tw:shadow-sm! tw:rounded-xl! tw:mb-3! bg-white">
+          <CardHeader className="tw:py-2! tw:px-3.5! tw:flex! tw:justify-between! tw:items-center!">
+            <div className="tw:flex! tw:items-center! tw:gap-2! tw:font-bold!">
+              <FaPlus size={13} className="text-success" />
+              <span>Create New WhatsApp Flow</span>
+            </div>
+            <Button color="light" size="sm" onClick={() => setCreateModal(false)}>Cancel</Button>
+          </CardHeader>
+          <CardBody className="tw:p-3!">
+            <Row className="grid-space-2 tw:items-end!">
+              <Col xs={12} md={4}>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-semibold! small tw:mb-1!">Flow Name *</Label>
+                  <Input
+                    bsSize="sm"
+                    placeholder="e.g. Health Insurance Quote Flow"
+                    value={newFlowForm.name}
+                    onChange={(e) => setNewFlowForm({ ...newFlowForm, name: e.target.value })}
+                    required
+                  />
+                </FormGroup>
+              </Col>
+              <Col xs={12} md={4}>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-semibold! small tw:mb-1!">Description</Label>
+                  <Input
+                    bsSize="sm"
+                    placeholder="Brief description of this flow"
+                    value={newFlowForm.description}
+                    onChange={(e) => setNewFlowForm({ ...newFlowForm, description: e.target.value })}
+                  />
+                </FormGroup>
+              </Col>
+              <Col xs={12} sm={6} md={2}>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-semibold! small tw:mb-1!">Category</Label>
+                  <Input
+                    type="select"
+                    bsSize="sm"
+                    value={newFlowForm.category}
+                    onChange={(e) => setNewFlowForm({ ...newFlowForm, category: e.target.value })}
+                  >
+                    <option value="LEAD_GENERATION">Lead Generation</option>
+                    <option value="SIGN_UP">Sign Up</option>
+                    <option value="SURVEY">Survey &amp; CSAT</option>
+                    <option value="APPOINTMENT_BOOKING">Booking</option>
+                    <option value="CUSTOMER_SUPPORT">Support</option>
+                    <option value="OTHER">Other</option>
+                  </Input>
+                </FormGroup>
+              </Col>
+              <Col xs={12} sm={6} md={2}>
+                <Button color="success" size="sm" className="tw:w-full! tw:font-bold! text-white" onClick={handleCreateFlow} disabled={saving}>
+                  {saving ? <Spinner size="sm" /> : "Create Flow"}
+                </Button>
+              </Col>
+            </Row>
+          </CardBody>
+        </Card>
+      )}
+
+      {/* ── IN-PAGE SEND FLOW PANEL (No Modal) ──────────────────── */}
+      {sendModal && sendFlowTarget && (
+        <Card className="border border-success border-opacity-50 tw:shadow-sm! tw:rounded-xl! tw:mb-3! bg-white">
+          <CardHeader className="tw:py-2! tw:px-3.5! tw:flex! tw:justify-between! tw:items-center!">
+            <div className="tw:flex! tw:items-center! tw:gap-2! tw:font-bold!">
+              <FaWhatsapp size={16} className="text-success" />
+              <span>Send &ldquo;{sendFlowTarget.name}&rdquo; to WhatsApp</span>
+            </div>
+            <Button color="light" size="sm" onClick={() => setSendModal(false)}>Close</Button>
+          </CardHeader>
+          <CardBody className="tw:p-3!">
+            <Row className="grid-space-2 tw:items-end!">
+              <Col xs={12} md={5}>
+                <Label className="tw:font-semibold! small tw:mb-1!">Target WhatsApp Mobile Number *</Label>
+                <InputGroup size="sm">
+                  <InputGroupText className="tw:font-bold!">+91</InputGroupText>
+                  <Input
+                    bsSize="sm"
+                    value={sendRecipient}
+                    onChange={(e) => setSendRecipient(e.target.value)}
+                    placeholder="e.g. 9977679866"
+                    required
+                  />
+                </InputGroup>
+              </Col>
+              <Col xs={12} md={4}>
+                <div className="small text-muted">
+                  CTA: <Badge color="success">{sendFlowTarget.ctaText || "Get quote"}</Badge>
+                  {" · "}Dispatches via WhatsApp Business Gateway.
+                </div>
+              </Col>
+              <Col xs={12} md={3} className="tw:flex! tw:gap-2! tw:justify-end!">
+                <Button color="light" size="sm" onClick={() => setSendModal(false)}>Cancel</Button>
+                <Button
+                  color="success"
+                  size="sm"
+                  className="tw:font-bold! tw:px-4! text-white"
+                  onClick={handleDispatchFlowMessage}
+                  disabled={sendLoading}
+                >
+                  {sendLoading ? <Spinner size="sm" /> : <><FaPaperPlane size={11} className="tw:me-1!" /> Send Now</>}
+                </Button>
+              </Col>
+            </Row>
+          </CardBody>
+        </Card>
+      )}
+
+      {/* ── COMPACT METRICS STRIP ────────────────────────────────── */}
+      <section className="bs-metric-strip" aria-label="Flow summary metrics">
+        <div className="bs-metric-box">
+          <div>
+            <div className="bs-metric-box-label">Total Flows</div>
+            <div className="bs-metric-box-value">{flows.length}</div>
+          </div>
+          <span className="bs-metric-box-icon" aria-hidden="true"><FaList size={16} /></span>
+        </div>
+
+        <div className="bs-metric-box">
+          <div>
+            <div className="bs-metric-box-label">Linked Flows</div>
+            <div className="bs-metric-box-value">
+              {flows.filter((f) => f.status === "PUBLISHED" && f.providerFlowId).length}
             </div>
           </div>
+          <span className="bs-metric-box-icon" aria-hidden="true"><FaCheckCircle size={16} /></span>
+        </div>
 
-          <div className="d-flex align-items-center gap-2 flex-wrap">
-            <Badge color="light" className="text-dark fw-bold px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
-              <FaCheckCircle className="text-success" size={13} />
-              <span>
-                {isAdminOrDevOps() && channelHealth?.provider
-                  ? channelHealth.provider
-                  : channelHealth?.verifiedName || "WhatsApp Business"}
-                {channelHealth?.senderNumber ? ` · +${channelHealth.senderNumber}` : ""}
-                {channelHealth?.status === "CONNECTED" ? " · Connected" : " · Not connected"}
-              </span>
-            </Badge>
-
-            <Button
-              color="light"
-              className="fw-bold shadow-xs d-flex align-items-center gap-1 text-dark"
-              onClick={handleSyncFlows}
-              disabled={loading}
-            >
-              <FaSyncAlt size={12} className={loading ? "fa-spin" : ""} />
-              <span>Sync with Meta</span>
-            </Button>
-
-            <Button
-              color="dark"
-              className="fw-bold shadow-sm d-flex align-items-center gap-1 text-white"
-              onClick={() => setCreateModal(true)}
-            >
-              <FaPlus size={12} />
-              <span>Create Flow</span>
-            </Button>
+        <div className="bs-metric-box">
+          <div>
+            <div className="bs-metric-box-label">Screens Configured</div>
+            <div className="bs-metric-box-value">
+              {flows.reduce((sum, f) => sum + (f.screens?.length || 0), 0)}
+            </div>
           </div>
-        </CardBody>
-      </Card>
+          <span className="bs-metric-box-icon" aria-hidden="true"><FaMobileAlt size={16} /></span>
+        </div>
 
-      {/* ── METRICS TILES ────────────────────────────────────────── */}
-      <Row className="g-3 mb-4">
-        <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-3 h-100 bg-white">
-            <CardBody className="p-3 d-flex align-items-center gap-3">
-              <div className="p-2.5 rounded-3 bg-success-subtle text-success">
-                <FaList size={22} />
-              </div>
-              <div>
-                <div className="small text-muted fw-semibold">Total Flows</div>
-                <h4 className="fw-bold mb-0 text-dark">{flows.length}</h4>
-              </div>
-            </CardBody>
-          </Card>
-        </Col>
-
-        <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-3 h-100 bg-white">
-            <CardBody className="p-3 d-flex align-items-center gap-3">
-              <div className="p-2.5 rounded-3 bg-primary-subtle text-primary">
-                <FaCheckCircle size={22} />
-              </div>
-              <div>
-                <div className="small text-muted fw-semibold">Linked flows</div>
-                <h4 className="fw-bold mb-0 text-dark">
-                  {flows.filter((f) => f.status === "PUBLISHED" && f.providerFlowId).length}
-                </h4>
-              </div>
-            </CardBody>
-          </Card>
-        </Col>
-
-        <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-3 h-100 bg-white">
-            <CardBody className="p-3 d-flex align-items-center gap-3">
-              <div className="p-2.5 rounded-3 bg-info-subtle text-info">
-                <FaMobileAlt size={22} />
-              </div>
-              <div>
-                <div className="small text-muted fw-semibold">Screens Configured</div>
-                <h4 className="fw-bold mb-0 text-dark">
-                  {flows.reduce((sum, f) => sum + (f.screens?.length || 0), 0)}
-                </h4>
-              </div>
-            </CardBody>
-          </Card>
-        </Col>
-
-        <Col xs={6} md={3}>
-          <Card className="border-0 shadow-sm rounded-3 h-100 bg-white">
-            <CardBody className="p-3 d-flex align-items-center gap-3">
-              <div className="p-2.5 rounded-3 bg-warning-subtle text-warning">
-                <FaUserCheck size={22} />
-              </div>
-              <div>
-                <div className="small text-muted fw-semibold">Submissions Captured</div>
-                <h4 className="fw-bold mb-0 text-dark">
-                  {flows.reduce((sum, f) => sum + (f.responsesCount || f.responses?.length || 0), 0)}
-                </h4>
-              </div>
-            </CardBody>
-          </Card>
-        </Col>
-      </Row>
+        <div className="bs-metric-box">
+          <div>
+            <div className="bs-metric-box-label">Submissions Captured</div>
+            <div className="bs-metric-box-value">
+              {flows.reduce((sum, f) => sum + (f.responsesCount || f.responses?.length || 0), 0)}
+            </div>
+          </div>
+          <span className="bs-metric-box-icon" aria-hidden="true"><FaUserCheck size={16} /></span>
+        </div>
+      </section>
 
       {/* ── MAIN STUDIO / GALLERY SECTION ────────────────────────── */}
-      <Row className="g-4">
-        {/* LEFT COLUMN: Flow Studio / Visual Editor (7 Cols) */}
-        <Col xs={12} lg={7} xl={8}>
+      <Row className="grid-space-2">
+        {/* LEFT COLUMN: Flow Studio / Visual Editor */}
+        <Col xs={12} lg={showSimulator ? 8 : 12} xl={showSimulator ? 9 : 12}>
           {/* FLOW SELECTOR BAR */}
-          <Card className="border-0 shadow-sm rounded-4 mb-3 bg-white">
-            <CardBody className="p-3">
-              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <div className="d-flex align-items-center gap-2 flex-grow-1" style={{ maxWidth: "420px" }}>
+          {showFlowList && <Card className="border tw:shadow-xs! tw:rounded-xl! tw:mb-2! bg-white">
+            <CardBody className="tw:p-2.5!">
+              <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:mb-2!">
+                <div className="tw:flex! tw:items-center! tw:gap-2! tw:grow!" style={{ maxWidth: "420px" }}>
                   <InputGroup size="sm">
                     <InputGroupText className="bg-light border-end-0">
                       <FaSearch size={12} className="text-muted" />
@@ -556,13 +838,13 @@ export default function WhatsappAutomations() {
                   </InputGroup>
                 </div>
 
-                <div className="d-flex align-items-center gap-2">
+                <div className="tw:flex! tw:items-center! tw:gap-2!">
                   <Input
                     type="select"
                     bsSize="sm"
                     value={filterCategory}
                     onChange={(e) => setFilterCategory(e.target.value)}
-                    className="bg-light border-0 fw-semibold"
+                    className="bg-light border-0 tw:font-semibold!"
                     style={{ width: "160px" }}
                   >
                     <option value="ALL">All Categories</option>
@@ -575,24 +857,24 @@ export default function WhatsappAutomations() {
               </div>
 
               {/* FLOW CARDS CAROUSEL / PILLS */}
-              <div className="d-flex gap-2 overflow-auto pb-1" style={{ scrollbarWidth: "thin" }}>
+              <div className="tw:flex! tw:gap-2! tw:overflow-auto! tw:pb-1!" style={{ scrollbarWidth: "thin" }}>
                 {filteredFlows.map((fl) => {
                   const isSel = selectedFlow && String(selectedFlow._id) === String(fl._id);
                   return (
                     <div
                       key={fl._id || fl.flowId}
                       onClick={() => initSelectedFlow(fl)}
-                      className={`p-2.5 rounded-3 border flex-shrink-0 cursor-pointer transition-all ${
+                      className={`tw:p-2.5! tw:rounded-lg! border tw:shrink-0! tw:cursor-pointer! transition-all ${
                         isSel
-                          ? "border-success bg-success-subtle shadow-xs"
+                          ? "border-success bg-success-subtle tw:shadow-xs!"
                           : "border-light bg-light hover-bg-white"
                       }`}
                       style={{ minWidth: "220px", maxWidth: "260px" }}
                     >
-                      <div className="d-flex justify-content-between align-items-center mb-1">
+                      <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-1!">
                         <Badge
                           color={fl.status === "PUBLISHED" ? "success" : "warning"}
-                          className="px-2 py-0.5 fw-semibold"
+                          className="tw:px-2! tw:py-0.5! tw:font-semibold!"
                           style={{ fontSize: "10px" }}
                         >
                           {fl.status}
@@ -601,10 +883,10 @@ export default function WhatsappAutomations() {
                           {fl.screens?.length || 0} screens
                         </span>
                       </div>
-                      <div className="fw-bold text-dark text-truncate small" title={fl.name}>
+                      <div className="tw:font-bold! text-dark tw:truncate! small" title={fl.name}>
                         {fl.name}
                       </div>
-                      <div className="text-muted text-truncate" style={{ fontSize: "11px" }}>
+                      <div className="text-muted tw:truncate!" style={{ fontSize: "11px" }}>
                         CTA: "{fl.ctaText || "Get quote"}"
                       </div>
                     </div>
@@ -612,112 +894,212 @@ export default function WhatsappAutomations() {
                 })}
               </div>
             </CardBody>
-          </Card>
+          </Card>}
 
           {/* ACTIVE FLOW EDITOR CARD */}
           {selectedFlow ? (
-            <Card className="border-0 shadow-sm rounded-4 overflow-hidden bg-white">
-              <CardHeader className="bg-white border-bottom p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div>
-                  <div className="d-flex align-items-center gap-2">
-                    <h5 className="fw-bold text-dark mb-0">{selectedFlow.name}</h5>
-                    <Badge color={selectedFlow.status === "PUBLISHED" ? "success" : "warning"}>
-                      {selectedFlow.status}
-                    </Badge>
-                  </div>
-                  <div className="small text-muted mt-0.5">
-                    ID: <code>{selectedFlow.flowId}</code> · {selectedFlow.screens?.length || 0} screens · {selectedFlow.categories?.[0] || "LEAD_GENERATION"}
-                  </div>
+            <Card className="border tw:shadow-xs! tw:rounded-xl! tw:overflow-hidden! bg-white">
+              <CardHeader className="bg-white border-bottom tw:px-3! tw:py-2! tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2!">
+                <div className="tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap! tw:min-w-0!">
+                  <h5 className="tw:font-bold! text-dark tw:mb-0!" style={{ fontSize: "0.95rem" }}>{selectedFlow.name}</h5>
+                  <Badge color={selectedFlow.status === "PUBLISHED" ? "success" : "warning"} style={{ fontSize: "10px" }}>
+                    {selectedFlow.status}
+                  </Badge>
+                  <span className="small text-muted tw:truncate!" style={{ fontSize: "11.5px" }}>
+                    <code>{selectedFlow.flowId}</code> · {selectedFlow.screens?.length || 0} screen(s) · {selectedFlow.categories?.[0] || "LEAD_GENERATION"}
+                  </span>
                 </div>
 
-                <div className="d-flex align-items-center gap-2 flex-wrap">
+                <div className="tw:flex! tw:items-center! tw:gap-1.5! tw:flex-wrap!">
                   <Button
                     color="primary"
                     size="sm"
-                    className="fw-bold d-flex align-items-center gap-1 shadow-xs"
+                    className="tw:font-semibold! tw:inline-flex! tw:items-center! tw:gap-1!"
                     onClick={() => handleOpenSendModal(selectedFlow)}
                   >
                     <FaPaperPlane size={11} />
-                    <span>Send to Phone</span>
+                    <span>Send</span>
                   </Button>
 
-                  {(
-                    <Button
-                      color="success"
-                      size="sm"
-                      className="fw-bold d-flex align-items-center gap-1 text-white shadow-xs"
-                      onClick={() => handlePublishFlow(selectedFlow)}
-                    >
-                      <FaRocket size={11} />
-                      <span>{selectedFlow.providerFlowId ? "Relink flow" : "Link published flow"}</span>
-                    </Button>
-                  )}
+                  <Button
+                    color="success"
+                    size="sm"
+                    className="tw:font-semibold! tw:inline-flex! tw:items-center! tw:gap-1! text-white"
+                    onClick={() => handlePublishFlow(selectedFlow)}
+                  >
+                    <FaRocket size={11} />
+                    <span>{selectedFlow.providerFlowId ? "Relink Flow" : "Link Flow"}</span>
+                  </Button>
 
                   <Button
                     color="light"
                     size="sm"
-                    className="border text-dark d-flex align-items-center gap-1"
-                    onClick={() => handleOpenSubmissions(selectedFlow)}
+                    className="border text-dark tw:inline-flex! tw:items-center! tw:gap-1!"
+                    onClick={() => setShowSimulator((s) => !s)}
                   >
-                    <FaUserCheck size={11} />
-                    <span>Leads ({selectedFlow.responsesCount || selectedFlow.responses?.length || 0})</span>
+                    <FaMobileAlt size={12} />
+                    <span>{showSimulator ? "Hide Phone" : "Phone Preview"}</span>
                   </Button>
                 </div>
               </CardHeader>
 
               {/* TABS HEADER */}
-              <div className="border-bottom bg-light px-3 pt-2">
+              <div className="border-bottom bg-light tw:px-3! tw:pt-1.5!">
                 <Nav tabs className="border-0">
                   <NavItem>
                     <NavLink
-                      className={`cursor-pointer fw-semibold py-2 px-3 border-0 rounded-top ${
+                      className={`tw:cursor-pointer! tw:font-semibold! tw:py-1.5! tw:px-3! border-0 rounded-top ${
+                        activeTab === "canvas" ? "active bg-white text-success border-top border-success" : "text-muted"
+                      }`}
+                      onClick={() => setActiveTab("canvas")}
+                    >
+                      <GitBranch size={12} className="tw:me-1!" /> Flow Canvas
+                    </NavLink>
+                  </NavItem>
+                  <NavItem>
+                    <NavLink
+                      className={`tw:cursor-pointer! tw:font-semibold! tw:py-1.5! tw:px-3! border-0 rounded-top ${
                         activeTab === "builder" ? "active bg-white text-success border-top border-success" : "text-muted"
                       }`}
                       onClick={() => setActiveTab("builder")}
                     >
-                      <FaMobileAlt size={12} className="me-1" /> Visual Screens ({selectedFlow.screens?.length || 0})
+                      <FaMobileAlt size={12} className="tw:me-1!" /> Screens ({selectedFlow.screens?.length || 0})
                     </NavLink>
                   </NavItem>
                   <NavItem>
                     <NavLink
-                      className={`cursor-pointer fw-semibold py-2 px-3 border-0 rounded-top ${
+                      className={`tw:cursor-pointer! tw:font-semibold! tw:py-1.5! tw:px-3! border-0 rounded-top ${
                         activeTab === "json" ? "active bg-white text-success border-top border-success" : "text-muted"
                       }`}
                       onClick={() => setActiveTab("json")}
                     >
-                      <FaCode size={12} className="me-1" /> Meta Flow JSON
+                      <FaCode size={12} className="tw:me-1!" /> Flow JSON
                     </NavLink>
                   </NavItem>
                   <NavItem>
                     <NavLink
-                      className={`cursor-pointer fw-semibold py-2 px-3 border-0 rounded-top ${
+                      className={`tw:cursor-pointer! tw:font-semibold! tw:py-1.5! tw:px-3! border-0 rounded-top ${
                         activeTab === "settings" ? "active bg-white text-success border-top border-success" : "text-muted"
                       }`}
                       onClick={() => setActiveTab("settings")}
                     >
-                      <FaFileAlt size={12} className="me-1" /> Message & CTA Settings
+                      <FaFileAlt size={12} className="tw:me-1!" /> Fallback &amp; CTA
+                    </NavLink>
+                  </NavItem>
+                  <NavItem>
+                    <NavLink
+                      className={`tw:cursor-pointer! tw:font-semibold! tw:py-1.5! tw:px-3! border-0 rounded-top ${
+                        activeTab === "leads" ? "active bg-white text-success border-top border-success" : "text-muted"
+                      }`}
+                      onClick={() => handleOpenSubmissions(selectedFlow)}
+                    >
+                      <FaUserCheck size={12} className="tw:me-1!" /> Leads ({selectedFlow.responsesCount || flowSubmissions.length || 0})
                     </NavLink>
                   </NavItem>
                 </Nav>
               </div>
 
-              <CardBody className="p-3">
+              <CardBody className={activeTab === "canvas" ? "tw:p-2!" : "tw:p-3!"}>
+                {/* ── TAB 0: VISUAL DRAG-AND-DROP FLOW CANVAS ── */}
+                {activeTab === "canvas" && (
+                  <WhatsappFlowCanvas
+                    flow={selectedFlow}
+                    selectedScreenId={simulatorScreenId}
+                    onSelectScreen={(scrId) => {
+                      setSimulatorScreenId(scrId);
+                      setSimulatorScreenHistory([scrId]);
+                    }}
+                    onUpdateFlowName={handleRenameFlow}
+                    onToggleActive={handlePublishFlow}
+                    onOpenSettings={() => setActiveTab("settings")}
+                    onSave={handleSaveCurrentFlow}
+                    onAddComponentToScreen={handleAddComponentToScreen}
+                    onAddScreen={handleAddScreen}
+                    onAddNodeFromDrop={handleAddNodeFromDrop}
+                    onDuplicateScreen={handleDuplicateScreen}
+                    onDeleteScreen={handleDeleteScreen}
+                    onConnectScreens={handleConnectScreens}
+                    onDisconnectScreens={handleDisconnectScreens}
+                    onUpdateComponent={handleUpdateComponent}
+                    onBackToList={() => setShowFlowList((v) => !v)}
+                    isFullscreen={canvasFullscreen}
+                    onToggleFullscreen={(val) =>
+                      setCanvasFullscreen((prev) => (typeof val === "boolean" ? val : !prev))
+                    }
+                    showPhonePreview={showSimulator}
+                    onTogglePhonePreview={() => setShowSimulator((s) => !s)}
+                    saving={saving}
+                  />
+                )}
+
+                {/* ── TAB 4: IN-PAGE LEADS / SUBMISSIONS ── */}
+                {activeTab === "leads" && (
+                  <div>
+                    <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-3!">
+                      <div className="tw:font-bold! text-dark">Captured Flow Submissions &amp; Leads</div>
+                      <Button size="sm" color="light" className="border" onClick={() => handleOpenSubmissions(selectedFlow)}>
+                        <FaSyncAlt size={11} className={loadingSubmissions ? "tw:animate-spin tw:me-1!" : "tw:me-1!"} />
+                        Refresh
+                      </Button>
+                    </div>
+                    {loadingSubmissions ? (
+                      <div className="tw:text-center! tw:py-6!"><Spinner color="success" /></div>
+                    ) : flowSubmissions.length === 0 ? (
+                      <div className="tw:text-center! tw:py-6! text-muted">
+                        <p className="tw:mb-1! tw:font-semibold!">No submissions recorded yet for this Flow.</p>
+                        <div className="small">Submissions appear here when users submit via WhatsApp or the Simulator.</div>
+                      </div>
+                    ) : (
+                      <div className="table-responsive border tw:rounded-lg!" style={{ maxHeight: "420px", overflowY: "auto" }}>
+                        <Table size="sm" hover className="tw:mb-0! small tw:align-middle!">
+                          <thead className="table-light">
+                            <tr>
+                              <th>Date / Time</th>
+                              <th>Sender Mobile</th>
+                              <th>Source</th>
+                              <th>Submitted Answers</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {flowSubmissions.map((sub, sIdx) => (
+                              <tr key={sub.responseId || sIdx}>
+                                <td className="tw:whitespace-nowrap!">{new Date(sub.submittedAt || Date.now()).toLocaleString()}</td>
+                                <td className="tw:font-semibold! text-dark">{sub.senderNumber || "Not provided"}</td>
+                                <td>
+                                  <Badge color={sub.source === "whatsapp_client" ? "success" : "info"} style={{ fontSize: "10px" }}>
+                                    {sub.source}
+                                  </Badge>
+                                </td>
+                                <td>
+                                  <pre className="tw:mb-0! text-muted" style={{ fontSize: "11px", maxHeight: "80px", overflowY: "auto" }}>
+                                    {JSON.stringify(sub.answers || {}, null, 2)}
+                                  </pre>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </Table>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* ── TAB 1: VISUAL SCREENS BUILDER ── */}
                 {activeTab === "builder" && (
                   <div>
                     {/* SCREEN TIMELINE PILLS */}
-                    <Label className="fw-bold small text-muted text-uppercase mb-2">
+                    <Label className="tw:font-bold! small text-muted tw:uppercase! tw:mb-2!">
                       Screen Sequence ({selectedFlow.screens?.length || 0} screens)
                     </Label>
-                    <div className="d-flex align-items-center gap-2 overflow-auto pb-3 mb-3 border-bottom" style={{ scrollbarWidth: "thin" }}>
+                    <div className="tw:flex! tw:items-center! tw:gap-2! tw:overflow-auto! tw:pb-4! tw:mb-4! border-bottom" style={{ scrollbarWidth: "thin" }}>
                       {(selectedFlow.screens || []).map((scr, idx) => {
                         const isScrActive = scr.id === simulatorScreenId;
                         return (
-                          <div key={scr.id} className="d-flex align-items-center gap-1.5 flex-shrink-0">
+                          <div key={scr.id} className="tw:flex! tw:items-center! tw:gap-1.5! tw:shrink-0!">
                             <Button
                               color={isScrActive ? "success" : "light"}
                               size="sm"
-                              className={`rounded-pill px-3 py-1.5 fw-semibold shadow-xs d-flex align-items-center gap-1.5 ${
+                              className={`tw:rounded-full! tw:px-4! tw:py-1.5! tw:font-semibold! tw:shadow-xs! tw:flex! tw:items-center! tw:gap-1.5! ${
                                 isScrActive ? "text-white" : "text-dark border"
                               }`}
                               onClick={() => {
@@ -725,7 +1107,7 @@ export default function WhatsappAutomations() {
                                 setSimulatorScreenHistory([scr.id]);
                               }}
                             >
-                              <span className="badge bg-white bg-opacity-25 rounded-circle me-0.5" style={{ fontSize: "10px" }}>
+                              <span className="badge bg-white bg-opacity-25 tw:rounded-full! tw:me-0.5!" style={{ fontSize: "10px" }}>
                                 {idx + 1}
                               </span>
                               <span>{scr.title || scr.id}</span>
@@ -745,35 +1127,35 @@ export default function WhatsappAutomations() {
 
                     {/* ACTIVE SCREEN DETAILS & COMPONENTS */}
                     {currentSimulatorScreen && (
-                      <Card className="border rounded-3 bg-light bg-opacity-50 mb-3">
-                        <CardHeader className="bg-white py-2 px-3 d-flex justify-content-between align-items-center">
-                          <div className="d-flex align-items-center gap-2">
-                            <span className="fw-bold text-dark">{currentSimulatorScreen.title || currentSimulatorScreen.id}</span>
+                      <Card className="border tw:rounded-lg! bg-light bg-opacity-50 tw:mb-4!">
+                        <CardHeader className="bg-white tw:py-2! tw:px-4! tw:flex! tw:justify-between! tw:items-center!">
+                          <div className="tw:flex! tw:items-center! tw:gap-2!">
+                            <span className="tw:font-bold! text-dark">{currentSimulatorScreen.title || currentSimulatorScreen.id}</span>
                             <code className="small text-muted">ID: {currentSimulatorScreen.id}</code>
                           </div>
                           {currentSimulatorScreen.terminal && (
-                            <Badge color="danger" className="px-2 py-1">
+                            <Badge color="danger" className="tw:px-2! tw:py-1!">
                               Terminal Screen (Submits Flow)
                             </Badge>
                           )}
                         </CardHeader>
-                        <CardBody className="p-3">
-                          <Label className="fw-bold small text-muted text-uppercase mb-2">
+                        <CardBody className="tw:p-4!">
+                          <Label className="tw:font-bold! small text-muted tw:uppercase! tw:mb-2!">
                             Screen UI Components ({currentSimulatorScreen.layout?.children?.length || 0})
                           </Label>
 
-                          <div className="d-flex flex-column gap-2">
+                          <div className="tw:flex! tw:flex-col! tw:gap-2!">
                             {(currentSimulatorScreen.layout?.children || []).map((comp, cIdx) => (
                               <div
                                 key={cIdx}
-                                className="p-2.5 rounded-2 border bg-white d-flex align-items-start justify-content-between gap-3 shadow-2xs"
+                                className="tw:p-2.5! tw:rounded-md! border bg-white tw:flex! tw:items-start! tw:justify-between! tw:gap-4! shadow-2xs"
                               >
-                                <div className="d-flex align-items-start gap-2.5 flex-grow-1">
-                                  <Badge color="info" className="p-1 px-1.5 mt-0.5 fw-semibold" style={{ fontSize: "10px" }}>
+                                <div className="tw:flex! tw:items-start! tw:gap-2.5! tw:grow!">
+                                  <Badge color="info" className="tw:p-1! tw:px-1.5! tw:mt-0.5! tw:font-semibold!" style={{ fontSize: "10px" }}>
                                     {comp.type}
                                   </Badge>
                                   <div>
-                                    <div className="fw-semibold text-dark small">
+                                    <div className="tw:font-semibold! text-dark small">
                                       {comp.label || comp.text || comp.name || "Component"}
                                     </div>
                                     {comp["helper-text"] && (
@@ -782,11 +1164,11 @@ export default function WhatsappAutomations() {
                                       </div>
                                     )}
                                     {Array.isArray(comp["data-source"]) && (
-                                      <div className="d-flex flex-wrap gap-1 mt-1">
+                                      <div className="tw:flex! tw:flex-wrap! tw:gap-1! tw:mt-1!">
                                         {comp["data-source"].map((opt) => (
                                           <span
                                             key={opt.id}
-                                            className="badge bg-light text-dark border px-2 py-0.5"
+                                            className="badge bg-light text-dark border tw:px-2! tw:py-0.5!"
                                             style={{ fontSize: "10px" }}
                                           >
                                             {opt.title}
@@ -797,13 +1179,13 @@ export default function WhatsappAutomations() {
                                   </div>
                                 </div>
 
-                                <div className="small text-muted flex-shrink-0">
-                                  {comp.required && <Badge color="warning" className="me-1">Required</Badge>}
+                                <div className="small text-muted tw:shrink-0!">
+                                  {comp.required && <Badge color="warning" className="tw:me-1!">Required</Badge>}
                                   {comp["on-click-action"]?.name && (
                                     <Badge color="success">
                                       {comp["on-click-action"].name === "navigate"
-                                        ? `➔ ${comp["on-click-action"].next?.name}`
-                                        : "✓ Complete"}
+                                        ? `${comp["on-click-action"].next?.name}`
+                                        : "Complete"}
                                     </Badge>
                                   )}
                                 </div>
@@ -819,15 +1201,15 @@ export default function WhatsappAutomations() {
                 {/* ── TAB 2: META FLOW JSON SCHEMA EDITOR ── */}
                 {activeTab === "json" && (
                   <div>
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <Label className="fw-bold small text-muted text-uppercase mb-0">
+                    <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-2!">
+                      <Label className="tw:font-bold! small text-muted tw:uppercase! tw:mb-0!">
                         Meta WhatsApp Flow JSON (Schema v7.1)
                       </Label>
-                      <div className="d-flex align-items-center gap-1.5">
+                      <div className="tw:flex! tw:items-center! tw:gap-1.5!">
                         <Button
                           size="sm"
                           color="light"
-                          className="border px-2 py-1 text-dark small"
+                          className="border tw:px-2! tw:py-1! text-dark small"
                           onClick={() => {
                             try {
                               const obj = JSON.parse(jsonText);
@@ -838,23 +1220,23 @@ export default function WhatsappAutomations() {
                             }
                           }}
                         >
-                          <FaCheck size={10} className="me-1" /> Format
+                          <FaCheck size={10} className="tw:me-1!" /> Format
                         </Button>
                         <Button
                           size="sm"
                           color="light"
-                          className="border px-2 py-1 text-dark small"
+                          className="border tw:px-2! tw:py-1! text-dark small"
                           onClick={() => {
                             navigator.clipboard.writeText(jsonText);
-                            Swal.fire({ icon: "success", title: "Copied!", timer: 1000, showConfirmButton: false });
+                            toast.success("Flow JSON copied to clipboard.", { title: "Copied" });
                           }}
                         >
-                          <FaCopy size={10} className="me-1" /> Copy
+                          <FaCopy size={10} className="tw:me-1!" /> Copy
                         </Button>
                         <Button
                           size="sm"
                           color="success"
-                          className="px-3 py-1 fw-bold text-white shadow-xs"
+                          className="tw:px-4! tw:py-1! tw:font-bold! text-white tw:shadow-xs!"
                           onClick={handleSaveJson}
                           disabled={saving}
                         >
@@ -864,7 +1246,7 @@ export default function WhatsappAutomations() {
                     </div>
 
                     {jsonError && (
-                      <div className="alert alert-danger py-1.5 px-3 small mb-2 d-flex align-items-center gap-2">
+                      <div className="alert alert-danger tw:py-1.5! tw:px-4! small tw:mb-2! tw:flex! tw:items-center! tw:gap-2!">
                         <FaExclamationTriangle />
                         <span>{jsonError}</span>
                       </div>
@@ -875,7 +1257,7 @@ export default function WhatsappAutomations() {
                       rows={18}
                       value={jsonText}
                       onChange={(e) => setJsonText(e.target.value)}
-                      className="font-monospace small bg-dark text-light border-0 rounded-3 p-3 shadow-inner"
+                      className="tw:font-mono! small bg-dark text-light border-0 tw:rounded-lg! tw:p-4! shadow-inner"
                       style={{ fontSize: "12px", lineHeight: "1.4" }}
                     />
                   </div>
@@ -883,10 +1265,10 @@ export default function WhatsappAutomations() {
 
                 {/* ── TAB 3: MESSAGE & CTA SETTINGS ── */}
                 {activeTab === "settings" && (
-                  <Row className="g-3">
+                  <Row className="grid-space-4">
                     <Col xs={12} sm={6}>
                       <FormGroup>
-                        <Label className="fw-bold small text-dark mb-1">WhatsApp Message Header</Label>
+                        <Label className="tw:font-bold! small text-dark tw:mb-1!">WhatsApp Message Header</Label>
                         <Input
                           bsSize="sm"
                           value={selectedFlow.headerText || ""}
@@ -897,7 +1279,7 @@ export default function WhatsappAutomations() {
                     </Col>
                     <Col xs={12} sm={6}>
                       <FormGroup>
-                        <Label className="fw-bold small text-dark mb-1">Flow CTA Button Label</Label>
+                        <Label className="tw:font-bold! small text-dark tw:mb-1!">Flow CTA Button Label</Label>
                         <Input
                           bsSize="sm"
                           value={selectedFlow.ctaText || ""}
@@ -908,7 +1290,7 @@ export default function WhatsappAutomations() {
                     </Col>
                     <Col xs={12}>
                       <FormGroup>
-                        <Label className="fw-bold small text-dark mb-1">Message Body Text</Label>
+                        <Label className="tw:font-bold! small text-dark tw:mb-1!">Message Body Text</Label>
                         <Input
                           type="textarea"
                           rows={2}
@@ -921,7 +1303,7 @@ export default function WhatsappAutomations() {
                     </Col>
                     <Col xs={12} sm={6}>
                       <FormGroup>
-                        <Label className="fw-bold small text-dark mb-1">Message Footer</Label>
+                        <Label className="tw:font-bold! small text-dark tw:mb-1!">Message Footer</Label>
                         <Input
                           bsSize="sm"
                           value={selectedFlow.footerText || ""}
@@ -932,7 +1314,7 @@ export default function WhatsappAutomations() {
                     </Col>
                     <Col xs={12} sm={6}>
                       <FormGroup>
-                        <Label className="fw-bold small text-dark mb-1">Flow Data Exchange Endpoint URI</Label>
+                        <Label className="tw:font-bold! small text-dark tw:mb-1!">Flow Data Exchange Endpoint URI</Label>
                         <Input
                           bsSize="sm"
                           value={selectedFlow.endpointUri || ""}
@@ -941,23 +1323,38 @@ export default function WhatsappAutomations() {
                         />
                       </FormGroup>
                     </Col>
-                    <Col xs={12} className="text-end">
+                    <Col xs={12} className="tw:text-end!">
                       <Button
                         color="success"
-                        className="fw-bold px-4 text-white shadow-xs"
+                        className="tw:font-bold! tw:px-6! text-white tw:shadow-xs!"
                         size="sm"
+                        disabled={saving}
                         onClick={async () => {
-                          await apiClient.put(`/whatsapp/flows/${selectedFlow._id || selectedFlow.flowId}`, {
-                            headerText: selectedFlow.headerText,
-                            bodyText: selectedFlow.bodyText,
-                            footerText: selectedFlow.footerText,
-                            ctaText: selectedFlow.ctaText,
-                            endpointUri: selectedFlow.endpointUri,
-                          });
-                          Swal.fire({ icon: "success", title: "Saved!", timer: 1200, showConfirmButton: false });
+                          try {
+                            setSaving(true);
+                            const response = await apiClient.put(`/whatsapp/flows/${selectedFlow._id || selectedFlow.flowId}`, {
+                              headerText: selectedFlow.headerText,
+                              bodyText: selectedFlow.bodyText,
+                              footerText: selectedFlow.footerText,
+                              ctaText: selectedFlow.ctaText,
+                              endpointUri: selectedFlow.endpointUri,
+                            });
+                            const updated = getApiResponseData(response) || response?.data?.data;
+                            if (updated) {
+                              setSelectedFlow(updated);
+                              setFlows((prev) => prev.map((f) => (String(f._id) === String(updated._id) ? updated : f)));
+                            }
+                            toast.success("Message & CTA settings saved.", { title: "Settings Saved" });
+                          } catch (err) {
+                            toast.error(err?.response?.data?.message || err?.message || "Failed to save flow settings.", {
+                              title: "Settings Not Saved",
+                            });
+                          } finally {
+                            setSaving(false);
+                          }
                         }}
                       >
-                        Save Settings
+                        {saving ? "Saving…" : "Save Settings"}
                       </Button>
                     </Col>
                   </Row>
@@ -965,35 +1362,36 @@ export default function WhatsappAutomations() {
               </CardBody>
             </Card>
           ) : (
-            <Card className="border-0 shadow-sm rounded-4 p-5 text-center bg-white">
-              <FaMobileAlt size={48} className="text-muted mb-3 mx-auto" />
-              <h5 className="fw-bold text-dark">No Flow Selected</h5>
+            <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:p-12! tw:text-center! bg-white">
+              <FaMobileAlt size={48} className="text-muted tw:mb-4! tw:mx-auto!" />
+              <h5 className="tw:font-bold! text-dark">No Flow Selected</h5>
               <p className="text-muted small">Choose a flow from above or create a new one to start testing.</p>
             </Card>
           )}
         </Col>
 
-        {/* RIGHT COLUMN: Interactive WhatsApp Phone Simulator (5 Cols) */}
-        <Col xs={12} lg={5} xl={4}>
-          <div className="sticky-top" style={{ top: "85px" }}>
+        {/* RIGHT COLUMN: Interactive WhatsApp Phone Simulator */}
+        {showSimulator && <Col xs={12} lg={canvasFullscreen ? 12 : 4} xl={canvasFullscreen ? 12 : 3}>
+          <div className={canvasFullscreen ? "flow-phone-floating" : "sticky-top"} style={canvasFullscreen ? undefined : { top: "70px" }}>
             {/* SIMULATOR CONTAINER */}
             <div
-              className="mx-auto rounded-5 overflow-hidden shadow-lg border border-3 border-dark bg-white"
+              className="tw:mx-auto! tw:rounded-3xl! tw:overflow-hidden! tw:shadow-lg! border border-3 border-dark bg-white"
               style={{
                 width: "100%",
-                maxWidth: "360px",
-                height: "640px",
+                maxWidth: canvasFullscreen ? "320px" : "340px",
+                height: canvasFullscreen ? "calc(100dvh - 82px)" : "590px",
+                maxHeight: "660px",
                 display: "flex",
                 flexDirection: "column",
               }}
             >
               {/* TOP STATUS BAR */}
               <div
-                className="bg-dark text-white px-3 py-1 d-flex justify-content-between align-items-center"
+                className="bg-dark text-white tw:px-4! tw:py-1! tw:flex! tw:justify-between! tw:items-center!"
                 style={{ fontSize: "11px" }}
               >
                 <span>11:59</span>
-                <div className="d-flex align-items-center gap-1.5">
+                <div className="tw:flex! tw:items-center! tw:gap-1.5!">
                   <FaWhatsapp size={10} className="text-success" />
                   <span>100%</span>
                 </div>
@@ -1001,52 +1399,52 @@ export default function WhatsappAutomations() {
 
               {/* WHATSAPP APP BAR */}
               <div
-                className="px-3 py-2 text-white d-flex align-items-center justify-content-between"
+                className="tw:px-4! tw:py-2! text-white tw:flex! tw:items-center! tw:justify-between!"
                 style={{ backgroundColor: "#075e54" }}
               >
-                <div className="d-flex align-items-center gap-2">
+                <div className="tw:flex! tw:items-center! tw:gap-2!">
                   <button
                     type="button"
                     onClick={handleSimulatorBack}
-                    className="btn btn-sm btn-link text-white p-0 text-decoration-none"
+                    className="btn btn-sm btn-link text-white tw:p-0! tw:no-underline!"
                     disabled={simulatorScreenHistory.length <= 1}
                     style={{ opacity: simulatorScreenHistory.length > 1 ? 1 : 0.4 }}
                   >
                     <FaArrowLeft size={13} />
                   </button>
                   <div
-                    className="rounded-circle bg-white text-dark d-flex align-items-center justify-content-center fw-bold"
+                    className="tw:rounded-full! bg-white text-dark tw:flex! tw:items-center! tw:justify-center! tw:font-bold!"
                     style={{ width: "30px", height: "30px", fontSize: "12px" }}
                   >
-                    CS
+                    {(selectedFlow?.headerText || channelHealth?.verifiedName || "BS").slice(0, 2).toUpperCase()}
                   </div>
                   <div>
-                    <div className="fw-bold d-flex align-items-center gap-1" style={{ fontSize: "13px" }}>
-                      <span>CS Mutual</span>
+                    <div className="tw:font-bold! tw:flex! tw:items-center! tw:gap-1!" style={{ fontSize: "13px" }}>
+                      <span>{selectedFlow?.headerText || channelHealth?.verifiedName || "BeyondSend"}</span>
                       <FaCheckCircle className="text-info" size={11} title="Verified WhatsApp Business" />
                     </div>
                     <div style={{ fontSize: "10px", opacity: 0.85 }}>Business Account</div>
                   </div>
                 </div>
-                <div className="cursor-pointer" onClick={handleResetSimulator} title="Restart Flow Simulator">
-                  <FaSyncAlt size={12} className="text-white opacity-75" />
+                <div className="tw:cursor-pointer!" onClick={handleResetSimulator} title="Restart Flow Simulator">
+                  <FaSyncAlt size={12} className="text-white tw:opacity-75!" />
                 </div>
               </div>
 
               {/* SCREEN SUB-HEADER */}
               {currentSimulatorScreen && !simulatorSubmitted && (
-                <div className="bg-light px-3 py-2 border-bottom d-flex align-items-center justify-content-between">
-                  <div className="d-flex align-items-center gap-2">
+                <div className="bg-light tw:px-4! tw:py-2! border-bottom tw:flex! tw:items-center! tw:justify-between!">
+                  <div className="tw:flex! tw:items-center! tw:gap-2!">
                     {simulatorScreenHistory.length > 1 && (
                       <span
-                        className="cursor-pointer text-dark"
+                        className="tw:cursor-pointer! text-dark"
                         onClick={handleSimulatorBack}
                         title="Back"
                       >
                         <FaArrowLeft size={11} />
                       </span>
                     )}
-                    <span className="fw-bold text-dark small">
+                    <span className="tw:font-bold! text-dark small">
                       {currentSimulatorScreen.title || "Form Screen"}
                     </span>
                   </div>
@@ -1058,7 +1456,7 @@ export default function WhatsappAutomations() {
 
               {/* FLOW INTERACTIVE BODY */}
               <div
-                className="flex-grow-1 p-3 overflow-auto"
+                className="tw:grow! tw:p-4! tw:overflow-auto!"
                 style={{
                   backgroundColor: "#f7f8fa",
                   scrollbarWidth: "none",
@@ -1066,21 +1464,21 @@ export default function WhatsappAutomations() {
               >
                 {simulatorSubmitted ? (
                   /* SUBMITTED SUCCESS SCREEN */
-                  <div className="text-center py-5">
+                  <div className="tw:text-center! tw:py-12!">
                     <div
-                      className="mx-auto rounded-circle bg-success text-white d-flex align-items-center justify-content-center mb-3 shadow-sm"
+                      className="tw:mx-auto! tw:rounded-full! bg-success text-white tw:flex! tw:items-center! tw:justify-center! tw:mb-4! tw:shadow-sm!"
                       style={{ width: "60px", height: "60px" }}
                     >
                       <FaCheck size={28} />
                     </div>
-                    <h5 className="fw-bold text-dark mb-1">Application Submitted!</h5>
-                    <p className="text-muted small px-3 mb-4">
-                      Thank you! Your selections have been submitted to CS Mutual. Your policy document has been generated.
+                    <h5 className="tw:font-bold! text-dark tw:mb-1!">Flow Submitted!</h5>
+                    <p className="text-muted small tw:px-4! tw:mb-6!">
+                      Thank you! Your responses have been recorded for {selectedFlow?.headerText || selectedFlow?.name || "this flow"}.
                     </p>
                     <Button
                       color="success"
                       size="sm"
-                      className="fw-bold px-3 text-white"
+                      className="tw:font-bold! tw:px-4! text-white"
                       onClick={handleResetSimulator}
                     >
                       Restart Flow
@@ -1088,18 +1486,18 @@ export default function WhatsappAutomations() {
                   </div>
                 ) : currentSimulatorScreen ? (
                   /* ACTIVE SCREEN COMPONENTS */
-                  <div className="d-flex flex-column gap-3">
+                  <div className="tw:flex! tw:flex-col! tw:gap-4!">
                     {(currentSimulatorScreen.layout?.children || []).map((comp, cIdx) => {
                       if (comp.type === "TextHeading") {
                         return (
-                          <h6 key={cIdx} className="fw-bold text-dark mb-0" style={{ fontSize: "15px" }}>
+                          <h6 key={cIdx} className="tw:font-bold! text-dark tw:mb-0!" style={{ fontSize: "15px" }}>
                             {comp.text}
                           </h6>
                         );
                       }
                       if (comp.type === "TextSubheading") {
                         return (
-                          <div key={cIdx} className="fw-semibold text-secondary small">
+                          <div key={cIdx} className="tw:font-semibold! text-secondary small">
                             {comp.text}
                           </div>
                         );
@@ -1127,30 +1525,30 @@ export default function WhatsappAutomations() {
                       if (comp.type === "RadioButtonsGroup") {
                         const currentVal = simulatorAnswers[comp.name] ?? comp.default;
                         return (
-                          <div key={cIdx} className="mb-1">
+                          <div key={cIdx} className="tw:mb-1!">
                             {comp.label && (
-                              <Label className="fw-semibold small text-dark mb-1 d-block" style={{ fontSize: "12px" }}>
+                              <Label className="tw:font-semibold! small text-dark tw:mb-1! tw:block!" style={{ fontSize: "12px" }}>
                                 {comp.label} {comp.required && <span className="text-danger">*</span>}
                               </Label>
                             )}
-                            <div className="d-flex flex-column gap-1.5">
+                            <div className="tw:flex! tw:flex-col! tw:gap-1.5!">
                               {(comp["data-source"] || []).map((opt) => {
                                 const isChecked = currentVal === opt.id;
                                 return (
                                   <div
                                     key={opt.id}
                                     onClick={() => handleSimulatorFieldChange(comp.name, opt.id)}
-                                    className={`p-2 rounded-2 border cursor-pointer transition-all d-flex align-items-start gap-2 ${
+                                    className={`tw:p-2! tw:rounded-md! border tw:cursor-pointer! transition-all tw:flex! tw:items-start! tw:gap-2! ${
                                       isChecked
                                         ? "bg-success-subtle border-success"
                                         : "bg-white border-light hover-bg-light"
                                     }`}
                                   >
-                                    <div className="pt-0.5 text-success">
+                                    <div className="tw:pt-0.5! text-success">
                                       {isChecked ? <FaRegDotCircle size={14} /> : <FaRegCheckCircle size={14} className="text-muted" />}
                                     </div>
-                                    <div className="flex-grow-1">
-                                      <div className="fw-semibold text-dark small" style={{ fontSize: "12px" }}>
+                                    <div className="tw:grow!">
+                                      <div className="tw:font-semibold! text-dark small" style={{ fontSize: "12px" }}>
                                         {opt.title}
                                       </div>
                                       {opt.description && (
@@ -1171,9 +1569,9 @@ export default function WhatsappAutomations() {
                       if (comp.type === "TextInput") {
                         const val = simulatorAnswers[comp.name] ?? comp.default ?? "";
                         return (
-                          <FormGroup key={cIdx} className="mb-1">
+                          <FormGroup key={cIdx} className="tw:mb-1!">
                             {comp.label && (
-                              <Label className="fw-semibold small text-dark mb-1" style={{ fontSize: "12px" }}>
+                              <Label className="tw:font-semibold! small text-dark tw:mb-1!" style={{ fontSize: "12px" }}>
                                 {comp.label} {comp.required && <span className="text-danger">*</span>}
                               </Label>
                             )}
@@ -1186,7 +1584,7 @@ export default function WhatsappAutomations() {
                               style={{ fontSize: "12px" }}
                             />
                             {comp["helper-text"] && (
-                              <div className="text-muted mt-0.5" style={{ fontSize: "10px" }}>
+                              <div className="text-muted tw:mt-0.5!" style={{ fontSize: "10px" }}>
                                 {comp["helper-text"]}
                               </div>
                             )}
@@ -1198,9 +1596,9 @@ export default function WhatsappAutomations() {
                       if (comp.type === "TextArea") {
                         const val = simulatorAnswers[comp.name] ?? comp.default ?? "";
                         return (
-                          <FormGroup key={cIdx} className="mb-1">
+                          <FormGroup key={cIdx} className="tw:mb-1!">
                             {comp.label && (
-                              <Label className="fw-semibold small text-dark mb-1" style={{ fontSize: "12px" }}>
+                              <Label className="tw:font-semibold! small text-dark tw:mb-1!" style={{ fontSize: "12px" }}>
                                 {comp.label} {comp.required && <span className="text-danger">*</span>}
                               </Label>
                             )}
@@ -1214,7 +1612,7 @@ export default function WhatsappAutomations() {
                               style={{ fontSize: "12px" }}
                             />
                             {comp["helper-text"] && (
-                              <div className="text-muted mt-0.5" style={{ fontSize: "10px" }}>
+                              <div className="text-muted tw:mt-0.5!" style={{ fontSize: "10px" }}>
                                 {comp["helper-text"]}
                               </div>
                             )}
@@ -1226,9 +1624,9 @@ export default function WhatsappAutomations() {
                       if (comp.type === "Dropdown") {
                         const val = simulatorAnswers[comp.name] ?? comp.default ?? "";
                         return (
-                          <FormGroup key={cIdx} className="mb-1">
+                          <FormGroup key={cIdx} className="tw:mb-1!">
                             {comp.label && (
-                              <Label className="fw-semibold small text-dark mb-1" style={{ fontSize: "12px" }}>
+                              <Label className="tw:font-semibold! small text-dark tw:mb-1!" style={{ fontSize: "12px" }}>
                                 {comp.label} {comp.required && <span className="text-danger">*</span>}
                               </Label>
                             )}
@@ -1247,7 +1645,7 @@ export default function WhatsappAutomations() {
                               ))}
                             </Input>
                             {comp["helper-text"] && (
-                              <div className="text-muted mt-0.5" style={{ fontSize: "10px" }}>
+                              <div className="text-muted tw:mt-0.5!" style={{ fontSize: "10px" }}>
                                 {comp["helper-text"]}
                               </div>
                             )}
@@ -1259,9 +1657,9 @@ export default function WhatsappAutomations() {
                       if (comp.type === "DatePicker") {
                         const val = simulatorAnswers[comp.name] ?? comp.default ?? "2012-04-15";
                         return (
-                          <FormGroup key={cIdx} className="mb-1">
+                          <FormGroup key={cIdx} className="tw:mb-1!">
                             {comp.label && (
-                              <Label className="fw-semibold small text-dark mb-1" style={{ fontSize: "12px" }}>
+                              <Label className="tw:font-semibold! small text-dark tw:mb-1!" style={{ fontSize: "12px" }}>
                                 {comp.label} {comp.required && <span className="text-danger">*</span>}
                               </Label>
                             )}
@@ -1282,10 +1680,10 @@ export default function WhatsappAutomations() {
                         const action = comp["on-click-action"];
                         const isTerminal = action?.name === "complete" || currentSimulatorScreen.terminal;
                         return (
-                          <div key={cIdx} className="mt-3 pt-2">
+                          <div key={cIdx} className="tw:mt-4! tw:pt-2!">
                             <Button
                               type="button"
-                              className="w-100 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-1.5 py-2 text-white"
+                              className="tw:w-full! tw:font-bold! tw:shadow-sm! tw:flex! tw:items-center! tw:justify-center! tw:gap-1.5! tw:py-2! text-white"
                               style={{ backgroundColor: "#00a884", border: "none", fontSize: "13px" }}
                               disabled={simulatorSubmitting}
                               onClick={() => {
@@ -1305,8 +1703,8 @@ export default function WhatsappAutomations() {
                                 </>
                               )}
                             </Button>
-                            <div className="text-center mt-2 text-muted" style={{ fontSize: "9px" }}>
-                              🔒 Managed by {selectedFlow?.headerText || "Business"} · Verified WhatsApp Flow
+                            <div className="tw:text-center! tw:mt-2! text-muted" style={{ fontSize: "9px" }}>
+                              Managed by {selectedFlow?.headerText || "Business"} · Verified WhatsApp Flow
                             </div>
                           </div>
                         );
@@ -1316,16 +1714,16 @@ export default function WhatsappAutomations() {
                     })}
                   </div>
                 ) : (
-                  <div className="text-center py-5 text-muted small">Loading screen...</div>
+                  <div className="tw:text-center! tw:py-12! text-muted small">Loading screen...</div>
                 )}
               </div>
 
               {/* BOTTOM TEST BAR */}
-              <div className="bg-light p-2 border-top text-center">
+              <div className="bg-light tw:p-2! border-top tw:text-center!">
                 <Button
                   color="success"
                   size="sm"
-                  className="w-100 fw-bold text-white shadow-xs d-flex align-items-center justify-content-center gap-1"
+                  className="tw:w-full! tw:font-bold! text-white tw:shadow-xs! tw:flex! tw:items-center! tw:justify-center! tw:gap-1!"
                   style={{ fontSize: "12px" }}
                   onClick={() => handleOpenSendModal(selectedFlow)}
                 >
@@ -1335,183 +1733,8 @@ export default function WhatsappAutomations() {
               </div>
             </div>
           </div>
-        </Col>
+        </Col>}
       </Row>
-
-      {/* ── MODAL 1: SEND FLOW MESSAGE ──────────────── */}
-      <Modal isOpen={sendModal} toggle={() => setSendModal(false)} centered size="md">
-        <ModalHeader toggle={() => setSendModal(false)} className="bg-success text-white py-2.5 px-3">
-          <div className="d-flex align-items-center gap-2">
-            <FaWhatsapp size={18} />
-            <span className="fw-bold">Send Flow to WhatsApp Number</span>
-          </div>
-        </ModalHeader>
-        <ModalBody className="p-3">
-          <div className="alert alert-light border small py-2 px-3 mb-3 d-flex align-items-center gap-2">
-            <FaCheckCircle className="text-success flex-shrink-0" />
-            <span>
-              Dispatches the interactive Flow message via <strong>WhatsApp Business Gateway</strong>.
-            </span>
-          </div>
-
-          <FormGroup className="mb-3">
-            <Label className="fw-bold small text-dark mb-1">Target WhatsApp Mobile Number *</Label>
-            <InputGroup size="sm">
-              <InputGroupText className="bg-light fw-bold">+91</InputGroupText>
-              <Input
-                bsSize="sm"
-                value={sendRecipient}
-                onChange={(e) => setSendRecipient(e.target.value)}
-                placeholder="e.g. 9977679866"
-                required
-              />
-            </InputGroup>
-            <div className="text-muted small mt-1">Recipient will receive an interactive WhatsApp message with the CTA button.</div>
-          </FormGroup>
-
-          {sendFlowTarget && (
-            <Card className="border bg-light p-3 rounded-3 mb-2">
-              <div className="small fw-bold text-dark">{sendFlowTarget.name}</div>
-              <div className="small text-muted">{sendFlowTarget.bodyText}</div>
-              <div className="mt-2 pt-2 border-top d-flex align-items-center justify-content-between">
-                <span className="small text-muted">Flow CTA Button:</span>
-                <Badge color="success" className="px-2.5 py-1">
-                  {sendFlowTarget.ctaText || "Get quote"}
-                </Badge>
-              </div>
-            </Card>
-          )}
-        </ModalBody>
-        <ModalFooter className="py-2 px-3 bg-light">
-          <Button color="secondary" size="sm" outline onClick={() => setSendModal(false)}>
-            Cancel
-          </Button>
-          <Button
-            color="success"
-            size="sm"
-            className="fw-bold px-3 text-white"
-            onClick={handleDispatchFlowMessage}
-            disabled={sendLoading}
-          >
-            {sendLoading ? <Spinner size="sm" /> : <><FaPaperPlane size={11} className="me-1" /> Send Now</>}
-          </Button>
-        </ModalFooter>
-      </Modal>
-
-      {/* ── MODAL 2: VIEW CAPTURED SUBMISSIONS (LEADS) ──────────────── */}
-      <Modal isOpen={submissionsModal} toggle={() => setSubmissionsModal(false)} centered size="lg">
-        <ModalHeader toggle={() => setSubmissionsModal(false)} className="bg-dark text-white py-2.5 px-3">
-          <div className="d-flex align-items-center gap-2">
-            <FaUserCheck size={16} />
-            <span className="fw-bold">Captured Flow Submissions & Leads</span>
-          </div>
-        </ModalHeader>
-        <ModalBody className="p-3">
-          {loadingSubmissions ? (
-            <div className="text-center py-4">
-              <Spinner color="success" />
-            </div>
-          ) : flowSubmissions.length === 0 ? (
-            <div className="text-center py-4 text-muted">
-              <p className="mb-0">No submissions recorded yet for this Flow.</p>
-              <div className="small mt-1">Submissions appear here when users submit via WhatsApp or the Simulator.</div>
-            </div>
-          ) : (
-            <div className="table-responsive border rounded-3" style={{ maxHeight: "360px", overflowY: "auto" }}>
-              <Table size="sm" hover className="mb-0 small align-middle">
-                <thead className="table-light">
-                  <tr>
-                    <th>Date / Time</th>
-                    <th>Sender Mobile</th>
-                    <th>Source</th>
-                    <th>Submitted Answers</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {flowSubmissions.map((sub, sIdx) => (
-                    <tr key={sub.responseId || sIdx}>
-                      <td className="text-nowrap">{new Date(sub.submittedAt || Date.now()).toLocaleString()}</td>
-                      <td className="fw-semibold text-dark">{sub.senderNumber || "Not provided"}</td>
-                      <td>
-                        <Badge color={sub.source === "whatsapp_client" ? "success" : "info"} style={{ fontSize: "10px" }}>
-                          {sub.source}
-                        </Badge>
-                      </td>
-                      <td>
-                        <pre className="mb-0 text-muted" style={{ fontSize: "11px", maxHeight: "80px", overflowY: "auto" }}>
-                          {JSON.stringify(sub.answers || {}, null, 2)}
-                        </pre>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            </div>
-          )}
-        </ModalBody>
-        <ModalFooter className="py-2 px-3 bg-light">
-          <Button color="secondary" size="sm" onClick={() => setSubmissionsModal(false)}>
-            Close
-          </Button>
-        </ModalFooter>
-      </Modal>
-
-      {/* ── MODAL 3: CREATE FLOW MODAL ─────────────────────────────── */}
-      <Modal isOpen={createModal} toggle={() => setCreateModal(false)} centered size="md">
-        <ModalHeader toggle={() => setCreateModal(false)} className="bg-success text-white py-2.5 px-3">
-          <div className="d-flex align-items-center gap-2">
-            <FaPlus size={14} />
-            <span className="fw-bold">Create New WhatsApp Flow</span>
-          </div>
-        </ModalHeader>
-        <ModalBody className="p-3">
-          <FormGroup className="mb-2">
-            <Label className="fw-bold small text-dark mb-1">Flow Name *</Label>
-            <Input
-              bsSize="sm"
-              placeholder="e.g. Health Insurance Quote Flow"
-              value={newFlowForm.name}
-              onChange={(e) => setNewFlowForm({ ...newFlowForm, name: e.target.value })}
-              required
-            />
-          </FormGroup>
-
-          <FormGroup className="mb-2">
-            <Label className="fw-bold small text-dark mb-1">Description</Label>
-            <Input
-              bsSize="sm"
-              placeholder="Brief description of this interactive flow"
-              value={newFlowForm.description}
-              onChange={(e) => setNewFlowForm({ ...newFlowForm, description: e.target.value })}
-            />
-          </FormGroup>
-
-          <FormGroup className="mb-3">
-            <Label className="fw-bold small text-dark mb-1">Category</Label>
-            <Input
-              type="select"
-              bsSize="sm"
-              value={newFlowForm.category}
-              onChange={(e) => setNewFlowForm({ ...newFlowForm, category: e.target.value })}
-            >
-              <option value="LEAD_GENERATION">Lead Generation</option>
-              <option value="SIGN_UP">Sign Up / Registration</option>
-              <option value="SURVEY">Customer Survey & CSAT</option>
-              <option value="APPOINTMENT_BOOKING">Appointment Booking</option>
-              <option value="CUSTOMER_SUPPORT">Customer Support</option>
-              <option value="OTHER">Other</option>
-            </Input>
-          </FormGroup>
-        </ModalBody>
-        <ModalFooter className="py-2 px-3 bg-light">
-          <Button color="secondary" size="sm" outline onClick={() => setCreateModal(false)}>
-            Cancel
-          </Button>
-          <Button color="success" size="sm" className="fw-bold text-white px-3" onClick={handleCreateFlow} disabled={saving}>
-            {saving ? <Spinner size="sm" /> : "Create Flow"}
-          </Button>
-        </ModalFooter>
-      </Modal>
     </div>
   );
 }

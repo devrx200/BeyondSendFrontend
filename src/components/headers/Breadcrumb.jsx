@@ -1,6 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
-import { Container, Breadcrumb, BreadcrumbItem } from "reactstrap";
-import { FaHome, FaChevronRight } from "react-icons/fa";
+import { Container } from "@/components/ui/grid";
+import { Breadcrumb, BreadcrumbItem } from "@/components/ui/navigation";
+import {
+  House as FaHome,
+  ChevronRight as FaChevronRight
+} from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const DynamicBreadcrumb = () => {
@@ -21,18 +25,18 @@ const DynamicBreadcrumb = () => {
   };
 
   return (
-    <Container className="mt-3">
+    <Container className="tw:mt-4!">
 
       <Breadcrumb
         aria-label={isHindi ? "ब्रेडक्रम्ब नेविगेशन" : "Breadcrumb navigation"}
-        listClassName="bg-white px-3 py-2 rounded-3 shadow-sm border mb-4 align-items-center flex-wrap"
+        listClassName="bg-white tw:px-4! tw:py-2! tw:rounded-lg! tw:shadow-sm! border tw:mb-6! tw:items-center! tw:flex-wrap!"
       >
 
         {/* Home */}
         <BreadcrumbItem>
           <Link
             to="/"
-            className="text-decoration-none text-primary d-flex align-items-center gap-1 fw-medium"
+            className="tw:no-underline! text-primary tw:flex! tw:items-center! tw:gap-1! tw:font-medium!"
           >
             <FaHome size={13} aria-hidden="true" />
             {isHindi ? "होम" : "Home"}
@@ -48,16 +52,16 @@ const DynamicBreadcrumb = () => {
             <BreadcrumbItem
               key={routeTo}
               active={isLast}
-              className={`d-flex align-items-center gap-1 ${isLast ? "fw-semibold text-secondary" : ""
+              className={`tw:flex! tw:items-center! tw:gap-1! ${isLast ? "tw:font-semibold! text-secondary" : ""
                 }`}
               style={isLast ? { maxWidth: '60vw', overflow: 'hidden' } : undefined}
             >
               {isLast ? (
-                <span className="text-truncate d-inline-block" style={{ maxWidth: '100%' }}>{formatName(segment)}</span>
+                <span className="tw:truncate! tw:inline-block!" style={{ maxWidth: '100%' }}>{formatName(segment)}</span>
               ) : (
                 <Link
                   to={routeTo}
-                  className="text-decoration-none text-primary fw-medium"
+                  className="tw:no-underline! text-primary tw:font-medium!"
                 >
                   {formatName(segment)}
                 </Link>

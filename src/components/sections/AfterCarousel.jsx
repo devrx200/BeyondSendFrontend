@@ -1,13 +1,13 @@
-import { Container } from "reactstrap";
+import { Container } from "@/components/ui/grid";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
-  FaPaperPlane,
-  FaCheckCircle,
-  FaUsers,
-  FaBroadcastTower,
-  FaComments,
-  FaServer,
-} from "react-icons/fa";
+  Send as FaPaperPlane,
+  CircleCheck as FaCheckCircle,
+  Users as FaUsers,
+  RadioTower as FaBroadcastTower,
+  MessagesSquare as FaComments,
+  Server as FaServer
+} from "lucide-react";
 
 const PLATFORM_STATS = [
   {
@@ -67,7 +67,7 @@ const AfterCarousel = () => {
   const { isHindi } = useLanguage();
 
   return (
-    <Container className="my-3">
+    <Container className="tw:my-4!">
       <div className="stats-banner-container">
         <div className="stat-cards-grid">
           {PLATFORM_STATS.map((item, i) => {
@@ -75,24 +75,24 @@ const AfterCarousel = () => {
             const IconComp = item.Icon;
 
             return (
-              <div key={i} className="h-100">
+              <div key={i} className="tw:h-full!">
                 <div
-                  className="stat-card-item rounded-3 d-flex flex-column align-items-center justify-content-center h-100"
+                  className="stat-card-item tw:rounded-lg! tw:flex! tw:flex-col! tw:items-center! tw:justify-center! tw:h-full!"
                   style={{ borderTop: `4px solid ${c.bar}` }}
                 >
-                  <div className="d-flex flex-column align-items-center justify-content-center py-2.5 px-2 w-100 text-center">
+                  <div className="tw:flex! tw:flex-col! tw:items-center! tw:justify-center! tw:py-2.5! tw:px-2! tw:w-full! tw:text-center!">
                     <div
-                      className="rounded-circle d-flex align-items-center justify-content-center stat-icon-wrap mb-1.5"
+                      className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! stat-icon-wrap tw:mb-1.5!"
                       style={{ background: c.bg, color: c.icon }}
                     >
                       <IconComp />
                     </div>
 
-                    <span className="stat-value fw-bold text-dark lh-1">
+                    <span className="stat-value tw:font-bold! text-dark tw:leading-none!">
                       {item.value}
                     </span>
 
-                    <small className="stat-label text-secondary text-center fw-semibold lh-sm mt-1.5 pt-1">
+                    <small className="stat-label text-secondary tw:text-center! tw:font-semibold! tw:leading-tight! tw:mt-1.5! tw:pt-1!">
                       {isHindi ? item.labelHi : item.labelEn}
                     </small>
                   </div>

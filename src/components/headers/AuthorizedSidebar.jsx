@@ -1,18 +1,20 @@
-import { useEffect, useMemo, useState } from "react";
+import ProfileAvatar from "../common/ProfileAvatar";
+import { Send } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Collapse } from "reactstrap";
+import { Collapse } from "@/components/ui/collapsible";
 import Swal from "sweetalert2";
 import { jwtDecode } from "jwt-decode";
 import {
-  FaChevronRight,
-  FaClock,
-  FaSignOutAlt,
-  FaShieldAlt,
-  FaBullhorn,
-  FaEnvelope,
-  FaPhoneAlt,
-} from "react-icons/fa";
+  ChevronRight as FaChevronRight,
+  Clock as FaClock,
+  LogOut as FaSignOutAlt,
+  ShieldCheck as FaShieldAlt,
+  Megaphone as FaBullhorn,
+  Mail as FaEnvelope,
+  PhoneCall as FaPhoneAlt
+} from "lucide-react";
 
 import { useLanguage } from "@/contexts/LanguageContext";
 import apiClient, { BASE_HOST } from "@apiService";
@@ -27,7 +29,7 @@ import {
 const PORTAL_VERSION = import.meta.env.VITE_PORTAL_VERSION;
 
 const resolveIcon = (icon) => {
-  if (typeof icon === "function") return icon;
+  if (typeof icon === "function" || icon?.$$typeof === Symbol.for("react.forward_ref")) return icon;
   if (typeof icon === "string") {
     if (ICONS && ICONS[icon]) return ICONS[icon];
     if (ICON_MAP && ICON_MAP[icon]) return ICON_MAP[icon];
@@ -57,11 +59,6 @@ const isPathActive = (targetPath, pathname, search) => {
 
   return false;
 };
-
-const avatarFallback = (name) =>
-  `https://ui-avatars.com/api/?name=${encodeURIComponent(
-    name || "Admin"
-  )}&background=0d9488&color=fff&bold=true`;
 
 const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => {
   const { isHindi } = useLanguage();
@@ -338,6 +335,21 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
     handleNavClick();
   };
 
+  const sidebarRef = useRef(null);
+  useEffect(() => {
+    const panel = sidebarRef.current;
+    const phone = window.matchMedia("(max-width: 991px)");
+    const sync = () => { panel.inert = phone.matches && !mobileOpen; };
+    sync();
+    phone.addEventListener("change", sync);
+    const trigger = document.activeElement;
+    if (mobileOpen) panel.querySelector(".adm-side-item")?.focus();
+    return () => {
+      phone.removeEventListener("change", sync);
+      if (mobileOpen && trigger instanceof HTMLElement) trigger.focus();
+    };
+  }, [mobileOpen]);
+
   const sidebarClasses = [
     "adm-sidebar",
     collapsed ? "is-collapsed" : "",
@@ -347,27 +359,15 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
     .trim();
 
   return (
-    <aside className={sidebarClasses} onMouseLeave={handleMouseLeave}>
+    <aside ref={sidebarRef} aria-label="Main navigation" className={sidebarClasses} onMouseLeave={handleMouseLeave}>
       <div className="adm-side-profile">
         <div
           className="adm-side-brand"
           onMouseEnter={(e) => handleMouseEnter(e, isHindi ? "बियॉन्डसेंड डेस्क" : "BeyondSend Desk")}
           onMouseLeave={handleMouseLeave}
         >
-          <img
-            src={`${import.meta.env.BASE_URL || "/"}beyondsend-logo.svg`}
-            alt="BeyondSend"
-            className="adm-side-brand-logo bg-white rounded shadow"
-            onError={(e) => {
-              e.target.src = "/beyondsend-logo.svg";
-            }}
-          />
-          <div className="adm-side-brand-text">
-            <span className="adm-side-brand-title">BeyondSend Desk</span>
-            <span className="adm-side-brand-sub">
-              {isHindi ? "" : "Omnichannel Solutions"}
-            </span>
-          </div>
+          <Send className="brand-plane" size={30} aria-hidden="true" />
+          {!collapsed && <span className="adm-side-brand-title">BeyondSend</span>}
         </div>
 
         {expiresIn && (
@@ -515,19 +515,8 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
             onMouseEnter={(e) => handleMouseEnter(e, userTooltip)}
             onMouseLeave={handleMouseLeave}
           >
-            <img
-              src={
-                userProfile.profileImage
-                  ? `${BASE_HOST}${userProfile.profileImage}`
-                  : avatarFallback(userProfile.name)
-              }
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = avatarFallback(userProfile.name);
-              }}
-              alt={userProfile.name}
-              className="adm-side-user-avatar"
-            />
+            <ProfileAvatar name={userProfile.name} className="adm-side-user-avatar"
+              src={userProfile.profileImage ? BASE_HOST + userProfile.profileImage : null} />
             <span className="adm-user-status-dot" />
           </div>
 

@@ -1,44 +1,102 @@
 import { createElement, useCallback, useEffect, useState } from "react";
+import { Alert, Spinner } from "@/components/ui/feedback";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Col, Row } from "@/components/ui/grid";
+import { Table } from "@/components/ui/table";
 import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  Col,
-  Row,
-  Spinner,
-  Table,
-} from "reactstrap";
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
 import {
-  FaBullhorn,
-  FaChartLine,
-  FaArrowRight,
-  FaClock,
-  FaComments,
-  FaFileAlt,
-  FaInbox,
-  FaSyncAlt,
-  FaUsers,
-  FaWhatsapp,
-} from "react-icons/fa";
+  Megaphone,
+  ChartLine,
+  ArrowRight,
+  Clock,
+  MessagesSquare,
+  FileText,
+  Inbox,
+  RefreshCw,
+  Users,
+} from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  getCoreRowModel,
+  useReactTable,
+  flexRender,
+} from "@tanstack/react-table";
 import { Link } from "react-router-dom";
 import { io } from "socket.io-client";
 import apiClient, { BASE_HOST, getApiResponseData } from "@apiService";
-import "./WhatsappDashboard.scss";
 import ChannelAccountsSwitcher from "../../../components/common/ChannelAccountsSwitcher";
 
 const numberFormatter = new Intl.NumberFormat("en-IN");
 
-const format = n => numberFormatter.format(n || 0);
+const format = (n) => numberFormatter.format(n || 0);
+const emptyCampaigns = [];
+const campaignColumns = [
+  {
+    accessorKey: "name",
+    header: "Campaign",
+    cell: ({ row }) => (
+      <>
+        <strong>{row.original.name}</strong>
+        <br />
+        <small>
+          {row.original.createdAt &&
+            new Date(row.original.createdAt).toLocaleDateString("en-IN")}
+        </small>
+      </>
+    ),
+  },
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ getValue }) => (
+      <Badge
+        pill
+        color={
+          {
+            COMPLETED: "success",
+            FAILED: "danger",
+            PROCESSING: "info",
+            QUEUED: "info",
+          }[getValue()] || "secondary"
+        }
+      >
+        {getValue()}
+      </Badge>
+    ),
+  },
+  ...Object.entries({
+    totalSent: "Sent",
+    delivered: "Delivered",
+    read: "Read",
+    failed: "Failed",
+  }).map(([accessorKey, header]) => ({
+    accessorKey,
+    header,
+    meta: { align: "tw:text-end! bs-tabular" },
+    cell: ({ getValue }) => format(getValue()),
+  })),
+];
 const MetricCard = ({ title, value, detail, icon, color = "primary" }) => (
   <article className="wa-metric">
-    <div className="d-flex align-items-center justify-content-between gap-2">
+    <div className="tw:flex! tw:items-center! tw:justify-between! tw:gap-2!">
       <span>{title}</span>
-      <span className={"wa-metric-icon text-" + color}>{createElement(icon,{size:15})}</span>
+      <span className={"wa-metric-icon text-" + color}>
+        {createElement(icon, { size: 15 })}
+      </span>
     </div>
-    <strong>{format(value)}</strong><small>{detail}</small>
+    <strong>{format(value)}</strong>
+    <small>{detail}</small>
   </article>
 );
 
@@ -55,22 +113,25 @@ const WhatsappDashboard = () => {
     return getApiResponseData(response) || null;
   }, []);
 
-  const fetchDashboard = useCallback(async (syncProfile = false) => {
-    setLoading(true);
-    setError("");
-    try {
-      setDashboard(await requestDashboard(syncProfile));
-      if (syncProfile) setProfileRevision(n => n + 1);
-    } catch (requestError) {
-      setError(
-        requestError?.response?.data?.message ||
-          requestError?.message ||
-          "Unable to load WhatsApp performance."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [requestDashboard]);
+  const fetchDashboard = useCallback(
+    async (syncProfile = false) => {
+      setLoading(true);
+      setError("");
+      try {
+        setDashboard(await requestDashboard(syncProfile));
+        if (syncProfile) setProfileRevision((n) => n + 1);
+      } catch (requestError) {
+        setError(
+          requestError?.response?.data?.message ||
+            requestError?.message ||
+            "Unable to load WhatsApp performance.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [requestDashboard],
+  );
 
   useEffect(() => {
     let active = true;
@@ -83,7 +144,7 @@ const WhatsappDashboard = () => {
           setError(
             requestError?.response?.data?.message ||
               requestError?.message ||
-              "Unable to load WhatsApp performance."
+              "Unable to load WhatsApp performance.",
           );
         }
       })
@@ -97,15 +158,23 @@ const WhatsappDashboard = () => {
   }, [requestDashboard]);
 
   useEffect(() => {
-    const token = sessionStorage.getItem("authToken") || localStorage.getItem("authToken");
+    const token =
+      sessionStorage.getItem("authToken") || localStorage.getItem("authToken");
     if (!token) return undefined;
-    const socket = io(BASE_HOST, { auth: { token }, transports: ["websocket", "polling"] });
+    const socket = io(BASE_HOST, {
+      auth: { token },
+      transports: ["websocket", "polling"],
+    });
     let refreshTimer = null;
     const scheduleRefresh = () => {
       if (refreshTimer) return;
       refreshTimer = window.setTimeout(() => {
         refreshTimer = null;
-        requestDashboard(false).then((data) => { if (data) setDashboard(data); }).catch(() => {});
+        requestDashboard(false)
+          .then((data) => {
+            if (data) setDashboard(data);
+          })
+          .catch(() => {});
       }, 1500);
     };
     socket.on("whatsapp:campaign", scheduleRefresh);
@@ -117,20 +186,32 @@ const WhatsappDashboard = () => {
   }, [requestDashboard]);
 
   const growth = dashboard?.contacts?.growth || [];
-  const maxGrowth = Math.max(1, ...growth.map((item) => item.count || 0));
+
   const messages = dashboard?.messages || {};
-  const campaigns = dashboard?.campaigns?.recent || [];
+  const campaigns = dashboard?.campaigns?.recent || emptyCampaigns;
+  const campaignTable = useReactTable({
+    data: campaigns,
+    columns: campaignColumns,
+    getCoreRowModel: getCoreRowModel(),
+    getRowId: (row) => row._id,
+  });
   const health = dashboard?.channelHealth;
 
-  const delivery = messages.sent ? Math.min(100,messages.delivered * 100 / messages.sent) : null;
-  const read = messages.delivered ? Math.min(100,messages.read * 100 / messages.delivered) : null;
+  const delivery = messages.sent
+    ? Math.min(100, (messages.delivered * 100) / messages.sent)
+    : null;
+  const read = messages.delivered
+    ? Math.min(100, (messages.read * 100) / messages.delivered)
+    : null;
   return (
     <div className="telecom-module-wrapper wa-dashboard">
       <header className="wa-dash-header">
-        <div className="d-flex align-items-center gap-3 min-w-0">
-          <span className="wa-dash-icon" aria-hidden="true"><FaWhatsapp size={20}/></span>
-          <div className="min-w-0">
-            <div className="d-flex align-items-center gap-2 flex-wrap">
+        <div className="tw:flex! tw:items-center! tw:gap-4! tw:min-w-0!">
+          <span className="wa-dash-icon" aria-hidden="true">
+            <FaWhatsapp size={20} />
+          </span>
+          <div className="tw:min-w-0!">
+            <div className="tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap!">
               <h1>WhatsApp Business</h1>
               {health?.status === "CONNECTED" && (
                 <span className="wa-live-pill" aria-label="Account connected">
@@ -138,97 +219,214 @@ const WhatsappDashboard = () => {
                 </span>
               )}
               {health?.status === "RESTRICTED" && (
-                <Badge color="danger" pill>Restricted</Badge>
+                <Badge color="danger" pill>
+                  Restricted
+                </Badge>
               )}
             </div>
             <p className="wa-dash-subtitle">
-              {health?.verifiedName || health?.accountName || "Manage primary account, templates, campaigns, and real-time performance"}
+              {health?.verifiedName ||
+                health?.accountName ||
+                "Manage primary account, templates, campaigns, and real-time performance"}
             </p>
           </div>
         </div>
         <div className="wa-shortcuts">
-          <Button color="light" size="sm" title="Refresh primary account and performance" aria-label="Refresh dashboard"
-            onClick={() => fetchDashboard(true)} disabled={loading}>
-            {loading ? <Spinner size="sm"/> : <FaSyncAlt/>} Refresh
+          <Button
+            color="light"
+            size="sm"
+            title="Refresh primary account and performance"
+            aria-label="Refresh dashboard"
+            onClick={() => fetchDashboard(true)}
+            disabled={loading}
+          >
+            {loading ? <Spinner size="sm" /> : <RefreshCw />} Refresh
           </Button>
-          <Button tag={Link} to="/authorized/whatsapp/templates" color="light" size="sm"><FaFileAlt/> Templates</Button>
-          <Button tag={Link} to="/authorized/whatsapp/reports" color="light" size="sm"><FaChartLine/> Reports</Button>
-          <Button tag={Link} to="/authorized/responses/whatsapp" color="light" size="sm"><FaInbox/> Inbox</Button>
-          <Button tag={Link} to="/authorized/whatsapp/campaigns" color="success" size="sm"><FaBullhorn/> Campaigns <FaArrowRight size={10}/></Button>
+          <Button
+            tag={Link}
+            to="/authorized/whatsapp/templates"
+            color="light"
+            size="sm"
+          >
+            <FileText /> Templates
+          </Button>
+          <Button
+            tag={Link}
+            to="/authorized/whatsapp/reports"
+            color="light"
+            size="sm"
+          >
+            <ChartLine /> Reports
+          </Button>
+          <Button
+            tag={Link}
+            to="/authorized/responses/whatsapp"
+            color="light"
+            size="sm"
+          >
+            <Inbox /> Inbox
+          </Button>
+          <Button
+            tag={Link}
+            to="/authorized/whatsapp/campaigns"
+            color="success"
+            size="sm"
+          >
+            <Megaphone /> Campaigns <ArrowRight size={10} />
+          </Button>
         </div>
       </header>
-      <ChannelAccountsSwitcher channel="whatsapp" title="Business accounts" revision={profileRevision}
-        onPrimaryChanged={() => fetchDashboard(false)} />
-      {error && <Alert fade={false} color="danger">{error}</Alert>}
-      {health?.syncWarning && <Alert fade={false} color="warning">{health.syncWarning}</Alert>}
+      <ChannelAccountsSwitcher
+        channel="whatsapp"
+        title="Business accounts"
+        revision={profileRevision}
+        onPrimaryChanged={() => fetchDashboard(false)}
+      />
+      {error && (
+        <Alert fade={false} color="danger">
+          {error}
+        </Alert>
+      )}
+      {health?.syncWarning && (
+        <Alert fade={false} color="warning">
+          {health.syncWarning}
+        </Alert>
+      )}
       <div className="wa-stats-heading">
         <h2>Performance</h2>
-        <span>{health?.senderNumber ? `+${String(health.senderNumber).replace(/^\+/, "")}` : (health?.verifiedName || health?.accountName || "")}</span>
+        <span>
+          {health?.senderNumber
+            ? `+${String(health.senderNumber).replace(/^\+/, "")}`
+            : health?.verifiedName || health?.accountName || ""}
+        </span>
         <small>Last 30 days</small>
       </div>
-      <section className="wa-metrics" aria-label="Key messaging metrics" aria-busy={loading}>
-        <MetricCard title="Messages sent" value={messages.sent} detail={format(messages.failed) + " failed"} icon={FaBullhorn} color="primary"/>
-        <MetricCard title="Delivered" value={messages.delivered} detail={delivery == null ? "No sends yet" : delivery.toFixed(1) + "% of sent"} icon={FaChartLine} color="success"/>
-        <MetricCard title="Read" value={messages.read} detail={read == null ? "No deliveries yet" : read.toFixed(1) + "% of delivered"} icon={FaComments} color="info"/>
-        <MetricCard title="Received" value={messages.received} detail={format(dashboard?.conversations?.active) + " open chats"} icon={FaInbox} color="primary"/>
+      <section
+        className="wa-metrics"
+        aria-label="Key messaging metrics"
+        aria-busy={loading}
+      >
+        <MetricCard
+          title="Messages sent"
+          value={messages.sent}
+          detail={format(messages.failed) + " failed"}
+          icon={Megaphone}
+          color="primary"
+        />
+        <MetricCard
+          title="Delivered"
+          value={messages.delivered}
+          detail={
+            delivery == null
+              ? "No sends yet"
+              : delivery.toFixed(1) + "% of sent"
+          }
+          icon={ChartLine}
+          color="success"
+        />
+        <MetricCard
+          title="Read"
+          value={messages.read}
+          detail={
+            read == null
+              ? "No deliveries yet"
+              : read.toFixed(1) + "% of delivered"
+          }
+          icon={MessagesSquare}
+          color="info"
+        />
+        <MetricCard
+          title="Received"
+          value={messages.received}
+          detail={format(dashboard?.conversations?.active) + " open chats"}
+          icon={Inbox}
+          color="primary"
+        />
       </section>
-      <Row className="g-3">
+      <Row className="grid-space-4">
         <Col lg="7">
-          <Card className="h-100">
-            <CardHeader className="d-flex align-items-center gap-2">
-              <FaUsers className="text-success" aria-hidden="true" />
+          <Card className="tw:h-full!">
+            <CardHeader className="tw:flex! tw:items-center! tw:gap-2!">
+              <Users className="text-success" aria-hidden="true" />
               <span>Contact growth</span>
-              <span className="ms-auto text-muted small bs-tabular">{format(dashboard?.contacts?.total)} total contacts</span>
+              <span className="tw:ms-auto! text-muted small bs-tabular">
+                {format(dashboard?.contacts?.total)} total contacts
+              </span>
             </CardHeader>
             <CardBody>
               {growth.length ? (
-                <div className="wa-growth-chart" role="img" aria-label="Daily WhatsApp contact growth over the last 30 days">
-                  {growth.map((item) => (
-                    <div
-                      key={item._id}
-                      className="wa-growth-bar-col"
-                      title={`${item._id}: ${item.count} new contacts`}
-                    >
-                      <span className="small text-muted mb-1 bs-tabular">{item.count}</span>
-                      <div
-                        className="wa-growth-bar"
-                        style={{ height: `${Math.max(4, (item.count / maxGrowth) * 124)}px` }}
+                <div
+                  style={{ height: 200 }}
+                  aria-label="Daily WhatsApp contact growth over the last 30 days"
+                >
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={growth}>
+                      <XAxis
+                        dataKey="_id"
+                        tickFormatter={(value) => String(value).slice(5)}
+                        fontSize={11}
+                        minTickGap={22}
                       />
-                      <small className="text-muted mt-2" style={{ fontSize: 10 }}>
-                        {item._id.slice(5)}
-                      </small>
-                    </div>
-                  ))}
+                      <YAxis allowDecimals={false} width={36} fontSize={11} />
+                      <Tooltip />
+                      <Bar
+                        dataKey="count"
+                        name="New contacts"
+                        fill="#0d9488"
+                        radius={[4, 4, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="bs-empty-state">No WhatsApp contacts were added in this period.</div>
+                <div className="bs-empty-state">
+                  No WhatsApp contacts were added in this period.
+                </div>
               )}
             </CardBody>
           </Card>
         </Col>
         <Col lg="5">
-          <Card className="h-100">
-            <CardHeader className="d-flex align-items-center gap-2">
-              <FaClock className="text-primary" aria-hidden="true" />
+          <Card className="tw:h-full!">
+            <CardHeader className="tw:flex! tw:items-center! tw:gap-2!">
+              <Clock className="text-primary" aria-hidden="true" />
               <span>Conversation overview</span>
             </CardHeader>
-            <CardBody className="d-flex flex-column gap-2">
+            <CardBody className="tw:flex! tw:flex-col! tw:gap-2!">
               {[
-                ["Open conversations", dashboard?.conversations?.active, "success"],
+                [
+                  "Open conversations",
+                  dashboard?.conversations?.active,
+                  "success",
+                ],
                 ["Pending reply", dashboard?.conversations?.pending, "warning"],
                 ["Resolved", dashboard?.conversations?.resolved, "secondary"],
               ].map(([label, count, color]) => (
                 <div key={label} className="wa-conv-row">
                   <span>{label}</span>
-                  <Badge color={color} pill className="bs-tabular">{numberFormatter.format(count || 0)}</Badge>
+                  <Badge color={color} pill className="bs-tabular">
+                    {numberFormatter.format(count || 0)}
+                  </Badge>
                 </div>
               ))}
-              <div className="mt-auto pt-2 d-flex flex-wrap gap-2">
-                <Button tag={Link} to="/authorized/responses/whatsapp" color="light" size="sm" className="border">
-                  <FaInbox className="me-1" /> Open inbox
+              <div className="tw:mt-auto! tw:pt-2! tw:flex! tw:flex-wrap! tw:gap-2!">
+                <Button
+                  tag={Link}
+                  to="/authorized/responses/whatsapp"
+                  color="light"
+                  size="sm"
+                  className="border"
+                >
+                  <Inbox className="tw:me-1!" /> Open inbox
                 </Button>
-                <Button tag={Link} to="/authorized/campaigns/lists" color="light" size="sm" className="border">
-                  <FaUsers className="me-1" /> Contacts &amp; groups
+                <Button
+                  tag={Link}
+                  to="/authorized/campaigns/lists"
+                  color="light"
+                  size="sm"
+                  className="border"
+                >
+                  <Users className="tw:me-1!" /> Contacts &amp; groups
                 </Button>
               </div>
             </CardBody>
@@ -236,52 +434,73 @@ const WhatsappDashboard = () => {
         </Col>
         <Col xs="12">
           <Card>
-            <CardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-              <span className="d-flex align-items-center gap-2">
-                <FaBullhorn className="text-primary" aria-hidden="true" /> Recent campaign performance
+            <CardHeader className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2!">
+              <span className="tw:flex! tw:items-center! tw:gap-2!">
+                <Megaphone className="text-primary" aria-hidden="true" /> Recent
+                campaign performance
               </span>
-              <div className="d-flex gap-2">
-                <Button tag={Link} to="/authorized/whatsapp/templates" color="light" size="sm" className="border">
-                  <FaFileAlt className="me-1" /> Templates
+              <div className="tw:flex! tw:gap-2!">
+                <Button
+                  tag={Link}
+                  to="/authorized/whatsapp/templates"
+                  color="light"
+                  size="sm"
+                  className="border"
+                >
+                  <FileText className="tw:me-1!" /> Templates
                 </Button>
-                <Button tag={Link} to="/authorized/whatsapp/campaigns" color="success" size="sm">
+                <Button
+                  tag={Link}
+                  to="/authorized/whatsapp/campaigns"
+                  color="success"
+                  size="sm"
+                >
                   View all campaigns
                 </Button>
               </div>
             </CardHeader>
-            <CardBody className="p-0">
-              <Table responsive hover className="mb-0 align-middle">
+            <CardBody className="tw:p-0!">
+              <Table responsive hover className="tw:mb-0! tw:align-middle!">
                 <thead>
-                  <tr>
-                    <th>Campaign</th>
-                    <th>Status</th>
-                    <th className="text-end">Sent</th>
-                    <th className="text-end">Delivered</th>
-                    <th className="text-end">Read</th>
-                    <th className="text-end">Failed</th>
-                  </tr>
+                  {campaignTable.getHeaderGroups().map((group) => (
+                    <tr key={group.id}>
+                      {group.headers.map((header) => (
+                        <th
+                          className={header.column.columnDef.meta?.align}
+                          key={header.id}
+                        >
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                        </th>
+                      ))}
+                    </tr>
+                  ))}
                 </thead>
                 <tbody>
-                  {campaigns.length ? campaigns.map((campaign) => (
-                    <tr key={campaign._id}>
-                      <td>
-                        <div className="fw-semibold">{campaign.name}</div>
-                        <small className="text-muted">
-                          {campaign.createdAt ? new Date(campaign.createdAt).toLocaleDateString("en-IN") : ""}
-                        </small>
+                  {campaigns.length ? (
+                    campaignTable.getRowModel().rows.map((row) => (
+                      <tr key={row.id}>
+                        {row.getVisibleCells().map((cell) => (
+                          <td
+                            key={cell.id}
+                            className={cell.column.columnDef.meta?.align}
+                          >
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext(),
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="6" className="bs-empty-state">
+                        No WhatsApp campaigns in this period.
                       </td>
-                      <td>
-                        <Badge color={campaign.status === "COMPLETED" ? "success" : campaign.status === "FAILED" ? "danger" : campaign.status === "PROCESSING" || campaign.status === "QUEUED" ? "info" : "secondary"} pill>
-                          {campaign.status}
-                        </Badge>
-                      </td>
-                      <td className="text-end bs-tabular">{numberFormatter.format(campaign.totalSent || 0)}</td>
-                      <td className="text-end bs-tabular">{numberFormatter.format(campaign.delivered || 0)}</td>
-                      <td className="text-end bs-tabular">{numberFormatter.format(campaign.read || 0)}</td>
-                      <td className="text-end bs-tabular">{numberFormatter.format(campaign.failed || 0)}</td>
                     </tr>
-                  )) : (
-                    <tr><td colSpan="6" className="bs-empty-state">No WhatsApp campaigns in this period.</td></tr>
                   )}
                 </tbody>
               </Table>

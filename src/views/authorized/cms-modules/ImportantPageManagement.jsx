@@ -1,11 +1,27 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import apiClient, { BASE_HOST } from "@apiService";
-import { Spinner, Card as ReactstrapCard, CardHeader, CardBody, Button, UncontrolledTooltip } from "reactstrap";
+import { Spinner } from "@/components/ui/feedback";
+import { Card as PanelCard, CardHeader, CardBody } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { UncontrolledTooltip } from "@/components/ui/tooltip";
 import {
-  FaEye, FaEdit, FaCloudUploadAlt, FaFileAlt, FaTrashAlt,
-  FaCopy, FaCheck, FaSave, FaLink, FaArrowLeft, FaExpand,
-  FaCompress, FaTimes, FaFileUpload, FaPlus, FaFolder
-} from "react-icons/fa";
+  Eye as FaEye,
+  SquarePen as FaEdit,
+  CloudUpload as FaCloudUploadAlt,
+  FileText as FaFileAlt,
+  Trash2 as FaTrashAlt,
+  Copy as FaCopy,
+  Check as FaCheck,
+  Save as FaSave,
+  Link as FaLink,
+  ArrowLeft as FaArrowLeft,
+  Expand as FaExpand,
+  Minimize as FaCompress,
+  X as FaTimes,
+  FileUp as FaFileUpload,
+  Plus as FaPlus,
+  Folder as FaFolder
+} from "lucide-react";
 import DynamicContentEditor from "../../../utilities/DynamicContentEditor";
 import { encodeBase64, decodeBase64 } from "../../../utilities/rXBase64";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
@@ -213,11 +229,11 @@ const FormBody = React.memo(({
               {!slugError && form.slug && <CopyBtn text={fullSlugURL} />}
             </div>
             {slugError ? (
-              <small className="wp-error-text d-block mt-1">⚠ {slugError}</small>
+              <small className="wp-error-text tw:block! tw:mt-1!">{slugError}</small>
             ) : form.slug ? (
-              <small className="wp-help-text d-block mt-1 text-success">✓ Auto-generated URL: {fullSlugURL}</small>
+              <small className="wp-help-text tw:block! tw:mt-1! text-success">Auto-generated URL: {fullSlugURL}</small>
             ) : (
-              <small className="wp-help-text d-block mt-1">ℹ Page slug will auto-generate as you type the English Title.</small>
+              <small className="wp-help-text tw:block! tw:mt-1!">Page slug will auto-generate as you type the English Title.</small>
             )}
           </Card>
 
@@ -250,25 +266,25 @@ const FormBody = React.memo(({
                 {isPublished ? "Published" : "Draft"}
               </strong>
             </div>
-            <label className="wp-checkbox-label mt-2">
+            <label className="wp-checkbox-label tw:mt-2!">
               <input type="checkbox" name="isActive" checked={form.isActive} onChange={handleChange} className="wp-checkbox-input" />
               <span>Active (Visible on site & Preview)</span>
             </label>
-            <div className="wp-publish-actions mt-2">
+            <div className="wp-publish-actions tw:mt-2!">
               <button type="button" onClick={() => handleSubmit(false)} disabled={saving} className="wp-btn wp-btn-black wp-btn-full">
                 <FaSave size={10} /> {saving ? "Saving..." : isPublished ? "Update Published Page" : editingId ? "Update Draft" : "Save Draft"}
               </button>
               {!isPublished && (
-                <button type="button" onClick={() => handleSubmit(true)} disabled={saving} className="wp-btn wp-btn-green wp-btn-full mt-1">
+                <button type="button" onClick={() => handleSubmit(true)} disabled={saving} className="wp-btn wp-btn-green wp-btn-full tw:mt-1!">
                   <FaCloudUploadAlt size={10} /> {saving ? "Publishing..." : "Publish"}
                 </button>
               )}
               {isPublished && editingId && (
-                <button type="button" onClick={() => handleDraft(editingId)} disabled={saving} className="wp-btn wp-btn-secondary wp-btn-full mt-1">
+                <button type="button" onClick={() => handleDraft(editingId)} disabled={saving} className="wp-btn wp-btn-secondary wp-btn-full tw:mt-1!">
                   <FaFileAlt size={10} /> Move to Draft
                 </button>
               )}
-              <div className="wp-publish-discard mt-2">
+              <div className="wp-publish-discard tw:mt-2!">
                 <button type="button" onClick={goBackToList} className="wp-link-btn is-danger">
                   <FaTrashAlt size={9} /> Discard Changes
                 </button>
@@ -886,25 +902,25 @@ const ImportantPageManagement = () => {
       <>
         <ToastContainer toasts={toasts} onRemove={toast.remove} />
         {/* PAGE HEADER */}
-        <ReactstrapCard className="adm-card mb-4">
-          <CardHeader className="adm-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <PanelCard className="adm-card tw:mb-6!">
+          <CardHeader className="adm-card-header tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2!">
             <div>
-              <h3 className="adm-page-title mb-1">
-                <FaFileAlt className="me-2" /> Important Pages Management
+              <h3 className="adm-page-title tw:mb-1!">
+                <FaFileAlt className="tw:me-2!" /> Important Pages Management
               </h3>
-              <p className="adm-page-subtitle mb-0 text-white">
+              <p className="adm-page-subtitle tw:mb-0! text-white">
                 Manage rich HTML/component pages with custom dynamic elements
               </p>
             </div>
             <Button color="primary" onClick={() => { resetForm(); setView("form"); }}>
-              <FaPlus className="me-1" /> Add New Page
+              <FaPlus className="tw:me-1!" /> Add New Page
             </Button>
           </CardHeader>
-        </ReactstrapCard>
+        </PanelCard>
 
-        <ReactstrapCard className="adm-card shadow-sm border-0 mb-4">
+        <PanelCard className="adm-card tw:shadow-sm! border-0 tw:mb-6!">
           <CardBody>
-            <div className="wp-filter-bar mb-3">
+            <div className="wp-filter-bar tw:mb-4!">
               <div className="wp-filter-tabs">
                 {filters.map((f, i) => (
                   <React.Fragment key={f.k}>
@@ -929,7 +945,7 @@ const ImportantPageManagement = () => {
                 <select
                   value={pageSize}
                   onChange={e => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
-                  className="wp-input w-auto text-center"
+                  className="wp-input tw:w-auto! tw:text-center!"
                   style={{ padding: "4px 8px", fontSize: 12, height: "auto" }}
                   title="Items per page"
                 >
@@ -964,8 +980,8 @@ const ImportantPageManagement = () => {
               {loading ? (
                 <PageLoader inline={true} />
               ) : pages.length === 0 ? (
-                <div className="text-center py-4 text-muted">
-                  <p className="mb-2">No pages found.</p>
+                <div className="tw:text-center! tw:py-6! text-muted">
+                  <p className="tw:mb-2!">No pages found.</p>
                   <BtnBlue onClick={() => { resetForm(); setView("form"); }}>Add New Page</BtnBlue>
                 </div>
               ) : (
@@ -987,7 +1003,7 @@ const ImportantPageManagement = () => {
                         <th onClick={() => handleSort("publishDate")} className="wp-th is-sortable" style={{ width: 180 }}>
                           Date{sortIcon("publishDate")}
                         </th>
-                        <th className="wp-th text-end" style={{ width: 150 }}>Actions</th>
+                        <th className="wp-th tw:text-end!" style={{ width: 150 }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1002,10 +1018,10 @@ const ImportantPageManagement = () => {
                             />
                           </td>
                           <td className="wp-td">
-                            <div className="d-flex flex-column gap-1">
+                            <div className="tw:flex! tw:flex-col! tw:gap-1!">
                               {/* English Title + Taxonomy Badges */}
-                              <div className="d-flex align-items-center gap-2 flex-wrap">
-                                <button onClick={() => handleEdit(item)} className="wp-link-btn text-start wp-post-title">
+                              <div className="tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap!">
+                                <button onClick={() => handleEdit(item)} className="wp-link-btn tw:text-start! wp-post-title">
                                   {item.titleEn || <em className="wp-count-text">Untitled</em>}
                                 </button>
                                 {(item.mainSlug || item.baseSlug) && (
@@ -1035,14 +1051,14 @@ const ImportantPageManagement = () => {
                               )}
 
                               {/* URL Permalink */}
-                              <div className="d-flex align-items-center gap-2 mt-1">
-                                <FaLink size={10} className="wp-count-text flex-shrink-0" />
+                              <div className="tw:flex! tw:items-center! tw:gap-2! tw:mt-1!">
+                                <FaLink size={10} className="wp-count-text tw:shrink-0!" />
                                 <a
                                   id={`imp-url-${item._id}`}
                                   href={`${SITE_URL}/${item.slug}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="wp-slug-link text-truncate"
+                                  className="wp-slug-link tw:truncate!"
                                   style={{ maxWidth: 520 }}
                                 >
                                   {SITE_URL}/{item.slug}
@@ -1078,8 +1094,8 @@ const ImportantPageManagement = () => {
                               {formatWpDate(item)}
                             </div>
                           </td>
-                          <td className="wp-td is-action text-end">
-                            <div className="wp-action-group justify-content-end">
+                          <td className="wp-td is-action tw:text-end!">
+                            <div className="wp-action-group tw:justify-end!">
                               <button
                                 id={`imp-edit-${item._id}`}
                                 type="button"
@@ -1178,7 +1194,7 @@ const ImportantPageManagement = () => {
             </div>
             <div style={{ height: 20 }} />
           </CardBody>
-        </ReactstrapCard>
+        </PanelCard>
       </>
     );
   }

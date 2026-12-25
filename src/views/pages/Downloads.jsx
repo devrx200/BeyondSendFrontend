@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
+import { Row, Col } from "@/components/ui/grid";
+import { Nav, NavItem, NavLink, TabContent, TabPane } from "@/components/ui/navigation";
+import { Badge } from "@/components/ui/badge";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Row, Col,
-  Nav, NavItem, NavLink,
-  TabContent, TabPane,
-  Badge, Spinner,
-} from 'reactstrap';
-import {
-  FaDownload, FaFilePdf, FaFileWord,
-  FaFileExcel, FaCalendarAlt, FaFolderOpen,
-} from 'react-icons/fa';
+  Download as FaDownload,
+  FileText as FaFilePdf,
+  FileText as FaFileWord,
+  Sheet as FaFileExcel,
+  Calendar as FaCalendarAlt,
+  FolderOpen as FaFolderOpen
+} from "lucide-react";
 import Swal from 'sweetalert2';
 import { PageLayout, PageLoader } from "@/components";
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -109,9 +111,9 @@ const Downloads = () => {
               </div>
 
               {/* Body */}
-              <div className="p-3 p-md-4" style={{ background: 'var(--pub-bg)' }}>
+              <div className="tw:p-4! tw:min-[768px]:p-6!" style={{ background: 'var(--pub-bg)' }}>
                 {/* Category Tabs */}
-                <Nav className="downloads-nav-pills mb-4 gap-2 flex-wrap" role="tablist" aria-label={isHindi ? 'श्रेणियाँ' : 'Categories'}>
+                <Nav className="downloads-nav-pills tw:mb-6! tw:gap-2! tw:flex-wrap!" role="tablist" aria-label={isHindi ? 'श्रेणियाँ' : 'Categories'}>
                   {categories.map((cat) => (
                     <NavItem key={cat._id}>
                       <NavLink
@@ -131,7 +133,7 @@ const Downloads = () => {
                 <TabContent activeTab={activeTab}>
                   <TabPane tabId={activeTab}>
                     <div className="downloads-table-wrap">
-                      <table className="table table-hover align-middle mb-0">
+                      <table className="table table-hover tw:align-middle! tw:mb-0!">
                         <thead>
                           <tr>
                             <th scope="col" style={{ width: 44 }}>#</th>
@@ -139,22 +141,22 @@ const Downloads = () => {
                             <th scope="col">{isHindi ? 'प्रकार' : 'Type'}</th>
                             <th scope="col">{isHindi ? 'तिथि' : 'Date'}</th>
                             <th scope="col">{isHindi ? 'आकार' : 'Size'}</th>
-                            <th scope="col" className="text-center">{isHindi ? 'डाउनलोड' : 'Download'}</th>
+                            <th scope="col" className="tw:text-center!">{isHindi ? 'डाउनलोड' : 'Download'}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {loading ? (
                             <tr>
-                              <td colSpan={6} className="text-center py-4">
+                              <td colSpan={6} className="tw:text-center! tw:py-6!">
                                 <PageLoader inline={true} />
                               </td>
                             </tr>
                           ) : downloads.length === 0 ? (
                             <tr>
-                              <td colSpan={6} className="text-center py-5">
-                                <div className="d-flex flex-column align-items-center gap-2">
+                              <td colSpan={6} className="tw:text-center! tw:py-12!">
+                                <div className="tw:flex! tw:flex-col! tw:items-center! tw:gap-2!">
                                   <FaFolderOpen size={36} style={{ color: 'var(--pub-primary)', opacity: 0.4 }} aria-hidden="true" />
-                                  <span className="small fw-semibold text-muted">
+                                  <span className="small tw:font-semibold! text-muted">
                                     {isHindi ? 'इस श्रेणी में कोई फ़ाइल उपलब्ध नहीं है' : 'No downloads available in this category'}
                                   </span>
                                 </div>
@@ -167,31 +169,31 @@ const Downloads = () => {
                               return (
                                 <tr key={item._id}>
                                   <td>
-                                    <span className="fw-semibold" style={{ color: '#746f64', fontSize: '0.8rem' }}>{index + 1}</span>
+                                    <span className="tw:font-semibold!" style={{ color: '#746f64', fontSize: '0.8rem' }}>{index + 1}</span>
                                   </td>
                                   <td>
-                                    <div className="d-flex align-items-center gap-2">
+                                    <div className="tw:flex! tw:items-center! tw:gap-2!">
                                       <span
                                         style={{ width: 32, height: 32, borderRadius: 8, background: ftColor.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, flexShrink: 0 }}
                                         aria-hidden="true"
                                       >
                                         {getFileIcon(item.fileType)}
                                       </span>
-                                      <span className="fw-semibold" style={{ wordBreak: 'break-word', color: 'var(--pub-navy-800)', fontSize: '0.88rem' }}>
+                                      <span className="tw:font-semibold!" style={{ wordBreak: 'break-word', color: 'var(--pub-navy-800)', fontSize: '0.88rem' }}>
                                         {isHindi ? item.titleHi : item.titleEn}
                                       </span>
                                     </div>
                                   </td>
                                   <td>
                                     <span
-                                      className="fw-bold"
+                                      className="tw:font-bold!"
                                       style={{ fontSize: '0.72rem', letterSpacing: '0.4px', padding: '3px 10px', borderRadius: 999, background: ftColor.bg, color: ftColor.color }}
                                     >
                                       {item.fileType}
                                     </span>
                                   </td>
-                                  <td className="text-nowrap">
-                                    <span className="d-flex align-items-center gap-1 small" style={{ color: '#746f64' }}>
+                                  <td className="tw:whitespace-nowrap!">
+                                    <span className="tw:flex! tw:items-center! tw:gap-1! small" style={{ color: '#746f64' }}>
                                       <FaCalendarAlt size={11} aria-hidden="true" />
                                       {new Date(item.createdAt).toLocaleDateString(isHindi ? 'hi-IN' : 'en-IN')}
                                     </span>
@@ -201,7 +203,7 @@ const Downloads = () => {
                                       {item.fileSize}
                                     </span>
                                   </td>
-                                  <td className="text-center">
+                                  <td className="tw:text-center!">
                                     <a
                                       className="downloads-btn"
                                       href={item.filePath?.startsWith('http') ? item.filePath : `${BASE_HOST}${item.filePath?.startsWith('/') ? '' : '/'}${item.filePath}`}

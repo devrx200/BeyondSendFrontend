@@ -6,18 +6,39 @@ import PropTypes from "prop-types";
 import JoditEditor from "jodit-react";
 import { encodeBase64, decodeBase64 } from "./rXBase64";
 import apiClient, { BASE_HOST } from "@apiService";
-import { Progress } from "reactstrap";
+import { Progress } from "@/components/ui/feedback";
 import Swal from "sweetalert2";
 import {
-  FaUpload, FaFilePdf, FaFileExcel,
-  FaFileAlt, FaFileWord, FaFileImage, FaTimes,
-  FaCloudUploadAlt, FaFileCode, FaFileArchive, FaLink,
-  FaExpand, FaCompress, FaCopy, FaCheck,
-  FaTh, FaList, FaSearch, FaRegSave,
-  FaFileAudio, FaFileVideo, FaFile, FaTrash,
-  FaMagic, FaCheckCircle, FaExclamationTriangle, FaInfoCircle,
-  FaGlobe, FaLanguage,
-} from "react-icons/fa";
+  Upload as FaUpload,
+  FileText as FaFilePdf,
+  Sheet as FaFileExcel,
+  FileText as FaFileAlt,
+  FileText as FaFileWord,
+  FileImage as FaFileImage,
+  X as FaTimes,
+  CloudUpload as FaCloudUploadAlt,
+  FileCode as FaFileCode,
+  FileArchive as FaFileArchive,
+  Link as FaLink,
+  Expand as FaExpand,
+  Minimize as FaCompress,
+  Copy as FaCopy,
+  Check as FaCheck,
+  Grid3X3 as FaTh,
+  List as FaList,
+  Search as FaSearch,
+  Save as FaRegSave,
+  FileAudio as FaFileAudio,
+  FileVideo as FaFileVideo,
+  File as FaFile,
+  Trash as FaTrash,
+  WandSparkles as FaMagic,
+  CircleCheck as FaCheckCircle,
+  TriangleAlert as FaExclamationTriangle,
+  Info as FaInfoCircle,
+  Globe as FaGlobe,
+  Languages as FaLanguage
+} from "lucide-react";
 
 // ─────────────────────────────────────────────
 // Design tokens (WordPress admin palette)
@@ -1036,8 +1057,8 @@ AttachModal.propTypes = {
 // ─────────────────────────────────────────────
 function EditorToolbar({ activeTab, onTabChange, onAttachMouseDown, onClear, isFullscreen, onToggleFullscreen }) {
   const TABS = [
-    { key: "en", label: "English", icon: "🇺🇸" },
-    { key: "hi", label: "हिंदी", icon: "🇮🇳" },
+    { key: "en", label: "English", icon: "EN" },
+    { key: "hi", label: "हिंदी", icon: "HI" },
   ];
 
 

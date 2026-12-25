@@ -1,50 +1,60 @@
 import { useState, useEffect } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, InputGroup, InputGroupText, Spinner
-} from "reactstrap";
-import {
-  FaComments, FaPlus, FaSearch, FaEdit, FaTrash,
-  FaMobileAlt, FaCheckCircle, FaServer
-} from "react-icons/fa";
+  MessagesSquare as FaComments,
+  Plus as FaPlus,
+  Search as FaSearch,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Smartphone as FaMobileAlt,
+  CircleCheck as FaCheckCircle,
+  Server as FaServer
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "../../../utilities/WPToast";
 import { isAdminOrDevOps } from "../../../utilities/authRole";
 import { PageLoader } from "@/components";
-// Pure Bootstrap 5 Status & Provider badge helpers
+// Status & Provider badge helpers
 const renderStatusBadge = (status) => {
   const s = String(status || "APPROVED").toUpperCase();
   if (s === "APPROVED" || s === "ACTIVE") {
     return (
-      <span className="badge rounded-pill bg-success text-white fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-success text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         APPROVED
       </span>
     );
   }
   if (s === "REJECTED" || s === "FAILED") {
     return (
-      <span className="badge rounded-pill bg-danger text-white fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-danger text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         REJECTED
       </span>
     );
   }
   if (s === "PENDING" || s === "PENDING_APPROVAL" || s === "SUBMITTED" || s === "UNDER_REVIEW") {
     return (
-      <span className="badge rounded-pill bg-warning text-dark fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-warning text-dark tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         {s === "PENDING_APPROVAL" ? "PENDING" : s}
       </span>
     );
   }
   if (s === "DRAFT") {
     return (
-      <span className="badge rounded-pill bg-secondary text-white fw-semibold px-2.5 py-1 text-uppercase">
+      <span className="badge tw:rounded-full! bg-secondary text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
         DRAFT
       </span>
     );
   }
   return (
-    <span className="badge rounded-pill bg-secondary text-white fw-semibold px-2.5 py-1 text-uppercase">
+    <span className="badge tw:rounded-full! bg-secondary text-white tw:font-semibold! tw:px-2.5! tw:py-1! tw:uppercase!">
       {s}
     </span>
   );
@@ -60,12 +70,12 @@ const renderProviderBadge = (providerCode, status) => {
 
   return (
     <span
-      className={`badge rounded-pill font-monospace px-2 py-1 text-uppercase d-inline-flex align-items-center gap-1 ${bgClass}`}
+      className={`badge tw:rounded-full! tw:font-mono! tw:px-2! tw:py-1! tw:uppercase! tw:inline-flex! tw:items-center! tw:gap-1! ${bgClass}`}
       style={{ fontSize: "10px" }}
     >
       <FaServer size={8} />
       <span>{providerCode}</span>
-      {status ? <span className="fw-bold">({status})</span> : null}
+      {status ? <span className="tw:font-bold!">({status})</span> : null}
     </span>
   );
 };
@@ -244,32 +254,32 @@ const RcsTemplates = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* ── HEADER ── */}
-      <Card className="adm-card mb-4">
-        <CardHeader className="adm-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div className="d-flex align-items-center gap-3">
+      <Card className="adm-card tw:mb-6!">
+        <CardHeader className="adm-card-header tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20"
               style={{ width: "44px", height: "44px" }}
             >
               <FaComments size={22} className="text-white" />
             </div>
             <div>
-              <h4 className="adm-page-title mb-0 text-white">RCS Business Messaging (Rich Cards)</h4>
-              <p className="adm-page-subtitle mb-0 text-white-50">
+              <h4 className="adm-page-title tw:mb-0! text-white">RCS Business Messaging (Rich Cards)</h4>
+              <p className="adm-page-subtitle tw:mb-0! text-white-50">
                 {isAdminOrDevOps()
                   ? "Reliance JioCX & Google RBM verified dynamic rich card templates with interactive CTA buttons"
                   : "Verified dynamic rich card templates with interactive CTA buttons"}
               </p>
             </div>
           </div>
-          <div className="d-flex align-items-center gap-2">
-            <Badge color="light" className="text-dark fw-bold px-3 py-2 shadow-xs d-flex align-items-center gap-1.5" style={{ fontSize: "12px" }}>
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
+            <Badge color="light" className="text-dark tw:font-bold! tw:px-4! tw:py-2! tw:shadow-xs! tw:flex! tw:items-center! tw:gap-1.5!" style={{ fontSize: "12px" }}>
               <FaCheckCircle className="text-success" size={13} />
               <span>{isAdminOrDevOps() ? "JioCX RCS & Google RBM · Verified" : "RCS Business · Verified"}</span>
             </Badge>
             <Button
               color="primary"
-              className="fw-bold shadow-sm px-3.5 d-flex align-items-center gap-1.5"
+              className="tw:font-bold! tw:shadow-sm! tw:px-3.5! tw:flex! tw:items-center! tw:gap-1.5!"
               onClick={() => handleOpenModal()}
             >
               <FaPlus size={12} /> Add RCS Template
@@ -279,11 +289,11 @@ const RcsTemplates = () => {
       </Card>
 
       {/* ── MAIN TABLE CARD ── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <CardBody className="p-0">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
+        <CardBody className="tw:p-0!">
           {/* SEARCH & FILTERS */}
-          <div className="p-3 bg-light border-bottom">
-            <Row className="g-2 align-items-center">
+          <div className="tw:p-4! bg-light border-bottom">
+            <Row className="grid-space-2 tw:items-center!">
               <Col lg={4} md={6}>
                 <InputGroup size="sm">
                   <InputGroupText className="bg-white border-end-0">
@@ -314,11 +324,11 @@ const RcsTemplates = () => {
                   </Input>
                 </Col>
               )}
-              <Col lg={5} md={12} className="text-end d-flex justify-content-end gap-2 align-items-center">
-                <span className="badge bg-white border text-dark fw-bold px-2 py-1.5">
+              <Col lg={5} md={12} className="tw:text-end! tw:flex! tw:justify-end! tw:gap-2! tw:items-center!">
+                <span className="badge bg-white border text-dark tw:font-bold! tw:px-2! tw:py-1.5!">
                   Total: {templates.length}
                 </span>
-                <Badge color="success" className="py-1.5 px-2.5 rounded-pill shadow-xs">
+                <Badge color="success" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   Carrier Verified: {templates.filter((t) => t.status === "APPROVED").length}
                 </Badge>
               </Col>
@@ -327,11 +337,11 @@ const RcsTemplates = () => {
 
           <div className="table-responsive">
             {loading ? (
-              <div className="p-5 text-center">
+              <div className="tw:p-12! tw:text-center!">
                 <PageLoader />
               </div>
             ) : (
-              <Table hover striped className="mb-0 align-middle">
+              <Table hover striped className="tw:mb-0! tw:align-middle!">
                 <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                   <tr>
                     <th style={{ width: "40px" }}>#</th>
@@ -340,13 +350,13 @@ const RcsTemplates = () => {
                     <th>Action Buttons</th>
                     <th>Status</th>
                     <th>Last Modified</th>
-                    <th className="text-center" style={{ width: "140px" }}>Actions</th>
+                    <th className="tw:text-center!" style={{ width: "140px" }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody style={{ fontSize: "13px" }}>
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan="7" className="text-center py-5 text-muted">
+                      <td colSpan="7" className="tw:text-center! tw:py-12! text-muted">
                         No RCS templates found matching query.
                       </td>
                     </tr>
@@ -355,13 +365,13 @@ const RcsTemplates = () => {
                       <tr key={t._id || idx}>
                         <td className="text-muted small">{idx + 1}</td>
                         <td>
-                          <div className="fw-bold text-dark">{t.name}</div>
+                          <div className="tw:font-bold! text-dark">{t.name}</div>
                           <small className="text-muted">{t.standaloneCard?.title || t.rcsCardTitle || t.description}</small>
                         </td>
                         {isAdminOrDevOps() && (
                           <td>
                             {t.providerTemplates && t.providerTemplates.length > 0 ? (
-                              <div className="d-flex flex-wrap gap-1">
+                              <div className="tw:flex! tw:flex-wrap! tw:gap-1!">
                                 {t.providerTemplates.map((p, pIdx) => (
                                   <span key={pIdx}>
                                     {renderProviderBadge(p.providerCode, p.status)}
@@ -374,11 +384,11 @@ const RcsTemplates = () => {
                           </td>
                         )}
                         <td>
-                          <div className="d-flex flex-wrap gap-1">
+                          <div className="tw:flex! tw:flex-wrap! tw:gap-1!">
                             {(t.standaloneCard?.suggestions || t.buttons || []).map((b, i) => (
                               <span
                                 key={i}
-                                className="px-2 py-0.5 rounded-pill bg-light border text-primary fw-semibold"
+                                className="tw:px-2! tw:py-0.5! tw:rounded-full! bg-light border text-primary tw:font-semibold!"
                                 style={{ fontSize: "10.5px" }}
                               >
                                 {b.label || b.text}
@@ -392,8 +402,8 @@ const RcsTemplates = () => {
                         <td className="text-muted small">
                           {t.updatedAt ? new Date(t.updatedAt).toLocaleDateString() : "—"}
                         </td>
-                        <td className="text-center">
-                          <div className="d-inline-flex gap-1.5 align-items-center">
+                        <td className="tw:text-center!">
+                          <div className="tw:inline-flex! tw:gap-1.5! tw:items-center!">
                             <Button
                               size="sm"
                               color="light"
@@ -439,11 +449,11 @@ const RcsTemplates = () => {
           {editingId ? "Edit RCS Template" : "New Rich Communication Services (RCS) Template"}
         </ModalHeader>
         <Form onSubmit={handleSave}>
-          <ModalBody className="p-4 bg-light">
-            <Row className="g-3">
+          <ModalBody className="tw:p-6! bg-light">
+            <Row className="grid-space-4">
               <Col md={7}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Template Name *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Template Name *</Label>
                   <Input
                     placeholder="e.g. BeyondSend Order Shipped"
                     value={form.name}
@@ -453,8 +463,8 @@ const RcsTemplates = () => {
                 </FormGroup>
               </Col>
               <Col md={5}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">RCS Carrier Provider</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">RCS Carrier Provider</Label>
                   <Input
                     type="select"
                     value={form.provider}
@@ -471,8 +481,8 @@ const RcsTemplates = () => {
               </Col>
 
               <Col md={6}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Card Title (Headline) *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Card Title (Headline) *</Label>
                   <Input
                     placeholder="e.g. Your Package is Out for Delivery!"
                     value={form.rcsCardTitle}
@@ -482,8 +492,8 @@ const RcsTemplates = () => {
                 </FormGroup>
               </Col>
               <Col md={6}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Provider Template ID</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Provider Template ID</Label>
                   <Input
                     placeholder="Carrier reference ID (e.g. JIO-CX-...)"
                     value={form.providerTemplateId}
@@ -493,8 +503,8 @@ const RcsTemplates = () => {
               </Col>
 
               <Col md={12}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Card Media URL (Image Banner)</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Card Media URL (Image Banner)</Label>
                   <Input
                     placeholder="https://... (Direct HTTPS image link)"
                     value={form.rcsMediaUrl}
@@ -504,8 +514,8 @@ const RcsTemplates = () => {
               </Col>
 
               <Col md={12}>
-                <FormGroup className="mb-0">
-                  <Label className="fw-bold small text-dark">Card Description / Message Body *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="tw:font-bold! small text-dark">Card Description / Message Body *</Label>
                   <Input
                     type="textarea"
                     rows={3}
@@ -518,21 +528,21 @@ const RcsTemplates = () => {
               </Col>
 
               <Col md={12}>
-                <div className="d-flex justify-content-between align-items-center mb-2">
-                  <Label className="fw-bold small text-dark mb-0">RCS Quick Action Chips (Max 3)</Label>
+                <div className="tw:flex! tw:justify-between! tw:items-center! tw:mb-2!">
+                  <Label className="tw:font-bold! small text-dark tw:mb-0!">RCS Quick Action Chips (Max 3)</Label>
                   <Button
                     size="sm"
                     color="primary"
                     outline
                     onClick={handleAddButton}
                     disabled={form.buttons.length >= 3}
-                    className="py-0 px-2 fw-semibold"
+                    className="tw:py-0! tw:px-2! tw:font-semibold!"
                   >
                     + Add Action Chip
                   </Button>
                 </div>
                 {form.buttons.map((btn, idx) => (
-                  <Row key={idx} className="g-2 mb-2 align-items-center">
+                  <Row key={idx} className="grid-space-2 tw:mb-2! tw:items-center!">
                     <Col md={3}>
                       <Input
                         type="select"
@@ -574,12 +584,12 @@ const RcsTemplates = () => {
                         }}
                       />
                     </Col>
-                    <Col md={1} className="text-center">
+                    <Col md={1} className="tw:text-center!">
                       <Button
                         size="sm"
                         color="danger"
                         outline
-                        className="p-1"
+                        className="tw:p-1!"
                         onClick={() => handleRemoveButton(idx)}
                       >
                         <FaTrash size={11} />
@@ -606,34 +616,34 @@ const RcsTemplates = () => {
         <ModalHeader toggle={() => setPreviewTemplate(null)} className="bg-light">
           RCS Android Preview
         </ModalHeader>
-        <ModalBody className="p-3 text-center bg-dark rounded-bottom">
+        <ModalBody className="tw:p-4! tw:text-center! bg-dark rounded-bottom">
           <div
-            className="rounded-4 bg-white text-start shadow-sm mx-auto overflow-hidden position-relative"
+            className="tw:rounded-2xl! bg-white tw:text-start! tw:shadow-sm! tw:mx-auto! tw:overflow-hidden! tw:relative!"
             style={{ maxWidth: "260px", border: "8px solid #0f172a" }}
           >
             {(previewTemplate?.standaloneCard?.media?.mediaUrl || previewTemplate?.rcsMediaUrl) && (
               <img
                 src={previewTemplate?.standaloneCard?.media?.mediaUrl || previewTemplate?.rcsMediaUrl}
                 alt="RCS Banner"
-                className="w-100"
+                className="tw:w-full!"
                 style={{ height: "130px", objectFit: "cover" }}
               />
             )}
-            <div className="p-3">
-              <h6 className="fw-bold mb-1 text-dark">
+            <div className="tw:p-4!">
+              <h6 className="tw:font-bold! tw:mb-1! text-dark">
                 {previewTemplate?.standaloneCard?.title || previewTemplate?.rcsCardTitle || previewTemplate?.name}
               </h6>
-              <p className="text-muted small mb-3" style={{ fontSize: "11px", lineHeight: "1.4" }}>
+              <p className="text-muted small tw:mb-4!" style={{ fontSize: "11px", lineHeight: "1.4" }}>
                 {previewTemplate?.standaloneCard?.description || previewTemplate?.description}
               </p>
-              <div className="d-grid gap-1.5">
+              <div className="tw:grid! tw:gap-1.5!">
                 {(previewTemplate?.standaloneCard?.suggestions || previewTemplate?.buttons || []).map((b, i) => (
                   <Button
                     key={i}
                     size="sm"
                     color="primary"
                     outline
-                    className="py-1 rounded-pill fw-semibold"
+                    className="tw:py-1! tw:rounded-full! tw:font-semibold!"
                     style={{ fontSize: "11px" }}
                   >
                     {b.label || b.text}

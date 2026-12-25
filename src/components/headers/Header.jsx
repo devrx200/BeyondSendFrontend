@@ -1,12 +1,25 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Badge, Container } from "reactstrap";
+import { Badge } from "@/components/ui/badge";
+import { Container } from "@/components/ui/grid";
 import {
-  FaPhone, FaEnvelope, FaUniversalAccess, FaChevronUp,
-  FaSitemap, FaChevronDown, FaChevronRight, FaBars, FaTimes,
-  FaCommentDots, FaWhatsapp,
-} from "react-icons/fa";
-import { FaHouse } from "react-icons/fa6";
+  Phone as FaPhone,
+  Mail as FaEnvelope,
+  Accessibility as FaUniversalAccess,
+  ChevronUp as FaChevronUp,
+  Network as FaSitemap,
+  ChevronDown as FaChevronDown,
+  ChevronRight as FaChevronRight,
+  Menu as FaBars,
+  X as FaTimes,
+  MessageCircleMore as FaCommentDots
+} from "lucide-react";
+import {
+  WhatsappMark as FaWhatsapp
+} from "@/components/common/BrandMarks";
+import {
+  House as FaHouse
+} from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAccessibility } from "@/contexts/AccessibilityContext";
 import Swal from "sweetalert2";
@@ -47,12 +60,12 @@ const DesktopDropdown = ({ menu, isHindi, navigate, openExternalLink, depth = 0 
   return (
     <div ref={ref} className="dd-wrap" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <button
-        className={depth === 0 ? "nav-link-btn" : "dd-item d-flex justify-content-between w-100"}
+        className={depth === 0 ? "nav-link-btn" : "dd-item tw:flex! tw:justify-between! tw:w-full!"}
         onClick={() => setOpen(true)} aria-expanded={open}
       >
         {label}
         {depth === 0
-          ? <FaChevronDown style={{ fontSize: ".65rem" }} className="ms-1" />
+          ? <FaChevronDown style={{ fontSize: ".65rem" }} className="tw:ms-1!" />
           : <FaChevronRight style={{ fontSize: ".65rem" }} />}
       </button>
       {open && (
@@ -191,16 +204,16 @@ const Header = () => {
 
             {/* Right: tools */}
             <div className="corp-top-right">
-              <div className="d-none d-md-flex align-items-center gap-1">
+              <div className="tw:hidden! tw:min-[768px]:flex! tw:items-center! tw:gap-1!">
                 <button className="corp-font-btn" onClick={decreaseFontSize} title="Decrease font size" aria-label="Decrease font size">A-</button>
                 <button className="corp-font-btn" onClick={resetFontSize}    title="Reset font size"    aria-label="Reset font size">A</button>
                 <button className="corp-font-btn" onClick={increaseFontSize} title="Increase font size" aria-label="Increase font size">A+</button>
               </div>
-              <Link to="/accessibility-statement" className="corp-top-link d-none d-lg-inline-flex">
+              <Link to="/accessibility-statement" className="corp-top-link tw:hidden! tw:min-[992px]:inline-flex!">
                 <FaUniversalAccess aria-hidden="true" />
                 {t("Accessibility", "अभिगम्यता")}
               </Link>
-              <Link to="/sitemap" className="corp-top-link d-none d-lg-inline-flex">
+              <Link to="/sitemap" className="corp-top-link tw:hidden! tw:min-[992px]:inline-flex!">
                 <FaSitemap aria-hidden="true" />
                 {t("Sitemap", "साइट मानचित्र")}
               </Link>
@@ -212,7 +225,7 @@ const Header = () => {
       {/* ── LOGO BAR: clean corporate brand strip ── */}
       <div className="corp-logo-bar">
         <Container>
-          <div className="d-flex align-items-center justify-content-between">
+          <div className="tw:flex! tw:items-center! tw:justify-between!">
             <div
               className="corp-brand"
               style={{ cursor: "pointer" }}
@@ -241,7 +254,7 @@ const Header = () => {
             </div>
 
             {/* Right Action: Request a Demo pill button on Main Logo Header Top */}
-            <div className="d-flex align-items-center gap-2">
+            <div className="tw:flex! tw:items-center! tw:gap-2!">
               <Link
                 to="/contact-us"
                 className="home-pill-btn"
@@ -255,11 +268,11 @@ const Header = () => {
       </div>
 
       {/* ── MAIN NAV ── */}
-      <nav className="site-navbar shadow-sm" aria-label="Main navigation">
-        <Container className="d-flex align-items-center justify-content-between" style={{ flexWrap: "nowrap" }}>
+      <nav className="site-navbar tw:shadow-sm!" aria-label="Main navigation">
+        <Container className="tw:flex! tw:items-center! tw:justify-between!" style={{ flexWrap: "nowrap" }}>
           {/* Mobile brand */}
           <div
-            className="corp-mob-brand d-flex align-items-center gap-2 d-lg-none py-1"
+            className="corp-mob-brand tw:flex! tw:items-center! tw:gap-2! tw:min-[992px]:hidden! tw:py-1!"
             style={{ cursor: "pointer" }}
             onClick={() => navigate("/")}
           >
@@ -272,9 +285,9 @@ const Header = () => {
           </div>
 
           {/* Desktop nav links */}
-          <div className="desk-nav d-none d-lg-flex align-items-center">
+          <div className="desk-nav tw:hidden! tw:min-[992px]:flex! tw:items-center!">
             <Link to="/" className="nav-link-plain">
-              <FaHouse className="me-1" aria-hidden="true" />{t("Home", "मुख्य पृष्ठ")}
+              <FaHouse className="tw:me-1!" aria-hidden="true" />{t("Home", "मुख्य पृष्ठ")}
             </Link>
             {visibleMenus.map(menu => {
               if (menu.submenu?.length)
@@ -299,10 +312,10 @@ const Header = () => {
             )}
           </div>
 
-          <div className="corp-nav-actions d-none d-lg-flex" aria-label={t("Contact options", "संपर्क विकल्प")}>
+          <div className="corp-nav-actions tw:hidden! tw:min-[992px]:flex!" aria-label={t("Contact options", "संपर्क विकल्प")}>
             <a
               href={whatsappUrl}
-              className="btn btn-success rounded-pill corp-whatsapp-btn"
+              className="btn btn-success tw:rounded-full! corp-whatsapp-btn"
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t("Contact us on WhatsApp", "व्हाट्सऐप पर संपर्क करें")}
@@ -314,14 +327,14 @@ const Header = () => {
 
           <Link
             to="/contact-us"
-            className="home-pill-btn corp-mobile-demo-btn d-none d-sm-inline-flex d-lg-none"
+            className="home-pill-btn corp-mobile-demo-btn tw:hidden! tw:min-[576px]:inline-flex! tw:min-[992px]:hidden!"
           >
             {isHindi ? "डेमो अनुरोध" : "Request Demo"}
           </Link>
 
           {/* Hamburger */}
           <button
-            className="ham-btn btn btn-sm ms-auto py-1 px-2 flex-shrink-0 d-lg-none"
+            className="ham-btn btn btn-sm tw:ms-auto! tw:py-1! tw:px-2! tw:shrink-0! tw:min-[992px]:hidden!"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
@@ -356,7 +369,7 @@ const Header = () => {
         </div>
         <div className="mob-item">
           <button className="mob-btn" onClick={() => { setMobileOpen(false); navigate("/"); }}>
-            <span><FaHouse className="me-2" aria-hidden="true" />{t("Home", "मुख्य पृष्ठ")}</span>
+            <span><FaHouse className="tw:me-2!" aria-hidden="true" />{t("Home", "मुख्य पृष्ठ")}</span>
           </button>
         </div>
         {menuItems.map(menu => (
@@ -366,10 +379,10 @@ const Header = () => {
             onClose={() => setMobileOpen(false)}
           />
         ))}
-        <div className="p-3 border-top mt-3">
+        <div className="tw:p-4! border-top tw:mt-4!">
           <Link
             to="/contact-us"
-            className="home-pill-btn w-100 justify-content-center"
+            className="home-pill-btn tw:w-full! tw:justify-center!"
             onClick={() => setMobileOpen(false)}
           >
             {isHindi ? "डेमो का अनुरोध करें" : "Request a Demo"}

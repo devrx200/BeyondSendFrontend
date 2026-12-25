@@ -1,25 +1,43 @@
+import { Mail as MailGlyph, MessageCircle as MessageCircleGlyph, MessageSquareText as MessageSquareTextGlyph, Phone as PhoneGlyph, RadioTower as RadioTowerGlyph } from "lucide-react";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button, ButtonGroup } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner, Alert } from "@/components/ui/feedback";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, Spinner, InputGroup, ButtonGroup, Alert
-} from "reactstrap";
-import {
-  FaCoins, FaPlus, FaSearch, FaSyncAlt, FaEdit, FaTrash,
-  FaCheck, FaTimes, FaToggleOn, FaToggleOff, FaLayerGroup,
-  FaShieldAlt, FaInfoCircle, FaUserCheck, FaArrowUp, FaTag
-} from "react-icons/fa";
+  Coins as FaCoins,
+  Plus as FaPlus,
+  Search as FaSearch,
+  RefreshCw as FaSyncAlt,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Check as FaCheck,
+  X as FaTimes,
+  ToggleRight as FaToggleOn,
+  ToggleLeft as FaToggleOff,
+  Layers as FaLayerGroup,
+  ShieldCheck as FaShieldAlt,
+  Info as FaInfoCircle,
+  UserCheck as FaUserCheck,
+  ArrowUp as FaArrowUp,
+  Tag as FaTag
+} from "lucide-react";
 import apiClient from "@apiService";
 import { useToast, ToastContainer, wpSwal } from "@/utilities/WPToast";
 import { PageLoader } from "@/components";
 
 export const CHANNELS = [
   { id: "ALL", label: "All Channels" },
-  { id: "SMS", label: "SMS", color: "#0ca678", icon: "✆" },
-  { id: "WHATSAPP", label: "WhatsApp", color: "#25D366", icon: "💬" },
-  { id: "RCS", label: "RCS", color: "#7950f2", icon: "◈" },
-  { id: "VOICE", label: "Voice / OBD", color: "#fd7e14", icon: "☎" },
-  { id: "EMAIL", label: "Email", color: "#228be6", icon: "✉" },
+  { id: "SMS", label: "SMS", color: "#0ca678", icon: <MessageSquareTextGlyph size="1em" /> },
+  { id: "WHATSAPP", label: "WhatsApp", color: "#25D366", icon: <MessageCircleGlyph size="1em" /> },
+  { id: "RCS", label: "RCS", color: "#7950f2", icon: <RadioTowerGlyph size="1em" /> },
+  { id: "VOICE", label: "Voice / OBD", color: "#fd7e14", icon: <PhoneGlyph size="1em" /> },
+  { id: "EMAIL", label: "Email", color: "#228be6", icon: <MailGlyph size="1em" /> },
 ];
 
 const unwrapData = (res) => {
@@ -328,8 +346,8 @@ const CreditPlanChartManagement = () => {
 
   if (!isAdminOrDevops) {
     return (
-      <div className="telecom-module-wrapper p-4">
-        <Alert color="danger" className="d-flex align-items-center gap-2">
+      <div className="telecom-module-wrapper tw:p-6!">
+        <Alert color="danger" className="tw:flex! tw:items-center! tw:gap-2!">
           <FaShieldAlt size={20} />
           <div>
             <strong>Access Denied:</strong> Credit Pricing Plan management is restricted to Administrators and DevOps personnel only.
@@ -344,67 +362,67 @@ const CreditPlanChartManagement = () => {
       <ToastContainer toasts={toasts} onRemove={toast.remove} />
 
       {/* ── Page Header ── */}
-      <Card className="shadow-sm border-0 mb-3 bg-gradient-primary text-white">
-        <CardHeader className="bg-transparent border-0 d-flex flex-wrap align-items-center justify-content-between p-3 gap-2">
-          <div className="d-flex align-items-center gap-3">
-            <div className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20 p-2.5">
+      <Card className="tw:shadow-sm! border-0 tw:mb-4! bg-gradient-primary text-white">
+        <CardHeader className="bg-transparent border-0 tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:p-4! tw:gap-2!">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
+            <div className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20 tw:p-2.5!">
               <FaTag size={22} className="text-white" />
             </div>
             <div>
-              <h4 className="mb-0 text-white fw-bold">Credit Pricing Plans &amp; Rate Chart</h4>
-              <p className="mb-0 text-white-50 small">
+              <h4 className="tw:mb-0! text-white tw:font-bold!">Credit Pricing Plans &amp; Rate Chart</h4>
+              <p className="tw:mb-0! text-white-50 small">
                 DevOps &amp; Admin custom client rates. Enforced constraint: Plan rate &gt; Master Table base rate (+ margin).
               </p>
             </div>
           </div>
-          <div className="d-flex align-items-center gap-2">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
             <Button
               color="light"
               size="sm"
-              className="fw-semibold bg-white bg-opacity-10 text-white border-0"
+              className="tw:font-semibold! bg-white bg-opacity-10 text-white border-0"
               onClick={() => openAssignModal()}
               title="Assign a plan to a specific client/reseller"
             >
-              <FaUserCheck className="me-1" size={12} /> Assign User Plan
+              <FaUserCheck className="tw:me-1!" size={12} /> Assign User Plan
             </Button>
             <Button
               color="light"
               size="sm"
-              className="fw-semibold bg-white bg-opacity-10 text-white border-0"
+              className="tw:font-semibold! bg-white bg-opacity-10 text-white border-0"
               onClick={() => { loadPlans(); loadMasterCategories(); }}
               disabled={loading}
             >
-              <FaSyncAlt size={11} className={loading ? "fa-spin me-1" : "me-1"} /> Refresh
+              <FaSyncAlt size={11} className={loading ? "fa-spin tw:me-1!" : "tw:me-1!"} /> Refresh
             </Button>
             <Button
               color="success"
               size="sm"
-              className="fw-bold shadow-sm px-3"
+              className="tw:font-bold! tw:shadow-sm! tw:px-4!"
               onClick={openCreateModal}
             >
-              <FaPlus size={11} className="me-1" /> Create Credit Plan
+              <FaPlus size={11} className="tw:me-1!" /> Create Credit Plan
             </Button>
           </div>
         </CardHeader>
       </Card>
 
       {/* ── Filter Bar ── */}
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <ButtonGroup size="sm" className="shadow-sm">
+      <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-2! tw:mb-4!">
+        <ButtonGroup size="sm" className="tw:shadow-sm!">
           {CHANNELS.map((c) => (
             <Button
               key={c.id}
               color={selectedChannel === c.id ? "primary" : "white"}
-              className={`fw-semibold px-3 ${selectedChannel === c.id ? "text-white" : "text-dark border"}`}
+              className={`tw:font-semibold! tw:px-4! ${selectedChannel === c.id ? "text-white" : "text-dark border"}`}
               onClick={() => setSelectedChannel(c.id)}
             >
-              {c.icon && <span className="me-1.5">{c.icon}</span>}
+              {c.icon && <span className="tw:me-1.5!">{c.icon}</span>}
               {c.label}
             </Button>
           ))}
         </ButtonGroup>
 
-        <div className="d-flex align-items-center gap-2">
+        <div className="tw:flex! tw:items-center! tw:gap-2!">
           <InputGroup size="sm" style={{ width: 240 }}>
             <Input
               placeholder="Search plan name..."
@@ -422,27 +440,27 @@ const CreditPlanChartManagement = () => {
       {loading ? (
         <PageLoader />
       ) : plans.length === 0 ? (
-        <Card className="border-0 shadow-sm text-center py-5">
+        <Card className="border-0 tw:shadow-sm! tw:text-center! tw:py-12!">
           <CardBody>
-            <FaCoins size={40} className="text-muted mb-3 opacity-50" />
-            <h5 className="fw-bold text-dark">No Credit Pricing Plans Created Yet</h5>
-            <p className="text-muted small mx-auto" style={{ maxWidth: 460 }}>
+            <FaCoins size={40} className="text-muted tw:mb-4! tw:opacity-50!" />
+            <h5 className="tw:font-bold! text-dark">No Credit Pricing Plans Created Yet</h5>
+            <p className="text-muted small tw:mx-auto!" style={{ maxWidth: 460 }}>
               Create custom plans to set specific per-channel pricing for clients. If no custom plan is mapped, accounts default to Master Table rates (₹1.00/unit).
             </p>
             <Button color="primary" size="sm" onClick={openCreateModal}>
-              <FaPlus className="me-1" /> Create First Credit Plan
+              <FaPlus className="tw:me-1!" /> Create First Credit Plan
             </Button>
           </CardBody>
         </Card>
       ) : (
-        <Row className="g-3">
+        <Row className="grid-space-4">
           {plans.map((plan) => (
             <Col key={plan._id} xs={12} lg={6}>
-              <Card className="h-100 shadow-sm border rounded-3">
-                <CardHeader className="bg-white py-2.5 px-3 border-bottom d-flex align-items-center justify-content-between">
+              <Card className="tw:h-full! tw:shadow-sm! border tw:rounded-lg!">
+                <CardHeader className="bg-white tw:py-2.5! tw:px-4! border-bottom tw:flex! tw:items-center! tw:justify-between!">
                   <div>
-                    <div className="d-flex align-items-center gap-2">
-                      <h6 className="mb-0 fw-bold text-dark">{plan.planName}</h6>
+                    <div className="tw:flex! tw:items-center! tw:gap-2!">
+                      <h6 className="tw:mb-0! tw:font-bold! text-dark">{plan.planName}</h6>
                       <Badge color={plan.isActive ? "success" : "secondary"} pill className="small">
                         {plan.isActive ? "Active" : "Inactive"}
                       </Badge>
@@ -454,11 +472,11 @@ const CreditPlanChartManagement = () => {
                       <small className="text-muted">{plan.description}</small>
                     )}
                   </div>
-                  <div className="d-flex align-items-center gap-1">
+                  <div className="tw:flex! tw:items-center! tw:gap-1!">
                     <Button
                       color={plan.isActive ? "success" : "light"}
                       size="sm"
-                      className="p-1 px-2 border"
+                      className="tw:p-1! tw:px-2! border"
                       onClick={() => handleToggle(plan)}
                       title="Toggle Active/Inactive"
                     >
@@ -467,7 +485,7 @@ const CreditPlanChartManagement = () => {
                     <Button
                       color="light"
                       size="sm"
-                      className="p-1 px-2 text-primary border"
+                      className="tw:p-1! tw:px-2! text-primary border"
                       onClick={() => openEditModal(plan)}
                       title="Edit Plan"
                     >
@@ -476,7 +494,7 @@ const CreditPlanChartManagement = () => {
                     <Button
                       color="light"
                       size="sm"
-                      className="p-1 px-2 text-danger border"
+                      className="tw:p-1! tw:px-2! text-danger border"
                       onClick={() => handleDelete(plan)}
                       title="Delete Plan"
                     >
@@ -484,9 +502,9 @@ const CreditPlanChartManagement = () => {
                     </Button>
                   </div>
                 </CardHeader>
-                <CardBody className="p-0">
+                <CardBody className="tw:p-0!">
                   <div className="table-responsive" style={{ maxHeight: 280 }}>
-                    <Table size="sm" hover className="align-middle mb-0" style={{ fontSize: "12px" }}>
+                    <Table size="sm" hover className="tw:align-middle! tw:mb-0!" style={{ fontSize: "12px" }}>
                       <thead className="table-light sticky-top">
                         <tr>
                           <th>CHANNEL ROUTE</th>
@@ -509,7 +527,7 @@ const CreditPlanChartManagement = () => {
                             return (
                               <tr key={cat.creditKey}>
                                 <td>
-                                  <div className="fw-semibold text-dark">{cat.name}</div>
+                                  <div className="tw:font-semibold! text-dark">{cat.name}</div>
                                   <div className="text-muted small" style={{ fontSize: "10px" }}>
                                     {cat.channel} &bull; {cat.category}
                                   </div>
@@ -520,7 +538,7 @@ const CreditPlanChartManagement = () => {
                                   </span>
                                 </td>
                                 <td>
-                                  <span className="fw-bold text-success">
+                                  <span className="tw:font-bold! text-success">
                                     ₹{planCost}
                                   </span>
                                 </td>
@@ -547,25 +565,25 @@ const CreditPlanChartManagement = () => {
       <Modal isOpen={modalOpen} toggle={() => setModalOpen(false)} size="lg" backdrop="static">
         <Form onSubmit={handleSubmit} noValidate>
           <ModalHeader toggle={() => setModalOpen(false)} className="bg-light">
-            <div className="d-flex align-items-center gap-2">
+            <div className="tw:flex! tw:items-center! tw:gap-2!">
               <FaCoins className="text-primary" />
-              <span className="fw-bold">
+              <span className="tw:font-bold!">
                 {editingPlan ? `Edit Pricing Plan: ${editingPlan.planName}` : "Create New Credit Pricing Plan"}
               </span>
             </div>
           </ModalHeader>
-          <ModalBody className="p-3">
-            <Alert color="info" className="py-2 px-3 small d-flex align-items-center gap-2 mb-3">
+          <ModalBody className="tw:p-4!">
+            <Alert color="info" className="tw:py-2! tw:px-4! small tw:flex! tw:items-center! tw:gap-2! tw:mb-4!">
               <FaInfoCircle size={16} />
               <div>
                 <strong>Rate Enforcement Rule:</strong> Each route's <code>costPerUnit</code> must be strictly greater than (<code>&gt;</code>) the Master Table base rate (+ margin). It cannot be less than or equal to the master rate.
               </div>
             </Alert>
 
-            <Row className="g-2 mb-3">
+            <Row className="grid-space-2 tw:mb-4!">
               <Col sm={8}>
-                <FormGroup className="mb-0">
-                  <Label className="small fw-semibold mb-1">Plan Name *</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Plan Name *</Label>
                   <Input
                     size="sm"
                     value={form.planName}
@@ -576,8 +594,8 @@ const CreditPlanChartManagement = () => {
                 </FormGroup>
               </Col>
               <Col sm={4}>
-                <FormGroup className="mb-0">
-                  <Label className="small fw-semibold mb-1">Set as Default Plan?</Label>
+                <FormGroup className="tw:mb-0!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Set as Default Plan?</Label>
                   <Input
                     type="select"
                     size="sm"
@@ -590,8 +608,8 @@ const CreditPlanChartManagement = () => {
                 </FormGroup>
               </Col>
               <Col xs={12}>
-                <FormGroup className="mb-0 mt-2">
-                  <Label className="small fw-semibold mb-1">Description / Notes</Label>
+                <FormGroup className="tw:mb-0! tw:mt-2!">
+                  <Label className="small tw:font-semibold! tw:mb-1!">Description / Notes</Label>
                   <Input
                     size="sm"
                     value={form.description}
@@ -602,12 +620,12 @@ const CreditPlanChartManagement = () => {
               </Col>
             </Row>
 
-            <h6 className="fw-bold border-bottom pb-1.5 mb-2 small text-uppercase text-secondary">
+            <h6 className="tw:font-bold! border-bottom tw:pb-1.5! tw:mb-2! small tw:uppercase! text-secondary">
               Per-Channel Route Rates Matrix (20 Routes)
             </h6>
 
             <div className="table-responsive" style={{ maxHeight: 340 }}>
-              <Table size="sm" bordered hover className="align-middle mb-0" style={{ fontSize: "12px" }}>
+              <Table size="sm" bordered hover className="tw:align-middle! tw:mb-0!" style={{ fontSize: "12px" }}>
                 <thead className="table-light sticky-top">
                   <tr>
                     <th>CHANNEL &amp; ROUTE</th>
@@ -628,19 +646,19 @@ const CreditPlanChartManagement = () => {
                     return (
                       <tr key={cat.creditKey} className={!isValid && currentVal !== "" ? "table-danger" : ""}>
                         <td>
-                          <div className="fw-semibold text-dark">{cat.name}</div>
+                          <div className="tw:font-semibold! text-dark">{cat.name}</div>
                           <div className="text-muted small" style={{ fontSize: "10.5px" }}>
                             <code>{cat.creditKey}</code> &bull; {cat.channel}
                           </div>
                         </td>
                         <td>
-                          <span className="badge bg-secondary bg-opacity-25 text-dark fw-bold">
+                          <span className="badge bg-secondary bg-opacity-25 text-dark tw:font-bold!">
                             ₹{displayBaseRate}
                           </span>
                         </td>
                         <td>
                           <InputGroup size="sm">
-                            <span className="inputGroup-text py-0 px-2 bg-light">₹</span>
+                            <span className="inputGroup-text tw:py-0! tw:px-2! bg-light">₹</span>
                             <Input
                               type="number"
                               step="any"
@@ -648,11 +666,11 @@ const CreditPlanChartManagement = () => {
                               value={currentVal}
                               onChange={(e) => handleRateChange(cat.creditKey, e.target.value)}
                               required
-                              className={`fw-bold text-end ${!isValid ? "is-invalid" : "is-valid"}`}
+                              className={`tw:font-bold! tw:text-end! ${!isValid ? "is-invalid" : "is-valid"}`}
                             />
                           </InputGroup>
                           {!isValid && currentVal !== "" && (
-                            <small className="text-danger d-block mt-0.5" style={{ fontSize: "10px" }}>
+                            <small className="text-danger tw:block! tw:mt-0.5!" style={{ fontSize: "10px" }}>
                               Must be &gt; ₹{displayBaseRate}
                             </small>
                           )}
@@ -660,7 +678,7 @@ const CreditPlanChartManagement = () => {
                         <td>
                           {isValid ? (
                             <span className="badge bg-success text-white small">
-                              <FaArrowUp className="me-0.5" size={8} /> +₹{margin >= 0.01 ? margin.toFixed(2) : margin}
+                              <FaArrowUp className="tw:me-0.5!" size={8} /> +₹{margin >= 0.01 ? margin.toFixed(2) : margin}
                             </span>
                           ) : (
                             <span className="badge bg-danger text-white small">
@@ -675,12 +693,12 @@ const CreditPlanChartManagement = () => {
               </Table>
             </div>
           </ModalBody>
-          <ModalFooter className="bg-light py-2">
+          <ModalFooter className="bg-light tw:py-2!">
             <Button color="light" size="sm" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>
-            <Button color="success" size="sm" type="submit" disabled={actionLoading} className="fw-bold px-3">
-              {actionLoading ? <Spinner size="sm" className="me-1" /> : <FaCheck className="me-1" />}
+            <Button color="success" size="sm" type="submit" disabled={actionLoading} className="tw:font-bold! tw:px-4!">
+              {actionLoading ? <Spinner size="sm" className="tw:me-1!" /> : <FaCheck className="tw:me-1!" />}
               {editingPlan ? "Update Plan" : "Create Plan"}
             </Button>
           </ModalFooter>
@@ -691,14 +709,14 @@ const CreditPlanChartManagement = () => {
       <Modal isOpen={assignModal} toggle={() => setAssignModal(false)} backdrop="static">
         <Form onSubmit={handleAssignSubmit}>
           <ModalHeader toggle={() => setAssignModal(false)} className="bg-light">
-            <div className="d-flex align-items-center gap-2">
+            <div className="tw:flex! tw:items-center! tw:gap-2!">
               <FaUserCheck className="text-primary" />
-              <span className="fw-bold">Map Credit Pricing Plan to User Account</span>
+              <span className="tw:font-bold!">Map Credit Pricing Plan to User Account</span>
             </div>
           </ModalHeader>
-          <ModalBody className="p-3">
-            <FormGroup className="mb-3">
-              <Label className="small fw-semibold mb-1">Target Client / Reseller *</Label>
+          <ModalBody className="tw:p-4!">
+            <FormGroup className="tw:mb-4!">
+              <Label className="small tw:font-semibold! tw:mb-1!">Target Client / Reseller *</Label>
               <Input
                 type="select"
                 size="sm"
@@ -715,8 +733,8 @@ const CreditPlanChartManagement = () => {
               </Input>
             </FormGroup>
 
-            <FormGroup className="mb-3">
-              <Label className="small fw-semibold mb-1">Pricing Plan *</Label>
+            <FormGroup className="tw:mb-4!">
+              <Label className="small tw:font-semibold! tw:mb-1!">Pricing Plan *</Label>
               <Input
                 type="select"
                 size="sm"
@@ -744,9 +762,9 @@ const CreditPlanChartManagement = () => {
               </small>
             </FormGroup>
 
-            <div className="border rounded p-2.5 bg-light mb-2">
-              <h6 className="fw-bold small mb-2 text-dark">Plan Flags &amp; Behavior:</h6>
-              <FormGroup check className="mb-2">
+            <div className="border tw:rounded-md! tw:p-2.5! bg-light tw:mb-2!">
+              <h6 className="tw:font-bold! small tw:mb-2! text-dark">Plan Flags &amp; Behavior:</h6>
+              <FormGroup check className="tw:mb-2!">
                 <Label check className="small">
                   <Input
                     type="checkbox"
@@ -756,7 +774,7 @@ const CreditPlanChartManagement = () => {
                   <strong>IsActive:</strong> Plan is active for this user account (Default: true)
                 </Label>
               </FormGroup>
-              <FormGroup check className="mb-2">
+              <FormGroup check className="tw:mb-2!">
                 <Label check className="small">
                   <Input
                     type="checkbox"
@@ -766,7 +784,7 @@ const CreditPlanChartManagement = () => {
                   <strong>IsShow:</strong> Display plan badge &amp; rates on client dashboard (Default: true)
                 </Label>
               </FormGroup>
-              <FormGroup check className="mb-0">
+              <FormGroup check className="tw:mb-0!">
                 <Label check className="small">
                   <Input
                     type="checkbox"
@@ -778,12 +796,12 @@ const CreditPlanChartManagement = () => {
               </FormGroup>
             </div>
           </ModalBody>
-          <ModalFooter className="bg-light py-2">
+          <ModalFooter className="bg-light tw:py-2!">
             <Button color="light" size="sm" onClick={() => setAssignModal(false)}>
               Cancel
             </Button>
-            <Button color="primary" size="sm" type="submit" disabled={actionLoading} className="fw-bold px-3">
-              {actionLoading ? <Spinner size="sm" className="me-1" /> : <FaCheck className="me-1" />}
+            <Button color="primary" size="sm" type="submit" disabled={actionLoading} className="tw:font-bold! tw:px-4!">
+              {actionLoading ? <Spinner size="sm" className="tw:me-1!" /> : <FaCheck className="tw:me-1!" />}
               Save Assignment
             </Button>
           </ModalFooter>

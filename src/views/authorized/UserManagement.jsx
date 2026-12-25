@@ -1,21 +1,53 @@
+import { Users as UsersGlyph, X as XGlyph } from "lucide-react";
 import { useEffect, useState, useMemo, useCallback } from "react";
+import { Card, CardBody, CardHeader, CardFooter } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
+import { Spinner } from "@/components/ui/feedback";
+import { Nav, NavItem, NavLink, TabContent, TabPane } from "@/components/ui/navigation";
 import {
-  Card, CardBody, CardHeader, CardFooter, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter,
-  Form, FormGroup, Label, Input, Badge, Row, Col,
-  Spinner, InputGroup, InputGroupText,
-  Nav, NavItem, NavLink, TabContent, TabPane
-} from "reactstrap";
+  Users as FaUsers,
+  Plus as FaPlus,
+  SquarePen as FaEdit,
+  Trash as FaTrash,
+  Eye as FaEye,
+  EyeOff as FaEyeSlash,
+  ShieldUser as FaUserShield,
+  Check as FaCheck,
+  X as FaTimes,
+  Search as FaSearch,
+  RefreshCw as FaSyncAlt,
+  Wallet as FaWallet,
+  SlidersHorizontal as FaSlidersH,
+  Clock as FaClock,
+  ChevronDown as FaChevronDown,
+  ChevronRight as FaChevronRight,
+  Network as FaSitemap,
+  Settings as FaCogs,
+  Building as FaBuilding,
+  ReceiptText as FaFileInvoice,
+  Key as FaKey,
+  Mail as FaEnvelope,
+  PhoneCall as FaPhoneAlt,
+  MessagesSquare as FaComments,
+  RadioTower as FaBroadcastTower,
+  Copy as FaCopy,
+  ExternalLink as FaExternalLinkAlt,
+  UserCheck as FaUserCheck,
+  Contact as FaUserTag,
+  ArrowLeftRight as FaExchangeAlt,
+  ShieldCheck as FaShieldAlt,
+  IdCard as FaIdBadge,
+  Bell as FaBell
+} from "lucide-react";
 import {
-  FaUsers, FaPlus, FaEdit, FaTrash,
-  FaEye, FaEyeSlash, FaUserShield, FaCheck, FaTimes,
-  FaSearch, FaSyncAlt, FaWallet, FaSlidersH, FaClock,
-  FaChevronDown, FaChevronRight, FaSitemap, FaCogs,
-  FaBuilding, FaFileInvoice, FaKey, FaEnvelope, FaPhoneAlt,
-  FaComments, FaBroadcastTower, FaCopy, FaExternalLinkAlt,
-  FaUserCheck, FaUserTag, FaExchangeAlt, FaShieldAlt, FaIdBadge,
-  FaTelegramPlane, FaBell
-} from "react-icons/fa";
+  TelegramPlaneMark as FaTelegramPlane
+} from "@/components/common/BrandMarks";
 import apiClient, { BASE_HOST } from "@apiService";
 import { handleImpersonateLogin } from "@/utilities/impersonate";
 import Swal from "sweetalert2";
@@ -966,17 +998,17 @@ const UserManagement = () => {
           className={`${user.isActive ? "" : "table-secondary bg-opacity-25"} ${level > 0 ? "bg-light bg-opacity-50" : ""}`}
         >
           {/* # & Hierarchy Indent */}
-          <td className="text-center align-middle" style={{ width: "50px" }}>
-            <span className="small text-muted fw-bold">{level === 0 ? index : ""}</span>
+          <td className="tw:text-center! tw:align-middle!" style={{ width: "50px" }}>
+            <span className="small text-muted tw:font-bold!">{level === 0 ? index : ""}</span>
           </td>
 
           {/* Photo */}
-          <td className="align-middle" style={{ width: "55px" }}>
+          <td className="tw:align-middle!" style={{ width: "55px" }}>
             {user.profileImage ? (
               <img
                 src={`${BASE_HOST}${user.profileImage}`}
                 alt={user.fullName || user.name}
-                className="rounded-circle shadow-sm border"
+                className="tw:rounded-full! tw:shadow-sm! border"
                 style={{
                   width: "36px",
                   height: "36px",
@@ -988,7 +1020,7 @@ const UserManagement = () => {
               />
             ) : (
               <div
-                className={`rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm ${
+                className={`tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! text-white tw:font-bold! tw:shadow-sm! ${
                   user.role === "ADMIN"
                     ? "bg-primary"
                     : user.role === "RESELLER"
@@ -1007,11 +1039,11 @@ const UserManagement = () => {
           </td>
 
           {/* User Details & Hierarchy */}
-          <td className="align-middle">
-            <div className="d-flex align-items-center">
+          <td className="tw:align-middle!">
+            <div className="tw:flex! tw:items-center!">
               {level > 0 && (
                 <span
-                  className="me-2 text-muted fw-bold d-inline-flex align-items-center"
+                  className="tw:me-2! text-muted tw:font-bold! tw:inline-flex! tw:items-center!"
                   style={{
                     marginLeft: `${(level - 1) * 24}px`,
                     fontSize: "16px",
@@ -1026,7 +1058,7 @@ const UserManagement = () => {
               {hasChildren ? (
                 <button
                   type="button"
-                  className="btn btn-sm btn-link p-0 me-2 text-secondary text-decoration-none d-inline-flex align-items-center justify-content-center"
+                  className="btn btn-sm btn-link tw:p-0! tw:me-2! text-secondary tw:no-underline! tw:inline-flex! tw:items-center! tw:justify-center!"
                   style={{ width: "24px", height: "24px" }}
                   onClick={() => toggleRow(user._id)}
                   title={isExpanded ? "Collapse Downlines" : "Expand Downlines"}
@@ -1038,29 +1070,29 @@ const UserManagement = () => {
                   )}
                 </button>
               ) : (
-                <span style={{ display: "inline-block", width: "24px" }} className="me-2" />
+                <span style={{ display: "inline-block", width: "24px" }} className="tw:me-2!" />
               )}
 
               <div>
-                <div className="fw-bold text-dark d-flex align-items-center gap-2 flex-wrap">
+                <div className="tw:font-bold! text-dark tw:flex! tw:items-center! tw:gap-2! tw:flex-wrap!">
                   <span>{user.fullName || user.name}</span>
                   {user.uRegistrationNo && (
                     <span
-                      className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 font-monospace fw-semibold py-1 px-2"
+                      className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 tw:font-mono! tw:font-semibold! tw:py-1! tw:px-2!"
                       style={{ fontSize: "11px", letterSpacing: "0.5px" }}
                       title="Unique 11-Digit System Registration Number"
                     >
-                      🆔 {user.uRegistrationNo}
+                      {user.uRegistrationNo}
                     </span>
                   )}
                   {hasChildren && (
-                    <Badge color="light" className="text-secondary border py-1 px-2 fw-normal">
+                    <Badge color="light" className="text-secondary border tw:py-1! tw:px-2! tw:font-normal!">
                       {user.children.length} {user.children.length === 1 ? "downline" : "downlines"}
                     </Badge>
                   )}
                   {user.companyName && (
-                    <span className="badge bg-light text-muted border small fw-normal">
-                      🏢 {user.companyName}
+                    <span className="badge bg-light text-muted border small tw:font-normal!">
+                      {user.companyName}
                     </span>
                   )}
                 </div>
@@ -1070,23 +1102,23 @@ const UserManagement = () => {
           </td>
 
           {/* Role */}
-          <td className="align-middle">
-            <span className={`badge rounded-pill fw-bold ${roleBadge.bgClass || "bg-secondary text-white"}`}>
+          <td className="tw:align-middle!">
+            <span className={`badge tw:rounded-full! tw:font-bold! ${roleBadge.bgClass || "bg-secondary text-white"}`}>
               {roleBadge.label}
             </span>
           </td>
 
           {/* Contact */}
-          <td className="text-nowrap align-middle">
-            <a href={`tel:${user.mobile}`} className="text-decoration-none text-dark small">
+          <td className="tw:whitespace-nowrap! tw:align-middle!">
+            <a href={`tel:${user.mobile}`} className="tw:no-underline! text-dark small">
               {user.mobile || "—"}
             </a>
           </td>
 
           {/* Designation */}
-          <td className="align-middle">
+          <td className="tw:align-middle!">
             {user.userDesignations ? (
-              <span className="badge bg-light text-dark border fw-normal">
+              <span className="badge bg-light text-dark border tw:font-normal!">
                 {user.userDesignations}
               </span>
             ) : (
@@ -1095,15 +1127,15 @@ const UserManagement = () => {
           </td>
 
           {/* Authorized Channels */}
-          <td className="align-middle" style={{ minWidth: "150px" }}>
+          <td className="tw:align-middle!" style={{ minWidth: "150px" }}>
             {channels.length ? (
-              <div className="d-flex flex-wrap gap-1">
+              <div className="tw:flex! tw:flex-wrap! tw:gap-1!">
                 {channels.map((chKey) => {
                   const meta = ALL_TELECOM_CHANNELS.find((c) => c.key === chKey);
                   return (
                     <span
                       key={chKey}
-                      className="badge rounded-pill fw-semibold"
+                      className="badge tw:rounded-full! tw:font-semibold!"
                       style={{
                         backgroundColor: `${meta?.color || "#333"}18`,
                         color: meta?.color || "#333",
@@ -1123,10 +1155,10 @@ const UserManagement = () => {
           </td>
 
           {/* Access & Approval Status */}
-          <td className="align-middle text-center">
-            <div className="d-flex flex-column align-items-center justify-content-center gap-1 py-1">
+          <td className="tw:align-middle! tw:text-center!">
+            <div className="tw:flex! tw:flex-col! tw:items-center! tw:justify-center! tw:gap-1! tw:py-1!">
               <span
-                className={`badge rounded-pill d-inline-flex align-items-center gap-1 px-2.5 py-1 ${
+                className={`badge tw:rounded-full! tw:inline-flex! tw:items-center! tw:gap-1! tw:px-2.5! tw:py-1! ${
                   user.status === "APPROVED"
                     ? "bg-success-subtle text-success border border-success"
                     : user.status === "REJECTED"
@@ -1142,9 +1174,9 @@ const UserManagement = () => {
                 </span>
               </span>
 
-              <div className="form-check form-switch d-inline-flex align-items-center justify-content-center m-0 gap-1">
+              <div className="form-check form-switch tw:inline-flex! tw:items-center! tw:justify-center! tw:m-0! tw:gap-1!">
                 <input
-                  className="form-check-input m-0"
+                  className="form-check-input tw:m-0!"
                   type="checkbox"
                   role="switch"
                   id={`switch-user-${user._id}`}
@@ -1154,7 +1186,7 @@ const UserManagement = () => {
                   style={{ cursor: "pointer" }}
                 />
                 <label
-                  className={`form-check-label small fw-semibold cursor-pointer user-select-none ${user.isActive ? "text-success" : "text-danger"}`}
+                  className={`form-check-label small tw:font-semibold! tw:cursor-pointer! user-select-none ${user.isActive ? "text-success" : "text-danger"}`}
                   htmlFor={`switch-user-${user._id}`}
                 >
                   {user.isActive ? "Active" : "Inactive"}
@@ -1164,15 +1196,15 @@ const UserManagement = () => {
           </td>
 
           {/* Actions */}
-          <td className="text-center text-nowrap align-middle">
-            <div className="d-inline-flex gap-1 align-items-center justify-content-center">
+          <td className="tw:text-center! tw:whitespace-nowrap! tw:align-middle!">
+            <div className="tw:inline-flex! tw:gap-1! tw:items-center! tw:justify-center!">
               {/* Quick Approve / Reject for Pending */}
               {user.status === "PENDING" && (
                 <>
                   <Button
                     size="sm"
                     color="success"
-                    className="p-1 px-2 shadow-sm text-white"
+                    className="tw:p-1! tw:px-2! tw:shadow-sm! text-white"
                     title="Approve User"
                     onClick={() => handleQuickStatus(user, "APPROVED")}
                   >
@@ -1181,7 +1213,7 @@ const UserManagement = () => {
                   <Button
                     size="sm"
                     color="warning"
-                    className="p-1 px-2 shadow-sm text-dark"
+                    className="tw:p-1! tw:px-2! tw:shadow-sm! text-dark"
                     title="Reject User"
                     onClick={() => handleQuickStatus(user, "REJECTED")}
                   >
@@ -1195,7 +1227,7 @@ const UserManagement = () => {
                 <Button
                   size="sm"
                   color="warning"
-                  className="p-1 px-2 shadow-sm text-dark fw-bold border"
+                  className="tw:p-1! tw:px-2! tw:shadow-sm! text-dark tw:font-bold! border"
                   title={`Login as ${user.fullName || user.name} (${user.role})`}
                   onClick={() => handleImpersonateLogin(user)}
                 >
@@ -1208,7 +1240,7 @@ const UserManagement = () => {
                 size="sm"
                 color="primary"
                 outline
-                className="p-1 px-2 shadow-sm"
+                className="tw:p-1! tw:px-2! tw:shadow-sm!"
                 title="User 360° Configuration Hub"
                 onClick={() => openHubModal(user)}
               >
@@ -1219,7 +1251,7 @@ const UserManagement = () => {
               <Button
                 size="sm"
                 color="dark"
-                className="p-1 px-2 text-white shadow-sm border-0"
+                className="tw:p-1! tw:px-2! text-white tw:shadow-sm! border-0"
                 style={{ background: "#334155" }}
                 title={isHindi ? "प्रोफ़ाइल और सेटिंग्स (Profile & Settings)" : "User Profile & Account Settings"}
                 onClick={() => navigate(`/authorized/account/profile-settings?userId=${user._id}`)}
@@ -1232,7 +1264,7 @@ const UserManagement = () => {
                 <Button
                   size="sm"
                   color="primary"
-                  className="p-1 px-2 text-white shadow-sm"
+                  className="tw:p-1! tw:px-2! text-white tw:shadow-sm!"
                   title={isHindi ? "संचार विन्यास (Communication Config)" : "Communication Gateways Setup"}
                   onClick={() => navigate(`/authorized/config/communication/${encryptUserId(user._id)}`)}
                 >
@@ -1245,7 +1277,7 @@ const UserManagement = () => {
                 <Button
                   size="sm"
                   color="success"
-                  className="p-1 px-2 text-white shadow-sm"
+                  className="tw:p-1! tw:px-2! text-white tw:shadow-sm!"
                   title={isHindi ? "वॉलेट और टॉपअप (Wallet & Topup)" : "Manage Wallet & Topup"}
                   onClick={() => navigate(`/authorized/account/credits-topup-management?userId=${user._id}`)}
                 >
@@ -1257,7 +1289,7 @@ const UserManagement = () => {
               <Button
                 size="sm"
                 color="info"
-                className="p-1 px-2 text-white shadow-sm"
+                className="tw:p-1! tw:px-2! text-white tw:shadow-sm!"
                 title="Edit User Details"
                 onClick={() => handleEdit(user)}
               >
@@ -1268,7 +1300,7 @@ const UserManagement = () => {
               <Button
                 size="sm"
                 color="danger"
-                className="p-1 px-2 text-white shadow-sm"
+                className="tw:p-1! tw:px-2! text-white tw:shadow-sm!"
                 title="Delete User"
                 onClick={() => handleDelete(user)}
               >
@@ -1294,18 +1326,18 @@ const UserManagement = () => {
   };
 
   return (
-    <Card className="border-0 shadow-sm overflow-hidden mb-4">
+    <Card className="border-0 tw:shadow-sm! tw:overflow-hidden! tw:mb-6!">
       {/* ── UNIFIED COMMAND HEADER ── */}
-      <CardHeader className="bg-dark text-white d-flex justify-content-between align-items-center flex-wrap gap-2 py-3 px-3 px-md-4">
-        <div className="d-flex align-items-center gap-2">
+      <CardHeader className="bg-dark text-white tw:flex! tw:justify-between! tw:items-center! tw:flex-wrap! tw:gap-2! tw:py-4! tw:px-4! tw:min-[768px]:px-6!">
+        <div className="tw:flex! tw:items-center! tw:gap-2!">
           <div
-            className="rounded-3 d-flex align-items-center justify-content-center text-white bg-white bg-opacity-10 p-2 fs-5 flex-shrink-0"
+            className="tw:rounded-lg! tw:flex! tw:items-center! tw:justify-center! text-white bg-white bg-opacity-10 tw:p-2! fs-5 tw:shrink-0!"
             style={{ width: "38px", height: "38px" }}
           >
             <FaUsers />
           </div>
           <div>
-            <h4 className="mb-0 text-white fw-bold d-flex align-items-center gap-2 fs-5">
+            <h4 className="tw:mb-0! text-white tw:font-bold! tw:flex! tw:items-center! tw:gap-2! fs-5">
               <span>{isHindi ? "उपयोगकर्ता एवं भूमिका प्रबंधन" : "User & Role Management"}</span>
             </h4>
             <small className="text-white-50">
@@ -1320,13 +1352,13 @@ const UserManagement = () => {
           </div>
         </div>
 
-        <div className="d-flex gap-2 align-items-center flex-wrap">
+        <div className="tw:flex! tw:gap-2! tw:items-center! tw:flex-wrap!">
           {/* Session Manager (DevOps or Admin) */}
           {(isDevOps || isAdmin) && (
             <Button
               color="light"
               size="sm"
-              className="fw-semibold d-flex align-items-center gap-1 bg-white bg-opacity-10 text-white border-0 shadow-sm"
+              className="tw:font-semibold! tw:flex! tw:items-center! tw:gap-1! bg-white bg-opacity-10 text-white border-0 tw:shadow-sm!"
               onClick={() => navigate("/authorized/session-manager")}
               title="View Active Sessions"
             >
@@ -1339,12 +1371,12 @@ const UserManagement = () => {
           <Button
             color="light"
             size="sm"
-            className="fw-semibold d-flex align-items-center gap-1 bg-white bg-opacity-10 text-white border-0 shadow-sm"
+            className="tw:font-semibold! tw:flex! tw:items-center! tw:gap-1! bg-white bg-opacity-10 text-white border-0 tw:shadow-sm!"
             onClick={loadUsers}
             title="Refresh user list"
           >
             <FaSyncAlt size={11} className={loading ? "fa-spin" : ""} />
-            <span className="d-none d-md-inline">{isHindi ? "रिफ्रेश" : "Refresh"}</span>
+            <span className="tw:hidden! tw:min-[768px]:inline!">{isHindi ? "रिफ्रेश" : "Refresh"}</span>
           </Button>
 
           {/* Add User Button */}
@@ -1352,7 +1384,7 @@ const UserManagement = () => {
             <Button
               color="primary"
               size="sm"
-              className="fw-bold d-flex align-items-center gap-1 shadow-sm px-3 text-white border-0"
+              className="tw:font-bold! tw:flex! tw:items-center! tw:gap-1! tw:shadow-sm! tw:px-4! text-white border-0"
               onClick={openModal}
             >
               <FaPlus size={11} />
@@ -1362,43 +1394,43 @@ const UserManagement = () => {
         </div>
       </CardHeader>
 
-      <CardBody className="p-0">
+      <CardBody className="tw:p-0!">
         {/* ── COMMAND STATS CARDS ── */}
-        <div className="p-3 bg-white border-bottom">
-          <Row className="g-2">
+        <div className="tw:p-4! bg-white border-bottom">
+          <Row className="grid-space-2">
             <Col xs={6} sm={4} md={2}>
-              <div className="p-2.5 rounded-2 bg-light border text-center">
-                <span className="text-muted small d-block">Total Accounts</span>
+              <div className="tw:p-2.5! tw:rounded-md! bg-light border tw:text-center!">
+                <span className="text-muted small tw:block!">Total Accounts</span>
                 <strong className="fs-5 text-dark">{totalUsers}</strong>
               </div>
             </Col>
             <Col xs={6} sm={4} md={2}>
-              <div className="p-2.5 rounded-2 bg-light border text-center">
-                <span className="text-muted small d-block">Active (Allowed)</span>
+              <div className="tw:p-2.5! tw:rounded-md! bg-light border tw:text-center!">
+                <span className="text-muted small tw:block!">Active (Allowed)</span>
                 <strong className="fs-5 text-success">{activeUsers}</strong>
               </div>
             </Col>
             <Col xs={6} sm={4} md={2}>
-              <div className="p-2.5 rounded-2 bg-light border text-center">
-                <span className="text-muted small d-block">Clients</span>
+              <div className="tw:p-2.5! tw:rounded-md! bg-light border tw:text-center!">
+                <span className="text-muted small tw:block!">Clients</span>
                 <strong className="fs-5 text-primary">{clientCount}</strong>
               </div>
             </Col>
             <Col xs={6} sm={4} md={2}>
-              <div className="p-2.5 rounded-2 bg-light border text-center">
-                <span className="text-muted small d-block">Resellers</span>
+              <div className="tw:p-2.5! tw:rounded-md! bg-light border tw:text-center!">
+                <span className="text-muted small tw:block!">Resellers</span>
                 <strong className="fs-5 text-purple" style={{ color: "#7950f2" }}>{resellerCount}</strong>
               </div>
             </Col>
             <Col xs={6} sm={4} md={2}>
-              <div className="p-2.5 rounded-2 bg-light border text-center">
-                <span className="text-muted small d-block">Pending Review</span>
+              <div className="tw:p-2.5! tw:rounded-md! bg-light border tw:text-center!">
+                <span className="text-muted small tw:block!">Pending Review</span>
                 <strong className="fs-5 text-warning">{pendingUsers}</strong>
               </div>
             </Col>
             <Col xs={6} sm={4} md={2}>
-              <div className="p-2.5 rounded-2 bg-light border text-center">
-                <span className="text-muted small d-block">Filtered Matches</span>
+              <div className="tw:p-2.5! tw:rounded-md! bg-light border tw:text-center!">
+                <span className="text-muted small tw:block!">Filtered Matches</span>
                 <strong className="fs-5 text-secondary">{filteredFlattenedUsers.length}</strong>
               </div>
             </Col>
@@ -1406,11 +1438,11 @@ const UserManagement = () => {
         </div>
 
         {/* ── FILTERS & SEARCH BAR ── */}
-        <div className="p-3 bg-light border-bottom">
-          <Row className="g-2 align-items-center">
+        <div className="tw:p-4! bg-light border-bottom">
+          <Row className="grid-space-2 tw:items-center!">
             {/* Search Box */}
             <Col xs={12} md={4} lg={3}>
-              <InputGroup size="sm" className="shadow-sm">
+              <InputGroup size="sm" className="tw:shadow-sm!">
                 <InputGroupText className="bg-white border-end-0 text-muted">
                   <FaSearch size={12} />
                 </InputGroupText>
@@ -1419,7 +1451,7 @@ const UserManagement = () => {
                   placeholder={isHindi ? "नाम, ईमेल, मोबाइल से खोजें..." : "Search name, email, mobile..."}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="border-start-0 ps-0 bg-white"
+                  className="border-start-0 tw:ps-0! bg-white"
                 />
                 {searchQuery && (
                   <Button color="white" className="border border-start-0 bg-white" onClick={() => setSearchQuery("")}>
@@ -1436,7 +1468,7 @@ const UserManagement = () => {
                 size="sm"
                 value={filterRole}
                 onChange={(e) => setFilterRole(e.target.value)}
-                className="shadow-sm bg-white fw-semibold cursor-pointer"
+                className="tw:shadow-sm! bg-white tw:font-semibold! tw:cursor-pointer!"
               >
                 <option value="ALL">All Roles</option>
                 {isDevOps && <option value="DEVOPS">DevOps</option>}
@@ -1454,7 +1486,7 @@ const UserManagement = () => {
                 size="sm"
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="shadow-sm bg-white fw-semibold cursor-pointer"
+                className="tw:shadow-sm! bg-white tw:font-semibold! tw:cursor-pointer!"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="APPROVED">Approved</option>
@@ -1472,7 +1504,7 @@ const UserManagement = () => {
                 size="sm"
                 value={channelFilter}
                 onChange={(e) => setChannelFilter(e.target.value)}
-                className="shadow-sm bg-white fw-semibold cursor-pointer"
+                className="tw:shadow-sm! bg-white tw:font-semibold! tw:cursor-pointer!"
               >
                 <option value="ALL">All Channels</option>
                 <option value="sms">SMS Active</option>
@@ -1484,24 +1516,24 @@ const UserManagement = () => {
             </Col>
 
             {/* Tree Expand / Collapse controls */}
-            <Col xs={6} md={2} lg={3} className="d-flex align-items-center justify-content-lg-end gap-1">
+            <Col xs={6} md={2} lg={3} className="tw:flex! tw:items-center! tw:min-[992px]:justify-end! tw:gap-1!">
               <Button
                 color="light"
                 size="sm"
-                className="border bg-white text-secondary shadow-sm px-2.5 py-1 small fw-semibold"
+                className="border bg-white text-secondary tw:shadow-sm! tw:px-2.5! tw:py-1! small tw:font-semibold!"
                 onClick={expandAll}
                 title="Expand All Hierarchy"
               >
-                <FaChevronDown size={10} className="me-1" /> Expand
+                <FaChevronDown size={10} className="tw:me-1!" /> Expand
               </Button>
               <Button
                 color="light"
                 size="sm"
-                className="border bg-white text-secondary shadow-sm px-2.5 py-1 small fw-semibold"
+                className="border bg-white text-secondary tw:shadow-sm! tw:px-2.5! tw:py-1! small tw:font-semibold!"
                 onClick={collapseAll}
                 title="Collapse All Hierarchy"
               >
-                <FaChevronRight size={10} className="me-1" /> Collapse
+                <FaChevronRight size={10} className="tw:me-1!" /> Collapse
               </Button>
             </Col>
           </Row>
@@ -1509,36 +1541,36 @@ const UserManagement = () => {
 
         {/* ── USERS TABLE (RECURSIVE ACCORDION TREE) ── */}
         <div className="table-responsive">
-          <Table hover className="table-hover mb-0 align-middle">
-            <thead className="table-light small text-uppercase">
+          <Table hover className="table-hover tw:mb-0! tw:align-middle!">
+            <thead className="table-light small tw:uppercase!">
               <tr>
-                <th className="text-center" style={{ width: "50px" }}>#</th>
+                <th className="tw:text-center!" style={{ width: "50px" }}>#</th>
                 <th style={{ width: "55px" }}>Photo</th>
                 <th style={{ minWidth: "220px" }}>User Details &amp; Hierarchy</th>
                 <th>Role</th>
                 <th>Contact</th>
                 <th>Designation</th>
                 <th>Authorized Channels</th>
-                <th className="text-center" style={{ minWidth: "135px" }}>Access / Status</th>
-                <th className="text-center" style={{ minWidth: "180px" }}>Actions</th>
+                <th className="tw:text-center!" style={{ minWidth: "135px" }}>Access / Status</th>
+                <th className="tw:text-center!" style={{ minWidth: "180px" }}>Actions</th>
               </tr>
             </thead>
 
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="9" className="text-center py-4">
+                  <td colSpan="9" className="tw:text-center! tw:py-6!">
                     <PageLoader inline={true} />
                   </td>
                 </tr>
               ) : filteredTree.length === 0 ? (
                 <tr>
-                  <td colSpan="9" className="text-center py-5 text-muted">
-                    <div className="fs-1">👥</div>
-                    <p className="fw-semibold mb-1">No users found matching your criteria.</p>
+                  <td colSpan="9" className="tw:text-center! tw:py-12! text-muted">
+                    <div className="fs-1"><UsersGlyph size="1em" /></div>
+                    <p className="tw:font-semibold! tw:mb-1!">No users found matching your criteria.</p>
                     {canCreateUser && (
-                      <Button color="primary" size="sm" onClick={openModal} className="mt-2">
-                        <FaPlus className="me-1" /> Add New User
+                      <Button color="primary" size="sm" onClick={openModal} className="tw:mt-2!">
+                        <FaPlus className="tw:me-1!" /> Add New User
                       </Button>
                     )}
                   </td>
@@ -1558,11 +1590,11 @@ const UserManagement = () => {
         </div>
 
         {/* ── FOOTER BAR ── */}
-        <div className="px-4 py-2.5 bg-light border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <small className="text-muted fw-semibold">
+        <div className="tw:px-6! tw:py-2.5! bg-light border-top tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2!">
+          <small className="text-muted tw:font-semibold!">
             Showing <strong>{filteredFlattenedUsers.length}</strong> of <strong>{totalUsers}</strong> user(s) across hierarchy
           </small>
-          <small className="text-muted d-flex align-items-center gap-1">
+          <small className="text-muted tw:flex! tw:items-center! tw:gap-1!">
             <FaSitemap className="text-secondary" /> BeyondSend Cloud Telecom Hierarchy Engine
           </small>
         </div>
@@ -1572,7 +1604,7 @@ const UserManagement = () => {
       <Modal isOpen={modal} toggle={closeModal} size="lg" backdrop="static" centered>
         <ModalHeader
           toggle={closeModal}
-          className="border-0 text-white py-3 px-4"
+          className="border-0 text-white tw:py-4! tw:px-6!"
           style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)" }}
           close={
             <button
@@ -1582,17 +1614,17 @@ const UserManagement = () => {
             />
           }
         >
-          <div className="d-flex align-items-center gap-2">
-            <span className="rounded-3 bg-primary bg-opacity-25 p-2 d-inline-flex align-items-center justify-content-center">
+          <div className="tw:flex! tw:items-center! tw:gap-2!">
+            <span className="tw:rounded-lg! bg-primary bg-opacity-25 tw:p-2! tw:inline-flex! tw:items-center! tw:justify-center!">
               {editing ? <FaEdit size={15} className="text-info" /> : <FaPlus size={15} className="text-info" />}
             </span>
             <div>
-              <div className="fw-bold fs-6 lh-sm">
+              <div className="tw:font-bold! fs-6 tw:leading-tight!">
                 {editing
                   ? (isHindi ? "उपयोगकर्ता विवरण संपादित करें" : "Edit Account Profile")
                   : (isHindi ? "नया उपयोगकर्ता जोड़ें" : "Onboard New Account")}
               </div>
-              <div className="text-white-50 fw-normal" style={{ fontSize: "11.5px" }}>
+              <div className="text-white-50 tw:font-normal!" style={{ fontSize: "11.5px" }}>
                 {editing
                   ? "Update login credentials, role access, and corporate billing profile"
                   : "Create account credentials & billing profile — channels are configured in Communication Setup"}
@@ -1603,10 +1635,10 @@ const UserManagement = () => {
 
         <Form onSubmit={handleSubmit} noValidate>
           {/* TAB NAV IN MODAL (2 CLEAN TABS) */}
-          <Nav tabs className="bg-white px-4 pt-2 border-bottom gap-2">
+          <Nav tabs className="bg-white tw:px-6! tw:pt-2! border-bottom tw:gap-2!">
             <NavItem>
               <NavLink
-                className={`py-2.5 px-3 fw-semibold cursor-pointer border-0 rounded-top d-flex align-items-center gap-2 ${
+                className={`tw:py-2.5! tw:px-4! tw:font-semibold! tw:cursor-pointer! border-0 rounded-top tw:flex! tw:items-center! tw:gap-2! ${
                   modalActiveTab === "basic"
                     ? "active bg-light text-primary border-bottom border-primary border-3"
                     : "text-secondary"
@@ -1620,7 +1652,7 @@ const UserManagement = () => {
             </NavItem>
             <NavItem>
               <NavLink
-                className={`py-2.5 px-3 fw-semibold cursor-pointer border-0 rounded-top d-flex align-items-center gap-2 ${
+                className={`tw:py-2.5! tw:px-4! tw:font-semibold! tw:cursor-pointer! border-0 rounded-top tw:flex! tw:items-center! tw:gap-2! ${
                   modalActiveTab === "company"
                     ? "active bg-light text-primary border-bottom border-primary border-3"
                     : "text-secondary"
@@ -1634,21 +1666,21 @@ const UserManagement = () => {
             </NavItem>
           </Nav>
 
-          <ModalBody className="p-4 bg-light">
+          <ModalBody className="tw:p-6! bg-light">
             <TabContent activeTab={modalActiveTab}>
               {/* TAB 1: ACCOUNT & LOGIN */}
               <TabPane tabId="basic">
                 {/* PROFILE AVATAR HEADER CARD */}
-                <div className="bg-white p-3 rounded-3 shadow-sm border mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                  <div className="d-flex align-items-center gap-3">
-                    <div className="position-relative">
+                <div className="bg-white tw:p-4! tw:rounded-lg! tw:shadow-sm! border tw:mb-4! tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-4!">
+                  <div className="tw:flex! tw:items-center! tw:gap-4!">
+                    <div className="tw:relative!">
                       <img
                         src={
                           imagePreview ||
                           `https://ui-avatars.com/api/?name=${encodeURIComponent(formData.fullName || "User")}&background=eff6ff&color=1d4ed8&bold=true&size=120`
                         }
                         alt="Avatar Preview"
-                        className="rounded-circle shadow-sm bg-white border border-2 border-primary border-opacity-25"
+                        className="tw:rounded-full! tw:shadow-sm! bg-white border border-2 border-primary border-opacity-25"
                         style={{
                           width: "68px",
                           height: "68px",
@@ -1660,7 +1692,7 @@ const UserManagement = () => {
                           color="danger"
                           size="sm"
                           type="button"
-                          className="position-absolute top-0 start-100 translate-middle rounded-circle p-0 d-flex justify-content-center align-items-center shadow"
+                          className="tw:absolute! tw:top-0! start-100 translate-middle tw:rounded-full! tw:p-0! tw:flex! tw:justify-center! tw:items-center! tw:shadow!"
                           style={{ width: "20px", height: "20px" }}
                           onClick={() => {
                             setImagePreview(null);
@@ -1668,12 +1700,12 @@ const UserManagement = () => {
                           }}
                           title="Remove Image"
                         >
-                          ✕
+                          <XGlyph size="1em" aria-label="Clear" role="img" />
                         </Button>
                       )}
                     </div>
                     <div>
-                      <div className="fw-bold text-dark small mb-0.5">
+                      <div className="tw:font-bold! text-dark small tw:mb-0.5!">
                         {formData.fullName || "New Account Profile"}
                       </div>
                       <div className="text-muted" style={{ fontSize: "11.5px" }}>
@@ -1688,26 +1720,26 @@ const UserManagement = () => {
                       name="profileImage"
                       accept="image/jpeg,image/png,image/webp"
                       onChange={handleChange}
-                      className="form-control form-control-sm shadow-sm w-auto"
+                      className="form-control form-control-sm tw:shadow-sm! tw:w-auto!"
                     />
                   </div>
                 </div>
 
                 {/* CREDENTIALS & ACCESS CARD */}
-                <div className="bg-white p-3.5 rounded-3 shadow-sm border mb-3">
-                  <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                    <span className="fw-bold text-dark small text-uppercase d-flex align-items-center gap-1.5">
+                <div className="bg-white tw:p-3.5! tw:rounded-lg! tw:shadow-sm! border tw:mb-4!">
+                  <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-4! tw:pb-2! border-bottom">
+                    <span className="tw:font-bold! text-dark small tw:uppercase! tw:flex! tw:items-center! tw:gap-1.5!">
                       <FaShieldAlt className="text-primary" /> Login Credentials &amp; Role Access
                     </span>
-                    <Badge color="light" className="text-muted border fw-normal">
+                    <Badge color="light" className="text-muted border tw:font-normal!">
                       Fields with * are required
                     </Badge>
                   </div>
 
-                  <Row className="g-3">
+                  <Row className="grid-space-4">
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold text-dark small mb-1">
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! text-dark small tw:mb-1!">
                           Full Name <span className="text-danger">*</span>
                         </Label>
                         <Input
@@ -1716,7 +1748,7 @@ const UserManagement = () => {
                           value={formData.fullName || formData.name || ""}
                           onChange={handleChange}
                           invalid={!!errors.fullName || !!errors.name}
-                          className="shadow-sm"
+                          className="tw:shadow-sm!"
                           required
                         />
                         {(errors.fullName || errors.name) && (
@@ -1726,8 +1758,8 @@ const UserManagement = () => {
                     </Col>
 
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold text-dark small mb-1">
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! text-dark small tw:mb-1!">
                           Email Address <span className="text-danger">*</span>
                         </Label>
                         <Input
@@ -1738,11 +1770,11 @@ const UserManagement = () => {
                           onChange={handleChange}
                           disabled={!!editing}
                           invalid={!!errors.email}
-                          className="shadow-sm"
+                          className="tw:shadow-sm!"
                           required
                         />
                         {editing && (
-                          <small className="text-muted d-block mt-1" style={{ fontSize: "11px" }}>
+                          <small className="text-muted tw:block! tw:mt-1!" style={{ fontSize: "11px" }}>
                             Email cannot be altered once registered.
                           </small>
                         )}
@@ -1751,8 +1783,8 @@ const UserManagement = () => {
                     </Col>
 
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold text-dark small mb-1">
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! text-dark small tw:mb-1!">
                           Mobile Number <span className="text-danger">*</span>
                         </Label>
                         <Input
@@ -1762,7 +1794,7 @@ const UserManagement = () => {
                           onChange={handleChange}
                           invalid={!!errors.mobile}
                           maxLength={13}
-                          className="shadow-sm"
+                          className="tw:shadow-sm!"
                           required
                         />
                         {errors.mobile && <div className="invalid-feedback">{errors.mobile}</div>}
@@ -1770,8 +1802,8 @@ const UserManagement = () => {
                     </Col>
 
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold text-dark small mb-1">
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! text-dark small tw:mb-1!">
                           Designation <span className="text-danger">*</span>
                         </Label>
                         <Input
@@ -1780,7 +1812,7 @@ const UserManagement = () => {
                           value={formData.userDesignations}
                           onChange={handleChange}
                           invalid={!!errors.userDesignations}
-                          className="shadow-sm"
+                          className="tw:shadow-sm!"
                           required
                         />
                         {errors.userDesignations && (
@@ -1790,8 +1822,8 @@ const UserManagement = () => {
                     </Col>
 
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold text-dark small mb-1">
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! text-dark small tw:mb-1!">
                           Role Allocation <span className="text-danger">*</span>
                         </Label>
                         <Input
@@ -1799,7 +1831,7 @@ const UserManagement = () => {
                           name="role"
                           value={formData.role}
                           onChange={handleChange}
-                          className="shadow-sm fw-semibold cursor-pointer"
+                          className="tw:shadow-sm! tw:font-semibold! tw:cursor-pointer!"
                         >
                           {assignableRoles.map((r) => (
                             <option key={r} value={r}>
@@ -1811,12 +1843,12 @@ const UserManagement = () => {
                     </Col>
 
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold text-dark small mb-1">
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! text-dark small tw:mb-1!">
                           {editing ? "Password (Leave blank to keep current)" : "Password"}{" "}
                           {!editing && <span className="text-danger">*</span>}
                         </Label>
-                        <InputGroup className="shadow-sm">
+                        <InputGroup className="tw:shadow-sm!">
                           <Input
                             type={showPassword ? "text" : "password"}
                             name="password"
@@ -1838,9 +1870,9 @@ const UserManagement = () => {
                           </InputGroupText>
                         </InputGroup>
                         {errors.password ? (
-                          <div className="invalid-feedback d-block">{errors.password}</div>
+                          <div className="invalid-feedback tw:block!">{errors.password}</div>
                         ) : (
-                          <small className="text-muted d-block mt-1" style={{ fontSize: "11px" }}>
+                          <small className="text-muted tw:block! tw:mt-1!" style={{ fontSize: "11px" }}>
                             Requires uppercase, lowercase, digit &amp; special character (@$!%*?&)
                           </small>
                         )}
@@ -1848,34 +1880,34 @@ const UserManagement = () => {
                     </Col>
 
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold text-dark small mb-1">System Access</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! text-dark small tw:mb-1!">System Access</Label>
                         <Input
                           type="select"
                           name="isActive"
                           value={formData.isActive ? "true" : "false"}
                           onChange={handleChange}
-                          className="shadow-sm fw-semibold cursor-pointer"
+                          className="tw:shadow-sm! tw:font-semibold! tw:cursor-pointer!"
                         >
-                          <option value="true">🟢 Active (Allowed to Login)</option>
-                          <option value="false">🔴 Inactive (Blocked / Suspended)</option>
+                          <option value="true">Active (Allowed to Login)</option>
+                          <option value="false">Inactive (Blocked / Suspended)</option>
                         </Input>
                       </FormGroup>
                     </Col>
 
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="fw-semibold text-dark small mb-1">Approval Status</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="tw:font-semibold! text-dark small tw:mb-1!">Approval Status</Label>
                         <Input
                           type="select"
                           name="status"
                           value={formData.status}
                           onChange={handleChange}
-                          className="shadow-sm fw-semibold cursor-pointer"
+                          className="tw:shadow-sm! tw:font-semibold! tw:cursor-pointer!"
                         >
-                          <option value="APPROVED">✅ Approved</option>
-                          <option value="PENDING">⏳ Pending Review</option>
-                          <option value="REJECTED">❌ Rejected</option>
+                          <option value="APPROVED">Approved</option>
+                          <option value="PENDING">Pending Review</option>
+                          <option value="REJECTED">Rejected</option>
                         </Input>
                       </FormGroup>
                     </Col>
@@ -1884,13 +1916,13 @@ const UserManagement = () => {
 
                 {/* MANAGER SERVICE PERMISSIONS (ONLY WHEN ROLE === MANAGER) */}
                 {formData.role === "MANAGER" && (
-                  <div className="bg-white p-3.5 rounded-3 shadow-sm border">
-                    <div className="d-flex align-items-center justify-content-between mb-2">
+                  <div className="bg-white tw:p-3.5! tw:rounded-lg! tw:shadow-sm! border">
+                    <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-2!">
                       <div>
-                        <h6 className="fw-bold text-dark mb-0 small text-uppercase">
+                        <h6 className="tw:font-bold! text-dark tw:mb-0! small tw:uppercase!">
                           Account &amp; Service Management Permissions ({effectiveAccountRole} Manager)
                         </h6>
-                        <p className="text-muted mb-0" style={{ fontSize: "11.5px" }}>
+                        <p className="text-muted tw:mb-0!" style={{ fontSize: "11.5px" }}>
                           Select the specific sections and services this Manager can operate inside your account.
                         </p>
                       </div>
@@ -1898,27 +1930,27 @@ const UserManagement = () => {
                         {(formData.permissions || []).length} selected
                       </Badge>
                     </div>
-                    <Row className="g-2 mt-1">
+                    <Row className="grid-space-2 tw:mt-1!">
                       {(MANAGER_PERMS_BY_TIER[effectiveAccountRole] || MANAGER_PERMS_BY_TIER.CLIENT).map((perm) => {
                         const isChecked = (formData.permissions || []).includes(perm.key);
                         return (
                           <Col xs={12} md={6} key={perm.key}>
                             <div
-                              className={`p-2.5 border rounded-3 transition-all d-flex align-items-start justify-content-between gap-2 ${
+                              className={`tw:p-2.5! border tw:rounded-lg! transition-all tw:flex! tw:items-start! tw:justify-between! tw:gap-2! ${
                                 isChecked ? "bg-success bg-opacity-10 border-success" : "bg-light"
                               }`}
                               style={{ cursor: "pointer" }}
                               onClick={() => toggleManagerPermission(perm.key)}
                             >
                               <div>
-                                <div className="small fw-bold text-dark">{perm.label}</div>
+                                <div className="small tw:font-bold! text-dark">{perm.label}</div>
                                 <div className="text-muted" style={{ fontSize: "11px" }}>
                                   {perm.desc}
                                 </div>
                               </div>
                               <input
                                 type="checkbox"
-                                className="form-check-input mt-1 flex-shrink-0"
+                                className="form-check-input tw:mt-1! tw:shrink-0!"
                                 checked={isChecked}
                                 onChange={() => toggleManagerPermission(perm.key)}
                                 style={{ width: 17, height: 17, cursor: "pointer" }}
@@ -1934,25 +1966,25 @@ const UserManagement = () => {
 
               {/* TAB 2: COMPANY & BILLING */}
               <TabPane tabId="company">
-                <div className="bg-white p-3.5 rounded-3 shadow-sm border">
-                  <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <div className="bg-white tw:p-3.5! tw:rounded-lg! tw:shadow-sm! border">
+                  <div className="tw:flex! tw:items-center! tw:justify-between! tw:mb-4! tw:pb-2! border-bottom">
                     <div>
-                      <h6 className="fw-bold text-dark mb-0 small text-uppercase d-flex align-items-center gap-1.5">
+                      <h6 className="tw:font-bold! text-dark tw:mb-0! small tw:uppercase! tw:flex! tw:items-center! tw:gap-1.5!">
                         <FaFileInvoice className="text-primary" /> Corporate &amp; Billing Profile
                       </h6>
-                      <p className="text-muted mb-0 mt-0.5" style={{ fontSize: "11.5px" }}>
+                      <p className="text-muted tw:mb-0! tw:mt-0.5!" style={{ fontSize: "11.5px" }}>
                         Business organization, tax registration (GSTIN/PAN), and billing address details.
                       </p>
                     </div>
-                    <Badge color="light" className="text-muted border fw-normal">
+                    <Badge color="light" className="text-muted border tw:font-normal!">
                       Optional
                     </Badge>
                   </div>
 
-                  <Row className="g-3">
+                  <Row className="grid-space-4">
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-dark mb-1">Company / Organization Name</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="small tw:font-semibold! text-dark tw:mb-1!">Company / Organization Name</Label>
                         <Input
                           type="text"
                           name="companyName"
@@ -1960,15 +1992,15 @@ const UserManagement = () => {
                           value={formData.companyName}
                           onChange={handleChange}
                           invalid={!!errors.companyName}
-                          className="shadow-sm"
+                          className="tw:shadow-sm!"
                         />
                         {errors.companyName && <div className="invalid-feedback">{errors.companyName}</div>}
                       </FormGroup>
                     </Col>
 
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-dark mb-1">Corporate Designation</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="small tw:font-semibold! text-dark tw:mb-1!">Corporate Designation</Label>
                         <Input
                           type="text"
                           name="designation"
@@ -1976,15 +2008,15 @@ const UserManagement = () => {
                           value={formData.designation}
                           onChange={handleChange}
                           invalid={!!errors.designation}
-                          className="shadow-sm"
+                          className="tw:shadow-sm!"
                         />
                         {errors.designation && <div className="invalid-feedback">{errors.designation}</div>}
                       </FormGroup>
                     </Col>
 
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-dark mb-1">GSTIN Number</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="small tw:font-semibold! text-dark tw:mb-1!">GSTIN Number</Label>
                         <Input
                           type="text"
                           name="gstin"
@@ -1993,15 +2025,15 @@ const UserManagement = () => {
                           onChange={handleChange}
                           maxLength={15}
                           invalid={!!errors.gstin}
-                          className="shadow-sm font-monospace text-uppercase"
+                          className="tw:shadow-sm! tw:font-mono! tw:uppercase!"
                         />
                         {errors.gstin && <div className="invalid-feedback">{errors.gstin}</div>}
                       </FormGroup>
                     </Col>
 
                     <Col md={6}>
-                      <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-dark mb-1">PAN Number</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="small tw:font-semibold! text-dark tw:mb-1!">PAN Number</Label>
                         <Input
                           type="text"
                           name="pan"
@@ -2010,70 +2042,70 @@ const UserManagement = () => {
                           onChange={handleChange}
                           maxLength={10}
                           invalid={!!errors.pan}
-                          className="shadow-sm font-monospace text-uppercase"
+                          className="tw:shadow-sm! tw:font-mono! tw:uppercase!"
                         />
                         {errors.pan && <div className="invalid-feedback">{errors.pan}</div>}
                       </FormGroup>
                     </Col>
 
                     <Col md={12}>
-                      <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-dark mb-1">Registered Billing Address</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="small tw:font-semibold! text-dark tw:mb-1!">Registered Billing Address</Label>
                         <Input
                           type="text"
                           name="address"
                           placeholder="e.g. Suite 402, Cyber Tower, Sector 62"
                           value={formData.address}
                           onChange={handleChange}
-                          className="shadow-sm"
+                          className="tw:shadow-sm!"
                         />
                       </FormGroup>
                     </Col>
 
                     <Col md={3}>
-                      <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-dark mb-1">City</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="small tw:font-semibold! text-dark tw:mb-1!">City</Label>
                         <Input
                           type="text"
                           name="city"
                           placeholder="e.g. Mumbai"
                           value={formData.city}
                           onChange={handleChange}
-                          className="shadow-sm"
+                          className="tw:shadow-sm!"
                         />
                       </FormGroup>
                     </Col>
 
                     <Col md={3}>
-                      <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-dark mb-1">State</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="small tw:font-semibold! text-dark tw:mb-1!">State</Label>
                         <Input
                           type="text"
                           name="state"
                           placeholder="e.g. Maharashtra"
                           value={formData.state}
                           onChange={handleChange}
-                          className="shadow-sm"
+                          className="tw:shadow-sm!"
                         />
                       </FormGroup>
                     </Col>
 
                     <Col md={3}>
-                      <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-dark mb-1">Country</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="small tw:font-semibold! text-dark tw:mb-1!">Country</Label>
                         <Input
                           type="text"
                           name="country"
                           value={formData.country}
                           onChange={handleChange}
-                          className="shadow-sm"
+                          className="tw:shadow-sm!"
                         />
                       </FormGroup>
                     </Col>
 
                     <Col md={3}>
-                      <FormGroup className="mb-0">
-                        <Label className="small fw-semibold text-dark mb-1">PIN Code</Label>
+                      <FormGroup className="tw:mb-0!">
+                        <Label className="small tw:font-semibold! text-dark tw:mb-1!">PIN Code</Label>
                         <Input
                           type="text"
                           name="pincode"
@@ -2082,7 +2114,7 @@ const UserManagement = () => {
                           onChange={handleChange}
                           maxLength={6}
                           invalid={!!errors.pincode}
-                          className="shadow-sm font-monospace"
+                          className="tw:shadow-sm! tw:font-mono!"
                         />
                         {errors.pincode && <div className="invalid-feedback">{errors.pincode}</div>}
                       </FormGroup>
@@ -2094,13 +2126,13 @@ const UserManagement = () => {
           </ModalBody>
 
           {/* MODAL FOOTER */}
-          <ModalFooter className="bg-white border-top shadow-sm d-flex justify-content-between align-items-center px-4">
+          <ModalFooter className="bg-white border-top tw:shadow-sm! tw:flex! tw:justify-between! tw:items-center! tw:px-6!">
             <div>
               {modalActiveTab === "basic" ? (
                 <Button
                   color="light"
                   type="button"
-                  className="border fw-semibold text-primary px-3"
+                  className="border tw:font-semibold! text-primary tw:px-4!"
                   onClick={() => setModalActiveTab("company")}
                 >
                   Next: Company &amp; Billing →
@@ -2109,21 +2141,21 @@ const UserManagement = () => {
                 <Button
                   color="light"
                   type="button"
-                  className="border fw-semibold text-secondary px-3"
+                  className="border tw:font-semibold! text-secondary tw:px-4!"
                   onClick={() => setModalActiveTab("basic")}
                 >
                   ← Back to Account
                 </Button>
               )}
             </div>
-            <div className="d-flex gap-2">
+            <div className="tw:flex! tw:gap-2!">
               <Button
                 color="secondary"
                 outline
                 type="button"
                 onClick={closeModal}
                 disabled={submitting}
-                className="px-4"
+                className="tw:px-6!"
               >
                 Cancel
               </Button>
@@ -2131,15 +2163,15 @@ const UserManagement = () => {
                 color="primary"
                 type="submit"
                 disabled={submitting}
-                className="px-4 shadow-sm text-white fw-bold"
+                className="tw:px-6! tw:shadow-sm! text-white tw:font-bold!"
               >
                 {submitting ? (
                   <>
-                    <Spinner size="sm" className="me-2" />
+                    <Spinner size="sm" className="tw:me-2!" />
                     {editing ? "Saving Changes..." : "Creating Account..."}
                   </>
                 ) : (
-                  editing ? "💾 Save Changes" : "✅ Create Account"
+                  editing ? "Save Changes" : "Create Account"
                 )}
               </Button>
             </div>
@@ -2150,19 +2182,19 @@ const UserManagement = () => {
       {/* ── USER 360° CONFIGURATION HUB MODAL ── */}
       {hubUser && (
         <Modal isOpen={hubModal} toggle={() => setHubModal(false)} size="lg" centered>
-          <ModalHeader toggle={() => setHubModal(false)} className="bg-dark text-white border-0 py-2.5 px-3">
-            <div className="d-flex align-items-center gap-2 fw-bold">
+          <ModalHeader toggle={() => setHubModal(false)} className="bg-dark text-white border-0 tw:py-2.5! tw:px-4!">
+            <div className="tw:flex! tw:items-center! tw:gap-2! tw:font-bold!">
               <FaSlidersH className="text-primary" /> User 360° Management Hub
             </div>
           </ModalHeader>
-          <ModalBody className="p-3 bg-light">
+          <ModalBody className="tw:p-4! bg-light">
             {/* User Profile Card */}
-            <Card className="border-0 shadow-sm mb-3 bg-white">
-              <CardBody className="py-3 px-3">
-                <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                  <div className="d-flex align-items-center gap-3">
+            <Card className="border-0 tw:shadow-sm! tw:mb-4! bg-white">
+              <CardBody className="tw:py-4! tw:px-4!">
+                <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-4!">
+                  <div className="tw:flex! tw:items-center! tw:gap-4!">
                     <div
-                      className="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center shadow-sm"
+                      className="tw:rounded-full! text-white tw:font-bold! tw:flex! tw:items-center! tw:justify-center! tw:shadow-sm!"
                       style={{
                         width: 44,
                         height: 44,
@@ -2173,8 +2205,8 @@ const UserManagement = () => {
                       {(hubUser.fullName || hubUser.name || "U").charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <div className="d-flex align-items-center gap-2">
-                        <h6 className="fw-bold mb-0 text-dark">{hubUser.fullName || hubUser.name}</h6>
+                      <div className="tw:flex! tw:items-center! tw:gap-2!">
+                        <h6 className="tw:font-bold! tw:mb-0! text-dark">{hubUser.fullName || hubUser.name}</h6>
                         <Badge color={hubUser.role === "RESELLER" ? "info" : "primary"} pill>
                           {hubUser.role}
                         </Badge>
@@ -2182,25 +2214,25 @@ const UserManagement = () => {
                           {hubUser.status || "APPROVED"}
                         </Badge>
                       </div>
-                      <div className="text-muted small mt-0.5">
+                      <div className="text-muted small tw:mt-0.5!">
                         <span>{hubUser.email}</span> • <span>{hubUser.mobile || "No Mobile"}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="d-flex align-items-center gap-2">
-                    <div className="text-end">
-                      <span className="small text-muted d-block" style={{ fontSize: "11px" }}>Secure ID Token:</span>
-                      <code className="bg-light px-2 py-0.5 rounded border text-primary small">
+                  <div className="tw:flex! tw:items-center! tw:gap-2!">
+                    <div className="tw:text-end!">
+                      <span className="small text-muted tw:block!" style={{ fontSize: "11px" }}>Secure ID Token:</span>
+                      <code className="bg-light tw:px-2! tw:py-0.5! tw:rounded-md! border text-primary small">
                         {encryptUserId(hubUser._id).slice(0, 14)}...
                       </code>
                     </div>
-                    <div className="d-flex align-items-center gap-2">
+                    <div className="tw:flex! tw:items-center! tw:gap-2!">
                       {canImpersonate(hubUser) && (
                         <Button
                           color="warning"
                           size="sm"
-                          className="fw-bold d-flex align-items-center gap-1.5 shadow-sm text-dark px-3 border"
+                          className="tw:font-bold! tw:flex! tw:items-center! tw:gap-1.5! tw:shadow-sm! text-dark tw:px-4! border"
                           title={`Login as ${hubUser.fullName || hubUser.name}`}
                           onClick={() => {
                             setHubModal(false);
@@ -2213,7 +2245,7 @@ const UserManagement = () => {
                       <Button
                         color="light"
                         size="sm"
-                        className="py-1 px-1.5 border"
+                        className="tw:py-1! tw:px-1.5! border"
                         title="Copy Secure Token"
                         onClick={() => {
                           navigator.clipboard.writeText(encryptUserId(hubUser._id));
@@ -2229,37 +2261,37 @@ const UserManagement = () => {
             </Card>
 
             {/* Credit Pricing Plan & Rate Visibility Management */}
-            <Card className="border-0 shadow-sm mb-3 bg-white">
-              <CardHeader className="bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between">
-                <span className="fw-bold small text-uppercase text-dark">
-                  📊 Credit Pricing Plan &amp; Rate Visibility Tier
+            <Card className="border-0 tw:shadow-sm! tw:mb-4! bg-white">
+              <CardHeader className="bg-white tw:py-2! tw:px-4! border-bottom tw:flex! tw:items-center! tw:justify-between!">
+                <span className="tw:font-bold! small tw:uppercase! text-dark">
+                  Credit Pricing Plan &amp; Rate Visibility Tier
                 </span>
                 <Badge color="info" pill>Tier Engine</Badge>
               </CardHeader>
-              <CardBody className="py-3 px-3">
-                <Row className="g-3 align-items-center">
+              <CardBody className="tw:py-4! tw:px-4!">
+                <Row className="grid-space-4 tw:items-center!">
                   <Col md={5}>
-                    <Label className="small fw-semibold text-secondary mb-1">Assigned Pricing Plan</Label>
+                    <Label className="small tw:font-semibold! text-secondary tw:mb-1!">Assigned Pricing Plan</Label>
                     <Input
                       type="select"
                       size="sm"
                       value={hubPlanForm.creditPlanId}
                       onChange={(e) => setHubPlanForm((prev) => ({ ...prev, creditPlanId: e.target.value }))}
                       disabled={hubUpdating}
-                      className="fw-semibold"
+                      className="tw:font-semibold!"
                     >
-                      <option value="">🌐 Standard Global Master Base Rates (Default)</option>
+                      <option value="">Standard Global Master Base Rates (Default)</option>
                       {plansList.map((plan) => (
                         <option key={plan._id} value={plan._id}>
-                          📑 {plan.planName || plan.name} {plan.description ? `(${plan.description})` : ""}
+                          {plan.planName || plan.name} {plan.description ? `(${plan.description})` : ""}
                         </option>
                       ))}
                     </Input>
                   </Col>
 
                   <Col md={7}>
-                    <div className="d-flex flex-wrap gap-2 align-items-center pt-3">
-                      <div className="form-check form-switch m-0">
+                    <div className="tw:flex! tw:flex-wrap! tw:gap-2! tw:items-center! tw:pt-4!">
+                      <div className="form-check form-switch tw:m-0!">
                         <input
                           className="form-check-input"
                           type="checkbox"
@@ -2268,12 +2300,12 @@ const UserManagement = () => {
                           checked={hubPlanForm.isActive}
                           onChange={(e) => setHubPlanForm((prev) => ({ ...prev, isActive: e.target.checked }))}
                         />
-                        <label className="form-check-label small fw-semibold cursor-pointer" htmlFor="hubPlanIsActive">
+                        <label className="form-check-label small tw:font-semibold! tw:cursor-pointer!" htmlFor="hubPlanIsActive">
                           Plan Active
                         </label>
                       </div>
 
-                      <div className="form-check form-switch m-0">
+                      <div className="form-check form-switch tw:m-0!">
                         <input
                           className="form-check-input"
                           type="checkbox"
@@ -2282,12 +2314,12 @@ const UserManagement = () => {
                           checked={hubPlanForm.isUse}
                           onChange={(e) => setHubPlanForm((prev) => ({ ...prev, isUse: e.target.checked }))}
                         />
-                        <label className="form-check-label small fw-semibold cursor-pointer" htmlFor="hubPlanIsUse">
+                        <label className="form-check-label small tw:font-semibold! tw:cursor-pointer!" htmlFor="hubPlanIsUse">
                           Apply in Topups
                         </label>
                       </div>
 
-                      <div className="form-check form-switch m-0">
+                      <div className="form-check form-switch tw:m-0!">
                         <input
                           className="form-check-input"
                           type="checkbox"
@@ -2296,7 +2328,7 @@ const UserManagement = () => {
                           checked={hubPlanForm.showCalculatedPrice}
                           onChange={(e) => setHubPlanForm((prev) => ({ ...prev, showCalculatedPrice: e.target.checked }))}
                         />
-                        <label className="form-check-label small fw-semibold text-primary cursor-pointer" htmlFor="hubPlanShowPrice">
+                        <label className="form-check-label small tw:font-semibold! text-primary tw:cursor-pointer!" htmlFor="hubPlanShowPrice">
                           Show Rates
                         </label>
                       </div>
@@ -2305,10 +2337,10 @@ const UserManagement = () => {
                         color="primary"
                         size="sm"
                         disabled={hubUpdating}
-                        className="ms-auto fw-bold px-3 shadow-sm text-white"
+                        className="tw:ms-auto! tw:font-bold! tw:px-4! tw:shadow-sm! text-white"
                         onClick={handleSaveHubPlan}
                       >
-                        {hubUpdating ? <Spinner size="sm" /> : "💾 Save Plan"}
+                        {hubUpdating ? <Spinner size="sm" /> : "Save Plan"}
                       </Button>
                     </div>
                   </Col>
@@ -2317,28 +2349,28 @@ const UserManagement = () => {
             </Card>
 
             {/* Telecom Channels Configured in Communication Config */}
-            <Card className="border-0 shadow-sm mb-3 bg-white">
-              <CardHeader className="bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between">
-                <span className="fw-bold small text-uppercase text-dark">
-                  ⚡ Active Communication Channels ({hubUser.enabledChannels?.length || 0}/{ALL_TELECOM_CHANNELS.length})
+            <Card className="border-0 tw:shadow-sm! tw:mb-4! bg-white">
+              <CardHeader className="bg-white tw:py-2! tw:px-4! border-bottom tw:flex! tw:items-center! tw:justify-between!">
+                <span className="tw:font-bold! small tw:uppercase! text-dark">
+                  Active Communication Channels ({hubUser.enabledChannels?.length || 0}/{ALL_TELECOM_CHANNELS.length})
                 </span>
                 <span className="text-muted small">Managed via Communication Config</span>
               </CardHeader>
-              <CardBody className="py-2.5 px-3">
-                <div className="d-flex flex-wrap gap-2">
+              <CardBody className="tw:py-2.5! tw:px-4!">
+                <div className="tw:flex! tw:flex-wrap! tw:gap-2!">
                   {ALL_TELECOM_CHANNELS.map((ch) => {
                     const isEnabled = (hubUser.enabledChannels || []).includes(ch.key);
                     return (
                       <span
                         key={ch.key}
-                        className={`badge d-inline-flex align-items-center gap-1.5 px-3 py-2 fw-semibold border ${
+                        className={`badge tw:inline-flex! tw:items-center! tw:gap-1.5! tw:px-4! tw:py-2! tw:font-semibold! border ${
                           isEnabled
                             ? "border-success bg-success bg-opacity-10 text-success"
                             : "bg-light text-muted"
                         }`}
                       >
                         <span>{ch.icon}</span> {ch.name}
-                        {isEnabled ? <FaCheck size={10} className="ms-1" /> : <FaTimes size={10} className="ms-1 text-secondary" />}
+                        {isEnabled ? <FaCheck size={10} className="tw:ms-1!" /> : <FaTimes size={10} className="tw:ms-1! text-secondary" />}
                       </span>
                     );
                   })}
@@ -2347,25 +2379,25 @@ const UserManagement = () => {
             </Card>
 
             {/* Direct Configuration Hub Jump Cards */}
-            <h6 className="fw-bold text-dark small text-uppercase mb-2">Connected Management Modules</h6>
-            <Row className="g-2">
+            <h6 className="tw:font-bold! text-dark small tw:uppercase! tw:mb-2!">Connected Management Modules</h6>
+            <Row className="grid-space-2">
               {(isAdmin || isDevOps) && (
                 <Col md={4}>
-                  <Card className="border shadow-sm h-100 hover-shadow transition-all bg-white">
-                    <CardBody className="p-3 d-flex flex-column justify-content-between">
+                  <Card className="border tw:shadow-sm! tw:h-full! hover-shadow transition-all bg-white">
+                    <CardBody className="tw:p-4! tw:flex! tw:flex-col! tw:justify-between!">
                       <div>
-                        <div className="d-flex align-items-center gap-2 text-primary mb-1">
+                        <div className="tw:flex! tw:items-center! tw:gap-2! text-primary tw:mb-1!">
                           <FaCogs size={16} />
                           <strong className="text-dark small">Communication Gateways</strong>
                         </div>
-                        <p className="text-muted small mb-3" style={{ fontSize: "11.5px" }}>
+                        <p className="text-muted small tw:mb-4!" style={{ fontSize: "11.5px" }}>
                           Configure Jio RCS, Meta WhatsApp, Mobiglitz DLT route keys, and SMTP server.
                         </p>
                       </div>
                       <Button
                         color="primary"
                         size="sm"
-                        className="w-100 fw-semibold d-flex align-items-center justify-content-center gap-1"
+                        className="tw:w-full! tw:font-semibold! tw:flex! tw:items-center! tw:justify-center! tw:gap-1!"
                         onClick={() => {
                           setHubModal(false);
                           navigate(`/authorized/config/communication/${encryptUserId(hubUser._id)}`);
@@ -2379,21 +2411,21 @@ const UserManagement = () => {
               )}
 
               <Col md={4}>
-                <Card className="border shadow-sm h-100 hover-shadow transition-all bg-white">
-                  <CardBody className="p-3 d-flex flex-column justify-content-between">
+                <Card className="border tw:shadow-sm! tw:h-full! hover-shadow transition-all bg-white">
+                  <CardBody className="tw:p-4! tw:flex! tw:flex-col! tw:justify-between!">
                     <div>
-                      <div className="d-flex align-items-center gap-2 text-success mb-1">
+                      <div className="tw:flex! tw:items-center! tw:gap-2! text-success tw:mb-1!">
                         <FaWallet size={16} />
                         <strong className="text-dark small">Wallet &amp; Credits</strong>
                       </div>
-                      <p className="text-muted small mb-3" style={{ fontSize: "11.5px" }}>
+                      <p className="text-muted small tw:mb-4!" style={{ fontSize: "11.5px" }}>
                         View 20 granular route balances, add topup credits, or deduct balance.
                       </p>
                     </div>
                     <Button
                       color="success"
                       size="sm"
-                      className="w-100 fw-semibold text-white d-flex align-items-center justify-content-center gap-1"
+                      className="tw:w-full! tw:font-semibold! text-white tw:flex! tw:items-center! tw:justify-center! tw:gap-1!"
                       onClick={() => {
                         setHubModal(false);
                         navigate(`/authorized/account/credits-topup-management?userId=${hubUser._id}`);
@@ -2406,21 +2438,21 @@ const UserManagement = () => {
               </Col>
 
               <Col md={4}>
-                <Card className="border shadow-sm h-100 hover-shadow transition-all bg-white">
-                  <CardBody className="p-3 d-flex flex-column justify-content-between">
+                <Card className="border tw:shadow-sm! tw:h-full! hover-shadow transition-all bg-white">
+                  <CardBody className="tw:p-4! tw:flex! tw:flex-col! tw:justify-between!">
                     <div>
-                      <div className="d-flex align-items-center gap-2 text-info mb-1">
+                      <div className="tw:flex! tw:items-center! tw:gap-2! text-info tw:mb-1!">
                         <FaSlidersH size={16} />
                         <strong className="text-dark small">Pricing Plan Tier</strong>
                       </div>
-                      <p className="text-muted small mb-3" style={{ fontSize: "11.5px" }}>
+                      <p className="text-muted small tw:mb-4!" style={{ fontSize: "11.5px" }}>
                         Map custom route unit rate cards or enforce Global Master Base Rates.
                       </p>
                     </div>
                     <Button
                       color="info"
                       size="sm"
-                      className="w-100 fw-semibold text-white d-flex align-items-center justify-content-center gap-1"
+                      className="tw:w-full! tw:font-semibold! text-white tw:flex! tw:items-center! tw:justify-center! tw:gap-1!"
                       onClick={() => {
                         setHubModal(false);
                         navigate(`/authorized/config/credit-plans`);
@@ -2433,7 +2465,7 @@ const UserManagement = () => {
               </Col>
             </Row>
           </ModalBody>
-          <ModalFooter className="py-2 px-3 bg-white">
+          <ModalFooter className="tw:py-2! tw:px-4! bg-white">
             <Button color="light" size="sm" onClick={() => setHubModal(false)}>
               Close Hub
             </Button>

@@ -1,13 +1,22 @@
 import { useState } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table } from "@/components/ui/table";
+import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/dialog";
+import { Form, FormGroup, Label } from "@/components/ui/form";
+import { Input, InputGroup, InputGroupText } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Row, Col } from "@/components/ui/grid";
 import {
-  Card, CardBody, CardHeader, Button, Table, Modal,
-  ModalHeader, ModalBody, ModalFooter, Form, FormGroup,
-  Label, Input, Badge, Row, Col, InputGroup, InputGroupText
-} from "reactstrap";
-import {
-  FaLayerGroup, FaPlus, FaSearch, FaFilter, FaTrash,
-  FaCheckCircle, FaUserCheck, FaBolt
-} from "react-icons/fa";
+  Layers as FaLayerGroup,
+  Plus as FaPlus,
+  Search as FaSearch,
+  Filter as FaFilter,
+  Trash as FaTrash,
+  CircleCheck as FaCheckCircle,
+  UserCheck as FaUserCheck,
+  Bolt as FaBolt
+} from "lucide-react";
 import Swal from "sweetalert2";
 
 const initialSegments = [
@@ -92,20 +101,19 @@ const CampaignSegments = () => {
   return (
     <div className="telecom-module-wrapper">
       {/* ── HEADER ── */}
-      <Card className="border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+      <Card className="border-0 tw:shadow-sm! tw:rounded-2xl! tw:overflow-hidden! tw:mb-6!">
         <CardHeader
-          className="border-0 py-3.5 px-4 text-white d-flex flex-wrap justify-content-between align-items-center gap-3"
-          style={{ background: "linear-gradient(135deg, #1e293b 0%, #334155 100%)" }}
+          className="border-0 tw:py-3.5! tw:px-6! text-white tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-4!"
         >
-          <div className="d-flex align-items-center gap-3">
+          <div className="tw:flex! tw:items-center! tw:gap-4!">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20"
+              className="tw:rounded-full! tw:flex! tw:items-center! tw:justify-center! bg-white bg-opacity-20"
               style={{ width: "44px", height: "44px" }}
             >
               <FaLayerGroup size={20} className="text-white" />
             </div>
             <div>
-              <h5 className="fw-bold mb-0 text-white">Audience Segments</h5>
+              <h5 className="tw:font-bold! tw:mb-0! text-white">Audience Segments</h5>
               <small className="text-white-50" style={{ fontSize: "12px" }}>
                 Behavioral and demographic rule-based audience filtering for targeted campaigns
               </small>
@@ -113,7 +121,7 @@ const CampaignSegments = () => {
           </div>
           <Button
             color="primary"
-            className="fw-bold shadow-sm px-3.5 d-flex align-items-center gap-1.5"
+            className="tw:font-bold! tw:shadow-sm! tw:px-3.5! tw:flex! tw:items-center! tw:gap-1.5!"
             style={{ background: "var(--pub-grad-primary)", border: "none" }}
             onClick={() => setModal(true)}
           >
@@ -121,9 +129,9 @@ const CampaignSegments = () => {
           </Button>
         </CardHeader>
 
-        <CardBody className="p-0">
-          <div className="p-3 bg-light border-bottom">
-            <Row className="g-2 align-items-center">
+        <CardBody className="tw:p-0!">
+          <div className="tw:p-4! bg-light border-bottom">
+            <Row className="grid-space-2 tw:items-center!">
               <Col xs={12} md={5}>
                 <InputGroup size="sm">
                   <InputGroupText className="bg-white border-end-0 text-muted">
@@ -137,11 +145,11 @@ const CampaignSegments = () => {
                   />
                 </InputGroup>
               </Col>
-              <Col xs={12} md={7} className="d-flex justify-content-md-end gap-2 flex-wrap">
-                <Badge color="primary" className="py-1.5 px-2.5 rounded-pill shadow-xs">
+              <Col xs={12} md={7} className="tw:flex! tw:min-[768px]:justify-end! tw:gap-2! tw:flex-wrap!">
+                <Badge color="primary" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   Active Segments: {segments.length}
                 </Badge>
-                <Badge color="success" className="py-1.5 px-2.5 rounded-pill shadow-xs">
+                <Badge color="success" className="tw:py-1.5! tw:px-2.5! tw:rounded-full! tw:shadow-xs!">
                   Real-time Query Sync
                 </Badge>
               </Col>
@@ -149,7 +157,7 @@ const CampaignSegments = () => {
           </div>
 
           <div className="table-responsive">
-            <Table hover striped className="mb-0 align-middle">
+            <Table hover striped className="tw:mb-0! tw:align-middle!">
               <thead className="table-light" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
                 <tr>
                   <th style={{ width: "90px" }}>ID</th>
@@ -158,32 +166,32 @@ const CampaignSegments = () => {
                   <th>Est. Match Count</th>
                   <th>Status</th>
                   <th>Last Evaluated</th>
-                  <th className="text-center" style={{ width: "100px" }}>Actions</th>
+                  <th className="tw:text-center!" style={{ width: "100px" }}>Actions</th>
                 </tr>
               </thead>
               <tbody style={{ fontSize: "13px" }}>
                 {filtered.map((s) => (
                   <tr key={s.id}>
-                    <td className="fw-bold text-primary font-monospace">{s.id}</td>
-                    <td className="fw-bold text-dark">{s.name}</td>
+                    <td className="tw:font-bold! text-primary tw:font-mono!">{s.id}</td>
+                    <td className="tw:font-bold! text-dark">{s.name}</td>
                     <td>
-                      <code className="text-dark bg-light px-2 py-0.5 rounded border">
+                      <code className="text-dark bg-light tw:px-2! tw:py-0.5! tw:rounded-md! border">
                         {s.criteria}
                       </code>
                     </td>
                     <td>
-                      <span className="badge bg-light border text-primary fw-bold">
-                        <FaUserCheck size={11} className="me-1" />
+                      <span className="badge bg-light border text-primary tw:font-bold!">
+                        <FaUserCheck size={11} className="tw:me-1!" />
                         {s.audienceCount.toLocaleString()} Subscribers
                       </span>
                     </td>
                     <td>
-                      <Badge color="success" pill className="px-2 py-1">
+                      <Badge color="success" pill className="tw:px-2! tw:py-1!">
                         Active
                       </Badge>
                     </td>
                     <td className="text-muted small">{s.updatedAt}</td>
-                    <td className="text-center">
+                    <td className="tw:text-center!">
                       <Button
                         size="sm"
                         color="light"
@@ -212,9 +220,9 @@ const CampaignSegments = () => {
           Build Audience Segment
         </ModalHeader>
         <Form onSubmit={handleCreate}>
-          <ModalBody className="p-4 bg-light">
+          <ModalBody className="tw:p-6! bg-light">
             <FormGroup>
-              <Label className="fw-bold small text-dark">Segment Title *</Label>
+              <Label className="tw:font-bold! small text-dark">Segment Title *</Label>
               <Input
                 placeholder="e.g. High Value Active SMS Users"
                 value={form.name}
@@ -223,7 +231,7 @@ const CampaignSegments = () => {
               />
             </FormGroup>
             <FormGroup>
-              <Label className="fw-bold small text-dark">Primary Channel</Label>
+              <Label className="tw:font-bold! small text-dark">Primary Channel</Label>
               <Input
                 type="select"
                 value={form.channel}
@@ -236,8 +244,8 @@ const CampaignSegments = () => {
                 <option value="VOICE">Voice Call</option>
               </Input>
             </FormGroup>
-            <FormGroup className="mb-0">
-              <Label className="fw-bold small text-dark">Behavior Rule</Label>
+            <FormGroup className="tw:mb-0!">
+              <Label className="tw:font-bold! small text-dark">Behavior Rule</Label>
               <Input
                 type="select"
                 value={form.threshold}

@@ -1,7 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { useState, useEffect, useCallback } from "react";
-import { Spinner, Container } from "reactstrap";
+import { Spinner } from "@/components/ui/feedback";
+import { Container } from "@/components/ui/grid";
 import { PageLoader } from "@/components";
 import ImportantPageDetail from "../views/pages/ImportantPageDetail";
 import RichContentPages from "../views/pages/RichContentPages";
@@ -102,9 +103,9 @@ const SlugResolver = ({ preview = false, fullSlugOverride }) => {
         <meta name="robots" content="noindex, nofollow" />
         <meta name="description" content="Sorry, the requested page could not be found on BeyondSend." />
       </Helmet>
-      <div className="my-5">
-        <Container className="py-5 text-center shadow rounded-5">
-          <div className="d-flex justify-content-center mb-3">
+      <div className="tw:my-12!">
+        <Container className="tw:py-12! tw:text-center! tw:shadow! tw:rounded-3xl!">
+          <div className="tw:flex! tw:justify-center! tw:mb-4!">
             <img
               src="/404.svg"
               alt="404"
@@ -112,17 +113,17 @@ const SlugResolver = ({ preview = false, fullSlugOverride }) => {
             />
           </div>
 
-          <h2 className="fw-bold mb-2" style={{ fontSize: "clamp(1.4rem, 2.5vw, 1.85rem)", color: "var(--adm-text)" }}>
+          <h2 className="tw:font-bold! tw:mb-2!" style={{ fontSize: "clamp(1.4rem, 2.5vw, 1.85rem)", color: "var(--adm-text)" }}>
             {isHindi ? "पृष्ठ नहीं मिला" : "Page Not Found"}
           </h2>
-          <p className="text-muted mx-auto mb-4" style={{ maxWidth: 480, fontSize: "clamp(0.88rem, 1.3vw, 0.98rem)" }}>
+          <p className="text-muted tw:mx-auto! tw:mb-6!" style={{ maxWidth: 480, fontSize: "clamp(0.88rem, 1.3vw, 0.98rem)" }}>
             {isHindi
               ? "क्षमा करें, आप जिस पृष्ठ की तलाश कर रहे हैं वह उपलब्ध नहीं है अथवा स्थानांतरित कर दिया गया है।"
               : "Sorry, the page you are looking for does not exist, has been removed, or is temporarily unavailable."}
-            {errorDetails && <small className="text-danger mt-2 d-block">{errorDetails}</small>}
+            {errorDetails && <small className="text-danger tw:mt-2! tw:block!">{errorDetails}</small>}
           </p>
-          <div className="d-flex justify-content-center gap-2">
-            <Link to="/" className="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-2">
+          <div className="tw:flex! tw:justify-center! tw:gap-2!">
+            <Link to="/" className="btn btn-primary tw:rounded-full! tw:px-6! tw:py-2! tw:font-semibold! tw:shadow-sm! tw:inline-flex! tw:items-center! tw:gap-2!">
               <span>{isHindi ? "होम पेज पर जाएं" : "Go to Home"}</span>
             </Link>
           </div>

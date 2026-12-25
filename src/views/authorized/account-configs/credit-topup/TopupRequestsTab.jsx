@@ -1,6 +1,14 @@
 import React from "react";
-import { Table, Button, Badge, ButtonGroup } from "reactstrap";
-import { FaCheck, FaTimes, FaHourglassHalf, FaUserTie, FaUser } from "react-icons/fa";
+import { Table } from "@/components/ui/table";
+import { Button, ButtonGroup } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Check as FaCheck,
+  X as FaTimes,
+  Hourglass as FaHourglassHalf,
+  UserRound as FaUserTie,
+  User as FaUser
+} from "lucide-react";
 import { CREDIT_KEYS, CHANNEL_META } from "../creditConstants";
 
 const TopupRequestsTab = ({
@@ -14,7 +22,7 @@ const TopupRequestsTab = ({
 }) => {
   return (
     <>
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div className="tw:flex! tw:flex-wrap! tw:justify-between! tw:items-center! tw:gap-2! tw:mb-4!">
         <ButtonGroup size="sm">
           <Button
             color={requestStatusFilter === "ALL" ? "primary" : "light"}
@@ -47,36 +55,36 @@ const TopupRequestsTab = ({
       </div>
 
       <div className="table-responsive">
-        <Table hover bordered size="sm" className="align-middle small">
-          <thead className="table-light text-nowrap">
+        <Table hover bordered size="sm" className="tw:align-middle! small">
+          <thead className="table-light tw:whitespace-nowrap!">
             <tr>
               <th>Date</th>
               <th>Requester Account</th>
               <th>Credits Breakdown</th>
-              <th className="text-end">Units</th>
-              <th className="text-end">Amount (₹)</th>
+              <th className="tw:text-end!">Units</th>
+              <th className="tw:text-end!">Amount (₹)</th>
               <th>Mode</th>
               <th>UTR / Reference</th>
               <th>Remarks</th>
               <th>Status</th>
-              <th className="text-center">Review Action</th>
+              <th className="tw:text-center!">Review Action</th>
             </tr>
           </thead>
           <tbody>
             {requests.length === 0 ? (
               <tr>
-                <td colSpan={10} className="text-center text-muted py-4">
+                <td colSpan={10} className="tw:text-center! text-muted tw:py-6!">
                   No credit topup requests found matching this filter.
                 </td>
               </tr>
             ) : (
               requests.map((r) => (
                 <tr key={r._id}>
-                  <td className="text-nowrap">
+                  <td className="tw:whitespace-nowrap!">
                     {r.createdAt ? new Date(r.createdAt).toLocaleString() : "—"}
                   </td>
                   <td>
-                    <div className="fw-bold text-dark d-flex align-items-center gap-1">
+                    <div className="tw:font-bold! text-dark tw:flex! tw:items-center! tw:gap-1!">
                       {r.user?.role === "RESELLER" ? (
                         <FaUserTie className="text-primary" />
                       ) : (
@@ -94,7 +102,7 @@ const TopupRequestsTab = ({
                     )}
                   </td>
                   <td>
-                    <div className="d-flex flex-wrap gap-1">
+                    <div className="tw:flex! tw:flex-wrap! tw:gap-1!">
                       {CREDIT_KEYS.map((k) => {
                         const val = r[k] || r.creditsDelta?.[k];
                         if (!val) return null;
@@ -106,39 +114,39 @@ const TopupRequestsTab = ({
                       })}
                     </div>
                   </td>
-                  <td className="text-end fw-bold">{r.units?.toLocaleString()}</td>
-                  <td className="text-end fw-semibold">₹{Number(r.amount || 0).toLocaleString()}</td>
-                  <td className="text-uppercase">{r.paymentMode}</td>
-                  <td className="fw-semibold">{r.paymentReference || "—"}</td>
+                  <td className="tw:text-end! tw:font-bold!">{r.units?.toLocaleString()}</td>
+                  <td className="tw:text-end! tw:font-semibold!">₹{Number(r.amount || 0).toLocaleString()}</td>
+                  <td className="tw:uppercase!">{r.paymentMode}</td>
+                  <td className="tw:font-semibold!">{r.paymentReference || "—"}</td>
                   <td>
-                    <div className="text-truncate" style={{ maxWidth: 150 }} title={r.remarks}>
+                    <div className="tw:truncate!" style={{ maxWidth: 150 }} title={r.remarks}>
                       {r.remarks || "—"}
                     </div>
                   </td>
                   <td>
                     {r.status === "PENDING" && (
-                      <Badge color="warning" className="text-dark d-inline-flex align-items-center gap-1" pill>
+                      <Badge color="warning" className="text-dark tw:inline-flex! tw:items-center! tw:gap-1!" pill>
                         <FaHourglassHalf /> Pending
                       </Badge>
                     )}
                     {r.status === "APPROVED" && (
-                      <Badge color="success" pill className="d-inline-flex align-items-center gap-1">
+                      <Badge color="success" pill className="tw:inline-flex! tw:items-center! tw:gap-1!">
                         <FaCheck /> Approved
                       </Badge>
                     )}
                     {r.status === "REJECTED" && (
-                      <Badge color="danger" pill className="d-inline-flex align-items-center gap-1">
+                      <Badge color="danger" pill className="tw:inline-flex! tw:items-center! tw:gap-1!">
                         <FaTimes /> Rejected
                       </Badge>
                     )}
                   </td>
-                  <td className="text-center text-nowrap">
+                  <td className="tw:text-center! tw:whitespace-nowrap!">
                     {r.status === "PENDING" ? (
                       <>
                         <Button
                           color="success"
                           size="sm"
-                          className="py-0 px-2 me-1"
+                          className="tw:py-0! tw:px-2! tw:me-1!"
                           onClick={() => onApprove(r._id)}
                           disabled={actionLoading}
                           title="Approve and credit wallet immediately"
@@ -148,7 +156,7 @@ const TopupRequestsTab = ({
                         <Button
                           color="danger"
                           size="sm"
-                          className="py-0 px-2"
+                          className="tw:py-0! tw:px-2!"
                           onClick={() => onOpenRejectModal(r)}
                           disabled={actionLoading}
                           title="Reject request with note"
