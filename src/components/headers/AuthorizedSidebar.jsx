@@ -306,6 +306,53 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
     userProfile.mobile ? ` • ${userProfile.mobile}` : ""
   }`;
 
+  // ── Collapsed floating submenu flyout state ─────────────
+  const [flyout, setFlyout] = useState(null); // { item, top, left }
+
+  useEffect(() => {
+    if (!collapsed) setFlyout(null);
+  }, [collapsed]);
+
+  useEffect(() => {
+    setFlyout(null);
+  }, [routeKey]);
+
+  useEffect(() => {
+    if (!flyout) return undefined;
+    const onPointerDown = (e) => {
+      if (e.target.closest(".adm-side-flyout, .adm-side-parent")) return;
+      setFlyout(null);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setFlyout(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [flyout]);
+
+  const handleParentClick = (e, item) => {
+    handleMouseLeave();
+    toggleMenu(item.id);
+    if (collapsed) {
+      if (flyout?.item?.id === item.id) {
+        setFlyout(null);
+        return;
+      }
+      const rect = e.currentTarget.getBoundingClientRect();
+      const estHeight = Math.min(window.innerHeight - 24, 52 + (item.submenu?.length || 1) * 38);
+      const top = Math.max(12, Math.min(window.innerHeight - estHeight - 12, rect.top - 4));
+      setFlyout({
+        item,
+        top,
+        left: rect.right + 10,
+      });
+    }
+  };
+
   // ── Floating tooltip state ───────────────────────────────
   const [hoveredTooltip, setHoveredTooltip] = useState({
     visible: false,
@@ -314,8 +361,9 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
     left: 0
   });
 
-  const handleMouseEnter = (e, text) => {
+  const handleMouseEnter = (e, text, itemId = null) => {
     if (!text) return;
+    if (flyout && itemId && flyout.item?.id === itemId) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const tooltipY = Math.max(16, Math.min(window.innerHeight - 24, rect.top + rect.height / 2));
     setHoveredTooltip({
@@ -461,14 +509,12 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
                 type="button"
                 className={`adm-side-item adm-side-parent ${
                   hasActiveChild ? "is-active" : ""
-                } ${isOpen ? "is-expanded" : ""}`}
-                onClick={() => {
-                  toggleMenu(item.id);
-                  handleMouseLeave();
-                }}
-                onMouseEnter={(e) => handleMouseEnter(e, label)}
+                } ${isOpen || flyout?.item?.id === item.id ? "is-expanded" : ""}`}
+                onClick={(e) => handleParentClick(e, item)}
+                onMouseEnter={(e) => handleMouseEnter(e, label, item.id)}
                 onMouseLeave={handleMouseLeave}
-                aria-expanded={isOpen}
+                aria-expanded={collapsed ? flyout?.item?.id === item.id : isOpen}
+                aria-haspopup={collapsed ? "menu" : undefined}
                 aria-label={label}
               >
                 <Icon />
@@ -562,8 +608,49 @@ const AuthorizedSidebar = ({ collapsed, mobileOpen = false, onCloseMobile }) => 
         )}
       </div>
 
+      {/* ── Collapsed Submenu Pop-out Flyout via portal ── */}
+      {collapsed && flyout?.item &&
+        createPortal(
+          <div
+            role="menu"
+            className="adm-side-flyout"
+            style={{
+              top: `${flyout.top}px`,
+              left: `${flyout.left}px`,
+            }}
+            aria-label={isHindi ? flyout.item.label.hi : flyout.item.label.en}
+          >
+            <div className="adm-side-flyout-title">
+              {isHindi ? flyout.item.label.hi : flyout.item.label.en}
+            </div>
+            <div className="adm-side-flyout-list">
+              {(flyout.item.submenu || []).map((sub) => {
+                const SubIcon = resolveIcon(sub.icon);
+                const subLabel = isHindi ? sub.label.hi : sub.label.en;
+                const isSubActive = isPathActive(sub.path, pathname, search);
+                return (
+                  <NavLink
+                    key={sub.id}
+                    to={sub.path}
+                    role="menuitem"
+                    onClick={() => {
+                      setFlyout(null);
+                      handleItemClick();
+                    }}
+                    className={`adm-side-flyout-item ${isSubActive ? "is-active" : ""}`}
+                  >
+                    <SubIcon size={15} />
+                    <span>{subLabel}</span>
+                  </NavLink>
+                );
+              })}
+            </div>
+          </div>,
+          document.body
+        )}
+
       {/* ── Floating hover tooltip mounted via portal to body ── */}
-      {hoveredTooltip.visible &&
+      {hoveredTooltip.visible && !flyout &&
         createPortal(
           <div
             className="adm-floating-tooltip"

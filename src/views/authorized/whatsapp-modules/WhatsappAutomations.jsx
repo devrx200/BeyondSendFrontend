@@ -1378,9 +1378,9 @@ export default function WhatsappAutomations() {
               className="tw:mx-auto! tw:rounded-3xl! tw:overflow-hidden! tw:shadow-lg! border border-3 border-dark bg-white"
               style={{
                 width: "100%",
-                maxWidth: canvasFullscreen ? "320px" : "340px",
-                height: canvasFullscreen ? "calc(100dvh - 82px)" : "590px",
-                maxHeight: "660px",
+                maxWidth: canvasFullscreen ? "308px" : "340px",
+                height: canvasFullscreen ? "calc(100dvh - 76px)" : "590px",
+                maxHeight: canvasFullscreen ? "680px" : "660px",
                 display: "flex",
                 flexDirection: "column",
               }}

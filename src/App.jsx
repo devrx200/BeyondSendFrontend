@@ -7,6 +7,7 @@ import LanguageToggleFloating from "./utilities/LanguageToggleFloating";
 import FeedbackToggleFloating from "./utilities/FeedbackToggleFloating";
 import AppRoutes from "./routes/routes";
 import GlobalLinkHandler from "./utilities/GlobalLinkHandler";
+import GlobalTooltip from "./utilities/GlobalTooltip";
 import { ToastContainer } from "./utilities/WPToast";
 import "./assets/css/tailwind.css";
 import "./App.scss";
@@ -21,6 +22,7 @@ function App() {
             <AccessibilityProvider>
               <AppRoutes />
               <GlobalLinkHandler />
+              <GlobalTooltip />
               <ToastContainer />
               <LanguageToggleFloating />
               <FeedbackToggleFloating />

@@ -266,6 +266,8 @@ export default function WhatsappFlowCanvas({
   // Escape exits fullscreen cleanly without unmounting or losing state
   useEffect(() => {
     if (!activeFullscreen) return undefined;
+    document.documentElement.classList.add("bs-flow-fullscreen");
+    document.body.classList.add("bs-flow-fullscreen");
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (e) => {
@@ -276,6 +278,8 @@ export default function WhatsappFlowCanvas({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      document.documentElement.classList.remove("bs-flow-fullscreen");
+      document.body.classList.remove("bs-flow-fullscreen");
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
@@ -589,7 +593,7 @@ export default function WhatsappFlowCanvas({
   const minimapScale = 0.14;
 
   return (
-    <div className={`flow-studio ${activeFullscreen ? "is-fullscreen" : ""}`}>
+    <div className={`flow-studio ${activeFullscreen ? "is-fullscreen" : ""} ${activeFullscreen && showPhonePreview ? "has-phone-preview" : ""}`}>
       {/* ── Top Studio Toolbar ── */}
       <div className="flow-studio-topbar">
         <div className="flow-studio-topbar-left">
@@ -679,7 +683,7 @@ export default function WhatsappFlowCanvas({
           )}
           <button
             type="button"
-            className="flow-pill-outline"
+            className={activeFullscreen ? "flow-pill-exit" : "flow-pill-outline"}
             onClick={toggleFullscreen}
             title={activeFullscreen ? "Exit fullscreen (Esc)" : "Open fullscreen studio"}
           >
