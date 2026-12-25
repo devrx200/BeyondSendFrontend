@@ -14,6 +14,26 @@ const errorMessage = err => err?.response?.data?.message || err?.message || "Req
 const defaults = { date_interval:"L7D", targeting_spec:'{"geo_locations":{"countries":["IN"]}}', limit:25 };
 const labels = { msisdn:"Recipient (with + country code)", components:"Template components (JSON)", targeting_spec:"Audience (JSON)", file_url:"File URL", extra:"Reference" };
 const fieldName = key => labels[key] || key.replaceAll("_"," ").replace(/\bid\b/g,"ID").replace(/^./, c => c.toUpperCase());
+const profileCategories = [
+  ["AUTO","Automotive"],["BEAUTY","Beauty"],["APPAREL","Clothing and apparel"],["EDU","Education"],
+  ["ENTERTAIN","Entertainment"],["EVENT_PLAN","Event planning"],["FINANCE","Finance and banking"],
+  ["GROCERY","Food and grocery"],["GOVT","Public service"],["HOTEL","Hotel and lodging"],
+  ["HEALTH","Medical and health"],["NONPROFIT","Non-profit"],["PROF_SERVICES","Professional services"],
+  ["RESTAURANT","Restaurant"],["RETAIL","Shopping and retail"],["TRAVEL","Travel and transportation"],
+  ["NOT_A_BUSINESS","Not a business"],["OTHER","Other"],
+];
+const profileCategory = value => {
+  const normalized = String(value || "OTHER").trim().toUpperCase().replace(/[\s-]+/g,"_");
+  const aliases = {
+    AUTOMOTIVE:"AUTO",CLOTHING_AND_APPAREL:"APPAREL",EDUCATION:"EDU",ENTERTAINMENT:"ENTERTAIN",
+    EVENT_PLANNING:"EVENT_PLAN",EVENT_PLANNING_AND_SERVICE:"EVENT_PLAN",FINANCE_AND_BANKING:"FINANCE",
+    FOOD_AND_GROCERY:"GROCERY",PUBLIC_SERVICE:"GOVT",HOTEL_AND_LODGING:"HOTEL",
+    MEDICAL_AND_HEALTH:"HEALTH",NON_PROFIT:"NONPROFIT",PROFESSIONAL_SERVICES:"PROF_SERVICES",
+    SHOPPING_AND_RETAIL:"RETAIL",TRAVEL_AND_TRANSPORTATION:"TRAVEL",
+  };
+  const category = aliases[normalized] || normalized;
+  return profileCategories.some(([value]) => value === category) ? category : "OTHER";
+};
 
 function PhotoEditor({file,canvasRef,onReady}) {
   const [image,setImage] = useState(null);
@@ -94,6 +114,7 @@ function PhotoEditor({file,canvasRef,onReady}) {
 
 export function WhatsappProfileActions({ account, userId, readOnly, onRefresh, busy, setBusy }) {
   const [file,setFile] = useState(null);
+  const [profileDraft,setProfileDraft] = useState(null);
   const [ready,setReady] = useState(false);
   const [lastUpload,setLastUpload] = useState("");
   const [notice,setNotice] = useState(null);
@@ -104,6 +125,54 @@ export function WhatsappProfileActions({ account, userId, readOnly, onRefresh, b
   const photo = lastUpload || profile.photoUrl;
   const name = account.verifiedName || account.accountLabel || account.userId || "WhatsApp Business";
   const canEdit = !readOnly && account.supportsProfilePhoto && account.canReconnect;
+  const canEditProfile = !readOnly && account.supportsBusinessProfileEdit && account.canReconnect;
+  const profileValues = {
+    about:profile.about || "",
+    description:profile.description || "",
+    email:profile.email || "",
+    address:profile.address || "",
+    websites:(profile.websites || []).join("\n"),
+    category:profileCategory(profile.category),
+  };
+
+  function startProfileEdit() {
+    setNotice(null);
+    setProfileDraft(profileValues);
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    if (busy || !profileDraft || !canEditProfile) return;
+    const changed = {};
+    for (const key of ["about","description","email","address"]) {
+      if (profileDraft[key] !== profileValues[key]) changed[key] = profileDraft[key].trim();
+    }
+    if (profileDraft.websites !== profileValues.websites) {
+      changed.websites = profileDraft.websites.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+    }
+    if (profileDraft.category !== profileValues.category) changed.category = profileDraft.category;
+    if (!Object.keys(changed).length) {
+      setNotice(["warning","No profile changes to save."]);
+      return;
+    }
+    setBusy("profile");
+    setNotice(null);
+    try {
+      const response = await apiClient.patch(
+        "/whatsapp/accounts/" + encodeURIComponent(account.configId) + "/business-profile",
+        {...changed,...(userId ? {userId} : {})}
+      );
+      const body = response.data || response;
+      const result = body.data || body;
+      setProfileDraft(null);
+      setNotice([result.syncPending ? "warning" : "success",body.message || (result.syncPending
+        ? "Profile update accepted. Refresh details later to confirm the saved values."
+        : "Business profile updated.")]);
+      await onRefresh();
+    } catch (err) {
+      setNotice(["danger",errorMessage(err)]);
+    } finally { setBusy(""); }
+  }
 
   function selectFile(event) {
     const image = event.target.files?.[0];
@@ -162,6 +231,8 @@ export function WhatsappProfileActions({ account, userId, readOnly, onRefresh, b
         </div>
       </div>
       {!readOnly && account.canReconnect && <div className="wa-account-actions">
+        {canEditProfile && <Button size="sm" type="button" color="light" className="border" disabled={!!busy}
+          onClick={startProfileEdit}>Edit business profile</Button>}
         {canEdit && <>
           <input hidden ref={picker} type="file" accept="image/png,image/jpeg" onChange={selectFile} aria-label="Choose business profile photo"/>
           <Button size="sm" type="button" color="success" disabled={!!busy} onClick={() => picker.current.click()}>
@@ -173,6 +244,43 @@ export function WhatsappProfileActions({ account, userId, readOnly, onRefresh, b
         </Button>
       </div>}
     </div>
+    {profileDraft && canEditProfile && <form className="wa-edit-panel" onSubmit={saveProfile}>
+      <p className="small text-muted">These changes update the public WhatsApp Business profile. Verified name and account IDs are managed by Meta and cannot be changed here.</p>
+      <div className="layout-grid tw:flex! tw:flex-wrap! grid-space-2">
+        <label className="tw:w-12/12! small">About
+          <input className="form-control form-control-sm" value={profileDraft.about} maxLength={139} disabled={!!busy}
+            onChange={event=>setProfileDraft({...profileDraft,about:event.target.value})}/>
+        </label>
+        <label className="tw:w-12/12! small">Description
+          <textarea className="form-control form-control-sm" rows={3} value={profileDraft.description} maxLength={512} disabled={!!busy}
+            onChange={event=>setProfileDraft({...profileDraft,description:event.target.value})}/>
+        </label>
+        <label className="tw:panel-sm:w-6/12! small">Business category
+          <select className="form-select form-select-sm" value={profileDraft.category} disabled={!!busy}
+            onChange={event=>setProfileDraft({...profileDraft,category:event.target.value})}>
+            {profileCategories.map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label className="tw:panel-sm:w-6/12! small">Business email
+          <input className="form-control form-control-sm" type="email" maxLength={254} value={profileDraft.email} disabled={!!busy}
+            onChange={event=>setProfileDraft({...profileDraft,email:event.target.value})}/>
+        </label>
+        <label className="tw:w-12/12! small">Business address
+          <input className="form-control form-control-sm" maxLength={256} value={profileDraft.address} disabled={!!busy}
+            onChange={event=>setProfileDraft({...profileDraft,address:event.target.value})}/>
+        </label>
+        <label className="tw:w-12/12! small">Websites <span className="text-muted">(one URL per line, up to 2)</span>
+          <textarea className="form-control form-control-sm" rows={2} value={profileDraft.websites} disabled={!!busy}
+            onChange={event=>setProfileDraft({...profileDraft,websites:event.target.value})}/>
+        </label>
+      </div>
+      <div className="wa-account-actions tw:mt-3!">
+        <Button type="submit" color="success" size="sm" disabled={!!busy}>
+          {busy === "profile" && <Spinner size="sm"/>} Save profile
+        </Button>
+        <Button type="button" color="light" size="sm" disabled={!!busy} onClick={()=>setProfileDraft(null)}>Cancel</Button>
+      </div>
+    </form>}
     {file && canEdit && <div className="wa-edit-panel">
       <PhotoEditor key={file.name+file.size+file.lastModified} file={file} canvasRef={canvasRef} onReady={setReady}/>
       <p className="tw:my-2! small">This will change the public photo for <strong>{name}</strong> in every workspace using this WhatsApp account.</p>

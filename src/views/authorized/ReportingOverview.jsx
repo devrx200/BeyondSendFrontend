@@ -247,16 +247,20 @@ export default function ReportingOverview({ directOnly = false }) {
   }, [params, accountScope, reload, directOnly]);
   const loading = result?.params !== params || result?.accountScope !== accountScope || result?.reload !== reload;
   return <section aria-label="Reporting overview" className="tw:grid tw:min-w-0 tw:grid-cols-1 tw:gap-4">
-    <Card><CardBody className="tw:flex! tw:flex-wrap! tw:items-center! tw:gap-3! tw:p-4!">
-      <h1 className="tw:m-0! tw:flex tw:items-center tw:gap-2 tw:text-lg! tw:font-bold!"><BarChart3 size={20} className="text-primary" />{directOnly ? "Transactional API" : "Overview"}</h1>
-      <div className="tw:flex tw:flex-wrap tw:gap-1" role="group" aria-label="Date presets">
-        {presets.map(([id,label]) => <button key={id} type="button" className={"pro-filter-btn " + (params.timeframe === id ? "active":"")} aria-pressed={params.timeframe===id} onClick={()=>setParams({timeframe:id})}>{label}</button>)}
+    <Card><CardBody className="tw:flex! tw:flex-col! tw:gap-3! tw:p-4!">
+      <div className="tw:flex! tw:items-center! tw:justify-between! tw:gap-3!">
+        <h1 className="tw:m-0! tw:flex tw:items-center tw:gap-2 tw:text-lg! tw:font-bold!"><BarChart3 size={20} className="text-primary" />{directOnly ? "Transactional API" : "Overview"}</h1>
+        <Button type="button" color="light" size="sm" aria-label="Refresh report" disabled={loading} onClick={()=>setReload(n=>n+1)}><RefreshCw size={15}/></Button>
       </div>
-      <form className="tw:ms-auto tw:flex tw:max-w-full tw:flex-wrap tw:items-center tw:gap-2" onSubmit={e=>{e.preventDefault();setParams({...draft,timeframe:"custom"});}}>
-        {["start_date","end_date"].map((key,i)=><Input key={key} required type="date" className="tw:w-auto! tw:max-w-full tw:text-xs!" aria-label={i?"End date":"Start date"} value={draft[key]} min={i?draft.start_date:undefined} max={i?today():draft.end_date} onChange={e=>setDraft({...draft,[key]:e.target.value})} />)}
-        <Button color="primary" size="sm" type="submit">Apply</Button>
-        <Button color="light" size="sm" aria-label="Refresh report" disabled={loading} onClick={()=>setReload(n=>n+1)}><RefreshCw size={15}/></Button>
-      </form>
+      <div className="tw:flex! tw:flex-wrap! tw:items-center! tw:justify-between! tw:gap-2!">
+        <div className="tw:flex tw:flex-wrap tw:gap-1" role="group" aria-label="Date presets">
+          {presets.map(([id,label]) => <button key={id} type="button" className={"pro-filter-btn " + (params.timeframe === id ? "active":"")} aria-pressed={params.timeframe===id} onClick={()=>setParams({timeframe:id})}>{label}</button>)}
+        </div>
+        <form className="tw:ms-auto tw:flex tw:max-w-full tw:flex-wrap tw:items-center tw:gap-2" onSubmit={e=>{e.preventDefault();setParams({...draft,timeframe:"custom"});}}>
+          {["start_date","end_date"].map((key,i)=><Input key={key} required type="date" className="tw:w-auto! tw:max-w-full tw:text-xs!" aria-label={i?"End date":"Start date"} value={draft[key]} min={i?draft.start_date:undefined} max={i?today():draft.end_date} onChange={e=>setDraft({...draft,[key]:e.target.value})} />)}
+          <Button color="primary" size="sm" type="submit">Apply</Button>
+        </form>
+      </div>
     </CardBody></Card>
     {loading ? <p role="status" className="tw:p-8 tw:text-center">Loading report…</p> : result.error ?
       <div role="alert" className="alert alert-warning">{result.error} <Button size="sm" onClick={()=>setReload(n=>n+1)}>Retry</Button></div> :

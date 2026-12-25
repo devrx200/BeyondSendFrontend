@@ -375,7 +375,7 @@ const CreditPlanChartManagement = () => {
               </p>
             </div>
           </div>
-          <div className="tw:flex! tw:items-center! tw:gap-2!">
+          <div className="tw:flex! tw:max-w-full! tw:flex-wrap! tw:items-center! tw:justify-end! tw:gap-2! tw:ms-auto!">
             <Button
               color="light"
               size="sm"

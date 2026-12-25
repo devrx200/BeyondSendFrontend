@@ -379,10 +379,10 @@ const Header = () => {
             onClose={() => setMobileOpen(false)}
           />
         ))}
-        <div className="tw:p-4! border-top tw:mt-4!">
+        <div className="mob-drawer-actions">
           <Link
             to="/contact-us"
-            className="home-pill-btn tw:w-full! tw:justify-center!"
+            className="home-pill-btn mob-drawer-action-demo"
             onClick={() => setMobileOpen(false)}
           >
             {isHindi ? "डेमो का अनुरोध करें" : "Request a Demo"}

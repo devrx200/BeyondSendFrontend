@@ -68,7 +68,7 @@ function AccountDetails({account:a, isSuper, userId, onRefresh, readOnly, busy, 
       onRefresh={onRefresh} readOnly={readOnly} busy={busy} setBusy={setBusy}/>}
     {[profile.category,profile.description,profile.email,profile.address,profile.websites?.length,profile.catalogId,profile.hosting].some(Boolean) &&
       <FieldGroup title="Business details" fields={[
-        ["Business category",humanize(profile.category)],["Description",profile.description],["Email",profile.email],
+        ["Business category",humanize(profile.category || profile.vertical)],["Description",profile.description],["Email",profile.email],
         ["Address",profile.address],["Websites",profile.websites?.join(", ")],
         ["Catalog ID",profile.catalogId],["Hosting",humanize(profile.hosting)],
       ]}/>}

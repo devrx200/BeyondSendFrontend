@@ -280,22 +280,27 @@ const AuthorizedHeader = ({ toggleSidebar }) => {
     <>
       {/* ── PERSISTENT IMPERSONATION BANNER ── */}
       {impersonatorToken && (
-        <div
-          className="bg-warning text-dark tw:py-1.5! tw:px-4! tw:flex! tw:items-center! tw:justify-between! tw:flex-wrap! tw:gap-2! tw:shadow-sm! border-bottom border-dark border-opacity-25"
-          style={{ position: "sticky", top: 0, zIndex: 1050 }}
-        >
-          <div className="tw:flex! tw:items-center! tw:gap-2! small">
-            <span className="badge bg-dark text-white tw:px-2! tw:py-1!">Impersonation Mode</span>
+        <div className="adm-impersonation-banner" role="status">
+          <div className="adm-impersonation-info">
+            <span className="adm-impersonation-label">Impersonation mode</span>
             <span>
-              You are currently managing: <strong>{profile?.name || profile?.fullName || "Account"}</strong> ({profile?.role})
+              Managing <strong>{profile?.name || profile?.fullName || "Account"}</strong>
             </span>
-            <span className="text-muted tw:hidden! tw:min-[768px]:inline!">• Administrator session is securely preserved</span>
+            {profile?.role && (
+              <span className="adm-impersonation-role">{profile.role}</span>
+            )}
+            <span className="adm-impersonation-note">
+              Administrator session preserved
+            </span>
           </div>
           <button
-            className="btn btn-sm btn-danger text-white tw:font-bold! tw:py-1! tw:px-4! tw:shadow-sm! tw:flex! tw:items-center! tw:gap-1!"
+            type="button"
+            className="adm-impersonation-exit"
             onClick={exitImpersonation}
+            aria-label="Exit impersonation and return to administrator"
           >
-            <span>Exit Impersonation &amp; Return to Admin</span>
+            <FaSignOutAlt size={14} aria-hidden="true" />
+            <span>Return to Admin</span>
           </button>
         </div>
       )}

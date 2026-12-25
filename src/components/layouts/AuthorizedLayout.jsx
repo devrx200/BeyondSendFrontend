@@ -37,10 +37,26 @@ const AuthorizedLayout = () => {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    const bodyOverflow = document.body.style.overflow;
+    const documentOverflow = document.documentElement.style.overflow;
+
+    const syncScrollLock = () => {
+      const shouldLockScroll = mobileOpen || window.innerWidth > 991;
+      const overflow = shouldLockScroll ? "hidden" : "";
+      document.body.style.overflow = overflow;
+      document.documentElement.style.overflow = overflow;
+      if (shouldLockScroll && window.scrollY > 0) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      }
+    };
+
+    syncScrollLock();
+    window.addEventListener("resize", syncScrollLock);
 
     return () => {
-      document.body.style.overflow = "";
+      window.removeEventListener("resize", syncScrollLock);
+      document.body.style.overflow = bodyOverflow;
+      document.documentElement.style.overflow = documentOverflow;
     };
   }, [mobileOpen]);
 

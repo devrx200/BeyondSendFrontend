@@ -1180,14 +1180,14 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
     const userId = targetUser?._id || effectiveUserId;
 
     return (
-      <Card className="tw:mb-6! border">
-        <CardHeader className="bg-light tw:py-2!">
-          <div className="tw:font-bold!">Route Mobile recipient opt-in</div>
-          <small className="text-muted">
+      <Card className="comm-optin-card tw:mb-6!">
+        <CardHeader className="comm-optin-header">
+          <div className="comm-optin-title">Route Mobile recipient opt-in</div>
+          <small className="comm-optin-note">
             Checks or registers consent only; this does not send a WhatsApp message or use campaign credits.
           </small>
         </CardHeader>
-        <CardBody className="tw:py-4!">
+        <CardBody className="comm-optin-body">
           <Row className="grid-space-4 tw:items-end!">
             <Col md={4}>
               <FormGroup className="tw:mb-0!">
@@ -1251,34 +1251,6 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                 </Input>
               </FormGroup>
             </Col>
-            <Col xs={12} className="tw:flex! tw:gap-2!">
-              <Button
-                type="button"
-                color="primary"
-                outline
-                size="sm"
-                disabled={!userId || !routeMobileOptInMsisdn.trim() || routeMobileOptInBusy}
-                onClick={() => handleRouteMobileOptInRequest("check")}
-              >
-                {routeMobileOptInBusy ? <Spinner size="sm" /> : "Check opt-in"}
-              </Button>
-              <Button
-                type="button"
-                color="success"
-                size="sm"
-                disabled={
-                  !userId ||
-                  !routeMobileOptInMsisdn.trim() ||
-                  !routeMobileOptInChannel ||
-                  !routeMobileConsentConfirmed ||
-                  !routeMobileConsentReference.trim() ||
-                  routeMobileOptInBusy
-                }
-                onClick={() => handleRouteMobileOptInRequest("register")}
-              >
-                Register opt-in
-              </Button>
-            </Col>
             <Col md={7}>
               <FormGroup className="tw:mb-0!">
                 <Label className="small tw:font-semibold!">Consent record reference</Label>
@@ -1305,6 +1277,34 @@ const UserCommunicationConfig = ({ userId: propUserId = null }) => {
                   I confirm explicit recipient consent is documented.
                 </Label>
               </FormGroup>
+            </Col>
+            <Col xs={12} className="comm-optin-actions">
+              <Button
+                type="button"
+                color="primary"
+                outline
+                size="sm"
+                disabled={!userId || !routeMobileOptInMsisdn.trim() || routeMobileOptInBusy}
+                onClick={() => handleRouteMobileOptInRequest("check")}
+              >
+                {routeMobileOptInBusy ? <Spinner size="sm" /> : "Check opt-in"}
+              </Button>
+              <Button
+                type="button"
+                color="success"
+                size="sm"
+                disabled={
+                  !userId ||
+                  !routeMobileOptInMsisdn.trim() ||
+                  !routeMobileOptInChannel ||
+                  !routeMobileConsentConfirmed ||
+                  !routeMobileConsentReference.trim() ||
+                  routeMobileOptInBusy
+                }
+                onClick={() => handleRouteMobileOptInRequest("register")}
+              >
+                Register opt-in
+              </Button>
             </Col>
           </Row>
           {routeMobileOptInResult && (
